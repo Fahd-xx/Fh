@@ -1,0 +1,5038 @@
+const STORAGE_KEY = "cocoa_series_tracker_v1";
+    const PREFS_KEY = "cocoa_series_prefs_v1";
+
+    const THEMES = [
+      { id: "cocoa", name: "الغسق الكاكاوي", desc: "ليلي دافئ وذهبي", swatches: ["#181513", "#2b2622", "#cfa36a"] },
+      { id: "slate", name: "الأردواز الضبابي", desc: "كحلي رمادي هادئ", swatches: ["#161c26", "#263041", "#d4aa70"] },
+      { id: "emerald", name: "الزمرد الليلي", desc: "أخضر داكن ونحاسي", swatches: ["#101815", "#202e29", "#c9ae7a"] },
+      { id: "plum", name: "البرقوق المخملي", desc: "بنفسجي مطفأ ووردي", swatches: ["#19141d", "#2d2535", "#d49ea8"] },
+      { id: "linen", name: "الورق الكتاني", desc: "نهاري دافئ وزيتوني", swatches: ["#efe8dc", "#f7f3eb", "#68785c"] },
+      { id: "sage", name: "الضباب المريمي", desc: "نهاري هادئ وفيروزي", swatches: ["#e2e8e5", "#f0f4f2", "#44746c"] },
+      { id: "oled_gold", name: "أسود OLED ذهبي", desc: "أسود حقيقي وتوفير بطارية", swatches: ["#000000", "#0a0a0a", "#e2b870"] },
+      { id: "oled_cyan", name: "أسود OLED سماوي", desc: "أسود حقيقي وسماوي حاد", swatches: ["#000000", "#090c10", "#56cfe1"] },
+      { id: "velvet_rose", name: "الوردي المخملي", desc: "أنثوي ليلي ناعم", swatches: ["#1d1419", "#281c23", "#e8a2b0"] },
+      { id: "blush_petal", name: "بتلات الورد", desc: "أنثوي نهاري كريمي وردي", swatches: ["#fcf4f6", "#ffffff", "#c86d88"] },
+      { id: "peach_silk", name: "حرير الخوخ", desc: "أنثوي نهاري دافئ", swatches: ["#fdf5ee", "#fffbf7", "#d97e62"] },
+      { id: "crimson_noir", name: "نوار القرمزي", desc: "سينمائي داكن وياقوتي", swatches: ["#130f11", "#1d1619", "#c94c5f"] },
+      { id: "midnight_indigo", name: "منتصف الليل النيلي", desc: "كحلي عميق وفضي مزرق", swatches: ["#0e1222", "#171d33", "#8aa4f5"] },
+      { id: "amber_coffee", name: "قهوة العنبر", desc: "إسبريسو دافئ وكراميل", swatches: ["#140e0a", "#211711", "#e08e45"] },
+      { id: "lavender_mist", name: "ضباب اللافندر", desc: "أنثوي نهاري بنفسجي", swatches: ["#f5f2fa", "#ffffff", "#7c5eb0"] },
+      { id: "nordic_snow", name: "ثلج الشمال", desc: "نهاري نقي وأزرق رمادي", swatches: ["#f3f6fa", "#ffffff", "#3b6ea5"] }
+    ];
+
+    const FONTS = [
+      { id: "Cairo", label: "Cairo — عصري متوازن" },
+      { id: "Tajawal", label: "Tajawal — هندسي ناعم" },
+      { id: "IBM Plex Sans Arabic", label: "IBM Plex — تقني واضح" },
+      { id: "Readex Pro", label: "Readex Pro — قراءة مريحة" },
+      { id: "Noto Sans Arabic", label: "Noto Sans — أنيق قياسي" },
+      { id: "Almarai", label: "Almarai — صاف وعملي" },
+      { id: "Amiri", label: "Amiri — كلاسيكي أدبي" }
+    ];
+
+    const PLATFORMS = [
+      { id: "ALL", label: "الكل", color: "#cfa36a" },
+      { id: "Fandango", label: "Fandango", color: "#ff7300" },
+      { id: "Apple TV+", label: "Apple TV+", color: "#e5e5e5" },
+      { id: "Crunchyroll", label: "Crunchyroll", color: "#F47521" },
+      { id: "Netflix", label: "Netflix", color: "#e50914" },
+      { id: "Prime Video", label: "Prime Video", color: "#00a8e1" },
+      { id: "Disney+", label: "Disney+", color: "#1d63ed" },
+      { id: "HBO Max", label: "HBO Max", color: "#8c62d9" },
+      { id: "Peacock", label: "Peacock", color: "#f5c518" },
+      { id: "Hulu", label: "Hulu", color: "#1ce783" },
+      { id: "Paramount+", label: "Paramount+", color: "#0064ff" },
+      { id: "AMC+", label: "AMC+", color: "#8a99ad" },
+      { id: "Acorn TV", label: "Acorn TV", color: "#4db8a3" },
+      { id: "Other", label: "أخرى / تلفزيون", color: "#9c8f80" }
+    ];
+
+    const STATUS_LABELS = {
+      watching: { label: "أتابعه حاليا", cls: "badge-amber" },
+      completed: { label: "مكتمل", cls: "badge-sage" },
+      planned: { label: "قائمة الانتظار", cls: "" },
+      paused: { label: "متوقف مؤقتا", cls: "badge-rose" }
+    };
+
+    const INITIAL_SERIES = [{"id": "s001", "title": "Mental", "query": "Mental", "season": 1, "episode": 13, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 0}, {"id": "s002", "title": "Terminator The Sarah Connor Chronicles", "query": "Terminator The Sarah Connor Chronicles", "season": 2, "episode": 22, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 1}, {"id": "s003", "title": "Primeval", "query": "Primeval", "season": 5, "episode": 6, "platform": "Other", "quality": "SD", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 2}, {"id": "s004", "title": "True Blood", "query": "True Blood", "season": 5, "episode": 12, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 3}, {"id": "s005", "title": "Hung", "query": "Hung", "season": 3, "episode": 10, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 4}, {"id": "s006", "title": "Samantha Who?", "query": "Samantha Who?", "season": 2, "episode": 20, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 5}, {"id": "s007", "title": "Sanctuary", "query": "Sanctuary", "season": 1, "episode": 13, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 6}, {"id": "s008", "title": "Nurse Jackie", "query": "Nurse Jackie", "season": 3, "episode": 8, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 7}, {"id": "s009", "title": "Dollhouse", "query": "Dollhouse", "season": 2, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 8}, {"id": "s010", "title": "House", "query": "House", "season": 8, "episode": 22, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 9}, {"id": "s011", "title": "The Big Bang Theory", "query": "The Big Bang Theory", "season": 10, "episode": 1, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 10}, {"id": "s012", "title": "Fringe", "query": "Fringe", "season": 5, "episode": 13, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 11}, {"id": "s013", "title": "Accidentally on Purpose", "query": "Accidentally on Purpose", "season": 1, "episode": 18, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 12}, {"id": "s014", "title": "Heroes", "query": "Heroes", "season": 4, "episode": 18, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 13}, {"id": "s015", "title": "The Middle", "query": "The Middle", "season": 4, "episode": 8, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 14}, {"id": "s016", "title": "FlashForward", "query": "FlashForward", "season": 1, "episode": 22, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 15}, {"id": "s017", "title": "Defying Gravity", "query": "Defying Gravity", "season": 1, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 16}, {"id": "s018", "title": "Modern Family", "query": "Modern Family", "season": 5, "episode": 24, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 17}, {"id": "s019", "title": "Bored to Death", "query": "Bored to Death", "season": 3, "episode": 8, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 18}, {"id": "s020", "title": "V", "query": "V", "season": 2, "episode": 10, "platform": "Other", "quality": "720p", "year": "2009", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 19}, {"id": "s021", "title": "Gary Unmarried", "query": "Gary Unmarried", "season": 2, "episode": 2, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 20}, {"id": "s022", "title": "Worst Week", "query": "Worst Week", "season": 1, "episode": 16, "platform": "Other", "quality": "SD", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 21}, {"id": "s023", "title": "Californication", "query": "Californication", "season": 7, "episode": 12, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 22}, {"id": "s024", "title": "Better Off Ted", "query": "Better Off Ted", "season": 2, "episode": 11, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 23}, {"id": "s025", "title": "Survivors", "query": "Survivors", "season": 2, "episode": 6, "platform": "Other", "quality": "720p", "year": "2008", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 24}, {"id": "s026", "title": "Secret Diary Of A Call Girl", "query": "Secret Diary Of A Call Girl", "season": 4, "episode": 8, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 25}, {"id": "s027", "title": "The IT Crowd", "query": "The IT Crowd", "season": 4, "episode": 6, "platform": "Other", "quality": "SD", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 26}, {"id": "s028", "title": "Blue Mountain State", "query": "Blue Mountain State", "season": 1, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 27}, {"id": "s029", "title": "My Name Is Earl", "query": "My Name Is Earl", "season": 4, "episode": 27, "platform": "Other", "quality": "SD", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 33}, {"id": "s030", "title": "Sons of Tucson", "query": "Sons of Tucson", "season": 1, "episode": 13, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 29}, {"id": "s031", "title": "Happy Town", "query": "Happy Town", "season": 1, "episode": 8, "platform": "Other", "quality": "SD", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 30}, {"id": "s032", "title": "Romantically Challenged", "query": "Romantically Challenged", "season": 1, "episode": 4, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 31}, {"id": "s033", "title": "Community", "query": "Community", "season": 1, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 32}, {"id": "s034", "title": "Persons Unknown", "query": "Persons Unknown", "season": 1, "episode": 13, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 34}, {"id": "s035", "title": "The Good Guys", "query": "The Good Guys", "season": 1, "episode": 20, "platform": "Other", "quality": "720p", "year": "2010", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 35}, {"id": "s036", "title": "100 Questions", "query": "100 Questions", "season": 1, "episode": 6, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 36}, {"id": "s037", "title": "Scoundrels", "query": "Scoundrels", "season": 1, "episode": 8, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 37}, {"id": "s038", "title": "How I Met Your Mother", "query": "How I Met Your Mother", "season": 9, "episode": 24, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 38}, {"id": "s039", "title": "Memphis Beat", "query": "Memphis Beat", "season": 1, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 39}, {"id": "s040", "title": "The Big C", "query": "The Big C", "season": 4, "episode": 4, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 40}, {"id": "s041", "title": "Hot in Cleveland", "query": "Hot in Cleveland", "season": 2, "episode": 8, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 41}, {"id": "s042", "title": "Two and a Half Men", "query": "Two and a Half Men", "season": 12, "episode": 16, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 42}, {"id": "s043", "title": "Raising Hope", "query": "Raising Hope", "season": 4, "episode": 22, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 43}, {"id": "s044", "title": "Outsourced", "query": "Outsourced", "season": 1, "episode": 22, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 44}, {"id": "s045", "title": "No Ordinary Family", "query": "No Ordinary Family", "season": 1, "episode": 20, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 45}, {"id": "s046", "title": "The Walking Dead", "query": "The Walking Dead", "season": 2, "episode": 6, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 46}, {"id": "s047", "title": "Misfits", "query": "Misfits", "season": 4, "episode": 8, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 47}, {"id": "s048", "title": "Episodes", "query": "Episodes", "season": 4, "episode": 9, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 48}, {"id": "s049", "title": "Bob's Burgers", "query": "Bob's Burgers", "season": 1, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 49}, {"id": "s050", "title": "Shameless (US)", "query": "Shameless", "season": 5, "episode": 7, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 50}, {"id": "s051", "title": "Mr Sunshine", "query": "Mr Sunshine", "season": 1, "episode": 9, "platform": "Other", "quality": "720p", "year": "2011", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 51}, {"id": "s052", "title": "Mad Dogs", "query": "Mad Dogs", "season": 2, "episode": 4, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 52}, {"id": "s053", "title": "Little Britain USA", "query": "Little Britain USA", "season": 1, "episode": 6, "platform": "Other", "quality": "SD", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 53}, {"id": "s054", "title": "Eastbound & Down", "query": "Eastbound & Down", "season": 2, "episode": 7, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 54}, {"id": "s055", "title": "The Borgias", "query": "The Borgias", "season": 3, "episode": 10, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 55}, {"id": "s056", "title": "Working Class", "query": "Working Class", "season": 1, "episode": 8, "platform": "Other", "quality": "SD", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 56}, {"id": "s057", "title": "Boardwalk Empire", "query": "Boardwalk Empire", "season": 1, "episode": 12, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 57}, {"id": "s058", "title": "Falling Skies", "query": "Falling Skies", "season": 1, "episode": 10, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 58}, {"id": "s059", "title": "Wilfred (US)", "query": "Wilfred", "season": 3, "episode": 4, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 59}, {"id": "s060", "title": "Whitney", "query": "Whitney", "season": 2, "episode": 16, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 60}, {"id": "s061", "title": "Death Valley", "query": "Death Valley", "season": 1, "episode": 3, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 61}, {"id": "s062", "title": "2 Broke Girls", "query": "2 Broke Girls", "season": 6, "episode": 4, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 62}, {"id": "s063", "title": "Ringer", "query": "Ringer", "season": 1, "episode": 13, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 63}, {"id": "s064", "title": "Planet Dinosaur", "query": "Planet Dinosaur", "season": 1, "episode": 6, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 64}, {"id": "s065", "title": "New Girl", "query": "New Girl", "season": 3, "episode": 23, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 65}, {"id": "s066", "title": "Enlightened", "query": "Enlightened", "season": 2, "episode": 8, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 66}, {"id": "s067", "title": "American Horror Story", "query": "American Horror Story", "season": 2, "episode": 13, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 67}, {"id": "s068", "title": "Work It", "query": "Work It", "season": 1, "episode": 2, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 68}, {"id": "s069", "title": "House of Lies", "query": "House of Lies", "season": 3, "episode": 12, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 69}, {"id": "s070", "title": "Rob", "query": "Rob", "season": 1, "episode": 8, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 70}, {"id": "s071", "title": "The River", "query": "The River", "season": 1, "episode": 8, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 71}, {"id": "s072", "title": "Don't Trust the B---- in Apartment 23", "query": "Don't Trust the B---- in Apartment 23", "season": 2, "episode": 11, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 72}, {"id": "s073", "title": "Girls", "query": "Girls", "season": 4, "episode": 10, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 73}, {"id": "s074", "title": "Drop Dead Diva", "query": "Drop Dead Diva", "season": 1, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 74}, {"id": "s075", "title": "Anger Management", "query": "Anger Management", "season": 2, "episode": 90, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 75}, {"id": "s076", "title": "Guys with Kids", "query": "Guys with Kids", "season": 1, "episode": 17, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 76}, {"id": "s077", "title": "Revolution", "query": "Revolution", "season": 1, "episode": 2, "platform": "Other", "quality": "720p", "year": "2012", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 77}, {"id": "s078", "title": "Mad About You", "query": "Mad About You", "season": 1, "episode": 1, "platform": "Other", "quality": "", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 78}, {"id": "s079", "title": "Go On", "query": "Go On", "season": 1, "episode": 22, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 79}, {"id": "s080", "title": "Animal Practice", "query": "Animal Practice", "season": 1, "episode": 9, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 80}, {"id": "s081", "title": "Partners", "query": "Partners", "season": 1, "episode": 6, "platform": "Other", "quality": "720p", "year": "2012", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 81}, {"id": "s082", "title": "Last Resort", "query": "Last Resort", "season": 1, "episode": 4, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 82}, {"id": "s083", "title": "The Mindy Project", "query": "The Mindy Project", "season": 1, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 83}, {"id": "s084", "title": "666 Park Avenue", "query": "666 Park Avenue", "season": 1, "episode": 2, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 84}, {"id": "s085", "title": "Arrow", "query": "Arrow", "season": 3, "episode": 3, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 85}, {"id": "s086", "title": "30 Rock", "query": "30 Rock", "season": 7, "episode": 11, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 86}, {"id": "s087", "title": "Cult", "query": "Cult", "season": 1, "episode": 7, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 87}, {"id": "s088", "title": "Orphan Black", "query": "Orphan Black", "season": 2, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 88}, {"id": "s089", "title": "How to Live With Your Parents", "query": "How to Live With Your Parents", "season": 1, "episode": 4, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 89}, {"id": "s090", "title": "Bates Motel", "query": "Bates Motel", "season": 2, "episode": 5, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 90}, {"id": "s091", "title": "Rectify", "query": "Rectify", "season": 2, "episode": 3, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 91}, {"id": "s092", "title": "Under the Dome", "query": "Under the Dome", "season": 3, "episode": 13, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 92}, {"id": "s093", "title": "High School USA!", "query": "High School USA!", "season": 1, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 93}, {"id": "s094", "title": "The Bridge (US)", "query": "The Bridge", "season": 1, "episode": 13, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 94}, {"id": "s095", "title": "The Inbetweeners", "query": "The Inbetweeners", "season": 3, "episode": 6, "platform": "Other", "quality": "SD", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 95}, {"id": "s096", "title": "Orange is the New Black", "query": "Orange is the New Black", "season": 4, "episode": 13, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 96}, {"id": "s097", "title": "We Are Men", "query": "We Are Men", "season": 1, "episode": 2, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 97}, {"id": "s098", "title": "The Bridge (Bron/Broen)", "query": "The Bridge", "season": 1, "episode": 10, "platform": "Other", "quality": "", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 98}, {"id": "s099", "title": "Mom", "query": "Mom", "season": 1, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 99}, {"id": "s100", "title": "Hello Ladies", "query": "Hello Ladies", "season": 1, "episode": 8, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 100}, {"id": "s101", "title": "The Tomorrow People", "query": "The Tomorrow People", "season": 1, "episode": 22, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 101}, {"id": "s102", "title": "Resurrection", "query": "Resurrection", "season": 1, "episode": 8, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 102}, {"id": "s103", "title": "Vicious", "query": "Vicious", "season": 1, "episode": 6, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 103}, {"id": "s104", "title": "Ground Floor", "query": "Ground Floor", "season": 1, "episode": 10, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 104}, {"id": "s105", "title": "Fargo", "query": "Fargo", "season": 1, "episode": 10, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 105}, {"id": "s106", "title": "Bad Teacher", "query": "Bad Teacher", "season": 1, "episode": 3, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 106}, {"id": "s107", "title": "Mystery Girls", "query": "Mystery Girls", "season": 1, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 107}, {"id": "s108", "title": "The Flash", "query": "The Flash", "season": 1, "episode": 4, "platform": "Other", "quality": "720p", "year": "2014", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 108}, {"id": "s109", "title": "The Last Man On Earth", "query": "The Last Man On Earth", "season": 2, "episode": 18, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 109}, {"id": "s110", "title": "The McCarthys", "query": "The McCarthys", "season": 1, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 110}, {"id": "s111", "title": "The Returned", "query": "The Returned", "season": 1, "episode": 3, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 111}, {"id": "s112", "title": "Silicon Valley", "query": "Silicon Valley", "season": 4, "episode": 4, "platform": "Prime Video", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 112}, {"id": "s113", "title": "Big Brother (US)", "query": "Big Brother", "season": 17, "episode": 2, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 113}, {"id": "s114", "title": "Scream Queens", "query": "Scream Queens", "season": 1, "episode": 11, "platform": "Other", "quality": "720p", "year": "2015", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 114}, {"id": "s115", "title": "Heroes Reborn", "query": "Heroes Reborn", "season": 1, "episode": 3, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 115}, {"id": "s116", "title": "Ash vs Evil Dead", "query": "Ash vs Evil Dead", "season": 2, "episode": 7, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 116}, {"id": "s117", "title": "Supergirl", "query": "Supergirl", "season": 1, "episode": 3, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 117}, {"id": "s118", "title": "The Shannara Chronicles", "query": "The Shannara Chronicles", "season": 1, "episode": 10, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 118}, {"id": "s119", "title": "11.22.63", "query": "11.22.63", "season": 1, "episode": 8, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 119}, {"id": "s120", "title": "Lucifer", "query": "Lucifer", "season": 1, "episode": 2, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 120}, {"id": "s121", "title": "Vikings", "query": "Vikings", "season": 4, "episode": 11, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 121}, {"id": "s122", "title": "Fuller House", "query": "Fuller House", "season": 1, "episode": 13, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 122}, {"id": "s123", "title": "Flaked", "query": "Flaked", "season": 1, "episode": 8, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 123}, {"id": "s124", "title": "The Ranch", "query": "The Ranch", "season": 1, "episode": 10, "platform": "Netflix", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 124}, {"id": "s125", "title": "Channel Zero", "query": "Channel Zero", "season": 1, "episode": 1, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 125}, {"id": "s126", "title": "Prison Break", "query": "Prison Break", "season": 5, "episode": 3, "platform": "Prime Video", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 126}, {"id": "s127", "title": "Twin Peaks", "query": "Twin Peaks", "season": 3, "episode": 18, "platform": "Prime Video", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 127}, {"id": "s128", "title": "Rick and Morty", "query": "Rick and Morty", "season": 5, "episode": 10, "platform": "Prime Video", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 128}, {"id": "s129", "title": "American Gods", "query": "American Gods", "season": 1, "episode": 8, "platform": "Other", "quality": "1080p", "year": "2017", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 129}, {"id": "s130", "title": "Big Mouth", "query": "Big Mouth", "season": 1, "episode": 10, "platform": "Other", "quality": "", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 130}, {"id": "s131", "title": "Star Trek: Discovery", "query": "Star Trek: Discovery", "season": 1, "episode": 7, "platform": "Netflix", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 131}, {"id": "s132", "title": "Haters Back Off", "query": "Haters Back Off", "season": 2, "episode": 8, "platform": "Other", "quality": "", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 132}, {"id": "s133", "title": "The Seven Deadly Sins", "query": "The Seven Deadly Sins", "season": 2, "episode": 4, "platform": "Other", "quality": "", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 133}, {"id": "s134", "title": "The Good Place", "query": "The Good Place", "season": 2, "episode": 12, "platform": "Netflix", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 134}, {"id": "s135", "title": "Black Clover", "query": "Black Clover", "season": 1, "episode": 23, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 135}, {"id": "s136", "title": "SMILF", "query": "SMILF", "season": 1, "episode": 8, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 136}, {"id": "s137", "title": "Lost in Space", "query": "Lost in Space", "season": 1, "episode": 10, "platform": "Other", "quality": "", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 137}, {"id": "s138", "title": "The Hollow", "query": "The Hollow", "season": 1, "episode": 10, "platform": "Other", "quality": "", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 138}, {"id": "s139", "title": "The Boys", "query": "The Boys", "season": 1, "episode": 8, "platform": "Other", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 139}, {"id": "s140", "title": "1899", "query": "1899", "season": 1, "episode": 8, "platform": "Netflix", "quality": "4K", "year": "2022", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 140}, {"id": "s141", "title": "Tulsa King", "query": "Tulsa King", "season": 1, "episode": 9, "platform": "Other", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 141}, {"id": "s142", "title": "Gudetama: An Eggcellent Adventure", "query": "Gudetama: An Eggcellent Adventure", "season": 1, "episode": 10, "platform": "Netflix", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 142}, {"id": "s143", "title": "Baby Reindeer", "query": "Baby Reindeer", "season": 1, "episode": 7, "platform": "Netflix", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 143}, {"id": "s144", "title": "The Last of Us", "query": "The Last of Us", "season": 1, "episode": 9, "platform": "HBO Max", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 146}, {"id": "s145", "title": "That '90s Show", "query": "That '90s Show", "season": 1, "episode": 10, "platform": "Netflix", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 145}, {"id": "s146", "title": "Rain Dogs", "query": "Rain Dogs", "season": 1, "episode": 2, "platform": "HBO Max", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 147}, {"id": "s147", "title": "1923", "query": "1923", "season": 1, "episode": 3, "platform": "Other", "quality": "4K", "year": "2022", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 148}, {"id": "s148", "title": "BEEF", "query": "BEEF", "season": 1, "episode": 10, "platform": "Netflix", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 149}, {"id": "s149", "title": "Captain Fall", "query": "Captain Fall", "season": 1, "episode": 10, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 150}, {"id": "s150", "title": "Mythic Quest", "query": "Mythic Quest", "season": 3, "episode": 10, "platform": "Other", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 151}, {"id": "s151", "title": "Extraordinary", "query": "Extraordinary", "season": 1, "episode": 8, "platform": "Other", "quality": "4K", "year": "2023", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 152}, {"id": "s152", "title": "Invasion", "query": "Invasion", "season": 2, "episode": 10, "platform": "Apple TV+", "quality": "4K", "year": "2021", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 153}, {"id": "s153", "title": "Sugar", "query": "Sugar", "season": 1, "episode": 8, "platform": "Apple TV+", "quality": "4K", "year": "2024", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 154}, {"id": "s154", "title": "Dark Matter", "query": "Dark Matter", "season": 1, "episode": 9, "platform": "Apple TV+", "quality": "4K", "year": "2024", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 155}, {"id": "s155", "title": "Servant", "query": "Servant", "season": 4, "episode": 10, "platform": "Apple TV+", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 156}, {"id": "s156", "title": "High Desert", "query": "High Desert", "season": 1, "episode": 8, "platform": "Apple TV+", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 157}, {"id": "s157", "title": "I Am Groot", "query": "I Am Groot", "season": 2, "episode": 5, "platform": "Disney+", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 158}, {"id": "s158", "title": "T・P Bon", "query": "T・P Bon", "season": 1, "episode": 12, "platform": "Netflix", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 159}, {"id": "s159", "title": "Shrinking", "query": "Shrinking", "season": 1, "episode": 10, "platform": "Apple TV+", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 160}, {"id": "s160", "title": "Strange Planet", "query": "Strange Planet", "season": 1, "episode": 10, "platform": "Other", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 161}, {"id": "s161", "title": "Earthsounds", "query": "Earthsounds", "season": 1, "episode": 12, "platform": "Other", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 162}, {"id": "s162", "title": "Euphoria", "query": "Euphoria", "season": 2, "episode": 8, "platform": "Other", "quality": "", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 163}, {"id": "s163", "title": "Lady in the Lake", "query": "Lady in the Lake", "season": 1, "episode": 7, "platform": "Apple TV+", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 164}, {"id": "s164", "title": "Sunny", "query": "Sunny", "season": 1, "episode": 10, "platform": "Apple TV+", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 165}, {"id": "s165", "title": "Loki", "query": "Loki", "season": 2, "episode": 6, "platform": "Disney+", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 166}, {"id": "s166", "title": "Still Up", "query": "Still Up", "season": 1, "episode": 8, "platform": "Apple TV+", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 167}, {"id": "s167", "title": "Presumed Innocent", "query": "Presumed Innocent", "season": 1, "episode": 8, "platform": "Apple TV+", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 168}, {"id": "s168", "title": "3 Body Problem", "query": "3 Body Problem", "season": 1, "episode": 8, "platform": "Netflix", "quality": "4K", "year": "", "status": "watching", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 169}, {"id": "s169", "title": "Bad Monkey", "query": "Bad Monkey", "season": 1, "episode": 10, "platform": "Apple TV+", "quality": "4K", "year": "", "status": "watching", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 170}, {"id": "s170", "title": "Shōgun", "query": "Shōgun", "season": 1, "episode": 10, "platform": "Disney+", "quality": "4K", "year": "2024", "status": "watching", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 171}, {"id": "s171", "title": "Time Bandits", "query": "Time Bandits", "season": 1, "episode": 10, "platform": "Apple TV+", "quality": "4K", "year": "", "status": "watching", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 172}, {"id": "s172", "title": "Silo", "query": "Silo", "season": 2, "episode": 10, "platform": "Apple TV+", "quality": "4K", "year": "", "status": "watching", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 173}, {"id": "s173", "title": "Severance", "query": "Severance", "season": 1, "episode": 9, "platform": "Apple TV+", "quality": "4K", "year": "2022", "status": "watching", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 174}, {"id": "s174", "title": "Teacup", "query": "Teacup", "season": 1, "episode": 4, "platform": "Peacock", "quality": "4K", "year": "", "status": "watching", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 175}, {"id": "s175", "title": "The Penguin", "query": "The Penguin", "season": 1, "episode": 8, "platform": "HBO Max", "quality": "4K", "year": "", "status": "watching", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 176}, {"id": "s176", "title": "Disclaimer", "query": "Disclaimer", "season": 1, "episode": 5, "platform": "Apple TV+", "quality": "4K", "year": "", "status": "watching", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 177}, {"id": "s177", "title": "The Chair Company", "query": "The Chair Company", "season": 1, "episode": 3, "platform": "Other", "quality": "4K", "year": "", "status": "watching", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 178}, {"id": "s178", "title": "Half Man", "query": "Half Man", "season": 1, "episode": 1, "platform": "HBO Max", "quality": "4K", "year": "", "status": "watching", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 179}, {"id": "s179", "title": "The Madison", "query": "The Madison", "season": 1, "episode": 6, "platform": "Prime Video", "quality": "4K", "year": "", "status": "watching", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 180}];
+
+    let prefs = { theme: "cocoa", font: "Cairo", fontScale: "1", autoBackupOnClose: false, gistToken: "", gistId: "", gistAutoSync: false, gistLastSync: "", tmdbKey: "", customWatchUrl: "", prefsUpdatedAt: 0, syncAppearance: false };
+    let state = {
+      series: [], statusFilter: "all", platformFilter: "ALL", search: "",
+      sort: "recent", viewMode: "grid", heroId: null, visibleCount: 24,
+      importMode: "replace", syncRunning: false, syncStop: false, dirtySinceExport: false,
+      fileHandle: null, lastLinkedSave: ""
+    };
+
+    function applyPrefs() {
+      document.documentElement.setAttribute("data-theme", prefs.theme);
+      document.documentElement.style.setProperty("--app-font", `'${prefs.font}'`);
+      document.documentElement.style.setProperty("--font-scale", prefs.fontScale || "1");
+      document.getElementById("fontScaleSelect").value = prefs.fontScale || "1";
+      document.getElementById("autoBackupOnClose").checked = Boolean(prefs.autoBackupOnClose);
+      const gt = document.getElementById("gistTokenInput");
+      const gi = document.getElementById("gistIdInput");
+      const ga = document.getElementById("gistAutoSync");
+      if (gt) gt.value = prefs.gistToken || "";
+      if (gi) gi.value = prefs.gistId || "";
+      if (ga) ga.checked = Boolean(prefs.gistAutoSync);
+      updateGistUi();
+      renderThemePicker();
+      renderFontPicker();
+      requestAnimationFrame(positionTabSlider);
+    }
+
+    // IndexedDB asynchronous storage (with automatic localStorage migration & fallback)
+    const IDB_NAME = "ShashatiDB";
+    const IDB_STORE = "kv";
+    let idbHandle = null;
+
+    function openIDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) { resolve(null); return; }
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+
+    function idbGet(key) {
+      return new Promise((resolve) => {
+        if (!idbHandle) { resolve(undefined); return; }
+        try {
+          const tx = idbHandle.transaction(IDB_STORE, "readonly");
+          const req = tx.objectStore(IDB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(undefined);
+        } catch (e) { resolve(undefined); }
+      });
+    }
+
+    function idbSet(key, val) {
+      if (!idbHandle) return;
+      try {
+        const tx = idbHandle.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(val, key);
+      } catch (e) {}
+    }
+
+    function loadPrefs() {
+      try {
+        const raw = localStorage.getItem(PREFS_KEY);
+        if (raw) Object.assign(prefs, JSON.parse(raw));
+      } catch (e) {}
+      applyPrefs();
+    }
+
+    function savePrefs(stamp = true) {
+      if (stamp) prefs.prefsUpdatedAt = Date.now();
+      try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
+      idbSet("prefs", prefs);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) { state.series = parsed; return; }
+        }
+      } catch (e) {}
+      state.series = JSON.parse(JSON.stringify(INITIAL_SERIES));
+      saveState(false);
+    }
+
+    async function hydrateFromIDB() {
+      idbHandle = await openIDB();
+      if (!idbHandle) return;
+      const savedPrefs = await idbGet("prefs");
+      if (savedPrefs && typeof savedPrefs === "object") {
+        const localTs = Number(prefs.prefsUpdatedAt) || 0;
+        const idbTs = Number(savedPrefs.prefsUpdatedAt) || 0;
+        if (idbTs > localTs) {
+          Object.assign(prefs, savedPrefs);
+          try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
+          applyPrefs();
+        }
+      }
+      const savedSeries = await idbGet("series");
+      if (Array.isArray(savedSeries) && savedSeries.length > 0) {
+        state.series = savedSeries;
+        renderAll();
+      } else {
+        // Migrate existing localStorage snapshot into IndexedDB once
+        idbSet("series", state.series);
+        idbSet("prefs", prefs);
+      }
+    }
+
+    function buildBackupPayload() {
+      const safePrefs = { theme: prefs.theme, font: prefs.font, fontScale: prefs.fontScale, autoBackupOnClose: prefs.autoBackupOnClose, layout: prefs.layout || "classic", prefsUpdatedAt: Number(prefs.prefsUpdatedAt) || 0 };
+      let historyArr = [];
+      try { const h = JSON.parse(localStorage.getItem("shashati_history_v1") || "[]"); if (Array.isArray(h)) historyArr = h.slice(0, 250); } catch (e) {}
+      let deletedMap = {};
+      try { deletedMap = JSON.parse(localStorage.getItem("shashati_deleted_v1") || "{}") || {}; } catch (e) {}
+      return { app: "Shashati Series Tracker", version: 2, exportedAt: new Date().toISOString(), prefs: safePrefs, series: state.series, history: historyArr, deleted: deletedMap };
+    }
+
+    async function writeToLinkedFile(silent = true) {
+      if (!state.fileHandle) return false;
+      try {
+        const writable = await state.fileHandle.createWritable();
+        await writable.write(JSON.stringify(buildBackupPayload(), null, 2));
+        await writable.close();
+        state.dirtySinceExport = false;
+        state.lastLinkedSave = new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
+        updateLinkedStatus();
+        if (!silent) showToast("تم الحفظ مباشرة في ملفك المختار");
+        return true;
+      } catch (e) {
+        if (!silent) showToast("تعذر الحفظ في الملف المرتبط");
+        return false;
+      }
+    }
+
+    function updateLinkedStatus() {
+      const box = document.getElementById("linkedFileStatus");
+      const btn = document.getElementById("saveNowToLinkedBtn");
+      if (state.fileHandle) {
+        box.textContent = `ملف الحفظ المرتبط: ${state.fileHandle.name}${state.lastLinkedSave ? " — آخر حفظ: " + state.lastLinkedSave : ""}`;
+        box.classList.add("show");
+        btn.style.display = "inline-flex";
+      } else {
+        box.classList.remove("show");
+        btn.style.display = "none";
+      }
+    }
+
+    function saveState(markDirty = true) {
+      idbSet("series", state.series);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.series)); } catch (e) {}
+      if (markDirty) {
+        state.dirtySinceExport = true;
+        if (state.fileHandle) writeToLinkedFile(true);
+        if (prefs.gistAutoSync && prefs.gistToken) scheduleGistPush();
+      }
+    }
+
+    function downloadBackupFile() {
+      const blob = new Blob([JSON.stringify(buildBackupPayload(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `shashati-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      state.dirtySinceExport = false;
+    }
+
+    function showToast(msg, actionLabel = "", onAction = null) {
+      const wrap = document.getElementById("toastWrap");
+      const t = document.createElement("div");
+      t.className = "toast";
+      const span = document.createElement("span");
+      span.textContent = msg;
+      t.appendChild(span);
+      if (actionLabel && typeof onAction === "function") {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "toast-undo-btn";
+        btn.textContent = actionLabel;
+        btn.addEventListener("click", () => {
+          onAction();
+          t.remove();
+        });
+        t.appendChild(btn);
+      }
+      wrap.appendChild(t);
+      const dur = actionLabel ? 6000 : 2800;
+      setTimeout(() => { t.style.opacity = "0"; t.style.transition = "opacity 0.25s"; setTimeout(() => t.remove(), 260); }, dur);
+    }
+
+    function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+    function getImdbUrl(item) { return (item.imdbId && /^tt\d+$/i.test(item.imdbId.trim())) ? `https://www.imdb.com/title/${item.imdbId.trim()}/` : `https://www.imdb.com/find/?q=${encodeURIComponent(item.title)}&s=tt&ttype=tv`; }
+    function formatSE(item) { return `S${String(item.season||1).padStart(2,"0")} • E${String(item.episode||0).padStart(2,"0")}`; }
+    function getInitials(title) {
+      const w = String(title || "TV").replace(/[^A-Za-z0-9\s]/g, "").trim().split(/\s+/).filter(Boolean);
+      return w.length >= 2 ? (w[0][0] + w[1][0]).toUpperCase() : (w[0] || "TV").slice(0, 2).toUpperCase();
+    }
+    function mapNetworkToPlatform(name) {
+      if (!name) return null;
+      const n = name.toLowerCase();
+      if (n.includes("apple tv")) return "Apple TV+";
+      if (n.includes("crunchyroll") || n.includes("funimation") || n.includes("hidive")) return "Crunchyroll";
+      if (n.includes("netflix")) return "Netflix";
+      if (n.includes("amazon") || n.includes("prime video")) return "Prime Video";
+      if (n.includes("disney")) return "Disney+";
+      if (n.includes("hbo") || n === "max" || n.includes("cinemax")) return "HBO Max";
+      if (n.includes("peacock")) return "Peacock";
+      if (n.includes("hulu")) return "Hulu";
+      if (n.includes("paramount")) return "Paramount+";
+      if (n.includes("amc")) return "AMC+";
+      if (n.includes("acorn")) return "Acorn TV";
+      if (n.includes("fandango")) return "Fandango";
+      return null;
+    }
+
+    function renderThemePicker() {
+      document.getElementById("themeGrid").innerHTML = THEMES.map((t) => `
+        <button type="button" class="theme-card ${prefs.theme === t.id ? "active" : ""}" data-theme-pick="${t.id}">
+          <div class="swatch-row">${t.swatches.map((c) => `<span class="swatch-dot" style="background:${c};"></span>`).join("")}</div>
+          <div class="theme-name">${t.name}</div>
+          <div class="theme-desc">${t.desc}</div>
+        </button>`).join("");
+    }
+
+    function renderFontPicker() {
+      document.getElementById("fontGrid").innerHTML = FONTS.map((f) => `
+        <button type="button" class="font-card ${prefs.font === f.id ? "active" : ""}" data-font-pick="${esc(f.id)}">
+          <div class="font-sample" style="font-family:'${esc(f.id)}', sans-serif;">شاشتي — متابعة المسلسلات</div>
+          <div class="font-label">${esc(f.label)}</div>
+        </button>`).join("");
+    }
+
+    function positionTabSlider() {
+      const track = document.getElementById("statusTabs");
+      const slider = document.getElementById("tabSlider");
+      const activeBtn = track.querySelector(".tab-btn.active");
+      if (!track || !slider || !activeBtn) return;
+      const tr = track.getBoundingClientRect(), br = activeBtn.getBoundingClientRect();
+      slider.style.width = `${br.width}px`; slider.style.left = "0px";
+      slider.style.transform = `translateX(${br.left - tr.left}px)`;
+    }
+
+    function getFilteredSeries() {
+      const q = state.search.trim().toLowerCase();
+      return state.series.filter((item) => {
+        if (window.__smartFilter && window.__smartFilter !== "all") {
+          const sf = window.__smartFilter;
+          if (sf === "short" && !((Number(item.totalSeasons) === 1) || (Number(item.season) === 1 && item.status !== "planned"))) return false;
+          if (sf === "top_planned" && !(item.status === "planned" && (Number(item.rating) || 0) >= 8)) return false;
+          if (sf === "rated" && !((Number(item.personalRating) || 0) > 0)) return false;
+          if (sf === "noted" && !String(item.notes || "").trim()) return false;
+          if (sf === "new_eps" && !((item.status === "watching") && getAvailableNewEps(item) > 0)) return false;
+        }
+        if (state.statusFilter === "favorites" && !item.favorite) return false;
+        else if (state.statusFilter !== "all" && state.statusFilter !== "favorites" && item.status !== state.statusFilter) return false;
+        if (state.platformFilter !== "ALL" && item.platform !== state.platformFilter) return false;
+        if (q) {
+          const hay = `${item.title} ${item.year||""} ${item.platform||""} ${(item.genres||[]).join(" ")} ${item.notes||""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => {
+        if (state.sort === "alpha") return a.title.localeCompare(b.title);
+        if (state.sort === "favorites") return (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0) || (b.sourceOrder||0) - (a.sourceOrder||0);
+        if (state.sort === "personal_rating") return (Number(b.personalRating)||0) - (Number(a.personalRating)||0);
+        if (state.sort === "rating") return (Number(b.rating)||0) - (Number(a.rating)||0);
+        if (state.sort === "season") return (b.season||0) - (a.season||0) || (b.episode||0) - (a.episode||0);
+        if (state.sort === "year_desc") return (parseInt(b.year)||0) - (parseInt(a.year)||0);
+        return (b.sourceOrder||0) - (a.sourceOrder||0);
+      });
+    }
+
+    function renderCountsAndStats() {
+      const total = state.series.length;
+      const c = { all: total, watching: 0, completed: 0, planned: 0, paused: 0 };
+      let covers = 0, imdbs = 0;
+      for (const s of state.series) {
+        if (c[s.status] !== undefined) c[s.status]++;
+        if (s.cover) covers++;
+        if (s.imdbId) imdbs++;
+      }
+      document.getElementById("cnt-all").textContent = c.all;
+      document.getElementById("cnt-watching").textContent = c.watching;
+      document.getElementById("cnt-completed").textContent = c.completed;
+      document.getElementById("cnt-planned").textContent = c.planned;
+      document.getElementById("cnt-paused").textContent = c.paused;
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statCovers").textContent = `${covers}/${total}`;
+      document.getElementById("statImdb").textContent = `${imdbs}/${total}`;
+      requestAnimationFrame(positionTabSlider);
+    }
+
+    function renderPlatforms() {
+      document.getElementById("platformStrip").innerHTML = PLATFORMS.map((p) => {
+        const count = p.id === "ALL" ? state.series.length : state.series.filter((s) => s.platform === p.id).length;
+        return `<button type="button" class="platform-chip ${state.platformFilter === p.id ? "active" : ""}" data-platform="${esc(p.id)}">
+          <span class="plat-dot" style="background:${p.color};"></span>
+          <span dir="ltr">${esc(p.label)}</span>
+          <span style="opacity:0.55; font-size:0.7rem;">${count}</span>
+        </button>`;
+      }).join("");
+    }
+
+    function posterHtml(item, isHero = false, isMini = false) {
+      const fbTitle = isMini ? esc(getInitials(item.title)) : esc(item.title);
+      if (item.cover) {
+        return `<img class="poster-img-fade" src="${esc(item.cover)}" alt="${esc(item.title)}" loading="${isHero ? "eager" : "lazy"}" decoding="async" fetchpriority="${isHero ? "high" : "auto"}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div class="poster-fallback" style="display:none;"><div class="poster-fallback-title">${fbTitle}</div><div class="poster-fallback-ep">${formatSE(item)}</div></div>`;
+      }
+      return `<div class="poster-fallback"><div class="poster-fallback-title">${fbTitle}</div><div class="poster-fallback-ep">${formatSE(item)}</div></div>`;
+    }
+
+    function renderHero() {
+      const heroSec = document.getElementById("heroSection");
+      const watching = state.series.filter((s) => s.status === "watching").sort((a, b) => (b.sourceOrder||0) - (a.sourceOrder||0));
+      if (watching.length === 0) { heroSec.style.display = "none"; return; }
+      heroSec.style.display = "block";
+      const main = watching.find((w) => w.id === state.heroId) || watching[0];
+      state.heroId = main.id;
+      const pct = Math.min(100, Math.max(12, ((main.episode||1) / Math.max(main.episode||1, 10)) * 100));
+      const bgStyle = main.cover ? `background-image:url('${esc(main.cover)}');` : "";
+
+      document.getElementById("heroGrid").innerHTML = `
+        <div class="hero-main">
+          <div class="hero-backdrop" style="${bgStyle}"></div>
+          <div class="hero-poster-wrap hero-anim" data-poster-slot="${esc(main.id)}">${posterHtml(main, true)}</div>
+          <div class="hero-info hero-anim">
+            <div class="hero-eyebrow">
+              <span class="badge badge-amber">أتابعه حاليا</span>
+              <span class="badge badge-ltr">${esc(main.platform)}</span>
+              ${main.quality ? `<span class="badge badge-ltr">${esc(main.quality)}</span>` : ""}
+              <a class="imdb-link" data-imdb-slot="${esc(main.id)}" href="${esc(getImdbUrl(main))}" target="_blank" rel="noopener noreferrer">IMDb ↗</a>
+            </div>
+            <div class="hero-title">${esc(main.title)}</div>
+            <div class="hero-meta">
+              <span style="font-family:'Inter',sans-serif; color:var(--accent); font-weight:600; direction:ltr;">Season ${main.season} • Episode ${main.episode}</span>
+              ${main.rating ? `<span>★ ${Number(main.rating).toFixed(1)}/10</span>` : ""}
+              ${main.year ? `<span style="font-family:'Inter',sans-serif;">${esc(main.year)}</span>` : ""}
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+            <div class="hero-actions">
+              <button class="btn btn-primary" type="button" data-action="inc" data-id="${esc(main.id)}">+1 حلقة</button>
+              <button class="btn" type="button" data-action="edit" data-id="${esc(main.id)}">تفاصيل وتعديل</button>
+              <button class="btn" type="button" data-action="complete" data-id="${esc(main.id)}">تحديد كمكتمل</button>
+            </div>
+          </div>
+        </div>
+        <div class="hero-side">
+          ${watching.slice(0, 4).map((o) => `
+            <div class="mini-up-card ${o.id === main.id ? "selected" : ""}" data-action="spotlight" data-id="${esc(o.id)}">
+              <div class="mini-up-thumb" data-poster-mini="${esc(o.id)}">${posterHtml(o, false, true)}</div>
+              <div class="mini-up-info">
+                <div class="mini-up-title">${esc(o.title)}</div>
+                <div class="mini-up-ep">${formatSE(o)} • ${esc(o.platform)}</div>
+              </div>
+              <button type="button" class="step-btn plus" data-action="inc" data-id="${esc(o.id)}">+1</button>
+            </div>`).join("")}
+        </div>`;
+    }
+
+    function renderGrid() {
+      const container = document.getElementById("seriesGrid");
+      const wrap = document.getElementById("loadMoreWrap");
+      const filtered = getFilteredSeries();
+      document.getElementById("resultsSubtitle").textContent = `عرض ${Math.min(state.visibleCount, filtered.length)} من أصل ${filtered.length} مسلسل`;
+      if (filtered.length === 0) {
+        container.className = "series-grid";
+        container.innerHTML = `<div class="empty-state">لا توجد مسلسلات مطابقة للبحث أو التصفية الحالية.</div>`;
+        wrap.innerHTML = ""; return;
+      }
+      const slice = filtered.slice(0, state.visibleCount);
+      if (state.viewMode === "list") {
+        container.className = "series-list";
+        container.innerHTML = slice.map((item, idx) => {
+          const st = STATUS_LABELS[item.status] || STATUS_LABELS.watching;
+          return `<article class="list-row ${bulkSelected.has(item.id) ? "selected" : ""}" data-bulk-id="${esc(item.id)}" style="animation-delay:${Math.min(idx*15,240)}ms; position:relative;">
+            <span class="bulk-check" aria-hidden="true">${bulkSelected.has(item.id) ? "✓" : ""}</span>
+            <div class="list-thumb" data-poster-mini="${esc(item.id)}" data-action="edit" data-id="${esc(item.id)}">${posterHtml(item, false, true)}</div>
+            <div class="list-info" data-action="edit" data-id="${esc(item.id)}">
+              <div class="list-title">${esc(item.title)}</div>
+              <div class="list-sub">
+                <span style="color:var(--accent); font-weight:600;" dir="ltr">${formatSE(item)}</span>
+                <span dir="ltr">${esc(item.platform === "Other" ? "TV" : item.platform)}</span>
+                ${item.year ? `<span>${esc(item.year)}</span>` : ""}
+                ${item.quality ? `<span>${esc(item.quality)}</span>` : ""}
+              </div>
+            </div>
+            <div class="list-actions">
+              <button type="button" class="fav-star-inline ${item.favorite ? "active" : ""}" data-action="fav" data-id="${esc(item.id)}" title="مفضلة">${item.favorite ? "★" : "☆"}</button>
+              ${item.personalRating ? `<span class="badge badge-personal" style="font-size:0.68rem;">★ ${Number(item.personalRating).toFixed(1)}</span>` : ""}
+              <a class="imdb-link" data-imdb-slot="${esc(item.id)}" href="${esc(getImdbUrl(item))}" target="_blank" rel="noopener noreferrer">IMDb</a>
+              <span class="badge ${st.cls}" style="font-size:0.68rem;">${st.label}</span>
+              <div class="stepper">
+                <button type="button" class="step-btn" data-action="dec" data-id="${esc(item.id)}">-</button>
+                <button type="button" class="step-btn plus" data-action="inc" data-id="${esc(item.id)}">+1</button>
+              </div>
+            </div>
+          </article>`;
+        }).join("");
+      } else {
+        container.className = "series-grid";
+        container.innerHTML = slice.map((item, idx) => {
+          const st = STATUS_LABELS[item.status] || STATUS_LABELS.watching;
+          const barPct = item.status === "completed" ? 100 : Math.min(92, Math.max(12, ((item.episode||1)/12)*100));
+          return `<article class="series-card ${bulkSelected.has(item.id) ? "selected" : ""}" data-bulk-id="${esc(item.id)}" style="animation-delay:${Math.min(idx*18,280)}ms">
+            <div class="poster-box" data-action="edit" data-id="${esc(item.id)}">
+              <div data-poster-slot="${esc(item.id)}" style="width:100%;height:100%;">${posterHtml(item)}</div>
+              <span class="bulk-check" aria-hidden="true">${bulkSelected.has(item.id) ? "✓" : ""}</span>
+              <div class="poster-overlay-top">
+                <a class="imdb-link" data-imdb-slot="${esc(item.id)}" href="${esc(getImdbUrl(item))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();">IMDb</a>
+                ${item.quality ? `<span class="quality-pill">${esc(item.quality)}</span>` : ""}
+              </div>
+              ${(item.status === "watching" && getAvailableNewEps(item) > 0) ? `<span class="new-ep-pill">+${getAvailableNewEps(item)} جديدة</span>` : ""}
+              <button type="button" class="fav-star-btn ${item.favorite ? "active" : ""}" data-action="fav" data-id="${esc(item.id)}" title="مفضلة">${item.favorite ? "★" : "☆"}</button>
+              ${item.personalRating ? `<span class="card-rating-pill" title="تقييمك الشخصي">★ ${Number(item.personalRating).toFixed(1)}</span>` : ""}
+            </div>
+            <div class="card-body">
+              <div class="card-title" data-action="edit" data-id="${esc(item.id)}" title="${esc(item.title)}">${esc(item.title)}</div>
+              <div class="card-meta-row">
+                <span class="card-ep">${formatSE(item)}</span>
+                <span class="card-plat" dir="ltr">${esc(item.platform === "Other" ? (item.year || "TV") : item.platform)}</span>
+              </div>
+              <div class="card-progress"><div class="card-progress-bar ${item.status === "completed" ? "completed" : ""}" style="width:${barPct}%;"></div></div>
+              <div class="card-footer">
+                <span class="badge ${st.cls}" style="font-size:0.68rem; padding:2px 7px;">${st.label}</span>
+                <div class="stepper">
+                  <button type="button" class="step-btn" data-action="dec" data-id="${esc(item.id)}">-</button>
+                  <button type="button" class="step-btn plus" data-action="inc" data-id="${esc(item.id)}">+1</button>
+                </div>
+              </div>
+            </div>
+          </article>`;
+        }).join("");
+      }
+      wrap.innerHTML = filtered.length > state.visibleCount
+        ? `<button type="button" class="btn btn-primary" id="loadMoreBtn">عرض المزيد (${Math.min(24, filtered.length - state.visibleCount)} مسلسل)</button>
+           <button type="button" class="btn" id="showAllBtn">عرض الكل (${filtered.length})</button>`
+        : "";
+    }
+
+    function transitionStage(fn) {
+      if (document.startViewTransition) {
+        try {
+          document.startViewTransition(() => { fn(); });
+          return;
+        } catch (e) {}
+      }
+      const stage = document.getElementById("libraryStage");
+      stage.classList.add("switching");
+      setTimeout(() => { fn(); stage.classList.remove("switching"); }, 150);
+    }
+
+    function renderAll() { renderCountsAndStats(); renderPlatforms(); renderHero(); renderGrid(); }
+
+    // Update a single series poster/IMDb in-place without flickering the whole grid!
+    function patchSeriesDomInPlace(item) {
+      if (item.cover) {
+        document.querySelectorAll(`[data-poster-slot="${item.id}"]`).forEach((el) => {
+          el.innerHTML = posterHtml(item, false, false);
+        });
+        document.querySelectorAll(`[data-poster-mini="${item.id}"]`).forEach((el) => {
+          el.innerHTML = posterHtml(item, false, true);
+        });
+        if (state.heroId === item.id) {
+          const bg = document.querySelector(".hero-backdrop");
+          if (bg) bg.style.backgroundImage = `url('${item.cover}')`;
+        }
+      }
+      if (item.imdbId) {
+        const url = getImdbUrl(item);
+        document.querySelectorAll(`[data-imdb-slot="${item.id}"]`).forEach((a) => { a.href = url; });
+      }
+    }
+
+    async function fetchMetadataForSeries(item, force = false) {
+      if (!force && item.cover && item.imdbId) return false;
+      try {
+        const res = await fetch(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(item.query || item.title)}`);
+        if (!res.ok) return false;
+        const data = await res.json();
+        let changed = false;
+        if (data.image && (data.image.original || data.image.medium)) { item.cover = data.image.original || data.image.medium; changed = true; }
+        if (data.externals && data.externals.imdb) { item.imdbId = data.externals.imdb; changed = true; }
+        if (!item.year && data.premiered) { item.year = data.premiered.slice(0, 4); changed = true; }
+        if ((!item.rating || item.rating === 0) && data.rating && data.rating.average) { item.rating = data.rating.average; changed = true; }
+        if (Array.isArray(data.genres) && data.genres.length > 0) { item.genres = data.genres; changed = true; }
+        if (data.summary && !item.summary) {
+          const clean = String(data.summary).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+          if (clean) { item.summary = clean.length > 220 ? clean.slice(0, 217) + "..." : clean; changed = true; }
+        }
+        if (item.platform === "Other") {
+          const mapped = mapNetworkToPlatform((data.webChannel && data.webChannel.name) || (data.network && data.network.name) || "");
+          if (mapped) { item.platform = mapped; changed = true; }
+        }
+        if (changed) patchSeriesDomInPlace(item);
+        return changed;
+      } catch (e) { return false; }
+    }
+
+    function updateSyncBanner(done, total, currentTitle, etaSec, running) {
+      const banner = document.getElementById("syncBanner");
+      const pct = total > 0 ? Math.round((done / total) * 100) : 100;
+      document.getElementById("syncProgressBar").style.width = `${pct}%`;
+      document.getElementById("syncPct").textContent = `${pct}%`;
+      document.getElementById("syncCountDetail").textContent = `تم فحص: ${done} من ${total}`;
+      document.getElementById("syncCurrentTitle").textContent = currentTitle ? `(${currentTitle})` : "";
+      document.getElementById("syncTopLabel").textContent = running ? `${pct}%` : `الأغلفة (${done}/${total})`;
+      document.getElementById("syncPauseBtn").textContent = running ? "إيقاف مؤقت" : "استئناف";
+
+      if (!running && done >= total) {
+        banner.classList.add("done");
+        document.getElementById("syncStatusHeading").textContent = "اكتمل تحميل جميع الأغلفة وروابط IMDb";
+        document.getElementById("syncEta").textContent = "محفوظة محليا الآن";
+      } else if (running) {
+        banner.classList.remove("done");
+        document.getElementById("syncStatusHeading").textContent = "جاري تحميل صور الأغلفة وروابط IMDb";
+        document.getElementById("syncEta").textContent = etaSec > 0 ? `الوقت المتبقي تقريبا: ${etaSec} ثانية` : "جاري الإنهاء...";
+      } else {
+        banner.classList.remove("done");
+        document.getElementById("syncStatusHeading").textContent = "توقف تحميل الأغلفة مؤقتا";
+        document.getElementById("syncEta").textContent = "اضغط استئناف للمتابعة";
+      }
+    }
+
+    async function runBatchSync() {
+      const banner = document.getElementById("syncBanner");
+      banner.classList.add("active");
+      if (state.syncRunning) { state.syncStop = true; return; }
+      const pending = state.series.filter((s) => !s.cover || !s.imdbId);
+      const total = state.series.length;
+      if (pending.length === 0) { updateSyncBanner(total, total, "", 0, false); return; }
+
+      state.syncRunning = true; state.syncStop = false;
+      let processed = total - pending.length;
+      const startTime = Date.now();
+      let doneThisRun = 0;
+
+      const batchSize = 3;
+      for (let i = 0; i < pending.length; i += batchSize) {
+        if (state.syncStop) break;
+        const chunk = pending.slice(i, i + batchSize);
+        updateSyncBanner(processed, total, chunk[0].title, doneThisRun > 0 ? Math.round(((Date.now()-startTime)/doneThisRun)*(pending.length-doneThisRun)/1000) : 0, true);
+        await Promise.all(chunk.map((item) => fetchMetadataForSeries(item, false)));
+        processed += chunk.length;
+        doneThisRun += chunk.length;
+        saveState(false);
+        renderCountsAndStats();
+        const elapsed = (Date.now() - startTime) / 1000;
+        const rate = doneThisRun / Math.max(elapsed, 0.5);
+        const eta = Math.max(0, Math.round((pending.length - doneThisRun) / Math.max(rate, 0.1)));
+        updateSyncBanner(processed, total, chunk[chunk.length - 1].title, eta, true);
+        await new Promise((r) => setTimeout(r, 320));
+      }
+      state.syncRunning = false;
+      updateSyncBanner(processed, total, "", 0, false);
+      renderPlatforms();
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function syncHybridMeter() {
+      const s = Number(document.getElementById("fSeason").value) || 1;
+      const e = Number(document.getElementById("fEpisode").value) || 0;
+      const status = document.getElementById("fStatus").value;
+      document.getElementById("hybridMeterText").textContent = `Season ${s} • Episode ${e}`;
+      const pct = status === "completed" ? 100 : Math.min(95, Math.max(10, (e / Math.max(e, 10)) * 100));
+      document.getElementById("hybridMeterBar").style.width = `${pct}%`;
+      document.querySelectorAll(".h-status-pill").forEach((b) => {
+        b.classList.toggle("active", b.dataset.hstatus === status);
+      });
+    }
+
+    function openEditModal(id) {
+      document.getElementById("seriesForm").reset();
+      const delBtn = document.getElementById("deleteSeriesBtn");
+      const acc = document.getElementById("hybridAccordion");
+      const bg = document.getElementById("hybridBg");
+      const pImg = document.getElementById("previewImg");
+      const pFb = document.getElementById("previewFallback");
+      const syn = document.getElementById("hybridSynopsis");
+      const yBadge = document.getElementById("hybridYearBadge");
+      const pBadge = document.getElementById("hybridPlatBadge");
+      const qBadge = document.getElementById("hybridQualBadge");
+      const imdbLink = document.getElementById("previewImdbLink");
+      const refetchBtn = document.getElementById("refetchOneBtn");
+
+      if (!id) {
+        document.getElementById("hybridModalHeading").textContent = "إضافة مسلسل جديد";
+        document.getElementById("fId").value = "";
+        document.getElementById("fSeason").value = 1;
+        document.getElementById("fEpisode").value = 1;
+        document.getElementById("fStatus").value = "watching";
+        bg.style.backgroundImage = "";
+        pImg.style.display = "none";
+        pFb.style.display = "flex";
+        document.getElementById("previewFbTitle").textContent = "New Series";
+        document.getElementById("previewFbEp").textContent = "S01 • E01";
+        document.getElementById("previewGenres").textContent = "أدخل الاسم في الحقول أدناه";
+        syn.style.display = "none";
+        yBadge.style.display = "none"; pBadge.style.display = "none"; qBadge.style.display = "none";
+        imdbLink.style.display = "none"; refetchBtn.style.display = "none";
+        delBtn.style.display = "none";
+        acc.classList.add("open");
+        window.__pickedMeta = { genres: [], summary: "" };
+        document.getElementById("searchPickerWrap").classList.remove("show");
+        document.getElementById("searchPickerList").innerHTML = "";
+      } else {
+        const item = state.series.find((s) => s.id === id); if (!item) return;
+        document.getElementById("hybridModalHeading").textContent = item.title;
+        document.getElementById("fId").value = item.id;
+        document.getElementById("fTitle").value = item.title;
+        document.getElementById("fSeason").value = item.season;
+        document.getElementById("fEpisode").value = item.episode;
+        document.getElementById("fStatus").value = item.status;
+        document.getElementById("fPlatform").value = item.platform || "Other";
+        document.getElementById("fRating").value = item.rating || 0;
+        document.getElementById("fYear").value = item.year || "";
+        document.getElementById("fQuality").value = item.quality || "";
+        document.getElementById("fImdb").value = item.imdbId || "";
+        document.getElementById("fCover").value = item.cover || "";
+        document.getElementById("fNotes").value = item.notes || "";
+
+        bg.style.backgroundImage = item.cover ? `url('${item.cover}')` : "";
+        if (item.cover) {
+          pImg.src = item.cover;
+          pImg.style.display = "block";
+          pFb.style.display = "none";
+        } else {
+          pImg.style.display = "none";
+          pFb.style.display = "flex";
+          document.getElementById("previewFbTitle").textContent = item.title;
+          document.getElementById("previewFbEp").textContent = formatSE(item);
+        }
+        document.getElementById("previewGenres").textContent = (item.genres || []).join(" • ") || "مسلسل تلفزيوني";
+        if (item.summary) { syn.textContent = item.summary; syn.style.display = "block"; }
+        else { syn.style.display = "none"; }
+
+        imdbLink.style.display = "inline-flex";
+        imdbLink.href = getImdbUrl(item);
+        imdbLink.textContent = item.rating ? `IMDb ${Number(item.rating).toFixed(1)} ↗` : "IMDb ↗";
+        yBadge.textContent = item.year || ""; yBadge.style.display = item.year ? "inline-flex" : "none";
+        pBadge.textContent = item.platform === "Other" ? "TV" : item.platform; pBadge.style.display = "inline-flex";
+        qBadge.textContent = item.quality || ""; qBadge.style.display = item.quality ? "inline-flex" : "none";
+        refetchBtn.style.display = "inline-flex";
+        delBtn.style.display = "inline-flex";
+        acc.classList.remove("open");
+        window.__pickedMeta = { genres: item.genres || [], summary: item.summary || "" };
+        document.getElementById("searchPickerWrap").classList.remove("show");
+        document.getElementById("searchPickerList").innerHTML = "";
+      }
+      syncHybridMeter();
+      openModal("editModal");
+    }
+
+    document.getElementById("hybridAccBtn").addEventListener("click", () => {
+      document.getElementById("hybridAccordion").classList.toggle("open");
+    });
+    document.getElementById("hSeasonDec").addEventListener("click", () => {
+      const inp = document.getElementById("fSeason"); inp.value = Math.max(1, (Number(inp.value) || 1) - 1); syncHybridMeter();
+    });
+    document.getElementById("hSeasonInc").addEventListener("click", () => {
+      const inp = document.getElementById("fSeason"); inp.value = Math.min(99, (Number(inp.value) || 1) + 1); syncHybridMeter();
+    });
+    document.getElementById("hEpDec").addEventListener("click", () => {
+      const inp = document.getElementById("fEpisode"); inp.value = Math.max(0, (Number(inp.value) || 0) - 1); syncHybridMeter();
+    });
+    document.getElementById("hEpInc").addEventListener("click", () => {
+      const inp = document.getElementById("fEpisode"); inp.value = Math.min(999, (Number(inp.value) || 0) + 1); syncHybridMeter();
+    });
+    document.getElementById("fSeason").addEventListener("input", syncHybridMeter);
+    document.getElementById("fEpisode").addEventListener("input", syncHybridMeter);
+    document.querySelectorAll(".h-status-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        document.getElementById("fStatus").value = pill.dataset.hstatus;
+        syncHybridMeter();
+      });
+    });
+
+
+    // Auto-search TVmaze candidates when adding/searching a series name
+    let lookupTimer = null;
+    let lookupResults = [];
+
+    function applyPickedShow(show, idx) {
+      const cover = (show.image && (show.image.original || show.image.medium)) || "";
+      const imdbId = (show.externals && show.externals.imdb) || "";
+      const year = show.premiered ? show.premiered.slice(0, 4) : "";
+      const rating = (show.rating && show.rating.average) || 0;
+      const netName = (show.webChannel && show.webChannel.name) || (show.network && show.network.name) || "";
+      const platform = mapNetworkToPlatform(netName) || "Other";
+      const genres = Array.isArray(show.genres) ? show.genres : [];
+      const cleanSum = show.summary ? String(show.summary).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim() : "";
+      const summary = cleanSum.length > 220 ? cleanSum.slice(0, 217) + "..." : cleanSum;
+
+      document.getElementById("fTitle").value = show.name || "";
+      document.getElementById("fYear").value = year;
+      document.getElementById("fRating").value = rating;
+      document.getElementById("fPlatform").value = platform;
+      document.getElementById("fImdb").value = imdbId;
+      document.getElementById("fCover").value = cover;
+      window.__pickedMeta = { genres, summary };
+
+      document.getElementById("hybridModalHeading").textContent = show.name || "تفاصيل المسلسل";
+      const bg = document.getElementById("hybridBg");
+      const pImg = document.getElementById("previewImg");
+      const pFb = document.getElementById("previewFallback");
+      bg.style.backgroundImage = cover ? `url('${cover}')` : "";
+      if (cover) { pImg.src = cover; pImg.style.display = "block"; pFb.style.display = "none"; }
+      else { pImg.style.display = "none"; pFb.style.display = "flex"; document.getElementById("previewFbTitle").textContent = show.name || ""; }
+
+      document.getElementById("previewGenres").textContent = genres.join(" • ") || "مسلسل تلفزيوني";
+      const syn = document.getElementById("hybridSynopsis");
+      if (summary) { syn.textContent = summary; syn.style.display = "block"; } else { syn.style.display = "none"; }
+
+      const imdbLink = document.getElementById("previewImdbLink");
+      imdbLink.style.display = "inline-flex";
+      imdbLink.href = imdbId ? `https://www.imdb.com/title/${imdbId}/` : `https://www.imdb.com/find/?q=${encodeURIComponent(show.name || "")}&s=tt&ttype=tv`;
+      imdbLink.textContent = rating ? `IMDb ${Number(rating).toFixed(1)} ↗` : "IMDb ↗";
+
+      const yBadge = document.getElementById("hybridYearBadge");
+      const pBadge = document.getElementById("hybridPlatBadge");
+      yBadge.textContent = year; yBadge.style.display = year ? "inline-flex" : "none";
+      pBadge.textContent = platform === "Other" ? (netName || "TV") : platform; pBadge.style.display = "inline-flex";
+
+      document.querySelectorAll(".pick-item").forEach((el, i) => el.classList.toggle("picked", i === idx));
+      showToast(`تم اختيار: ${show.name}${year ? " (" + year + ")" : ""}`);
+    }
+
+    async function lookupSeriesCandidates(query) {
+      const q = (query || "").trim();
+      const wrap = document.getElementById("searchPickerWrap");
+      const statusEl = document.getElementById("searchPickerStatus");
+      const listEl = document.getElementById("searchPickerList");
+      if (q.length < 2) { wrap.classList.remove("show"); return; }
+
+      wrap.classList.add("show");
+      statusEl.textContent = `جاري البحث عن "${q}"...`;
+      listEl.innerHTML = "";
+      try {
+        const res = await fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(q)}`);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        lookupResults = (Array.isArray(data) ? data : []).slice(0, 8).map((r) => r.show).filter(Boolean);
+
+        if (lookupResults.length === 0) {
+          statusEl.textContent = "لم يُعثر على نتائج مطابقة — يمكنك الإدخال يدويا";
+          return;
+        }
+        statusEl.textContent = lookupResults.length === 1
+          ? "تم العثور على مسلسل واحد — اضغط لاختياره:"
+          : `تم العثور على ${lookupResults.length} مسلسلات — اختر المسلسل المقصود:`;
+
+        listEl.innerHTML = lookupResults.map((show, idx) => {
+          const thumb = (show.image && (show.image.medium || show.image.original)) || "";
+          const yr = show.premiered ? show.premiered.slice(0, 4) : "—";
+          const net = (show.webChannel && show.webChannel.name) || (show.network && show.network.name) || "TV";
+          const rt = show.rating && show.rating.average ? `★ ${Number(show.rating.average).toFixed(1)}` : "";
+          const gn = Array.isArray(show.genres) && show.genres.length ? show.genres.slice(0, 2).join(" • ") : "";
+          const sum = show.summary ? String(show.summary).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim() : "";
+          return `<button type="button" class="pick-item" data-pick-idx="${idx}">
+            <div class="pick-thumb">${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" decoding="async" />` : `<div class="poster-fallback" style="padding:2px;"><div class="poster-fallback-title" style="font-size:0.65rem;margin:0;">${esc(getInitials(show.name))}</div></div>`}</div>
+            <div class="pick-info">
+              <div class="pick-title">${esc(show.name)} <span style="color:var(--text-dim); font-weight:500;">(${esc(yr)})</span></div>
+              <div class="pick-meta">${esc(net)}${rt ? " • " + rt : ""}${gn ? " • " + esc(gn) : ""}</div>
+              ${sum ? `<div class="pick-summary">${esc(sum)}</div>` : ""}
+            </div>
+          </button>`;
+        }).join("");
+
+        // If only 1 exact match, auto-apply immediately for seamless UX
+        if (lookupResults.length === 1) applyPickedShow(lookupResults[0], 0);
+      } catch (e) {
+        statusEl.textContent = "تعذر الاتصال بخدمة البحث — يمكنك حفظ البيانات يدويا";
+      }
+    }
+
+    document.getElementById("fTitle").addEventListener("input", (e) => {
+      const isNew = !document.getElementById("fId").value;
+      if (!isNew) return;
+      const val = e.target.value;
+      clearTimeout(lookupTimer);
+      lookupTimer = setTimeout(() => lookupSeriesCandidates(val), 420);
+    });
+    document.getElementById("manualLookupBtn").addEventListener("click", () => {
+      lookupSeriesCandidates(document.getElementById("fTitle").value);
+    });
+    document.getElementById("searchPickerList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pick-idx]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.pickIdx);
+      if (lookupResults[idx]) applyPickedShow(lookupResults[idx], idx);
+    });
+
+    // Events
+    window.addEventListener("scroll", () => {
+      const y = window.scrollY || document.documentElement.scrollTop;
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      document.getElementById("scrollProgress").style.transform = `scaleX(${docH > 0 ? Math.min(1, y / docH) : 0})`;
+      document.getElementById("topbar").classList.toggle("scrolled", y > 24);
+      document.getElementById("backTopBtn").classList.toggle("visible", y > 360);
+    }, { passive: true });
+    window.addEventListener("resize", () => requestAnimationFrame(positionTabSlider));
+
+    // Auto-backup on close
+    window.addEventListener("beforeunload", () => {
+      if (prefs.autoBackupOnClose && state.dirtySinceExport) {
+        if (state.fileHandle) {
+          writeToLinkedFile(true);
+        } else {
+          downloadBackupFile();
+        }
+      }
+    });
+
+    document.getElementById("backTopBtn").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+    document.getElementById("brandHome").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+    document.getElementById("openSettingsBtn").addEventListener("click", () => openModal("settingsModal"));
+    document.getElementById("openAddBtn").addEventListener("click", () => openEditModal(null));
+    document.getElementById("toggleSyncBtn").addEventListener("click", () => {
+      const banner = document.getElementById("syncBanner");
+      if (!banner.classList.contains("active")) { banner.classList.add("active"); if (!state.syncRunning) runBatchSync(); }
+      else banner.classList.remove("active");
+    });
+    document.getElementById("syncPauseBtn").addEventListener("click", () => runBatchSync());
+    document.getElementById("syncHideBtn").addEventListener("click", () => document.getElementById("syncBanner").classList.remove("active"));
+
+    document.getElementById("viewGridBtn").addEventListener("click", () => {
+      state.viewMode = "grid"; document.getElementById("viewGridBtn").classList.add("active");
+      document.getElementById("viewListBtn").classList.remove("active"); transitionStage(renderGrid);
+    });
+    document.getElementById("viewListBtn").addEventListener("click", () => {
+      state.viewMode = "list"; document.getElementById("viewListBtn").classList.add("active");
+      document.getElementById("viewGridBtn").classList.remove("active"); transitionStage(renderGrid);
+    });
+
+    document.getElementById("fontScaleSelect").addEventListener("change", (e) => {
+      prefs.fontScale = e.target.value; savePrefs(); applyPrefs(); showToast("تم تحديث حجم الخط");
+    });
+    document.getElementById("autoBackupOnClose").addEventListener("change", (e) => {
+      prefs.autoBackupOnClose = e.target.checked; savePrefs();
+      showToast(e.target.checked ? "تم تفعيل النسخ التلقائي عند الإغلاق" : "تم تعطيل النسخ التلقائي عند الإغلاق");
+    });
+
+    // File System Access API picker (for choosing exact local save path)
+    document.getElementById("pickSaveFileBtn").addEventListener("click", async () => {
+      if (!window.showSaveFilePicker) {
+        showToast("متصفحك أو نافذة المعاينة لا تدعم تحديد مجلد مباشر — استخدم زر التحميل اليدوي");
+        return;
+      }
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: "shashati-library-backup.json",
+          types: [{ description: "JSON Backup", accept: { "application/json": [".json"] } }]
+        });
+        state.fileHandle = handle;
+        updateLinkedStatus();
+        await writeToLinkedFile(false);
+      } catch (e) {}
+    });
+    document.getElementById("saveNowToLinkedBtn").addEventListener("click", () => writeToLinkedFile(false));
+
+    document.addEventListener("click", (e) => {
+      const ct = e.target.closest("[data-close]"); if (ct) { closeModal(ct.dataset.close); return; }
+      if (e.target.classList.contains("modal-backdrop")) { e.target.classList.remove("open"); return; }
+
+      const st = e.target.closest("[data-stab]");
+      if (st) {
+        document.querySelectorAll(".s-tab").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".s-panel").forEach((p) => p.classList.remove("active"));
+        st.classList.add("active");
+        document.getElementById("panel-" + st.dataset.stab).classList.add("active");
+        return;
+      }
+
+      const tp = e.target.closest("[data-theme-pick]");
+      if (tp) { prefs.theme = tp.dataset.themePick; savePrefs(); applyPrefs(); showToast("تم تطبيق لوحة الألوان"); return; }
+
+      const fp = e.target.closest("[data-font-pick]");
+      if (fp) { prefs.font = fp.dataset.fontPick; savePrefs(); applyPrefs(); showToast(`تم تطبيق خط ${prefs.font}`); return; }
+
+      const tabBtn = e.target.closest(".tab-btn");
+      if (tabBtn) {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        tabBtn.classList.add("active"); state.statusFilter = tabBtn.dataset.status; state.visibleCount = 24;
+        positionTabSlider(); transitionStage(renderGrid); return;
+      }
+
+      const platBtn = e.target.closest(".platform-chip");
+      if (platBtn) {
+        state.platformFilter = platBtn.dataset.platform; state.visibleCount = 24;
+        renderPlatforms(); transitionStage(renderGrid); return;
+      }
+
+      const actEl = e.target.closest("[data-action]");
+      if (actEl) {
+        const action = actEl.dataset.action, id = actEl.dataset.id;
+        const item = state.series.find((s) => s.id === id); if (!item) return;
+        if (action === "spotlight") { state.heroId = id; renderHero(); return; }
+        if (action === "inc") { e.stopPropagation(); item.episode = (Number(item.episode)||0)+1; item.sourceOrder = Date.now(); saveState(); renderCountsAndStats(); renderHero(); renderGrid(); showToast(`${item.title} — ${formatSE(item)}`); return; }
+        if (action === "dec") { e.stopPropagation(); item.episode = Math.max(0,(Number(item.episode)||0)-1); saveState(); renderCountsAndStats(); renderHero(); renderGrid(); return; }
+        if (action === "complete") { e.stopPropagation(); item.status = "completed"; saveState(); renderAll(); showToast(`تم تحديد ${item.title} كمكتمل`); return; }
+        if (action === "edit") { openEditModal(id); return; }
+      }
+
+      if (e.target.id === "loadMoreBtn") { state.visibleCount += 24; renderGrid(); }
+      else if (e.target.id === "showAllBtn") { state.visibleCount = state.series.length; renderGrid(); }
+    });
+
+    let searchTimer = null;
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      const val = e.target.value;
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        state.search = val;
+        state.visibleCount = 24;
+        transitionStage(renderGrid);
+      }, 140);
+    });
+    document.getElementById("sortSelect").addEventListener("change", (e) => { state.sort = e.target.value; transitionStage(renderGrid); });
+
+    document.getElementById("seriesForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("fId").value;
+      const payload = {
+        title: document.getElementById("fTitle").value.trim(), query: document.getElementById("fTitle").value.trim(),
+        season: Number(document.getElementById("fSeason").value)||1, episode: Number(document.getElementById("fEpisode").value)||0,
+        status: document.getElementById("fStatus").value, platform: document.getElementById("fPlatform").value,
+        rating: Number(document.getElementById("fRating").value)||0, year: document.getElementById("fYear").value.trim(),
+        quality: document.getElementById("fQuality").value, imdbId: document.getElementById("fImdb").value.trim(),
+        cover: document.getElementById("fCover").value.trim(), notes: document.getElementById("fNotes").value.trim(), tags: parseTagsInput(document.getElementById("fTags")?.value || ""), sourceOrder: Date.now()
+      };
+      if (!payload.title) return;
+      if (id) {
+        const item = state.series.find((s) => s.id === id); if (item) Object.assign(item, payload);
+        saveState(); closeModal("editModal"); renderAll(); showToast("تم حفظ التعديلات");
+      } else {
+        const meta = window.__pickedMeta || { genres: [], summary: "" };
+        const n = { id: "s" + Date.now(), genres: meta.genres || [], summary: meta.summary || "", ...payload };
+        state.series.unshift(n); saveState(); closeModal("editModal"); renderAll(); showToast("تمت إضافة المسلسل");
+        if (!n.cover || !n.imdbId) { await fetchMetadataForSeries(n, false); saveState(false); renderCountsAndStats(); }
+      }
+    });
+
+    document.getElementById("refetchOneBtn").addEventListener("click", async () => {
+      const id = document.getElementById("fId").value;
+      const item = state.series.find((s) => s.id === id); if (!item) return;
+      showToast("جاري إعادة جلب الغلاف...");
+      const ok = await fetchMetadataForSeries(item, true);
+      if (ok) { saveState(false); openEditModal(id); showToast("تم تحديث الغلاف"); } else showToast("تعذر العثور على غلاف تلقائي");
+    });
+
+    document.getElementById("deleteSeriesBtn").addEventListener("click", () => {
+      const id = document.getElementById("fId").value;
+      const idx = state.series.findIndex((s) => s.id === id);
+      if (idx === -1) return;
+      const removed = state.series[idx];
+      state.series = state.series.filter((s) => s.id !== id);
+      pushToTrash(removed); recordDeletionTombstone(removed.title);
+      saveState(); closeModal("editModal"); renderAll();
+      showToast(`نُقل "${removed.title}" إلى سلة المحذوفات`, "تراجع", () => {
+        removeFromTrash(removed.id); clearDeletionTombstone(removed.title);
+        state.series.splice(Math.min(idx, state.series.length), 0, removed);
+        saveState(); renderAll(); showToast(`تمت استعادة "${removed.title}"`);
+      });
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => { downloadBackupFile(); showToast("تم تحميل النسخة الاحتياطية"); });
+    document.getElementById("importReplaceBtn").addEventListener("click", () => { state.importMode = "replace"; document.getElementById("importJsonInput").click(); });
+    document.getElementById("importMergeBtn").addEventListener("click", () => { state.importMode = "merge"; document.getElementById("importJsonInput").click(); });
+
+    document.getElementById("importJsonInput").addEventListener("change", (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const list = Array.isArray(parsed) ? parsed : parsed.series;
+          if (!Array.isArray(list)) throw new Error();
+          if (parsed.prefs) { Object.assign(prefs, parsed.prefs); savePrefs(); applyPrefs(); }
+          if (state.importMode === "replace") { state.series = list; showToast(`تم استرجاع ${list.length} مسلسلا`); }
+          else {
+            const byTitle = new Map(state.series.map((s) => [s.title.toLowerCase(), s])); let added = 0;
+            for (const it of list) {
+              const k = (it.title||"").toLowerCase(); if (!k) continue;
+              if (byTitle.has(k)) Object.assign(byTitle.get(k), it); else { state.series.push(it); added++; }
+            }
+            showToast(`تم دمج القائمة وإضافة ${added} مسلسلا`);
+          }
+          saveState(false); closeModal("settingsModal"); renderAll();
+        } catch (err) { showToast("ملف النسخة الاحتياطية غير صالح"); }
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("importTxtBtn").addEventListener("click", () => document.getElementById("importTxtInput").click());
+    document.getElementById("importTxtInput").addEventListener("change", (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const lines = String(reader.result||"").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        let added = 0; const existing = new Map(state.series.map((s) => [s.title.toLowerCase(), s]));
+        for (const line of lines) {
+          const m = line.match(/[.\s_(-]*S(\d{1,2})[.\s]*E(\d{1,3})/i); if (!m) continue;
+          const title = line.slice(0, m.index).replace(/[._]+/g, " ").trim();
+          const season = parseInt(m[1], 10), episode = parseInt(m[2], 10); if (!title) continue;
+          const key = title.toLowerCase();
+          if (existing.has(key)) {
+            const prev = existing.get(key);
+            if (season > prev.season || (season === prev.season && episode > prev.episode)) { prev.season = season; prev.episode = episode; }
+          } else {
+            const n = { id: "s"+Date.now()+Math.random().toString(36).slice(2,6), title, query: title, season, episode,
+              platform: /ATVP/i.test(line) ? "Apple TV+" : /\bNF\b/.test(line) ? "Netflix" : /\bHMAX|\bMAX\b/.test(line) ? "HBO Max" : /\bDSNP\b/.test(line) ? "Disney+" : /\bAMZN\b/.test(line) ? "Prime Video" : /\bPCOK\b/.test(line) ? "Peacock" : "Other",
+              quality: line.includes("2160p") ? "4K" : line.includes("1080p") ? "1080p" : line.includes("720p") ? "720p" : "",
+              year: "", status: "watching", rating: 0, notes: "", cover: "", imdbId: "", genres: [], sourceOrder: Date.now() };
+            state.series.unshift(n); existing.set(key, n); added++;
+          }
+        }
+        saveState(); closeModal("settingsModal"); renderAll(); showToast(`تم استيراد ${added} مسلسلا`); e.target.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("resetDataBtn").addEventListener("click", () => {
+      state.series = JSON.parse(JSON.stringify(INITIAL_SERIES));
+      saveState(); closeModal("settingsModal"); renderAll(); showToast("تمت إعادة تعيين القائمة الأصلية");
+    });
+
+
+    // === GitHub Gist Private Cloud Sync with Smart Conflict-Free Merge ===
+    const GIST_FILENAME = "shashati-backup.json";
+    let gistPushTimer = null;
+    let gistBusy = false;
+
+    function updateGistUi(msg = "", isError = false) {
+      const badge = document.getElementById("gistBadge");
+      const status = document.getElementById("gistStatusText");
+      if (!badge || !status) return;
+      if (prefs.gistToken && prefs.gistId) {
+        badge.textContent = prefs.gistAutoSync ? "مزامنة تلقائية" : "متصل";
+        badge.className = "badge badge-sage";
+      } else if (prefs.gistToken) {
+        badge.textContent = "جاهز للإنشاء";
+        badge.className = "badge badge-amber";
+      } else {
+        badge.textContent = "غير متصل";
+        badge.className = "badge";
+      }
+      const finalMsg = msg || (prefs.gistLastSync ? `آخر مزامنة ناجحة: ${prefs.gistLastSync}` : "");
+      if (finalMsg) {
+        status.textContent = finalMsg;
+        status.classList.add("show");
+        status.style.color = isError ? "var(--rose)" : "var(--sage)";
+        status.style.background = isError ? "var(--rose-soft)" : "var(--sage-soft)";
+        status.style.borderColor = isError ? "rgba(207,137,128,0.32)" : "rgba(141,168,141,0.28)";
+      } else {
+        status.classList.remove("show");
+      }
+    }
+
+    function extractGistId(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      const m = s.match(/gist\.github\.com\/(?:[^\/]+\/)?([a-f0-9]{16,40})/i);
+      if (m) return m[1];
+      return s.replace(/^\/+|\/+$/g, "");
+    }
+
+    function readGistInputs() {
+      const tokEl = document.getElementById("gistTokenInput");
+      const idEl = document.getElementById("gistIdInput");
+      const autoEl = document.getElementById("gistAutoSync");
+      if (tokEl) prefs.gistToken = tokEl.value.trim();
+      if (idEl) {
+        const cleaned = extractGistId(idEl.value);
+        prefs.gistId = cleaned;
+        if (cleaned !== idEl.value.trim()) idEl.value = cleaned;
+      }
+      if (autoEl) prefs.gistAutoSync = autoEl.checked;
+      savePrefs();
+    }
+
+    function smartMergeSeries(localList, remoteList) {
+      const map = new Map();
+      const upsert = (item) => {
+        if (!item || !item.title) return;
+        const key = String(item.title).toLowerCase().trim();
+        if (!map.has(key)) { map.set(key, { ...item }); return; }
+        const cur = map.get(key);
+        const curProg = (Number(cur.season) || 1) * 10000 + (Number(cur.episode) || 0);
+        const newProg = (Number(item.season) || 1) * 10000 + (Number(item.episode) || 0);
+        const curTime = Number(cur.sourceOrder) || 0;
+        const newTime = Number(item.sourceOrder) || 0;
+        const winner = (newProg > curProg || (newProg === curProg && newTime >= curTime)) ? item : cur;
+        const other = winner === item ? cur : item;
+        map.set(key, {
+          ...other,
+          ...winner,
+          cover: winner.cover || other.cover || "",
+          imdbId: winner.imdbId || other.imdbId || "",
+          summary: winner.summary || other.summary || "",
+          notes: winner.notes || other.notes || "",
+          year: winner.year || other.year || "",
+          quality: winner.quality || other.quality || "",
+          rating: Number(winner.rating) || Number(other.rating) || 0,
+          personalRating: Number(winner.personalRating) || Number(other.personalRating) || 0,
+          favorite: Boolean(winner.favorite || other.favorite),
+          tags: Array.from(new Set([...(Array.isArray(other.tags) ? other.tags : []), ...(Array.isArray(winner.tags) ? winner.tags : [])])),
+          watchedEpisodes: { ...(other.watchedEpisodes || {}), ...(winner.watchedEpisodes || {}) },
+          seasonNotes: { ...(other.seasonNotes || {}), ...(winner.seasonNotes || {}) },
+          platform: (winner.platform && winner.platform !== "Other") ? winner.platform : (other.platform || "Other"),
+          genres: (Array.isArray(winner.genres) && winner.genres.length) ? winner.genres : (other.genres || [])
+        });
+      };
+      (localList || []).forEach(upsert);
+      (remoteList || []).forEach(upsert);
+      return Array.from(map.values());
+    }
+
+    function gistHeaders(isWrite = false) {
+      const h = {
+        "Accept": "application/vnd.github+json",
+        "Authorization": `Bearer ${prefs.gistToken}`
+      };
+      if (isWrite) h["Content-Type"] = "application/json";
+      return h;
+    }
+
+    function explainGistError(status, detail = "") {
+      if (status === 401) return "خطأ 401: رمز GitHub Token غير صالح أو منتهي الصلاحية.";
+      if (status === 403) return "خطأ 403: الرمز لا يملك صلاحية gist (فعّل خانة gist فقط عند إنشاء الرمز).";
+      if (status === 404) return "خطأ 404: معرف Gist غير موجود أو ليس تابعا لحسابك. اتركه فارغا لإنشاء ملف جديد.";
+      if (status === 422) return "خطأ 422: رفض GitHub صيغة الطلب " + (detail ? `(${detail})` : "");
+      if (status) return `خطأ HTTP ${status}` + (detail ? `: ${detail}` : "");
+      return "تعذر الاتصال بخادم GitHub — تحقق من الإنترنت أو مانع الإعلانات/التتبع في المتصفح.";
+    }
+
+    async function testGistConnection() {
+      readGistInputs();
+      if (!prefs.gistToken) { updateGistUi("أدخل رمز GitHub Token أولا", true); return; }
+      updateGistUi("جاري اختبار الاتصال بـ GitHub...");
+      try {
+        const res = await fetch("https://api.github.com/user", { headers: gistHeaders(false) });
+        if (!res.ok) {
+          let errMsg = "";
+          try { const j = await res.json(); errMsg = j.message || ""; } catch (_) {}
+          updateGistUi(explainGistError(res.status, errMsg), true);
+          return;
+        }
+        const user = await res.json();
+        const scopes = (res.headers.get("X-OAuth-Scopes") || "").toLowerCase();
+        if (scopes && !scopes.includes("gist")) {
+          updateGistUi(`متصل بحساب ${user.login}، لكن الرمز يفتقد صلاحية gist! أنشئ رمزا جديدا وفعل gist فقط.`, true);
+          return;
+        }
+        updateGistUi(`تم الاتصال بنجاح بحساب: ${user.login} (صلاحية gist جاهزة)`);
+        showToast(`متصل بـ GitHub (${user.login})`);
+      } catch (e) {
+        updateGistUi(explainGistError(0), true);
+      }
+    }
+
+    async function findExistingShashatiGist() {
+      if (!prefs.gistToken) return "";
+      try {
+        const res = await fetch(`https://api.github.com/gists?per_page=50&_t=${Date.now()}`, {
+          headers: gistHeaders(false),
+          cache: "no-store"
+        });
+        if (!res.ok) return "";
+        const list = await res.json();
+        if (!Array.isArray(list)) return "";
+        const match = list.find((g) => g && g.files && g.files[GIST_FILENAME]);
+        if (match && match.id) {
+          prefs.gistId = match.id;
+          const idEl = document.getElementById("gistIdInput");
+          if (idEl) idEl.value = match.id;
+          savePrefs();
+          return match.id;
+        }
+      } catch (e) {}
+      return "";
+    }
+
+    async function pullFromGist(silent = false) {
+      readGistInputs();
+      if (!prefs.gistToken) {
+        if (!silent) updateGistUi("أدخل رمز GitHub Token أولا للسحب", true);
+        return false;
+      }
+      if (!prefs.gistId) {
+        await findExistingShashatiGist();
+      }
+      if (!prefs.gistId) {
+        if (!silent) updateGistUi("لم يُعثر على ملف مزامنة سابق — اضغط «مزامنة ورفع الآن» لإنشائه.", true);
+        return false;
+      }
+      try {
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(prefs.gistId)}?_t=${Date.now()}`, { headers: gistHeaders(false), cache: "no-store" });
+        if (!res.ok) {
+          let errMsg = "";
+          try { const j = await res.json(); errMsg = j.message || ""; } catch (_) {}
+          const msg = explainGistError(res.status, errMsg);
+          updateGistUi(msg, true);
+          if (!silent) showToast("تعذر السحب من Gist");
+          return false;
+        }
+        const data = await res.json();
+        const fileObj = (data.files && (data.files[GIST_FILENAME] || Object.values(data.files)[0])) || null;
+        if (!fileObj) {
+          updateGistUi("ملف Gist لا يحتوي أي بيانات صالحة.", true);
+          return false;
+        }
+        let rawContent = fileObj.content || "";
+        if ((fileObj.truncated || !rawContent) && fileObj.raw_url) {
+          const rawRes = await fetch(fileObj.raw_url, { cache: "no-store" });
+          if (rawRes.ok) rawContent = await rawRes.text();
+        }
+        if (!rawContent) {
+          updateGistUi("ملف Gist فارغ أو لا يحتوي بيانات صالحة.", true);
+          return false;
+        }
+        const parsed = JSON.parse(rawContent);
+        const remoteList = Array.isArray(parsed) ? parsed : parsed.series;
+        if (!Array.isArray(remoteList)) {
+          updateGistUi("بنية ملف النسخة داخل Gist غير صالحة.", true);
+          return false;
+        }
+        const localBeforeMerge = state.series.length;
+        state.series = smartMergeSeries(state.series, remoteList);
+        try {
+          const localDel = JSON.parse(localStorage.getItem("shashati_deleted_v1") || "{}") || {};
+          const remoteDel = (parsed.deleted && typeof parsed.deleted === "object") ? parsed.deleted : {};
+          const mergedDel = { ...localDel };
+          Object.entries(remoteDel).forEach(([k, ts]) => {
+            if (!mergedDel[k] || Number(ts) > Number(mergedDel[k])) mergedDel[k] = Number(ts);
+          });
+          const cutoff = Date.now() - 90 * 86400000;
+          Object.keys(mergedDel).forEach((k) => { if (Number(mergedDel[k]) < cutoff) delete mergedDel[k]; });
+          localStorage.setItem("shashati_deleted_v1", JSON.stringify(mergedDel));
+          state.series = state.series.filter((s) => {
+            const k = String(s.title || "").toLowerCase().trim();
+            const delAt = Number(mergedDel[k]) || 0;
+            return !(delAt > 0 && delAt > (Number(s.sourceOrder) || 0));
+          });
+        } catch (e) {}
+        window.__lastGistMergeStats = { local: localBeforeMerge, remote: remoteList.length, merged: state.series.length };
+        if (Array.isArray(parsed.history)) {
+          try {
+            const localH = JSON.parse(localStorage.getItem("shashati_history_v1") || "[]");
+            const seenH = new Set();
+            const mergedH = [...(Array.isArray(localH) ? localH : []), ...parsed.history].filter((x) => {
+              if (!x || !x.at) return false;
+              const k = `${x.id}|${x.action}|${x.at}`;
+              if (seenH.has(k)) return false;
+              seenH.add(k); return true;
+            }).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 250);
+            localStorage.setItem("shashati_history_v1", JSON.stringify(mergedH));
+          } catch (e) {}
+        }
+        if (parsed.prefs) {
+          const remoteTs = Number(parsed.prefs.prefsUpdatedAt) || 0;
+          const localTs = Number(prefs.prefsUpdatedAt) || 0;
+          if (prefs.syncAppearance && !silent && remoteTs > localTs) {
+            prefs.theme = parsed.prefs.theme || prefs.theme;
+            prefs.font = parsed.prefs.font || prefs.font;
+            prefs.fontScale = parsed.prefs.fontScale || prefs.fontScale;
+            if (parsed.prefs.layout) prefs.layout = parsed.prefs.layout;
+            prefs.prefsUpdatedAt = remoteTs;
+            applyPrefs();
+          }
+        }
+        saveState(false);
+        renderAll();
+        prefs.gistLastSync = new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
+        savePrefs(false);
+        const stId = String(prefs.gistId || "").slice(-6);
+        const stInfo = window.__lastGistMergeStats || { local: 0, remote: remoteList.length, merged: state.series.length };
+        updateGistUi(`تم السحب والدمج (محلي: ${stInfo.local} | سحابي: ${stInfo.remote} | الناتج: ${stInfo.merged}) • معرف: …${stId}`);
+        if (!silent) showToast("تم سحب أحدث نسخة ودمجها بنجاح");
+        return true;
+      } catch (e) {
+        updateGistUi(explainGistError(0), true);
+        return false;
+      }
+    }
+
+    async function syncWithGist(silent = false) {
+      readGistInputs();
+      if (!prefs.gistToken) { if (!silent) updateGistUi("أدخل رمز GitHub Token أولا", true); return; }
+      if (gistBusy) return;
+      gistBusy = true;
+      if (!silent) updateGistUi("جاري المزامنة السحابية...");
+      else if (typeof setTopbarGistState === "function") setTopbarGistState("syncing", "جاري...");
+      let finalMsg = "";
+      let finalErr = false;
+      try {
+        if (!prefs.gistId) {
+          await findExistingShashatiGist();
+        }
+        if (prefs.gistId) {
+          const pulledOk = await pullFromGist(true);
+          if (!pulledOk) {
+            finalMsg = "توقف الرفع لحماية بياناتك السحابية لأن سحب النسخة الحالية من Gist تعذر.";
+            finalErr = true;
+            if (!silent) showToast("توقف الرفع لتعذر السحب");
+            return;
+          }
+        }
+        const payloadObj = buildBackupPayload();
+        if (payloadObj.prefs) payloadObj.prefs.layout = prefs.layout || "classic";
+        const body = JSON.stringify({
+          description: "Shashati TV Series Tracker - Private Backup",
+          public: false,
+          files: {
+            [GIST_FILENAME]: { content: JSON.stringify(payloadObj) }
+          }
+        });
+        const url = prefs.gistId
+          ? `https://api.github.com/gists/${encodeURIComponent(prefs.gistId)}`
+          : "https://api.github.com/gists";
+        const method = prefs.gistId ? "PATCH" : "POST";
+        const res = await fetch(url, { method, headers: gistHeaders(true), body });
+        if (!res.ok) {
+          let errMsg = "";
+          try { const j = await res.json(); errMsg = j.message || ""; } catch (_) {}
+          finalMsg = explainGistError(res.status, errMsg);
+          finalErr = true;
+          if (!silent) showToast("تعذرت المزامنة مع GitHub Gist");
+        } else {
+          const data = await res.json();
+          if (!prefs.gistId && data.id) {
+            prefs.gistId = data.id;
+            const idEl = document.getElementById("gistIdInput");
+            if (idEl) idEl.value = data.id;
+          }
+          state.dirtySinceExport = false;
+          prefs.gistLastSync = new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
+          savePrefs();
+          const stId = String(prefs.gistId || "").slice(-6);
+          const ms = window.__lastGistMergeStats;
+          finalMsg = ms
+            ? `تمت المزامنة (محلي: ${ms.local} | سحابي: ${ms.remote} | الناتج: ${state.series.length}) • معرف: …${stId} • ${prefs.gistLastSync}`
+            : `تمت المزامنة السحابية بنجاح (${state.series.length} مسلسلا) • معرف: …${stId} • ${prefs.gistLastSync}`;
+          if (!silent) showToast(`تمت المزامنة (${state.series.length} مسلسلا)`);
+        }
+      } catch (e) {
+        finalMsg = explainGistError(0);
+        finalErr = true;
+        if (!silent) showToast("تعذرت المزامنة مع GitHub Gist");
+      } finally {
+        gistBusy = false;
+        updateGistUi(finalMsg, finalErr);
+      }
+    }
+
+    function scheduleGistPush() {
+      clearTimeout(gistPushTimer);
+      gistPushTimer = setTimeout(() => syncWithGist(true), 1800);
+    }
+
+    document.getElementById("gistTestBtn").addEventListener("click", testGistConnection);
+    document.getElementById("gistOpenWebBtn")?.addEventListener("click", () => {
+      readGistInputs();
+      if (!prefs.gistId) { showToast("لا يوجد معرف Gist بعد"); return; }
+      window.open(`https://gist.github.com/${encodeURIComponent(prefs.gistId)}`, "_blank", "noopener,noreferrer");
+    });
+    document.getElementById("gistPullBtn").addEventListener("click", () => pullFromGist(false));
+    document.getElementById("gistSyncNowBtn").addEventListener("click", () => syncWithGist(false));
+    document.getElementById("gistTokenInput").addEventListener("change", () => { readGistInputs(); updateGistUi(); });
+    document.getElementById("gistIdInput").addEventListener("change", () => { readGistInputs(); updateGistUi(); });
+    document.getElementById("gistAutoSync").addEventListener("change", () => {
+      readGistInputs(); updateGistUi();
+      showToast(prefs.gistAutoSync ? "تم تفعيل المزامنة السحابية التلقائية" : "تم إيقاف المزامنة التلقائية");
+    });
+
+    // === Discover Latest TV Series Feature (Full-Screen Showcase + 10 Features) ===
+    const discoverState = {
+      mode: "streaming",
+      platform: "ALL",
+      genre: "ALL",
+      sort: "rating",
+      minRating: 0,
+      yearFilter: "ALL",
+      hideInLib: false,
+      query: "",
+      items: [],
+      remoteItems: [],
+      isRemoteMode: false,
+      loaded: false,
+      upcomingLoaded: false,
+      loading: false,
+      lastError: "",
+      spotlightId: null,
+      filtered: [],
+      currentDetailId: null,
+      detailCache: new Map()
+    };
+
+    const DISCOVER_PLATFORMS = ["ALL", "Netflix", "Apple TV+", "Prime Video", "HBO Max", "Disney+", "Hulu", "Paramount+", "Peacock", "AMC+", "Crunchyroll"];
+    const DISCOVER_GENRES = ["ALL", "Drama", "Sci-Fi", "Thriller", "Crime", "Comedy", "Action", "Mystery", "Fantasy", "Horror", "Animation", "Documentary"];
+
+    function getDismissedSet() {
+      try {
+        const arr = JSON.parse(localStorage.getItem("shashati_discover_dismissed") || "[]");
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (e) { return new Set(); }
+    }
+    function saveDismissedSet(set) {
+      try { localStorage.setItem("shashati_discover_dismissed", JSON.stringify(Array.from(set))); } catch (e) {}
+    }
+
+    function fetchWithTimeout(url, ms = 12000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), ms);
+      return fetch(url, { signal: controller.signal }).finally(() => clearTimeout(timer));
+    }
+
+    async function downloadImageFile(url, filename) {
+      if (!url) return;
+      showToast("جاري تجهيز الصورة للتحميل...");
+      try {
+        const res = await fetch(url, { mode: "cors" });
+        if (!res.ok) throw new Error("http");
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        const ext = (blob.type && blob.type.includes("png")) ? "png" : "jpg";
+        a.download = `${String(filename || "shashati-image").replace(/[^a-zA-Z0-9_-]+/g, "_")}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 2500);
+        showToast("تم بدء تحميل الصورة");
+      } catch (err) {
+        window.open(url, "_blank", "noopener,noreferrer");
+        showToast("فُتحت الصورة الأصلية بدقتها الكاملة في تبويب جديد للحفظ");
+      }
+    }
+
+    function formatDaysUntil(dateStr) {
+      if (!dateStr) return "";
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(dateStr + "T00:00:00");
+      if (isNaN(target.getTime())) return "";
+      const diff = Math.round((target - today) / 86400000);
+      if (diff === 0) return "اليوم";
+      if (diff === 1) return "غدا";
+      if (diff > 1) return `بعد ${diff} أيام`;
+      return "";
+    }
+
+    function normalizeDiscoverShow(show, airdate, isUpcoming = false) {
+      if (!show || !show.name) return null;
+      const rawNet = (show.webChannel && show.webChannel.name) || (show.network && show.network.name) || "";
+      const mappedPlat = mapNetworkToPlatform(rawNet) || rawNet || "Other";
+      const coverFull = (show.image && (show.image.original || show.image.medium)) || "";
+      const cover = coverFull;
+      const imdbId = (show.externals && show.externals.imdb) || "";
+      const rating = (show.rating && show.rating.average) || 0;
+      const year = show.premiered ? String(show.premiered).slice(0, 4) : "";
+      const genres = Array.isArray(show.genres) ? [...show.genres] : [];
+      if (show.type === "Documentary" && !genres.includes("Documentary")) genres.push("Documentary");
+      if (show.type === "Animation" && !genres.includes("Animation")) genres.push("Animation");
+      if (genres.includes("Science-Fiction") && !genres.includes("Sci-Fi")) genres.push("Sci-Fi");
+      if (genres.includes("Anime") && !genres.includes("Animation")) genres.push("Animation");
+      const summary = show.summary ? String(show.summary).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim() : "";
+      const isWeb = Boolean(show.webChannel);
+      return {
+        tvmazeId: show.id,
+        title: show.name,
+        platform: mappedPlat,
+        rawNetwork: rawNet,
+        isWeb,
+        isUpcoming,
+        status: show.status || "",
+        language: show.language || "",
+        showType: show.type || "",
+        cover,
+        coverFull,
+        imdbId,
+        rating,
+        year,
+        genres,
+        summary,
+        airdate: airdate || show.premiered || "",
+        premiered: show.premiered || ""
+      };
+    }
+
+    function renderDiscoverSkeletons() {
+      const grid = document.getElementById("discoverGrid");
+      const hero = document.getElementById("discoverHero");
+      if (hero) hero.style.display = "none";
+      if (grid) {
+        grid.innerHTML = Array.from({ length: 12 }).map(() => `<div class="d-skeleton" aria-hidden="true"></div>`).join("");
+      }
+      const lbl = document.getElementById("discoverCountLabel");
+      if (lbl) lbl.textContent = "جاري جلب أحدث العروض عالية الدقة من TVmaze...";
+    }
+
+    function addDaysIso(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+
+    async function fetchDiscoverShows(force = false) {
+      if (discoverState.loading) return;
+      if (discoverState.loaded && !force) { renderDiscover(); return; }
+      discoverState.loading = true;
+      discoverState.lastError = "";
+      discoverState.isRemoteMode = false;
+      renderDiscoverSkeletons();
+
+      try {
+        const results = await Promise.allSettled([
+          fetchWithTimeout("https://api.tvmaze.com/schedule/web").then((r) => (r.ok ? r.json() : Promise.reject(new Error("web")))),
+          fetchWithTimeout("https://api.tvmaze.com/schedule?country=US").then((r) => (r.ok ? r.json() : Promise.reject(new Error("us")))),
+          fetchWithTimeout(`https://api.tvmaze.com/schedule/web?date=${addDaysIso(2)}`).then((r) => (r.ok ? r.json() : [])),
+          fetchWithTimeout(`https://api.tvmaze.com/schedule/web?date=${addDaysIso(5)}`).then((r) => (r.ok ? r.json() : []))
+        ]);
+
+        const webJson = results[0].status === "fulfilled" && Array.isArray(results[0].value) ? results[0].value : [];
+        const usJson = results[1].status === "fulfilled" && Array.isArray(results[1].value) ? results[1].value : [];
+        const up2Json = results[2].status === "fulfilled" && Array.isArray(results[2].value) ? results[2].value : [];
+        const up5Json = results[3].status === "fulfilled" && Array.isArray(results[3].value) ? results[3].value : [];
+
+        if (!webJson.length && !usJson.length && !up2Json.length && !up5Json.length) {
+          throw new Error("no_data");
+        }
+
+        const map = new Map();
+        const addEntry = (entry, isWebFlag, isUpFlag) => {
+          const show = entry && (entry._embedded && entry._embedded.show ? entry._embedded.show : entry.show);
+          if (!show || !show.id) return;
+          if (show.type && !["Scripted", "Animation", "Documentary"].includes(show.type)) return;
+          const norm = normalizeDiscoverShow(show, entry.airdate || "", isUpFlag);
+          if (!norm) return;
+          if (isWebFlag) norm.isWeb = true;
+          const existing = map.get(show.id);
+          if (!existing) {
+            map.set(show.id, norm);
+          } else {
+            if (!existing.coverFull && norm.coverFull) { existing.cover = norm.coverFull; existing.coverFull = norm.coverFull; }
+            if (!existing.imdbId && norm.imdbId) existing.imdbId = norm.imdbId;
+            if (isUpFlag) existing.isUpcoming = true;
+            if (norm.airdate > existing.airdate) existing.airdate = norm.airdate;
+            if (isWebFlag) existing.isWeb = true;
+          }
+        };
+
+        webJson.forEach((e) => addEntry(e, true, false));
+        usJson.forEach((e) => addEntry(e, false, false));
+        up2Json.forEach((e) => addEntry(e, true, true));
+        up5Json.forEach((e) => addEntry(e, true, true));
+
+        discoverState.items = Array.from(map.values());
+        discoverState.loaded = true;
+        discoverState.spotlightId = null;
+      } catch (err) {
+        discoverState.lastError = "تعذر جلب القائمة من TVmaze حاليا. تحقق من اتصال الإنترنت ثم اضغط تحديث.";
+      } finally {
+        discoverState.loading = false;
+        renderDiscover();
+      }
+    }
+
+    async function searchTVmazeArchive(query) {
+      const q = String(query || "").trim();
+      if (!q) { discoverState.isRemoteMode = false; renderDiscover(); return; }
+      discoverState.loading = true;
+      discoverState.lastError = "";
+      renderDiscoverSkeletons();
+      try {
+        const res = await fetchWithTimeout(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(q)}`);
+        if (!res.ok) throw new Error("search");
+        const arr = await res.json();
+        const mapped = arr.map((r) => normalizeDiscoverShow(r.show, r.show && r.show.premiered, false)).filter(Boolean);
+        discoverState.remoteItems = mapped;
+        discoverState.isRemoteMode = true;
+        // Merge into main items cache so detail modal always finds them
+        mapped.forEach((m) => {
+          if (!discoverState.items.some((x) => x.tvmazeId === m.tvmazeId)) discoverState.items.push(m);
+        });
+      } catch (e) {
+        discoverState.lastError = "تعذر البحث في أرشيف TVmaze حاليا.";
+      } finally {
+        discoverState.loading = false;
+        renderDiscover();
+      }
+    }
+
+    function renderDiscoverFilterChips() {
+      const pWrap = document.getElementById("discoverPlatforms");
+      if (pWrap) {
+        pWrap.innerHTML = DISCOVER_PLATFORMS.map((p) => {
+          const label = p === "ALL" ? "جميع المنصات" : p;
+          const active = discoverState.platform === p ? "active" : "";
+          return `<button type="button" class="d-plat-chip ${active}" data-dplat="${esc(p)}" dir="${p === 'ALL' ? 'rtl' : 'ltr'}">${esc(label)}</button>`;
+        }).join("");
+      }
+      const gWrap = document.getElementById("discoverGenres");
+      if (gWrap) {
+        gWrap.innerHTML = DISCOVER_GENRES.map((g) => {
+          const label = g === "ALL" ? "الكل" : g;
+          const active = discoverState.genre === g ? "active" : "";
+          return `<button type="button" class="d-genre-chip ${active}" data-dgenre="${esc(g)}" dir="${g === 'ALL' ? 'rtl' : 'ltr'}">${esc(label)}</button>`;
+        }).join("");
+      }
+      const dismissedCount = getDismissedSet().size;
+      const restoreBtn = document.getElementById("discoverRestoreHiddenBtn");
+      if (restoreBtn) {
+        restoreBtn.style.display = dismissedCount > 0 ? "inline-flex" : "none";
+        restoreBtn.textContent = `إظهار المخفي (${dismissedCount})`;
+      }
+    }
+
+    function isSeriesInLibrary(title) {
+      const key = String(title || "").trim().toLowerCase();
+      return state.series.some((s) => String(s.title || "").trim().toLowerCase() === key);
+    }
+
+    function matchesYearFilter(yearStr, filter) {
+      if (filter === "ALL") return true;
+      const y = parseInt(yearStr, 10);
+      if (!y) return false;
+      if (filter === "2020-2023") return y >= 2020 && y <= 2023;
+      if (filter === "older") return y < 2020;
+      return String(y) === filter;
+    }
+
+    function renderDiscoverHero(item) {
+      const hero = document.getElementById("discoverHero");
+      if (!hero) return;
+      if (!item) { hero.style.display = "none"; return; }
+      hero.style.display = "flex";
+      const bg = document.getElementById("discoverHeroBg");
+      if (bg) bg.style.backgroundImage = item.coverFull ? `url("${item.coverFull}")` : "none";
+      const posterEl = document.getElementById("discoverHeroPoster");
+      if (posterEl) {
+        posterEl.innerHTML = item.coverFull
+          ? `<img src="${esc(item.coverFull)}" alt="${esc(item.title)}" decoding="async" />`
+          : `<div class="poster-fallback" style="height:100%;"><div class="poster-fallback-title">${esc(item.title)}</div></div>`;
+      }
+      document.getElementById("discoverHeroTitle").textContent = item.title;
+      const metaParts = [];
+      if (item.rating > 0) metaParts.push(`<span class="discover-hero-rating">★ ${item.rating.toFixed(1)}</span>`);
+      if (item.year) metaParts.push(`<span class="badge badge-ltr">${esc(item.year)}</span>`);
+      if (item.platform && item.platform !== "Other") metaParts.push(`<span class="badge badge-ltr">${esc(item.platform)}</span>`);
+      if (item.genres.length) metaParts.push(`<span style="color:rgba(245,237,228,0.75);">${esc(item.genres.slice(0, 3).join(" • "))}</span>`);
+      document.getElementById("discoverHeroMeta").innerHTML = metaParts.join("");
+      const synEl = document.getElementById("discoverHeroSynopsis");
+      if (synEl) {
+        synEl.textContent = item.summary || "";
+        synEl.style.display = item.summary ? "-webkit-box" : "none";
+      }
+      const inLib = isSeriesInLibrary(item.title);
+      const trailerUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(item.title + " " + (item.year || "") + " official trailer")}`;
+      document.getElementById("discoverHeroActions").innerHTML = `
+        <button type="button" class="btn btn-primary" data-dspot="${item.tvmazeId}">عرض التفاصيل والصور</button>
+        ${inLib
+          ? `<span class="d-in-lib" style="flex:0 0 auto; padding:9px 16px;">في مكتبتك ✓</span>`
+          : `<button type="button" class="btn" data-dadd="${item.tvmazeId}" data-dstatus="planned">+ لقائمة الانتظار</button>`}
+        <a class="btn" href="${trailerUrl}" target="_blank" rel="noopener noreferrer">الإعلان (YouTube) ↗</a>
+        
+      `;
+    }
+
+    function renderDiscover() {
+      renderDiscoverFilterChips();
+      const grid = document.getElementById("discoverGrid");
+      const lbl = document.getElementById("discoverCountLabel");
+      if (!grid) return;
+
+      if (discoverState.loading) { renderDiscoverSkeletons(); return; }
+      if (discoverState.lastError) {
+        renderDiscoverHero(null);
+        if (lbl) lbl.textContent = "";
+        grid.innerHTML = `<div class="discover-status">${esc(discoverState.lastError)}<br><br><button type="button" class="btn btn-primary btn-sm" id="discoverRetryBtn">إعادة المحاولة</button></div>`;
+        return;
+      }
+
+      const dismissed = getDismissedSet();
+      const baseList = discoverState.isRemoteMode ? discoverState.remoteItems : discoverState.items;
+
+      let list = baseList.filter((item) => {
+        if (dismissed.has(item.tvmazeId)) return false;
+        if (!discoverState.isRemoteMode) {
+          if (discoverState.mode === "streaming" && !item.isWeb) return false;
+          if (discoverState.mode === "broadcast" && item.isWeb) return false;
+          if (discoverState.mode === "upcoming" && !item.isUpcoming) return false;
+          if (discoverState.mode === "crunchyroll" && item.platform !== "Crunchyroll" && !item.isCrunchyroll) return false;
+        }
+        if (discoverState.platform !== "ALL" && item.platform !== discoverState.platform && !(Array.isArray(item.extraPlatforms) && item.extraPlatforms.includes(discoverState.platform))) return false;
+        if (discoverState.genre !== "ALL" && !discoverGenreMatches(item, discoverState.genre)) return false;
+        if (discoverState.minRating > 0 && (item.rating || 0) < discoverState.minRating) return false;
+        if (!matchesYearFilter(item.year, discoverState.yearFilter)) return false;
+        if (discoverState.hideInLib && isSeriesInLibrary(item.title)) return false;
+        if (!discoverState.isRemoteMode && discoverState.query) {
+          const q = discoverState.query.toLowerCase();
+          const hay = `${item.title} ${item.platform} ${item.genres.join(" ")}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (discoverState.sort === "rating") {
+        list.sort((a, b) => (b.rating || 0) - (a.rating || 0) || (b.premiered || "").localeCompare(a.premiered || ""));
+      } else if (discoverState.sort === "latest") {
+        list.sort((a, b) => (b.premiered || "").localeCompare(a.premiered || "") || (b.rating || 0) - (a.rating || 0));
+      } else if (discoverState.sort === "airdate") {
+        list.sort((a, b) => (b.airdate || "").localeCompare(a.airdate || "") || (b.premiered || "").localeCompare(a.premiered || ""));
+      } else {
+        list.sort((a, b) => a.title.localeCompare(b.title));
+      }
+
+      const totalMatched = list.length;
+      discoverState.totalMatched = totalMatched;
+      if (!discoverState.visibleCount || discoverState.visibleCount < 48) discoverState.visibleCount = 48;
+      const shownList = list.slice(0, discoverState.visibleCount);
+      discoverState.filtered = list;
+
+      if (lbl) {
+        const archTotal = discoverState.items.length;
+        lbl.textContent = discoverState.isRemoteMode
+          ? `نتائج البحث في أرشيف TVmaze: ${totalMatched} مسلسلا`
+          : `عرض ${shownList.length} من أصل ${totalMatched} مسلسلا (الأرشيف المحمّل: ${archTotal})`;
+      }
+
+      if (!list.length) {
+        renderDiscoverHero(null);
+        const searchBtn = discoverState.query
+          ? `<br><br><button type="button" class="btn btn-primary btn-sm" id="discoverEmptyRemoteBtn">ابحث عن "${esc(discoverState.query)}" في كامل أرشيف TVmaze</button>`
+          : "";
+        grid.innerHTML = `<div class="discover-status">لا توجد نتائج مطابقة للتصفية الحالية.${searchBtn}</div>`;
+        return;
+      }
+
+      let spotlight = list.find((x) => x.tvmazeId === discoverState.spotlightId) || list.find((x) => x.coverFull) || list[0];
+      discoverState.spotlightId = spotlight.tvmazeId;
+      renderDiscoverHero(spotlight);
+
+      grid.innerHTML = shownList.map((item) => {
+        const inLib = isSeriesInLibrary(item.title);
+        const imdbUrl = item.imdbId
+          ? `https://www.imdb.com/title/${item.imdbId}/`
+          : `https://www.imdb.com/find/?q=${encodeURIComponent(item.title)}&s=tt&ttype=tv`;
+        const posterHtml = item.coverFull
+          ? `<img src="${esc(item.coverFull)}" alt="${esc(item.title)}" loading="lazy" decoding="async" />`
+          : `<div class="poster-fallback" style="height:100%;"><div class="poster-fallback-title">${esc(item.title)}</div></div>`;
+        const ratingHtml = item.rating > 0 ? `<div class="d-rating-pill">★ ${item.rating.toFixed(1)}</div>` : "";
+        const cdText = item.isUpcoming ? formatDaysUntil(item.airdate) : "";
+        const cdHtml = cdText ? `<div class="d-countdown-pill">${esc(cdText)}</div>` : "";
+        const platHtml = item.platform && item.platform !== "Other" ? `<div class="d-plat-pill">${esc(item.platform)}</div>` : "";
+        const btnHtml = inLib
+          ? `<div class="d-in-lib">في مكتبتك ✓</div>`
+          : `<button type="button" class="btn btn-primary btn-sm d-add-btn" data-dadd="${item.tvmazeId}" data-dstatus="planned">+ إضافة</button>`;
+
+        return `<article class="d-card" data-dspot="${item.tvmazeId}">
+          <div class="d-poster">
+            ${posterHtml}
+            ${cdHtml}
+            ${ratingHtml}
+            ${platHtml}
+            <button type="button" class="d-dismiss-mini" data-ddismiss="${item.tvmazeId}" title="لا يهمني (إخفاء)">&times;</button>
+          </div>
+          <div class="d-body">
+            <div class="d-title" title="${esc(item.title)}">${esc(item.title)}</div>
+            <div class="d-meta">
+              ${item.year ? `<span>${esc(item.year)}</span>` : ""}
+              ${item.genres.length ? `<span>• ${esc(item.genres[0])}</span>` : ""}
+            </div>
+            ${item.airdate ? `<div class="d-airdate">عرض: ${esc(item.airdate)}</div>` : ""}
+            <div class="d-actions">
+              ${btnHtml}
+              <a class="imdb-link" href="${imdbUrl}" target="_blank" rel="noopener noreferrer" style="padding:6px 9px; font-size:0.68rem;">IMDb</a>
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+    }
+
+    function translateShowStatus(st) {
+      if (st === "Running") return { text: "مستمر", cls: "running" };
+      if (st === "Ended") return { text: "منتهي", cls: "ended" };
+      if (st === "In Development") return { text: "قيد التطوير", cls: "" };
+      if (st === "To Be Determined") return { text: "غير محدد بعد", cls: "" };
+      return st ? { text: st, cls: "" } : null;
+    }
+
+    // === Full-Screen Image Lightbox Controller ===
+    const lightboxState = { items: [], index: 0, zoomed: false };
+
+    function renderLightbox() {
+      const lb = document.getElementById("imageLightbox");
+      if (!lb || !lightboxState.items.length) return;
+      const idx = Math.max(0, Math.min(lightboxState.index, lightboxState.items.length - 1));
+      lightboxState.index = idx;
+      const cur = lightboxState.items[idx];
+
+      const amb = document.getElementById("lbAmbientBg");
+      if (amb) amb.style.backgroundImage = `url("${cur.url}")`;
+      const imgEl = document.getElementById("lbImg");
+      imgEl.classList.add("lb-swapping");
+      imgEl.onload = () => imgEl.classList.remove("lb-swapping");
+      imgEl.src = cur.url;
+      imgEl.alt = cur.title;
+      setTimeout(() => imgEl.classList.remove("lb-swapping"), 180);
+      lightboxState.zoomed = false;
+      imgEl.classList.remove("is-zoomed");
+      document.getElementById("lbZoomBtn").textContent = "تكبير +";
+
+      document.getElementById("lbCounter").textContent = `${idx + 1} / ${lightboxState.items.length}`;
+      const cSub = document.getElementById("lbCounterSub");
+      if (cSub) cSub.textContent = `صورة ${idx + 1} من ${lightboxState.items.length}`;
+      document.getElementById("lbTitle").textContent = cur.title;
+      document.getElementById("lbTypeBadge").textContent = cur.type || "صورة";
+      document.getElementById("lbResBadge").textContent = cur.res || "HD";
+      document.getElementById("lbOpenOrigBtn").href = cur.url;
+
+      const showNav = lightboxState.items.length > 1;
+      document.getElementById("lbPrevBtn").style.display = showNav ? "grid" : "none";
+      document.getElementById("lbNextBtn").style.display = showNav ? "grid" : "none";
+
+      const dockEl = document.getElementById("lbDock");
+      if (dockEl) dockEl.style.display = showNav ? "flex" : "none";
+      const thumbsEl = document.getElementById("lbThumbs");
+      thumbsEl.style.display = showNav ? "flex" : "none";
+      if (showNav) {
+        thumbsEl.innerHTML = lightboxState.items.map((it, i) => `
+          <button type="button" class="lb-thumb ${i === idx ? "active" : ""}" data-lb-jump="${i}" aria-label="صورة ${i + 1}">
+            <img src="${esc(it.url)}" alt="" loading="lazy" decoding="async" />
+          </button>
+        `).join("");
+        const activeThumb = thumbsEl.querySelector(".lb-thumb.active");
+        if (activeThumb) activeThumb.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    }
+
+    function openLightbox(index = 0) {
+      if (!lightboxState.items.length) return;
+      lightboxState.index = Math.max(0, Math.min(index, lightboxState.items.length - 1));
+      renderLightbox();
+      document.getElementById("imageLightbox").classList.add("open");
+    }
+
+    function closeLightbox() {
+      const lb = document.getElementById("imageLightbox");
+      if (lb) lb.classList.remove("open");
+      lightboxState.zoomed = false;
+      const imgEl = document.getElementById("lbImg");
+      if (imgEl) imgEl.classList.remove("is-zoomed");
+    }
+
+    function stepLightbox(delta) {
+      if (lightboxState.items.length <= 1) return;
+      lightboxState.index = (lightboxState.index + delta + lightboxState.items.length) % lightboxState.items.length;
+      renderLightbox();
+    }
+
+    function toggleLightboxZoom() {
+      const imgEl = document.getElementById("lbImg");
+      lightboxState.zoomed = !lightboxState.zoomed;
+      imgEl.classList.toggle("is-zoomed", lightboxState.zoomed);
+      document.getElementById("lbZoomBtn").textContent = lightboxState.zoomed ? "تصغير -" : "تكبير +";
+    }
+
+    document.getElementById("lbCloseBtn")?.addEventListener("click", closeLightbox);
+    document.getElementById("lbPrevBtn")?.addEventListener("click", () => stepLightbox(-1));
+    document.getElementById("lbNextBtn")?.addEventListener("click", () => stepLightbox(1));
+    document.getElementById("lbZoomBtn")?.addEventListener("click", toggleLightboxZoom);
+    document.getElementById("lbImg")?.addEventListener("click", toggleLightboxZoom);
+    document.getElementById("lbDownloadBtn")?.addEventListener("click", () => {
+      const cur = lightboxState.items[lightboxState.index];
+      if (cur) downloadImageFile(cur.url, `${cur.title}_${lightboxState.index + 1}`);
+    });
+    document.getElementById("lbStage")?.addEventListener("click", (e) => {
+      if (e.target.id === "lbStage") closeLightbox();
+    });
+    // === Lightbox Extra Features: Mouse Wheel, Slideshow, Rotate, Fullscreen, Download All, Custom App BG ===
+    let lbRotateDeg = 0;
+    let lbPlayTimer = null;
+    let lbWheelLock = false;
+    const CUSTOM_BG_KEY = "shashati_custom_bg_v1";
+
+    function applyCustomAppBg(url) {
+      const el = document.getElementById("customAppBg");
+      if (!el) return;
+      if (url) {
+        el.style.backgroundImage = `url("${url}")`;
+        el.classList.add("active");
+      } else {
+        el.style.backgroundImage = "none";
+        el.classList.remove("active");
+      }
+    }
+    try { applyCustomAppBg(localStorage.getItem(CUSTOM_BG_KEY) || ""); } catch (e) {}
+
+    function applyLbTransform() {
+      const imgEl = document.getElementById("lbImg");
+      if (!imgEl) return;
+      const sc = lightboxState.zoomed ? 1.85 : 1;
+      imgEl.style.transform = `scale(${sc}) rotate(${lbRotateDeg}deg)`;
+      imgEl.style.cursor = lightboxState.zoomed ? "zoom-out" : "zoom-in";
+    }
+
+    function stopLbSlideshow() {
+      if (lbPlayTimer) { clearInterval(lbPlayTimer); lbPlayTimer = null; }
+      const b = document.getElementById("lbPlayBtn");
+      if (b) { b.textContent = "تشغيل"; b.classList.remove("is-active"); }
+    }
+
+    document.getElementById("lbPlayBtn")?.addEventListener("click", () => {
+      if (lbPlayTimer) { stopLbSlideshow(); return; }
+      if (lightboxState.items.length <= 1) { showToast("توجد صورة واحدة فقط"); return; }
+      const b = document.getElementById("lbPlayBtn");
+      if (b) { b.textContent = "إيقاف"; b.classList.add("is-active"); }
+      lbPlayTimer = setInterval(() => stepLightbox(1), 3500);
+    });
+
+    document.getElementById("lbRotateBtn")?.addEventListener("click", () => {
+      lbRotateDeg = (lbRotateDeg + 90) % 360;
+      applyLbTransform();
+    });
+
+    document.getElementById("lbFullBtn")?.addEventListener("click", async () => {
+      const lb = document.getElementById("imageLightbox");
+      try {
+        if (!document.fullscreenElement) await (lb || document.documentElement).requestFullscreen();
+        else await document.exitFullscreen();
+      } catch (e) { showToast("ملء الشاشة غير مدعوم في هذه النافذة"); }
+    });
+
+    document.getElementById("lbSetBgBtn")?.addEventListener("click", () => {
+      const cur = lightboxState.items[lightboxState.index];
+      if (!cur) return;
+      try { localStorage.setItem(CUSTOM_BG_KEY, cur.url); } catch (e) {}
+      applyCustomAppBg(cur.url);
+      showToast("تم تعيين الصورة كخلفية لموقع شاشتي");
+    });
+
+    document.getElementById("clearCustomBgBtn")?.addEventListener("click", () => {
+      try { localStorage.removeItem(CUSTOM_BG_KEY); } catch (e) {}
+      applyCustomAppBg("");
+      showToast("تمت إزالة الخلفية المخصصة");
+    });
+
+    document.getElementById("lbDownloadAllBtn")?.addEventListener("click", () => {
+      const items = lightboxState.items || [];
+      if (!items.length) return;
+      showToast(`بدأ تحميل ${items.length} صورة بالتتابع...`);
+      items.forEach((it, idx) => {
+        setTimeout(() => downloadImageFile(it.url, `${it.title}_${idx + 1}`), idx * 650);
+      });
+    });
+
+    // Mouse wheel navigation inside Lightbox stage (smoothly throttled)
+    document.getElementById("imageLightbox")?.addEventListener("wheel", (e) => {
+      if (e.target.closest("#lbThumbs")) return; // keep normal horizontal scroll on thumbnails
+      if (lightboxState.zoomed || lightboxState.items.length <= 1) return;
+      e.preventDefault();
+      if (lbWheelLock) return;
+      if (Math.abs(e.deltaY) < 8 && Math.abs(e.deltaX) < 8) return;
+      lbWheelLock = true;
+      const dir = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) > 0 ? 1 : -1;
+      stepLightbox(dir);
+      setTimeout(() => { lbWheelLock = false; }, 220);
+    }, { passive: false });
+
+    // Reset rotation & slideshow cleanly when rendering/closing/zooming
+    const _origRenderLb = renderLightbox;
+    renderLightbox = function() {
+      lbRotateDeg = 0;
+      _origRenderLb();
+      applyLbTransform();
+    };
+    const _origCloseLb = closeLightbox;
+    closeLightbox = function() {
+      stopLbSlideshow();
+      lbRotateDeg = 0;
+      if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} }
+      _origCloseLb();
+    };
+    const _origToggleZoom = toggleLightboxZoom;
+    toggleLightboxZoom = function() {
+      _origToggleZoom();
+      applyLbTransform();
+    };
+
+    // Touch swipe navigation for phones
+    let lbTouchX = null;
+    document.getElementById("lbStage")?.addEventListener("touchstart", (e) => {
+      if (lightboxState.zoomed) return;
+      lbTouchX = e.changedTouches[0].clientX;
+    }, { passive: true });
+    document.getElementById("lbStage")?.addEventListener("touchend", (e) => {
+      if (lbTouchX === null || lightboxState.zoomed) return;
+      const dx = e.changedTouches[0].clientX - lbTouchX;
+      lbTouchX = null;
+      if (Math.abs(dx) > 48) stepLightbox(dx > 0 ? -1 : 1);
+    }, { passive: true });
+
+    async function enrichDiscoverDetail(item) {
+      const galSection = document.getElementById("ddGallerySection");
+      const galGrid = document.getElementById("ddGalleryGrid");
+      const galCount = document.getElementById("ddGalleryCount");
+      let detail = discoverState.detailCache.get(item.tvmazeId);
+
+      if (!detail) {
+        try {
+          const res = await fetchWithTimeout(`https://api.tvmaze.com/shows/${item.tvmazeId}?embed[]=seasons&embed[]=images`, 10000);
+          if (res.ok) {
+            detail = await res.json();
+            discoverState.detailCache.set(item.tvmazeId, detail);
+          }
+        } catch (e) {}
+      }
+
+      if (!detail || discoverState.currentDetailId !== item.tvmazeId) return;
+
+      const badgesEl = document.getElementById("ddBadges");
+      const extraBadges = [];
+      const stObj = translateShowStatus(detail.status || item.status);
+      if (stObj) extraBadges.push(`<span class="d-status-chip ${stObj.cls}">${esc(stObj.text)}</span>`);
+      const seasons = (detail._embedded && Array.isArray(detail._embedded.seasons)) ? detail._embedded.seasons : [];
+      if (seasons.length > 0) extraBadges.push(`<span class="badge">${seasons.length} ${seasons.length === 1 ? "موسم" : "مواسم"}</span>`);
+      if (detail.runtime) extraBadges.push(`<span class="badge">${detail.runtime} د</span>`);
+      if (detail.language) extraBadges.push(`<span class="badge badge-ltr">${esc(detail.language)}</span>`);
+      if (badgesEl && extraBadges.length) {
+        badgesEl.innerHTML += extraBadges.join("");
+      }
+
+      const imgs = (detail._embedded && Array.isArray(detail._embedded.images)) ? detail._embedded.images : [];
+      const gallery = imgs
+        .filter((im) => im.resolutions && im.resolutions.original && im.resolutions.original.url)
+        .sort((a, b) => (b.type === "background") - (a.type === "background"))
+        .slice(0, 12);
+
+      const lbItems = [];
+      const mainPoster = item.coverFull || item.cover || "";
+      if (mainPoster) {
+        lbItems.push({ url: mainPoster, title: item.title, type: "غلاف رئيسي", res: "Original" });
+      }
+      gallery.forEach((im) => {
+        const orig = im.resolutions.original;
+        const tLabel = im.type === "background" ? "خلفية" : im.type === "poster" ? "غلاف" : (im.type === "banner" ? "بانر" : "صورة");
+        const rLabel = (orig.width && orig.height) ? `${orig.width}×${orig.height}` : "HD";
+        lbItems.push({ url: orig.url, title: item.title, type: tLabel, res: rLabel });
+      });
+      lightboxState.items = lbItems;
+
+      if (gallery.length > 0 && galSection && galGrid) {
+        galSection.style.display = "flex";
+        if (galCount) galCount.textContent = `${gallery.length} صورة أصلية`;
+        galGrid.innerHTML = gallery.map((im, idx) => {
+          const orig = im.resolutions.original;
+          const url = orig.url;
+          const isPoster = im.type === "poster";
+          const resLabel = (orig.width && orig.height) ? `${orig.width}×${orig.height}` : "HD";
+          const typeLabel = im.type === "background" ? "خلفية" : im.type === "poster" ? "غلاف" : (im.type === "banner" ? "بانر" : "صورة");
+          return `<div class="dd-gallery-item ${isPoster ? "is-poster" : ""}" data-lb-idx="${idx + 1}" title="اضغط لاستعراض الصورة بالحجم الكامل">
+            <img src="${esc(url)}" alt="${esc(item.title)} image ${idx + 1}" loading="lazy" decoding="async" />
+            <span class="dd-res-pill">${esc(resLabel)}</span>
+            <button type="button" class="dd-dl-btn" data-ddl="${esc(url)}" data-ddlname="${esc(item.title + '_' + (idx + 1))}">تحميل</button>
+          </div>`;
+        }).join("");
+      } else if (galSection) {
+        galSection.style.display = "none";
+      }
+    }
+
+    function openDiscoverDetail(tvmazeId) {
+      const item = discoverState.items.find((x) => x.tvmazeId === tvmazeId);
+      if (!item) return;
+      discoverState.currentDetailId = tvmazeId;
+
+      const img = item.coverFull || item.cover || "";
+      document.getElementById("ddBg").style.backgroundImage = img ? `url("${img}")` : "none";
+      lightboxState.items = img ? [{ url: img, title: item.title, type: "غلاف رئيسي", res: "Original" }] : [];
+      document.getElementById("ddPoster").innerHTML = img
+        ? `<img src="${esc(img)}" alt="${esc(item.title)}" decoding="async" data-lb-idx="0" title="اضغط لاستعراض الغلاف بالحجم الكامل" />`
+        : `<div class="poster-fallback" style="height:100%;"><div class="poster-fallback-title">${esc(item.title)}</div></div>`;
+      const dlPosterBtn = document.getElementById("ddDownloadPosterBtn");
+      if (dlPosterBtn) {
+        dlPosterBtn.style.display = img ? "inline-flex" : "none";
+        dlPosterBtn.onclick = () => downloadImageFile(img, item.title + "_poster");
+      }
+
+      document.getElementById("ddTitle").textContent = item.title;
+
+      const badges = [];
+      if (item.rating > 0) badges.push(`<span class="discover-hero-rating">★ ${item.rating.toFixed(1)}</span>`);
+      if (item.year) badges.push(`<span class="badge badge-ltr">${esc(item.year)}</span>`);
+      if (item.platform && item.platform !== "Other") badges.push(`<span class="badge badge-ltr">${esc(item.platform)}</span>`);
+      document.getElementById("ddBadges").innerHTML = badges.join("");
+
+      document.getElementById("ddGenres").innerHTML = (item.genres || [])
+        .map((g) => `<span class="dd-genre-chip">${esc(g)}</span>`).join("");
+
+      const airEl = document.getElementById("ddAir");
+      const cd = item.isUpcoming ? formatDaysUntil(item.airdate) : "";
+      airEl.textContent = item.airdate ? `تاريخ العرض: ${item.airdate}${cd ? " (" + cd + ")" : ""}` : "";
+      airEl.style.display = item.airdate ? "block" : "none";
+
+      const synEl = document.getElementById("ddSynopsis");
+      synEl.textContent = item.summary || "لا تتوفر نبذة حاليا لهذا المسلسل.";
+
+      const inLib = isSeriesInLibrary(item.title);
+      const imdbUrl = item.imdbId
+        ? `https://www.imdb.com/title/${item.imdbId}/`
+        : `https://www.imdb.com/find/?q=${encodeURIComponent(item.title)}&s=tt&ttype=tv`;
+      const trailerUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(item.title + " " + (item.year || "") + " official trailer")}`;
+
+      document.getElementById("ddActions").innerHTML = `
+        ${inLib
+          ? `<span class="d-in-lib" style="flex:0 0 auto; padding:9px 16px;">في مكتبتك ✓</span>`
+          : `<button type="button" class="btn btn-primary" data-dadd="${item.tvmazeId}" data-dstatus="planned">+ قائمة الانتظار</button>
+             <button type="button" class="btn" data-dadd="${item.tvmazeId}" data-dstatus="watching">أتابعه الآن</button>`}
+        <a class="btn" href="${trailerUrl}" target="_blank" rel="noopener noreferrer">الإعلان (YouTube) ↗</a>
+        <a class="btn" href="${imdbUrl}" target="_blank" rel="noopener noreferrer">IMDb ↗</a>
+        <button type="button" class="btn btn-sm" data-ddismiss="${item.tvmazeId}" style="color:var(--rose);">لا يهمني</button>
+      `;
+
+      const galSection = document.getElementById("ddGallerySection");
+      if (galSection) galSection.style.display = "none";
+      openModal("discoverDetailModal");
+      enrichDiscoverDetail(item);
+    }
+
+    const openDiscoverBtn = document.getElementById("openDiscoverBtn");
+    if (openDiscoverBtn) {
+      openDiscoverBtn.addEventListener("click", () => {
+        openModal("discoverModal");
+        fetchDiscoverShows(false);
+      });
+    }
+    const discoverRefreshBtn = document.getElementById("discoverRefreshBtn");
+    if (discoverRefreshBtn) {
+      discoverRefreshBtn.addEventListener("click", () => {
+        discoverState.isRemoteMode = false;
+        fetchDiscoverShows(true);
+      });
+    }
+    const discoverRemoteSearchBtn = document.getElementById("discoverRemoteSearchBtn");
+    if (discoverRemoteSearchBtn) {
+      discoverRemoteSearchBtn.addEventListener("click", () => {
+        const q = document.getElementById("discoverSearchInput").value.trim();
+        searchTVmazeArchive(q);
+      });
+    }
+    const discoverRandomBtn = document.getElementById("discoverRandomBtn");
+    if (discoverRandomBtn) {
+      discoverRandomBtn.addEventListener("click", () => {
+        const dismissed = getDismissedSet();
+        const pool = discoverState.items.filter((x) => !dismissed.has(x.tvmazeId) && !isSeriesInLibrary(x.title));
+        const high = pool.filter((x) => (x.rating || 0) >= 7.0);
+        const pickFrom = high.length ? high : pool;
+        if (!pickFrom.length) { showToast("حمّل قائمة الاستكشاف أولا لاقتراح مسلسل"); return; }
+        const pick = pickFrom[Math.floor(Math.random() * pickFrom.length)];
+        openDiscoverDetail(pick.tvmazeId);
+      });
+    }
+    const discoverRestoreHiddenBtn = document.getElementById("discoverRestoreHiddenBtn");
+    if (discoverRestoreHiddenBtn) {
+      discoverRestoreHiddenBtn.addEventListener("click", () => {
+        saveDismissedSet(new Set());
+        renderDiscover();
+        showToast("أُعيد إظهار جميع المسلسلات المخفية");
+      });
+    }
+    document.getElementById("discoverSortSelect")?.addEventListener("change", (e) => {
+      discoverState.sort = e.target.value; renderDiscover();
+    });
+    document.getElementById("discoverMinRatingSelect")?.addEventListener("change", (e) => {
+      discoverState.minRating = parseFloat(e.target.value) || 0; renderDiscover();
+    });
+    document.getElementById("discoverYearSelect")?.addEventListener("change", (e) => {
+      discoverState.yearFilter = e.target.value; renderDiscover();
+    });
+    document.getElementById("discoverHideInLib")?.addEventListener("change", (e) => {
+      discoverState.hideInLib = e.target.checked; renderDiscover();
+    });
+    const discoverSearchInput = document.getElementById("discoverSearchInput");
+    if (discoverSearchInput) {
+      let dTimer = null;
+      discoverSearchInput.addEventListener("input", (e) => {
+        clearTimeout(dTimer);
+        dTimer = setTimeout(() => {
+          const v = e.target.value.trim();
+          discoverState.query = v;
+          if (!v && discoverState.isRemoteMode) discoverState.isRemoteMode = false;
+          renderDiscover();
+        }, 160);
+      });
+      discoverSearchInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          searchTVmazeArchive(discoverSearchInput.value.trim());
+        }
+      });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      const lbEl = document.getElementById("imageLightbox");
+      if (lbEl && lbEl.classList.contains("open")) {
+        if (e.key === "Escape") { closeLightbox(); return; }
+        if (e.key === "ArrowLeft") { stepLightbox(1); return; }
+        if (e.key === "ArrowRight") { stepLightbox(-1); return; }
+      }
+      if (e.key === "Escape") {
+        const dd = document.getElementById("discoverDetailModal");
+        if (dd && dd.classList.contains("open")) { closeModal("discoverDetailModal"); return; }
+        const dm = document.getElementById("discoverModal");
+        if (dm && dm.classList.contains("open")) closeModal("discoverModal");
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("#discoverRetryBtn")) { fetchDiscoverShows(true); return; }
+      if (e.target.closest("#discoverEmptyRemoteBtn")) {
+        searchTVmazeArchive(discoverState.query);
+        return;
+      }
+      if (e.target.closest("#discoverNextHeroBtn")) {
+        const arr = discoverState.filtered;
+        if (arr.length > 1) {
+          const idx = arr.findIndex((x) => x.tvmazeId === discoverState.spotlightId);
+          discoverState.spotlightId = arr[(idx + 1) % arr.length].tvmazeId;
+          renderDiscover();
+        }
+        return;
+      }
+      const lbJump = e.target.closest("[data-lb-jump]");
+      if (lbJump) {
+        lightboxState.index = Number(lbJump.dataset.lbJump);
+        renderLightbox();
+        return;
+      }
+      const lbTrigger = e.target.closest("[data-lb-idx]");
+      if (lbTrigger && !e.target.closest("[data-ddl]")) {
+        openLightbox(Number(lbTrigger.dataset.lbIdx) || 0);
+        return;
+      }
+      const dl = e.target.closest("[data-ddl]");
+      if (dl) {
+        e.stopPropagation();
+        downloadImageFile(dl.dataset.ddl, dl.dataset.ddlname || "shashati");
+        return;
+      }
+      const dms = e.target.closest("[data-ddismiss]");
+      if (dms) {
+        e.stopPropagation();
+        const idNum = Number(dms.dataset.ddismiss);
+        const set = getDismissedSet();
+        set.add(idNum);
+        saveDismissedSet(set);
+        closeModal("discoverDetailModal");
+        renderDiscover();
+        showToast("تم إخفاء المسلسل من الاستكشاف");
+        return;
+      }
+      const dt = e.target.closest("[data-dmode]");
+      if (dt) {
+        document.querySelectorAll(".d-tab").forEach((b) => b.classList.remove("active"));
+        dt.classList.add("active");
+        discoverState.mode = dt.dataset.dmode;
+        discoverState.isRemoteMode = false;
+        discoverState.spotlightId = null;
+        renderDiscover();
+        return;
+      }
+      const dp = e.target.closest("[data-dplat]");
+      if (dp) {
+        discoverState.platform = dp.dataset.dplat;
+        discoverState.spotlightId = null;
+        renderDiscover();
+        return;
+      }
+      const dg = e.target.closest("[data-dgenre]");
+      if (dg) {
+        discoverState.genre = dg.dataset.dgenre;
+        discoverState.spotlightId = null;
+        renderDiscover();
+        return;
+      }
+      const da = e.target.closest("[data-dadd]");
+      if (da) {
+        e.stopPropagation();
+        const idNum = Number(da.dataset.dadd);
+        const targetStatus = da.dataset.dstatus || "planned";
+        const found = discoverState.items.find((x) => x.tvmazeId === idNum);
+        if (!found) return;
+        if (isSeriesInLibrary(found.title)) {
+          showToast("المسلسل موجود بالفعل في مكتبتك");
+          return;
+        }
+        const newEntry = {
+          id: "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          title: found.title,
+          query: found.title,
+          season: 1,
+          episode: 1,
+          status: targetStatus,
+          platform: found.platform || "Other",
+          quality: "",
+          year: found.year || "",
+          rating: found.rating || 0,
+          imdbId: found.imdbId || "",
+          cover: found.coverFull || found.cover || "",
+          genres: found.genres || [],
+          summary: found.summary ? found.summary.slice(0, 220) : "",
+          notes: "",
+          sourceOrder: Date.now()
+        };
+        state.series.unshift(newEntry);
+        saveState();
+        renderAll();
+        renderDiscover();
+        if (document.getElementById("discoverDetailModal")?.classList.contains("open")) {
+          openDiscoverDetail(found.tvmazeId);
+        }
+        showToast(targetStatus === "watching" ? `أُضيف "${found.title}" إلى أتابعه حاليا` : `أُضيف "${found.title}" إلى قائمة الانتظار`);
+        return;
+      }
+      const ds = e.target.closest("[data-dspot]");
+      if (ds && !e.target.closest("a")) {
+        openDiscoverDetail(Number(ds.dataset.dspot));
+        return;
+      }
+    });
+
+            // === Copy Image URL inside Upgraded Lightbox ===
+    document.getElementById("lbCopyUrlBtn")?.addEventListener("click", async () => {
+      const cur = lightboxState.items[lightboxState.index];
+      if (!cur) return;
+      try {
+        await navigator.clipboard.writeText(cur.url);
+        showToast("تم نسخ رابط الصورة الأصلية");
+      } catch (e) {
+        showToast("تعذر النسخ التلقائي — افتح الصورة الأصلية لنسخ رابطها");
+      }
+    });
+
+    // === Feature 4: Custom Tags & Collections ===
+    const PRESET_TAGS = ["مفضلاتي", "موسم واحد", "عائلي", "كلاسيك", "أعدت مشاهدته"];
+    function parseTagsInput(val) {
+      return Array.from(new Set(String(val || "").split(/[,،]+/).map((s) => s.trim()).filter(Boolean)));
+    }
+    function renderTagPresets(activeTags) {
+      const row = document.getElementById("tagPresetRow");
+      if (!row) return;
+      const set = new Set(activeTags || []);
+      row.innerHTML = PRESET_TAGS.map((t) => `<button type="button" class="tag-preset-btn ${set.has(t) ? "active" : ""}" data-tag-preset="${esc(t)}">${esc(t)}</button>`).join("");
+    }
+    function renderTagStrip() {
+      const strip = document.getElementById("tagStrip");
+      if (!strip) return;
+      const counts = new Map();
+      state.series.forEach((s) => {
+        (Array.isArray(s.tags) ? s.tags : []).forEach((t) => counts.set(t, (counts.get(t) || 0) + 1));
+      });
+      if (!counts.size) { strip.style.display = "none"; return; }
+      strip.style.display = "flex";
+      const cur = state.tagFilter || "ALL";
+      const chips = [`<button type="button" class="tag-chip ${cur === "ALL" ? "active" : ""}" data-tag-filter="ALL">كل الوسوم</button>`];
+      counts.forEach((cnt, tag) => {
+        chips.push(`<button type="button" class="tag-chip ${cur === tag ? "active" : ""}" data-tag-filter="${esc(tag)}">${esc(tag)} (${cnt})</button>`);
+      });
+      strip.innerHTML = chips.join("");
+    }
+    const _origRenderAll = typeof renderAll === "function" ? renderAll : null;
+    if (_origRenderAll) {
+      renderAll = function() {
+        _origRenderAll();
+        renderTagStrip();
+        renderLibraryDiagnostics();
+      };
+    }
+    const _origGetFiltered = typeof getFilteredSeries === "function" ? getFilteredSeries : null;
+    if (_origGetFiltered) {
+      getFilteredSeries = function() {
+        const list = _origGetFiltered();
+        if (!state.tagFilter || state.tagFilter === "ALL") return list;
+        return list.filter((s) => Array.isArray(s.tags) && s.tags.includes(state.tagFilter));
+      };
+    }
+
+    // === Feature 2 & 7: Enrich Library Series Hybrid Modal (Status, Seasons, Ep Progress, Trailer, Gallery Lightbox) ===
+    const libDetailCache = new Map();
+    function updateHybridEpProgressBar(item) {
+      const wrap = document.getElementById("hybridEpProgress");
+      if (!wrap) return;
+      const total = Number(item.totalEpisodes || 0);
+      const curEp = Number(document.getElementById("fEpisode")?.value || item.episode || 0);
+      if (total > 0) {
+        const pct = Math.min(100, Math.round((curEp / total) * 100));
+        wrap.style.display = "flex";
+        document.getElementById("hybridEpProgressText").textContent = `تقدم الموسم الحالي: ${curEp} من ${total} حلقات`;
+        document.getElementById("hybridEpProgressPct").textContent = `${pct}%`;
+        document.getElementById("hybridEpProgressFill").style.width = `${pct}%`;
+      } else {
+        wrap.style.display = "none";
+      }
+    }
+    async function enrichLibraryModal(item) {
+      const stEl = document.getElementById("hybridShowStatus");
+      const seEl = document.getElementById("hybridSeasonsBadge");
+      const trEl = document.getElementById("hybridTrailerBtn");
+      const glEl = document.getElementById("hybridGalleryBtn");
+      const fTags = document.getElementById("fTags");
+      const tags = Array.isArray(item.tags) ? item.tags : [];
+      if (fTags) fTags.value = tags.join("، ");
+      renderTagPresets(tags);
+      updateHybridEpProgressBar(item);
+
+      if (trEl) {
+        trEl.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(item.title + " " + (item.year || "") + " official trailer")}`;
+        trEl.style.display = "inline-flex";
+      }
+      if (stEl) stEl.style.display = "none";
+      if (seEl) seEl.style.display = "none";
+      if (glEl) glEl.style.display = "none";
+
+      let detail = libDetailCache.get(item.id);
+      if (!detail) {
+        try {
+          const r = await fetchWithTimeout(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(item.query || item.title)}&embed[]=seasons&embed[]=episodes&embed[]=images`, 10000);
+          if (r.ok) {
+            detail = await r.json();
+            libDetailCache.set(item.id, detail);
+          }
+        } catch (e) {}
+      }
+      if (!detail || document.getElementById("fId").value !== item.id) return;
+
+      const stObj = translateShowStatus(detail.status);
+      if (stEl && stObj) {
+        stEl.className = `d-status-chip ${stObj.cls}`;
+        stEl.textContent = stObj.text;
+        stEl.style.display = "inline-flex";
+      }
+      const seasons = (detail._embedded && Array.isArray(detail._embedded.seasons)) ? detail._embedded.seasons : [];
+      if (seEl && seasons.length) {
+        seEl.textContent = `${seasons.length} ${seasons.length === 1 ? "موسم" : "مواسم"}`;
+        seEl.style.display = "inline-flex";
+      }
+      const eps = (detail._embedded && Array.isArray(detail._embedded.episodes)) ? detail._embedded.episodes : [];
+      const curSeason = Number(document.getElementById("fSeason")?.value || item.season || 1);
+      const seasonEpCount = eps.filter((e) => Number(e.season) === curSeason).length;
+      if (seasonEpCount > 0) {
+        item.totalEpisodes = seasonEpCount;
+        updateHybridEpProgressBar(item);
+      }
+
+      const imgs = (detail._embedded && Array.isArray(detail._embedded.images)) ? detail._embedded.images : [];
+      const validImgs = imgs.filter((im) => im.resolutions && im.resolutions.original && im.resolutions.original.url);
+      if (glEl && (validImgs.length || item.cover)) {
+        glEl.style.display = "inline-flex";
+        glEl.textContent = `معرض الصور (${validImgs.length || 1})`;
+        glEl.onclick = () => {
+          const lb = [];
+          if (item.cover) lb.push({ url: item.cover, title: item.title, type: "غلاف رئيسي", res: "Original" });
+          validImgs.slice(0, 14).forEach((im) => {
+            const orig = im.resolutions.original;
+            const tLabel = im.type === "background" ? "خلفية" : im.type === "poster" ? "غلاف" : "صورة";
+            const rLabel = (orig.width && orig.height) ? `${orig.width}×${orig.height}` : "HD";
+            lb.push({ url: orig.url, title: item.title, type: tLabel, res: rLabel });
+          });
+          lightboxState.items = lb;
+          openLightbox(0);
+        };
+      }
+    }
+
+    const _origOpenEditModal = typeof openEditModal === "function" ? openEditModal : null;
+    if (_origOpenEditModal) {
+      openEditModal = function(id) {
+        _origOpenEditModal(id);
+        const item = state.series.find((s) => s.id === id);
+        if (item) enrichLibraryModal(item);
+      };
+    }
+
+    // Suggest marking completed when reaching last episode of season
+    document.getElementById("hEpInc")?.addEventListener("click", () => {
+      setTimeout(() => {
+        const id = document.getElementById("fId").value;
+        const item = state.series.find((s) => s.id === id);
+        if (!item) return;
+        updateHybridEpProgressBar(item);
+        const curEp = Number(document.getElementById("fEpisode")?.value || 0);
+        if (item.totalEpisodes > 0 && curEp >= item.totalEpisodes && item.status === "watching") {
+          showToast(`وصلت لآخر حلقة (${curEp}/${item.totalEpisodes}) في هذا الموسم!`, "تحويل لمكتمل", () => {
+            item.status = "completed";
+            document.getElementById("fStatus").value = "completed";
+            saveState(); renderAll(); openEditModal(id);
+            showToast(`تم تحويل "${item.title}" إلى مكتمل`);
+          });
+        }
+      }, 60);
+    });
+
+    // Save tags explicitly when clicking save in seriesForm (even for edits)
+    document.getElementById("seriesForm")?.addEventListener("submit", () => {
+      const id = document.getElementById("fId").value;
+      const item = state.series.find((s) => s.id === id);
+      const tagEl = document.getElementById("fTags");
+      if (item && tagEl) item.tags = parseTagsInput(tagEl.value);
+    });
+
+    // === Feature 3: Library Statistics Modal ===
+    function renderStatsModal() {
+      const body = document.getElementById("statsModalBody");
+      if (!body) return;
+      const total = state.series.length;
+      const watching = state.series.filter((s) => s.status === "watching").length;
+      const completed = state.series.filter((s) => s.status === "completed").length;
+      const planned = state.series.filter((s) => s.status === "planned").length;
+      const paused = state.series.filter((s) => s.status === "paused").length;
+      const rated = state.series.filter((s) => Number(s.rating) > 0);
+      const avgRating = rated.length ? (rated.reduce((a, b) => a + Number(b.rating), 0) / rated.length).toFixed(1) : "—";
+
+      const barHtml = (label, count, max) => {
+        const pct = max > 0 ? Math.round((count / max) * 100) : 0;
+        return `<div class="sbar-row">
+          <div class="sbar-top"><span>${esc(label)}</span><strong>${count} (${total ? Math.round((count / total) * 100) : 0}%)</strong></div>
+          <div class="sbar-track"><div class="sbar-fill" style="width:${pct}%;"></div></div>
+        </div>`;
+      };
+
+      const platCounts = new Map();
+      const genreCounts = new Map();
+      state.series.forEach((s) => {
+        const pl = s.platform || "Other";
+        platCounts.set(pl, (platCounts.get(pl) || 0) + 1);
+        (Array.isArray(s.genres) ? s.genres : []).forEach((g) => genreCounts.set(g, (genreCounts.get(g) || 0) + 1));
+      });
+      const topPlats = Array.from(platCounts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const topGenres = Array.from(genreCounts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const rBuckets = [
+        ["9.0 وأعلى", state.series.filter((s) => Number(s.rating) >= 9).length],
+        ["8.0 – 8.9", state.series.filter((s) => Number(s.rating) >= 8 && Number(s.rating) < 9).length],
+        ["7.0 – 7.9", state.series.filter((s) => Number(s.rating) >= 7 && Number(s.rating) < 8).length],
+        ["أقل من 7.0", state.series.filter((s) => Number(s.rating) > 0 && Number(s.rating) < 7).length],
+        ["بدون تقييم", state.series.filter((s) => !Number(s.rating)).length]
+      ];
+
+      body.innerHTML = `
+        <div class="stats-kpi-grid">
+          <div class="stats-kpi"><strong>${total}</strong><span>إجمالي المسلسلات</span></div>
+          <div class="stats-kpi"><strong>${watching}</strong><span>أتابعه حاليا</span></div>
+          <div class="stats-kpi"><strong>${completed}</strong><span>مكتمل</span></div>
+          <div class="stats-kpi"><strong>${avgRating}</strong><span>متوسط التقييم</span></div>
+        </div>
+        <div class="stats-cols">
+          <div class="stats-card">
+            <h4>توزيع الحالات</h4>
+            ${barHtml("أتابعه حاليا", watching, total)}
+            ${barHtml("مكتمل", completed, total)}
+            ${barHtml("قائمة الانتظار", planned, total)}
+            ${barHtml("متوقف مؤقتا", paused, total)}
+          </div>
+          <div class="stats-card">
+            <h4>أكثر المنصات متابعة</h4>
+            ${topPlats.map(([k, v]) => barHtml(k === "Other" ? "غير محدد" : k, v, topPlats[0]?.[1] || 1)).join("")}
+          </div>
+          <div class="stats-card">
+            <h4>أكثر التصنيفات حضورا</h4>
+            ${topGenres.length ? topGenres.map(([k, v]) => barHtml(k, v, topGenres[0]?.[1] || 1)).join("") : `<div style="font-size:0.78rem; color:var(--text-muted);">تُملأ التصنيفات تلقائيا مع جلب الأغلفة</div>`}
+          </div>
+          <div class="stats-card">
+            <h4>توزيع التقييمات</h4>
+            ${rBuckets.map(([k, v]) => barHtml(k, v, Math.max(1, ...rBuckets.map((x) => x[1])))).join("")}
+          </div>
+        </div>`;
+    }
+
+    // === Feature 1: Weekly Episodes Calendar Modal ===
+    const calCache = new Map();
+    async function loadWeeklyCalendar(force = false) {
+      const body = document.getElementById("calendarModalBody");
+      if (!body) return;
+      const watching = state.series.filter((s) => s.status === "watching");
+      if (!watching.length) {
+        body.innerHTML = `<div class="discover-status">لا توجد مسلسلات حاليا في قائمة «أتابعه حاليا».</div>`;
+        return;
+      }
+      body.innerHTML = `<div class="discover-status">جاري فحص مواعيد الحلقات القادمة لـ ${watching.length} مسلسلا...</div>`;
+
+      const entries = await Promise.all(watching.map(async (s) => {
+        let info = force ? null : calCache.get(s.id);
+        if (!info) {
+          try {
+            const r = await fetchWithTimeout(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(s.query || s.title)}&embed=nextepisode`, 8000);
+            if (r.ok) {
+              const data = await r.json();
+              info = {
+                status: data.status || "",
+                next: data._embedded && data._embedded.nextepisode ? data._embedded.nextepisode : null
+              };
+              calCache.set(s.id, info);
+            }
+          } catch (e) {}
+        }
+        return { item: s, info };
+      }));
+
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const thisWeek = [];
+      const later = [];
+      const unscheduled = [];
+
+      entries.forEach(({ item, info }) => {
+        const ep = info && info.next;
+        if (ep && ep.airdate) {
+          const dt = new Date(ep.airdate + "T00:00:00");
+          const days = Math.round((dt - today) / 86400000);
+          if (days <= 7 && days >= -1) thisWeek.push({ item, ep, days });
+          else later.push({ item, ep, days });
+        } else {
+          unscheduled.push({ item, status: info?.status || "" });
+        }
+      });
+
+      thisWeek.sort((a, b) => a.days - b.days);
+      later.sort((a, b) => a.days - b.days);
+
+      const rowHtml = (item, ep, days) => {
+        const cd = days === 0 ? "اليوم" : days === 1 ? "غدا" : days < 0 ? "عُرضت أمس" : `بعد ${days} أيام`;
+        const epLabel = ep ? `S${String(ep.season).padStart(2,"0")}E${String(ep.number).padStart(2,"0")} • ${ep.airdate} (${cd})` : "لا يوجد موعد حلقة قادمة حاليا";
+        const img = item.cover ? `<img class="cal-thumb" src="${esc(item.cover)}" alt="" loading="lazy" />` : `<div class="cal-thumb"></div>`;
+        return `<div class="cal-row">
+          ${img}
+          <div class="cal-info">
+            <div class="cal-title">${esc(item.title)}</div>
+            <div class="cal-sub">${esc(epLabel)}</div>
+          </div>
+          <button type="button" class="btn btn-sm" data-cal-inc="${esc(item.id)}">+1 حلقة</button>
+        </div>`;
+      };
+
+      const parts = [];
+      if (thisWeek.length) {
+        parts.push(`<div class="cal-group"><div class="cal-group-title">حلقات خلال هذا الأسبوع (${thisWeek.length})</div>${thisWeek.map((x) => rowHtml(x.item, x.ep, x.days)).join("")}</div>`);
+      }
+      if (later.length) {
+        parts.push(`<div class="cal-group"><div class="cal-group-title">قادمة لاحقا (${later.length})</div>${later.map((x) => rowHtml(x.item, x.ep, x.days)).join("")}</div>`);
+      }
+      if (unscheduled.length) {
+        parts.push(`<div class="cal-group"><div class="cal-group-title" style="color:var(--text-muted);">بانتظار إعلان موعد (${unscheduled.length})</div>${unscheduled.map((x) => rowHtml(x.item, null, 999)).join("")}</div>`);
+      }
+      body.innerHTML = parts.join("");
+    }
+
+    // === Feature 6: Library Diagnostics & Duplicate Cleaner ===
+    function findDuplicateGroups() {
+      const seen = new Map();
+      let dups = 0;
+      state.series.forEach((s) => {
+        const key = String(s.title || "").trim().toLowerCase();
+        if (seen.has(key)) dups++;
+        else seen.set(key, s);
+      });
+      return dups;
+    }
+    function renderLibraryDiagnostics() {
+      const grid = document.getElementById("diagGrid");
+      if (!grid) return;
+      const dups = findDuplicateGroups();
+      const noCover = state.series.filter((s) => !s.cover).length;
+      const noPlat = state.series.filter((s) => !s.platform || s.platform === "Other").length;
+      const noYear = state.series.filter((s) => !s.year).length;
+      grid.innerHTML = `
+        <div class="diag-box"><strong>${dups}</strong><span>مكررة</span></div>
+        <div class="diag-box"><strong>${noCover}</strong><span>بدون غلاف</span></div>
+        <div class="diag-box"><strong>${noPlat}</strong><span>بدون منصة</span></div>
+        <div class="diag-box"><strong>${noYear}</strong><span>بدون سنة</span></div>`;
+    }
+
+    document.getElementById("cleanDuplicatesBtn")?.addEventListener("click", () => {
+      const snapshot = state.series.map((s) => ({ ...s }));
+      const map = new Map();
+      let merged = 0;
+      state.series.forEach((s) => {
+        const key = String(s.title || "").trim().toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, { ...s });
+        } else {
+          merged++;
+          const a = map.get(key);
+          if ((s.season || 0) > (a.season || 0) || ((s.season || 0) === (a.season || 0) && (s.episode || 0) > (a.episode || 0))) {
+            a.season = s.season; a.episode = s.episode;
+          }
+          if (!a.cover && s.cover) a.cover = s.cover;
+          if (!a.imdbId && s.imdbId) a.imdbId = s.imdbId;
+          if (!a.year && s.year) a.year = s.year;
+          if ((!a.rating || a.rating === 0) && s.rating) a.rating = s.rating;
+          if ((!a.platform || a.platform === "Other") && s.platform && s.platform !== "Other") a.platform = s.platform;
+          if (!a.notes && s.notes) a.notes = s.notes;
+        }
+      });
+      if (!merged) { showToast("مكتبتك نظيفة ولا توجد مسلسلات مكررة"); return; }
+      state.series = Array.from(map.values());
+      saveState(); renderAll();
+      showToast(`تم دمج وحذف ${merged} نسخة مكررة`, "تراجع", () => {
+        state.series = snapshot; saveState(); renderAll(); showToast("تم التراجع عن الدمج");
+      });
+    });
+
+    document.getElementById("fillMissingBtn")?.addEventListener("click", () => {
+      closeModal("settingsModal");
+      if (typeof runBatchSync === "function") runBatchSync();
+      showToast("بدأ فحص وجلب البيانات الناقصة تلقائيا");
+    });
+
+    // === Buttons & Global Delegation for New Features ===
+    document.getElementById("openStatsBtn")?.addEventListener("click", () => {
+      renderStatsModal();
+      openModal("statsModal");
+    });
+    document.getElementById("openCalendarBtn")?.addEventListener("click", () => {
+      openModal("calendarModal");
+      loadWeeklyCalendar(false);
+    });
+    document.getElementById("calRefreshBtn")?.addEventListener("click", () => loadWeeklyCalendar(true));
+
+    document.addEventListener("click", (e) => {
+      const tf = e.target.closest("[data-tag-filter]");
+      if (tf) {
+        state.tagFilter = tf.dataset.tagFilter;
+        state.visibleCount = 24;
+        renderTagStrip();
+        if (typeof renderGrid === "function") renderGrid();
+        return;
+      }
+      const tp = e.target.closest("[data-tag-preset]");
+      if (tp) {
+        const tag = tp.dataset.tagPreset;
+        const input = document.getElementById("fTags");
+        if (!input) return;
+        const list = parseTagsInput(input.value);
+        const idx = list.indexOf(tag);
+        if (idx >= 0) list.splice(idx, 1);
+        else list.push(tag);
+        input.value = list.join("، ");
+        renderTagPresets(list);
+        return;
+      }
+      const ci = e.target.closest("[data-cal-inc]");
+      if (ci) {
+        const item = state.series.find((s) => s.id === ci.dataset.calInc);
+        if (!item) return;
+        item.episode = (Number(item.episode) || 0) + 1;
+        saveState(); renderAll();
+        showToast(`تمت زيادة "${item.title}" إلى الحلقة ${item.episode}`);
+        return;
+      }
+    });
+
+    // === Feature 8: Desktop Keyboard Shortcuts ===
+    document.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+      if (tag === "input" || tag === "textarea" || tag === "select" || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === "/") {
+        e.preventDefault();
+        document.getElementById("searchInput")?.focus();
+      } else if (e.key.toLowerCase() === "n") {
+        document.getElementById("openAddBtn")?.click();
+      } else if (e.key.toLowerCase() === "d") {
+        document.getElementById("openDiscoverBtn")?.click();
+      } else if (e.key.toLowerCase() === "s") {
+        document.getElementById("openSettingsBtn")?.click();
+      } else if (e.key.toLowerCase() === "a") {
+        document.getElementById("openStatsBtn")?.click();
+      } else if (e.key.toLowerCase() === "c") {
+        document.getElementById("openCalendarBtn")?.click();
+      }
+    });
+
+    // === Security, Performance & Integration (5 Features) ===
+
+    // 1) PWA Manifest Injection & Offline File Downloads
+    (function initPwaManifest() {
+      try {
+        const manifest = {
+          name: "شاشتي — متتبع المسلسلات",
+          short_name: "شاشتي",
+          start_url: ".",
+          display: "standalone",
+          dir: "rtl",
+          lang: "ar",
+          background_color: "#181513",
+          theme_color: "#cfa36a"
+        };
+        const blob = new Blob([JSON.stringify(manifest, null, 2)], { type: "application/manifest+json" });
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+      const pwaText = document.getElementById("pwaStatusText");
+      if (pwaText && location.protocol.startsWith("http")) {
+        pwaText.innerHTML += ` <strong style="color:var(--sage);">(متاح للتثبيت عبر HTTPS/localhost)</strong>`;
+      }
+    })();
+
+    function downloadTextFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
+    document.getElementById("downloadManifestBtn")?.addEventListener("click", () => {
+      const manifest = {
+        name: "شاشتي — متتبع المسلسلات",
+        short_name: "شاشتي",
+        start_url: "./index.html",
+        scope: "./",
+        display: "standalone",
+        dir: "rtl",
+        lang: "ar",
+        background_color: "#16110e",
+        theme_color: "#e2b870",
+        icons: [
+          { src: "./icon-192.png", sizes: "192x192", type: "image/png", purpose: "any maskable" },
+          { src: "./icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }
+        ]
+      };
+      downloadTextFile(JSON.stringify(manifest, null, 2), "manifest.json", "application/manifest+json");
+      showToast("تم تحميل manifest.json");
+    });
+
+    document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
+      const swCode = `const CACHE_NAME = "shashati-v1.3.0";
+const CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS).catch(() => {})));
+  self.skipWaiting();
+});
+self.addEventListener("activate", (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))));
+  self.clients.claim();
+});
+self.addEventListener("fetch", (e) => {
+  if (e.request.method !== "GET") return;
+  const req = e.request;
+  const isHtml = req.mode === "navigate" || (req.headers.get("accept") || "").includes("text/html");
+  if (isHtml) {
+    // Network First so new versions on GitHub Pages always load immediately
+    e.respondWith(
+      fetch(req, { cache: "no-store" }).then((res) => {
+        if (res && res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, clone));
+        }
+        return res;
+      }).catch(() => caches.match(req).then((m) => m || caches.match("./index.html")))
+    );
+    return;
+  }
+  const isImage = req.destination === "image";
+  e.respondWith(
+    caches.match(req).then((cached) => {
+      const net = fetch(req).then((res) => {
+        if (res && (res.ok || (isImage && res.type === "opaque"))) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, clone));
+        }
+        return res;
+      }).catch(() => cached);
+      return cached || net;
+    })
+  );
+});`;
+      downloadTextFile(swCode, "sw.js", "application/javascript");
+      showToast("تم تحميل sw.js");
+    });
+
+    // 2) Persistent 30-Day Trash Bin
+    const TRASH_KEY = "shashati_trash_v1";
+    const TRASH_MAX_MS = 30 * 86400000;
+    function loadTrash() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(TRASH_KEY) || "[]");
+        const now = Date.now();
+        const valid = Array.isArray(raw) ? raw.filter((x) => x && x.item && (now - (x.deletedAt || now)) < TRASH_MAX_MS) : [];
+        if (valid.length !== (Array.isArray(raw) ? raw.length : 0)) {
+          localStorage.setItem(TRASH_KEY, JSON.stringify(valid));
+        }
+        return valid;
+      } catch (e) { return []; }
+    }
+    function saveTrash(arr) {
+      try { localStorage.setItem(TRASH_KEY, JSON.stringify(arr)); } catch (e) {}
+      updateTrashBadge();
+    }
+    function pushToTrash(item) {
+      const arr = loadTrash().filter((x) => x.item.id !== item.id);
+      arr.unshift({ deletedAt: Date.now(), item });
+      saveTrash(arr);
+    }
+    function removeFromTrash(id) {
+      saveTrash(loadTrash().filter((x) => x.item.id !== id));
+    }
+    function updateTrashBadge() {
+      const b = document.getElementById("trashCountBadge");
+      if (b) b.textContent = String(loadTrash().length);
+    }
+    function renderTrashModal() {
+      const body = document.getElementById("trashModalBody");
+      if (!body) return;
+      const arr = loadTrash();
+      if (!arr.length) {
+        body.innerHTML = `<div class="discover-status">سلة المحذوفات فارغة حاليا.</div>`;
+        return;
+      }
+      body.innerHTML = arr.map((entry) => {
+        const s = entry.item;
+        const leftDays = Math.max(0, Math.ceil((TRASH_MAX_MS - (Date.now() - entry.deletedAt)) / 86400000));
+        return `<div class="trash-row">
+          <div class="trash-info">
+            <div class="trash-title">${esc(s.title)}</div>
+            <div class="trash-meta">S${s.season || 1}E${s.episode || 0} • متبقٍ ${leftDays} يوما قبل الحذف النهائي</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-primary btn-sm" data-trash-restore="${esc(s.id)}">استعادة</button>
+            <button type="button" class="btn btn-sm" data-trash-purge="${esc(s.id)}" style="color:var(--rose);">حذف نهائي</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+    document.getElementById("openTrashBtn")?.addEventListener("click", () => {
+      renderTrashModal();
+      openModal("trashModal");
+    });
+    document.getElementById("emptyTrashBtn")?.addEventListener("click", () => {
+      if (!loadTrash().length) return;
+      saveTrash([]);
+      renderTrashModal();
+      showToast("تم إفراغ سلة المحذوفات");
+    });
+
+    // 3) CSV & Markdown Export
+    const STATUS_AR_MAP = { watching: "أتابعه حاليا", completed: "مكتمل", planned: "قائمة الانتظار", paused: "متوقف مؤقتا" };
+    document.getElementById("exportCsvBtn")?.addEventListener("click", () => {
+      const headers = ["Title", "Status", "Season", "Episode", "Platform", "Rating", "Year", "IMDb", "Tags", "Notes"];
+      const csvEsc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const rows = state.series.map((s) => [
+        s.title,
+        STATUS_AR_MAP[s.status] || s.status,
+        s.season || 1,
+        s.episode || 0,
+        s.platform || "Other",
+        s.rating || "",
+        s.year || "",
+        s.imdbId ? `https://www.imdb.com/title/${s.imdbId}/` : "",
+        Array.isArray(s.tags) ? s.tags.join(", ") : "",
+        s.notes || ""
+      ].map(csvEsc).join(","));
+      const csv = "\uFEFF" + headers.join(",") + "\n" + rows.join("\n");
+      downloadTextFile(csv, "shashati-library.csv", "text/csv;charset=utf-8");
+      showToast("تم تصدير القائمة بصيغة CSV");
+    });
+
+    document.getElementById("exportMdBtn")?.addEventListener("click", () => {
+      const lines = [
+        "# قائمة مسلسلاتي — شاشتي",
+        "",
+        "| المسلسل | الحالة | الموسم/الحلقة | المنصة | التقييم | السنة |",
+        "| :--- | :--- | :---: | :--- | :---: | :---: |"
+      ];
+      state.series.forEach((s) => {
+        const cleanTitle = String(s.title || "").replace(/\|/g, "/");
+        lines.push(`| ${cleanTitle} | ${STATUS_AR_MAP[s.status] || s.status} | S${s.season || 1}E${s.episode || 0} | ${s.platform || "Other"} | ${s.rating || "—"} | ${s.year || "—"} |`);
+      });
+      downloadTextFile(lines.join("\n"), "shashati-library.md", "text/markdown;charset=utf-8");
+      showToast("تم تصدير القائمة بصيغة Markdown");
+    });
+
+    // 4) Side-by-Side Series Comparison Modal
+    function populateCompareSelects() {
+      const sorted = [...state.series].sort((a, b) => a.title.localeCompare(b.title));
+      const ids = ["cmpSel1", "cmpSel2", "cmpSel3"];
+      ids.forEach((selId, i) => {
+        const sel = document.getElementById(selId);
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = `<option value="">${i === 2 ? "مسلسل ثالث (اختياري)" : "اختر مسلسلا..."}</option>` +
+          sorted.map((s) => `<option value="${esc(s.id)}">${esc(s.title)}</option>`).join("");
+        if (prev && sorted.some((s) => s.id === prev)) sel.value = prev;
+        else if (!prev && i < 2 && sorted[i]) sel.value = sorted[i].id;
+      });
+    }
+    function renderCompareGrid() {
+      const grid = document.getElementById("compareGrid");
+      if (!grid) return;
+      const pickedIds = ["cmpSel1", "cmpSel2", "cmpSel3"]
+        .map((id) => document.getElementById(id)?.value)
+        .filter(Boolean);
+      const unique = Array.from(new Set(pickedIds))
+        .map((id) => state.series.find((s) => s.id === id))
+        .filter(Boolean);
+      if (!unique.length) {
+        grid.innerHTML = `<div class="discover-status">اختر مسلسلين أو ثلاثة للمقارنة بينها.</div>`;
+        return;
+      }
+      grid.innerHTML = unique.map((s) => {
+        const poster = s.cover ? `<img src="${esc(s.cover)}" alt="${esc(s.title)}" loading="lazy" />` : `<div class="poster-fallback" style="height:100%;"><div class="poster-fallback-title">${esc(s.title)}</div></div>`;
+        const imdbUrl = getImdbUrl(s);
+        return `<div class="cmp-card">
+          <div class="cmp-poster">${poster}</div>
+          <div class="cmp-body">
+            <div class="cmp-title">${esc(s.title)}</div>
+            <div class="cmp-row"><span>التقييم</span><strong>${s.rating ? "★ " + Number(s.rating).toFixed(1) : "—"}</strong></div>
+            <div class="cmp-row"><span>الحالة</span><strong>${esc(STATUS_AR_MAP[s.status] || s.status)}</strong></div>
+            <div class="cmp-row"><span>التقدم</span><strong>S${s.season || 1}E${s.episode || 0}${s.totalEpisodes ? " / " + s.totalEpisodes : ""}</strong></div>
+            <div class="cmp-row"><span>المنصة</span><strong dir="ltr">${esc(s.platform || "Other")}</strong></div>
+            <div class="cmp-row"><span>السنة</span><strong>${esc(s.year || "—")}</strong></div>
+            <div class="cmp-row"><span>الجودة</span><strong>${esc(s.quality || "—")}</strong></div>
+            <a class="btn btn-sm" href="${imdbUrl}" target="_blank" rel="noopener noreferrer" style="margin-top:6px; justify-content:center;">IMDb ↗</a>
+          </div>
+        </div>`;
+      }).join("");
+    }
+    document.getElementById("openCompareBtn")?.addEventListener("click", () => {
+      populateCompareSelects();
+      renderCompareGrid();
+      openModal("compareModal");
+    });
+    ["cmpSel1", "cmpSel2", "cmpSel3"].forEach((id) => {
+      document.getElementById(id)?.addEventListener("change", renderCompareGrid);
+    });
+
+    // 5) Optional PIN Lock (SHA-256 hash)
+    const PIN_KEY = "shashati_pin_hash_v1";
+    let pinBuffer = "";
+    async function hashPin(pin) {
+      try {
+        const data = new TextEncoder().encode("shashati::" + pin);
+        const buf = await crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      } catch (e) {
+        return btoa("shashati_fb::" + pin);
+      }
+    }
+    function getStoredPinHash() {
+      try { return localStorage.getItem(PIN_KEY) || ""; } catch (e) { return ""; }
+    }
+    function updatePinSettingsUi() {
+      const has = Boolean(getStoredPinHash());
+      const badge = document.getElementById("pinStatusBadge");
+      if (badge) badge.textContent = has ? "مفعل 🔒" : "غير مفعل";
+      const ln = document.getElementById("pinLockNowBtn");
+      const rm = document.getElementById("pinRemoveBtn");
+      if (ln) ln.style.display = has ? "inline-flex" : "none";
+      if (rm) rm.style.display = has ? "inline-flex" : "none";
+    }
+    function renderPinDots() {
+      const dots = document.getElementById("pinDots");
+      if (!dots) return;
+      const count = Math.max(4, pinBuffer.length);
+      dots.innerHTML = Array.from({ length: count }).map((_, i) => `<span class="pin-dot ${i < pinBuffer.length ? "filled" : ""}"></span>`).join("");
+    }
+    function lockAppWithPin() {
+      if (!getStoredPinHash()) return;
+      pinBuffer = "";
+      document.getElementById("pinErr").textContent = "";
+      renderPinDots();
+      document.getElementById("pinLockOverlay")?.classList.add("open");
+    }
+    async function checkPinBuffer() {
+      const stored = getStoredPinHash();
+      if (!stored) return;
+      const h = await hashPin(pinBuffer);
+      if (h === stored) {
+        document.getElementById("pinLockOverlay")?.classList.remove("open");
+        pinBuffer = "";
+        return;
+      }
+      if (pinBuffer.length >= 6) {
+        document.getElementById("pinErr").textContent = "رمز المرور غير صحيح";
+        const box = document.getElementById("pinBox");
+        box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
+        pinBuffer = "";
+        renderPinDots();
+      }
+    }
+    document.getElementById("pinSaveBtn")?.addEventListener("click", async () => {
+      const val = (document.getElementById("pinSetupInput")?.value || "").trim();
+      if (!/^\d{4,6}$/.test(val)) { showToast("أدخل رمزا مكونا من 4 إلى 6 أرقام فقط"); return; }
+      const h = await hashPin(val);
+      localStorage.setItem(PIN_KEY, h);
+      document.getElementById("pinSetupInput").value = "";
+      updatePinSettingsUi();
+      showToast("تم تفعيل قفل رمز المرور بنجاح");
+    });
+    document.getElementById("pinRemoveBtn")?.addEventListener("click", () => {
+      localStorage.removeItem(PIN_KEY);
+      updatePinSettingsUi();
+      showToast("تمت إزالة قفل رمز المرور");
+    });
+    document.getElementById("pinLockNowBtn")?.addEventListener("click", () => {
+      closeModal("settingsModal");
+      lockAppWithPin();
+    });
+    document.addEventListener("click", (e) => {
+      const tr = e.target.closest("[data-trash-restore]");
+      if (tr) {
+        const id = tr.dataset.trashRestore;
+        const found = loadTrash().find((x) => x.item.id === id);
+        if (!found) return;
+        removeFromTrash(id);
+        state.series.unshift(found.item);
+        saveState(); renderAll(); renderTrashModal();
+        showToast(`تمت استعادة "${found.item.title}"`);
+        return;
+      }
+      const tp = e.target.closest("[data-trash-purge]");
+      if (tp) {
+        removeFromTrash(tp.dataset.trashPurge);
+        renderTrashModal();
+        showToast("تم حذف المسلسل نهائيا");
+        return;
+      }
+      const pk = e.target.closest("[data-pkey]");
+      if (pk) {
+        const k = pk.dataset.pkey;
+        if (k === "clear") pinBuffer = "";
+        else if (k === "back") pinBuffer = pinBuffer.slice(0, -1);
+        else if (pinBuffer.length < 6) pinBuffer += k;
+        document.getElementById("pinErr").textContent = "";
+        renderPinDots();
+        if (pinBuffer.length >= 4) checkPinBuffer();
+      }
+    });
+
+    updateTrashBadge();
+    updatePinSettingsUi();
+    if (getStoredPinHash()) lockAppWithPin();
+
+    // === Local Storage Health, Persistent Storage, Rolling Snapshots & AES-GCM Encryption ===
+    async function refreshStorageInfo() {
+      const badge = document.getElementById("storagePersistBadge");
+      const text = document.getElementById("storageQuotaText");
+      const bar = document.getElementById("storageQuotaBar");
+      const btn = document.getElementById("requestPersistBtn");
+
+      if (navigator.storage && navigator.storage.persisted) {
+        try {
+          const isPersisted = await navigator.storage.persisted();
+          if (badge) badge.textContent = isPersisted ? "دائم ومحمي ✓" : "غير محمي بعد";
+          if (btn) btn.style.display = isPersisted ? "none" : "inline-flex";
+        } catch (e) {}
+      } else if (badge) {
+        badge.textContent = "غير مدعوم";
+      }
+
+      let lsBytes = 0;
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i) || "";
+          lsBytes += (k.length + (localStorage.getItem(k) || "").length) * 2;
+        }
+      } catch (e) {}
+      const lsKb = (lsBytes / 1024).toFixed(1);
+
+      if (navigator.storage && navigator.storage.estimate) {
+        try {
+          const est = await navigator.storage.estimate();
+          const usedMb = ((est.usage || 0) / (1024 * 1024)).toFixed(2);
+          const quotaMb = ((est.quota || 0) / (1024 * 1024)).toFixed(0);
+          const pct = est.quota ? Math.min(100, Math.max(1, Math.round(((est.usage || 0) / est.quota) * 100))) : 0;
+          if (text) text.textContent = `المستخدم في المتصفح: ${usedMb} ميغابايت من أصل ${quotaMb} ميغابايت (حجم localStorage: ${lsKb} كيلوبايت).`;
+          if (bar) bar.style.width = `${pct}%`;
+        } catch (e) {
+          if (text) text.textContent = `حجم بيانات localStorage الحالي: ${lsKb} كيلوبايت.`;
+        }
+      } else if (text) {
+        text.textContent = `حجم بيانات localStorage الحالي: ${lsKb} كيلوبايت.`;
+      }
+    }
+
+    document.getElementById("requestPersistBtn")?.addEventListener("click", async () => {
+      if (!navigator.storage || !navigator.storage.persist) {
+        showToast("متصفحك لا يدعم طلب التخزين الدائم");
+        return;
+      }
+      try {
+        const granted = await navigator.storage.persist();
+        refreshStorageInfo();
+        showToast(granted ? "تم تفعيل التخزين الدائم لحماية مكتبتك" : "رفض المتصفح الطلب حاليا — أضف الموقع للمفضلة أو حاول مجددا");
+      } catch (e) {
+        showToast("تعذر طلب التخزين الدائم");
+      }
+    });
+
+    document.getElementById("refreshStorageBtn")?.addEventListener("click", () => {
+      refreshStorageInfo();
+      showToast("تم تحديث معلومات المساحة");
+    });
+
+    document.getElementById("clearTempCacheBtn")?.addEventListener("click", () => {
+      let cleared = 0;
+      if (typeof discoverState !== "undefined" && discoverState.detailCache) {
+        cleared += discoverState.detailCache.size;
+        discoverState.detailCache.clear();
+      }
+      if (typeof libDetailCache !== "undefined") {
+        cleared += libDetailCache.size;
+        libDetailCache.clear();
+      }
+      if (typeof calCache !== "undefined") {
+        cleared += calCache.size;
+        calCache.clear();
+      }
+      refreshStorageInfo();
+      showToast(`تم تنظيف الكاش المؤقت (${cleared} عنصر) دون المساس بمكتبتك`);
+    });
+
+    // Dedicated IndexedDB for rolling snapshots (max 5)
+    const SNAP_DB = "shashati_snapshots_db";
+    const SNAP_STORE = "snapshots";
+    function openSnapDb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("no_idb"));
+        const req = indexedDB.open(SNAP_DB, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(SNAP_STORE)) {
+            db.createObjectStore(SNAP_STORE, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function saveLocalSnapshot(manual = false) {
+      try {
+        const db = await openSnapDb();
+        const tx = db.transaction(SNAP_STORE, "readwrite");
+        const store = tx.objectStore(SNAP_STORE);
+        const snap = {
+          id: "snap_" + Date.now(),
+          ts: Date.now(),
+          count: state.series.length,
+          series: JSON.parse(JSON.stringify(state.series))
+        };
+        store.put(snap);
+        await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = rej; });
+
+        // Prune to latest 5
+        const all = await listLocalSnapshots();
+        if (all.length > 5) {
+          const delTx = db.transaction(SNAP_STORE, "readwrite");
+          const delStore = delTx.objectStore(SNAP_STORE);
+          all.slice(5).forEach((old) => delStore.delete(old.id));
+        }
+        renderSnapshotsList();
+        if (manual) showToast("تم حفظ لقطة أمان داخل المتصفح");
+      } catch (e) {
+        if (manual) showToast("تعذر حفظ اللقطة في IndexedDB");
+      }
+    }
+    async function listLocalSnapshots() {
+      try {
+        const db = await openSnapDb();
+        const tx = db.transaction(SNAP_STORE, "readonly");
+        const req = tx.objectStore(SNAP_STORE).getAll();
+        const list = await new Promise((res, rej) => { req.onsuccess = () => res(req.result || []); req.onerror = rej; });
+        return list.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      } catch (e) { return []; }
+    }
+    async function renderSnapshotsList() {
+      const wrap = document.getElementById("snapshotsList");
+      if (!wrap) return;
+      const list = await listLocalSnapshots();
+      if (!list.length) {
+        wrap.innerHTML = `<div style="font-size:0.75rem; color:var(--text-dim);">لا توجد لقطات محفوظة بعد — اضغط «حفظ لقطة الآن» لإنشاء أول نسخة.</div>`;
+        return;
+      }
+      wrap.innerHTML = list.map((sn) => {
+        const dt = new Date(sn.ts).toLocaleString("ar-SA", { dateStyle: "short", timeStyle: "short" });
+        return `<div class="trash-row" style="padding:8px 10px;">
+          <div class="trash-info">
+            <div style="font-size:0.8rem; font-weight:700; color:var(--text-main);">${esc(dt)}</div>
+            <div class="trash-meta">${sn.count} مسلسلا</div>
+          </div>
+          <button type="button" class="btn btn-sm" data-snap-restore="${esc(sn.id)}">استعادة</button>
+        </div>`;
+      }).join("");
+    }
+    document.getElementById("saveSnapshotNowBtn")?.addEventListener("click", () => saveLocalSnapshot(true));
+    document.addEventListener("click", async (e) => {
+      const sr = e.target.closest("[data-snap-restore]");
+      if (!sr) return;
+      const all = await listLocalSnapshots();
+      const found = all.find((x) => x.id === sr.dataset.snapRestore);
+      if (!found || !Array.isArray(found.series)) return;
+      const prev = JSON.parse(JSON.stringify(state.series));
+      state.series = JSON.parse(JSON.stringify(found.series));
+      saveState(); renderAll();
+      showToast(`تمت استعادة لقطة (${found.count} مسلسلا)`, "تراجع", () => {
+        state.series = prev; saveState(); renderAll(); showToast("تم التراجع عن استعادة اللقطة");
+      });
+    });
+
+    // Auto-snapshot (throttled: max once every 10 minutes on save)
+    let _lastAutoSnapTs = 0;
+    const _origSaveStateSnap = typeof saveState === "function" ? saveState : null;
+    if (_origSaveStateSnap) {
+      saveState = function(...args) {
+        _origSaveStateSnap.apply(this, args);
+        if (Date.now() - _lastAutoSnapTs > 600000) {
+          _lastAutoSnapTs = Date.now();
+          saveLocalSnapshot(false);
+        }
+      };
+    }
+
+    // AES-GCM Backup Encryption / Decryption via Web Crypto API
+    async function deriveEncKey(password, salt) {
+      const baseKey = await crypto.subtle.importKey(
+        "raw",
+        new TextEncoder().encode(password),
+        "PBKDF2",
+        false,
+        ["deriveKey"]
+      );
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt, iterations: 120000, hash: "SHA-256" },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+    function bufToB64(buf) {
+      const bytes = new Uint8Array(buf);
+      let bin = "";
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+    function b64ToBuf(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    document.getElementById("exportEncBtn")?.addEventListener("click", async () => {
+      const pass = (document.getElementById("encBackupPassword")?.value || "").trim();
+      if (pass.length < 4) { showToast("أدخل كلمة مرور من 4 أحرف على الأقل"); return; }
+      if (!window.crypto || !crypto.subtle) { showToast("متصفحك لا يدعم التشفير عبر Web Crypto API في هذا السياق"); return; }
+      try {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveEncKey(pass, salt);
+        const safePrefs = { ...prefs }; delete safePrefs.gistToken;
+        const payload = JSON.stringify({ app: "shashati", exportedAt: new Date().toISOString(), prefs: safePrefs, series: state.series });
+        const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(payload));
+        const outObj = {
+          encrypted: true,
+          alg: "AES-GCM-256",
+          salt: bufToB64(salt),
+          iv: bufToB64(iv),
+          data: bufToB64(cipher)
+        };
+        downloadTextFile(JSON.stringify(outObj, null, 2), "shashati-backup.enc.json", "application/json");
+        showToast("تم تصدير النسخة الاحتياطية المشفرة بنجاح");
+      } catch (e) {
+        showToast("حدث خطأ أثناء التشفير");
+      }
+    });
+
+    document.getElementById("importEncBtn")?.addEventListener("click", () => {
+      const pass = (document.getElementById("encBackupPassword")?.value || "").trim();
+      if (pass.length < 4) { showToast("اكتب كلمة مرور التشفير أولا ثم اضغط استيراد مشفر"); return; }
+      document.getElementById("importEncInput")?.click();
+    });
+
+    document.getElementById("importEncInput")?.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      const pass = (document.getElementById("encBackupPassword")?.value || "").trim();
+      try {
+        const raw = JSON.parse(await file.text());
+        if (!raw.encrypted || !raw.salt || !raw.iv || !raw.data) { showToast("هذا الملف ليس نسخة مشفرة صالحة"); return; }
+        const key = await deriveEncKey(pass, b64ToBuf(raw.salt));
+        const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBuf(raw.iv) }, key, b64ToBuf(raw.data));
+        const decoded = JSON.parse(new TextDecoder().decode(plainBuf));
+        if (!Array.isArray(decoded.series)) throw new Error("bad");
+        const prev = JSON.parse(JSON.stringify(state.series));
+        state.series = decoded.series;
+        saveState(); renderAll();
+        showToast(`تم فك التشفير واستعادة ${decoded.series.length} مسلسلا`, "تراجع", () => {
+          state.series = prev; saveState(); renderAll(); showToast("تم التراجع");
+        });
+      } catch (err) {
+        showToast("تعذر فك التشفير — تحقق من صحة كلمة المرور");
+      }
+    });
+
+    document.getElementById("openSettingsBtn")?.addEventListener("click", () => {
+      refreshStorageInfo();
+      renderSnapshotsList();
+    });
+
+    // === Dual Layout Controller (Classic & Studio Sidebar) ===
+    function applyLayoutPref() {
+      const mode = prefs.layout === "studio" ? "studio" : "classic";
+      document.documentElement.setAttribute("data-layout", mode);
+      document.querySelectorAll("[data-layout-pick]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.layoutPick === mode);
+      });
+    }
+
+    function syncStudioSidebar() {
+      const total = state.series.length;
+      const counts = {
+        all: total,
+        watching: state.series.filter((s) => s.status === "watching").length,
+        completed: state.series.filter((s) => s.status === "completed").length,
+        planned: state.series.filter((s) => s.status === "planned").length,
+        paused: state.series.filter((s) => s.status === "paused").length
+      };
+      Object.entries(counts).forEach(([k, v]) => {
+        const el = document.getElementById("scnt-" + k);
+        if (el) el.textContent = String(v);
+      });
+      const sub = document.getElementById("studioTotalSub");
+      if (sub) sub.textContent = `${total} مسلسلا في مكتبتك`;
+
+      document.querySelectorAll("[data-studio-status]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.studioStatus === state.statusFilter);
+      });
+
+      const platWrap = document.getElementById("studioPlatList");
+      if (platWrap && typeof PLATFORM_LIST !== "undefined") {
+        platWrap.innerHTML = ["ALL", ...PLATFORM_LIST].map((p) => {
+          const label = p === "ALL" ? "الكل" : (p === "Other" ? "أخرى" : p);
+          const active = state.platformFilter === p ? "active" : "";
+          return `<button type="button" class="studio-plat-pill ${active}" data-studio-plat="${esc(p)}">${esc(label)}</button>`;
+        }).join("");
+      }
+    }
+
+    const _origApplyPrefsLayout = applyPrefs;
+    applyPrefs = function() {
+      _origApplyPrefsLayout();
+      applyLayoutPref();
+    };
+
+    const _origRenderAllStudio = renderAll;
+    renderAll = function() {
+      _origRenderAllStudio();
+      syncStudioSidebar();
+    };
+
+    document.getElementById("studioBackClassicBtn")?.addEventListener("click", () => {
+      prefs.layout = "classic"; savePrefs(); applyLayoutPref();
+      showToast("تم التبديل إلى النمط الكلاسيكي");
+    });
+
+    document.addEventListener("click", (e) => {
+      const lp = e.target.closest("[data-layout-pick]");
+      if (lp) {
+        prefs.layout = lp.dataset.layoutPick === "studio" ? "studio" : "classic";
+        savePrefs();
+        applyLayoutPref();
+        syncStudioSidebar();
+        showToast(prefs.layout === "studio" ? "تم تفعيل نمط استوديو العمود الجانبي" : "تم تفعيل النمط الكلاسيكي");
+        return;
+      }
+      const ss = e.target.closest("[data-studio-status]");
+      if (ss) {
+        const st = ss.dataset.studioStatus;
+        const tab = document.querySelector(`.tab-btn[data-status="${st}"]`);
+        if (tab) tab.click();
+        else { state.statusFilter = st; state.visibleCount = 24; renderAll(); }
+        syncStudioSidebar();
+        return;
+      }
+      const sp = e.target.closest("[data-studio-plat]");
+      if (sp) {
+        state.platformFilter = sp.dataset.studioPlat;
+        state.visibleCount = 24;
+        renderPlatforms();
+        if (typeof transitionStage === "function") transitionStage(renderGrid);
+        else renderGrid();
+        syncStudioSidebar();
+        return;
+      }
+      const sc = e.target.closest("[data-studio-click]");
+      if (sc) {
+        document.getElementById(sc.dataset.studioClick)?.click();
+      }
+    });
+
+
+    // === Patch Gaps 8 JS: Favorites, Personal Rating, History, Episode Checklist, TMDB, Bulk, Topbar Dropdown, Studio Drawer ===
+    const HISTORY_KEY = "shashati_history_v1";
+    const bulkSelected = new Set();
+    let bulkMode = false;
+
+    function loadHistory() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch (e) { return []; }
+    }
+    function pushHistory(item, actionLabel) {
+      if (!item) return;
+      const list = loadHistory();
+      list.unshift({
+        id: item.id,
+        title: item.title,
+        action: actionLabel,
+        season: item.season || 1,
+        episode: item.episode || 0,
+        at: new Date().toISOString()
+      });
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 200))); } catch (e) {}
+    }
+    function renderHistoryModal() {
+      const wrap = document.getElementById("historyList");
+      if (!wrap) return;
+      const q = (document.getElementById("historySearchInput")?.value || "").trim().toLowerCase();
+      const rows = loadHistory().filter((h) => !q || `${h.title} ${h.action}`.toLowerCase().includes(q));
+      if (!rows.length) {
+        wrap.innerHTML = `<div class="empty-state" style="padding:24px;">لا توجد سجلات مشاهدة مطابقة بعد.</div>`;
+        return;
+      }
+      wrap.innerHTML = rows.map((h) => {
+        const d = new Date(h.at);
+        const dt = isNaN(d.getTime()) ? "" : d.toLocaleString("ar-SA", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+        return `<div class="history-row">
+          <div>
+            <div class="history-row-title">${esc(h.title)}</div>
+            <div class="history-row-sub">${esc(h.action)} • <span dir="ltr">S${String(h.season).padStart(2,"0")} E${String(h.episode).padStart(2,"0")}</span></div>
+          </div>
+          <div class="history-row-time">${esc(dt)}</div>
+        </div>`;
+      }).join("");
+    }
+
+    // Favorites Shelf
+    function renderFavoritesShelf() {
+      const shelf = document.getElementById("favoritesShelf");
+      const strip = document.getElementById("favoritesStrip");
+      const sub = document.getElementById("favoritesSub");
+      if (!shelf || !strip) return;
+      const favs = state.series.filter((s) => s.favorite);
+      if (!favs.length) { shelf.classList.remove("show"); return; }
+      shelf.classList.add("show");
+      if (sub) sub.textContent = `${favs.length} مسلسل في المفضلة للوصول السريع`;
+      strip.innerHTML = favs.map((item) => `
+        <div class="fav-mini-card" data-action="edit" data-id="${esc(item.id)}">
+          <div class="fav-mini-poster">${posterHtml(item, false, true)}</div>
+          <div class="fav-mini-body">
+            <div class="fav-mini-title" title="${esc(item.title)}">${esc(item.title)}</div>
+            <div class="fav-mini-sub">${formatSE(item)}${item.personalRating ? " • ★" + Number(item.personalRating).toFixed(1) : ""}</div>
+          </div>
+        </div>`).join("");
+    }
+
+    // Extend renderAll & syncStudioSidebar
+    const _origRenderAllGaps8 = renderAll;
+    renderAll = function() {
+      _origRenderAllGaps8();
+      renderFavoritesShelf();
+      const favCnt = document.getElementById("scnt-fav");
+      if (favCnt) favCnt.textContent = String(state.series.filter((s) => s.favorite).length);
+      updateBulkBar();
+    };
+
+    // Bulk Mode Helpers
+    function updateBulkBar() {
+      const bar = document.getElementById("bulkActionBar");
+      const pill = document.getElementById("bulkCountPill");
+      const stage = document.getElementById("seriesGrid");
+      if (stage) stage.classList.toggle("bulk-active", bulkMode);
+      if (bar) bar.classList.toggle("show", bulkMode);
+      if (pill) pill.textContent = `${bulkSelected.size} محدد`;
+    }
+    function setBulkMode(on) {
+      bulkMode = !!on;
+      if (!bulkMode) bulkSelected.clear();
+      updateBulkBar();
+      renderGrid();
+    }
+
+    // Topbar Dropdown
+    const moreWrap = document.getElementById("topbarMoreWrap");
+    const moreBtn = document.getElementById("topbarMoreBtn");
+    moreBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = moreWrap.classList.toggle("open");
+      moreBtn.setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("click", (e) => {
+      if (moreWrap && !moreWrap.contains(e.target)) {
+        moreWrap.classList.remove("open");
+        moreBtn?.setAttribute("aria-expanded", "false");
+      }
+    });
+    document.getElementById("topbarMoreMenu")?.addEventListener("click", () => {
+      moreWrap?.classList.remove("open");
+      moreBtn?.setAttribute("aria-expanded", "false");
+    });
+
+    // Studio Mobile Slide-over Drawer
+    document.getElementById("studioMenuToggle")?.addEventListener("click", () => {
+      document.documentElement.classList.toggle("studio-drawer-open");
+    });
+    document.getElementById("studioDrawerBackdrop")?.addEventListener("click", () => {
+      document.documentElement.classList.remove("studio-drawer-open");
+    });
+    document.getElementById("studioSidebar")?.addEventListener("click", (e) => {
+      if (e.target.closest("button") && window.innerWidth < 960) {
+        document.documentElement.classList.remove("studio-drawer-open");
+      }
+    });
+
+    // History Modal events
+    document.getElementById("openHistoryBtn")?.addEventListener("click", () => {
+      renderHistoryModal();
+      openModal("historyModal");
+    });
+    document.getElementById("historySearchInput")?.addEventListener("input", renderHistoryModal);
+    document.getElementById("historyClearBtn")?.addEventListener("click", () => {
+      localStorage.removeItem(HISTORY_KEY);
+      renderHistoryModal();
+      showToast("تم مسح سجل المشاهدة");
+    });
+
+    // Bulk buttons
+    document.getElementById("toggleBulkBtn")?.addEventListener("click", () => setBulkMode(!bulkMode));
+    document.getElementById("bulkClearBtn")?.addEventListener("click", () => setBulkMode(false));
+    document.getElementById("bulkSelectAllBtn")?.addEventListener("click", () => {
+      const visible = getFilteredSeries().slice(0, state.visibleCount);
+      visible.forEach((s) => bulkSelected.add(s.id));
+      updateBulkBar(); renderGrid();
+    });
+    document.getElementById("bulkApplyStatusBtn")?.addEventListener("click", () => {
+      if (!bulkSelected.size) return;
+      const st = document.getElementById("bulkStatusSelect").value;
+      const label = (STATUS_LABELS[st] || {}).label || st;
+      let n = 0;
+      state.series.forEach((s) => {
+        if (bulkSelected.has(s.id)) { s.status = st; pushHistory(s, `تغيير جماعي إلى: ${label}`); n++; }
+      });
+      saveState(); renderAll(); showToast(`تم تحديث حالة ${n} مسلسلا`);
+    });
+    document.getElementById("bulkApplyTagBtn")?.addEventListener("click", () => {
+      const tag = (document.getElementById("bulkTagInput").value || "").trim();
+      if (!tag || !bulkSelected.size) return;
+      let n = 0;
+      state.series.forEach((s) => {
+        if (bulkSelected.has(s.id)) {
+          s.tags = Array.isArray(s.tags) ? s.tags : [];
+          if (!s.tags.includes(tag)) s.tags.push(tag);
+          n++;
+        }
+      });
+      document.getElementById("bulkTagInput").value = "";
+      saveState(); renderAll(); showToast(`تمت إضافة الوسم "${tag}" إلى ${n} مسلسلا`);
+    });
+    document.getElementById("bulkFavBtn")?.addEventListener("click", () => {
+      if (!bulkSelected.size) return;
+      let n = 0;
+      state.series.forEach((s) => {
+        if (bulkSelected.has(s.id)) { s.favorite = true; n++; }
+      });
+      saveState(); renderAll(); showToast(`أُضيف ${n} مسلسلا إلى المفضلة`);
+    });
+    document.getElementById("bulkDeleteBtn")?.addEventListener("click", () => {
+      if (!bulkSelected.size) return;
+      const removed = state.series.filter((s) => bulkSelected.has(s.id));
+      state.series = state.series.filter((s) => !bulkSelected.has(s.id));
+      removed.forEach((r) => pushToTrash(r));
+      const prevIds = new Set(bulkSelected);
+      setBulkMode(false);
+      saveState(); renderAll();
+      showToast(`نُقل ${removed.length} مسلسلا إلى سلة المحذوفات`, "تراجع", () => {
+        removed.forEach((r) => { removeFromTrash(r.id); state.series.unshift(r); });
+        saveState(); renderAll(); showToast("تمت استعادة المسلسلات المحذوفة");
+      });
+    });
+
+    // Global capture click handler for Bulk selection & Favorite star & History tracking
+    document.addEventListener("click", (e) => {
+      if (bulkMode) {
+        const card = e.target.closest("[data-bulk-id]");
+        if (card && !e.target.closest("a")) {
+          e.preventDefault(); e.stopPropagation();
+          const id = card.dataset.bulkId;
+          if (bulkSelected.has(id)) bulkSelected.delete(id);
+          else bulkSelected.add(id);
+          updateBulkBar(); renderGrid();
+          return;
+        }
+      }
+      const favBtn = e.target.closest('[data-action="fav"]');
+      if (favBtn) {
+        e.stopPropagation(); e.preventDefault();
+        const item = state.series.find((s) => s.id === favBtn.dataset.id);
+        if (!item) return;
+        item.favorite = !item.favorite;
+        pushHistory(item, item.favorite ? "إضافة إلى المفضلة" : "إزالة من المفضلة");
+        saveState(); renderAll();
+        showToast(item.favorite ? `أُضيف "${item.title}" إلى المفضلة ★` : `أُزيل "${item.title}" من المفضلة`);
+        return;
+      }
+      const incBtn = e.target.closest('[data-action="inc"]');
+      if (incBtn) {
+        const item = state.series.find((s) => s.id === incBtn.dataset.id);
+        if (item) setTimeout(() => pushHistory(item, "تقدم حلقة (+1)"), 0);
+      }
+      const compBtn = e.target.closest('[data-action="complete"]');
+      if (compBtn) {
+        const item = state.series.find((s) => s.id === compBtn.dataset.id);
+        if (item) setTimeout(() => pushHistory(item, "تحديد كمكتمل"), 0);
+      }
+    }, true);
+
+    // Hybrid B Modal: Personal Rating, Favorite toggle, Per-Episode Checklist, Per-Season Notes
+    let currentSeasonChecklistId = null;
+    function renderSeasonChecklist(item) {
+      const grid = document.getElementById("epChecklistGrid");
+      const noteEl = document.getElementById("fSeasonNote");
+      const sNum = Math.max(1, Number(document.getElementById("hSeasonToolSelect")?.value) || 1);
+      const epCount = Math.min(40, Math.max(1, Number(document.getElementById("hSeasonEpCount")?.value) || 10));
+      if (!grid || !noteEl || !item) return;
+      const map = item.watchedEpisodes && typeof item.watchedEpisodes === "object" ? item.watchedEpisodes : {};
+      let html = "";
+      for (let i = 1; i <= epCount; i++) {
+        const key = `S${sNum}E${i}`;
+        const watched = !!map[key];
+        html += `<label class="ep-chk-pill ${watched ? "watched" : ""}" data-ep-key="${key}">
+          <input type="checkbox" ${watched ? "checked" : ""} />
+          <span>E${String(i).padStart(2,"0")}</span>${watched ? " ✓" : ""}
+        </label>`;
+      }
+      grid.innerHTML = html;
+      const notesMap = item.seasonNotes && typeof item.seasonNotes === "object" ? item.seasonNotes : {};
+      noteEl.value = notesMap[String(sNum)] || "";
+    }
+
+    const _origOpenEditModalGaps8 = openEditModal;
+    openEditModal = function(id) {
+      _origOpenEditModalGaps8(id);
+      const item = id ? state.series.find((s) => s.id === id) : null;
+      currentSeasonChecklistId = item ? item.id : null;
+      const pRate = document.getElementById("fPersonalRating");
+      const pBadge = document.getElementById("hybridPersonalBadge");
+      const favBtn = document.getElementById("hybridFavBtn");
+      const seasonTools = document.getElementById("hybridSeasonTools");
+      const tmdbBtn = document.getElementById("hybridTmdbBtn");
+      if (pRate) pRate.value = item && item.personalRating ? item.personalRating : "";
+      if (pBadge) {
+        if (item && item.personalRating) {
+          pBadge.textContent = `تقييمي ${Number(item.personalRating).toFixed(1)} ★`;
+          pBadge.style.display = "inline-flex";
+        } else {
+          pBadge.style.display = "none";
+        }
+      }
+      if (favBtn) {
+        const isFav = !!(item && item.favorite);
+        favBtn.classList.toggle("active", isFav);
+        favBtn.textContent = isFav ? "★" : "☆";
+      }
+      if (seasonTools) {
+        seasonTools.style.display = item ? "block" : "none";
+        if (item) {
+          const sInp = document.getElementById("hSeasonToolSelect");
+          if (sInp) sInp.value = item.season || 1;
+          renderSeasonChecklist(item);
+        }
+      }
+      if (tmdbBtn) {
+        tmdbBtn.style.display = (item && prefs.tmdbKey) ? "inline-flex" : "none";
+      }
+    };
+
+    document.getElementById("hybridFavBtn")?.addEventListener("click", () => {
+      const id = document.getElementById("fId").value;
+      const item = state.series.find((s) => s.id === id);
+      if (!item) return;
+      item.favorite = !item.favorite;
+      const btn = document.getElementById("hybridFavBtn");
+      btn.classList.toggle("active", item.favorite);
+      btn.textContent = item.favorite ? "★" : "☆";
+      pushHistory(item, item.favorite ? "إضافة إلى المفضلة" : "إزالة من المفضلة");
+      saveState(); renderAll();
+    });
+
+    document.getElementById("hSeasonToolSelect")?.addEventListener("change", () => {
+      const item = state.series.find((s) => s.id === currentSeasonChecklistId);
+      if (item) renderSeasonChecklist(item);
+    });
+    document.getElementById("hSeasonEpCount")?.addEventListener("change", () => {
+      const item = state.series.find((s) => s.id === currentSeasonChecklistId);
+      if (item) renderSeasonChecklist(item);
+    });
+    document.getElementById("epChecklistGrid")?.addEventListener("click", (e) => {
+      const lbl = e.target.closest(".ep-chk-pill");
+      if (!lbl) return;
+      e.preventDefault();
+      const item = state.series.find((s) => s.id === currentSeasonChecklistId);
+      if (!item) return;
+      item.watchedEpisodes = item.watchedEpisodes && typeof item.watchedEpisodes === "object" ? item.watchedEpisodes : {};
+      const key = lbl.dataset.epKey;
+      const next = !item.watchedEpisodes[key];
+      if (next) {
+        item.watchedEpisodes[key] = true;
+        pushHistory(item, `مشاهدة الحلقة ${key}`);
+      } else {
+        delete item.watchedEpisodes[key];
+      }
+      saveState(false);
+      renderSeasonChecklist(item);
+    });
+    document.getElementById("hMarkSeasonAllBtn")?.addEventListener("click", () => {
+      const item = state.series.find((s) => s.id === currentSeasonChecklistId);
+      if (!item) return;
+      const sNum = Math.max(1, Number(document.getElementById("hSeasonToolSelect")?.value) || 1);
+      const epCount = Math.min(40, Math.max(1, Number(document.getElementById("hSeasonEpCount")?.value) || 10));
+      item.watchedEpisodes = item.watchedEpisodes && typeof item.watchedEpisodes === "object" ? item.watchedEpisodes : {};
+      for (let i = 1; i <= epCount; i++) item.watchedEpisodes[`S${sNum}E${i}`] = true;
+      pushHistory(item, `تحديد الموسم ${sNum} كاملا`);
+      saveState(false); renderSeasonChecklist(item);
+      showToast(`تم تحديد جميع حلقات الموسم ${sNum}`);
+    });
+    document.getElementById("fSeasonNote")?.addEventListener("input", (e) => {
+      const item = state.series.find((s) => s.id === currentSeasonChecklistId);
+      if (!item) return;
+      const sNum = String(Math.max(1, Number(document.getElementById("hSeasonToolSelect")?.value) || 1));
+      item.seasonNotes = item.seasonNotes && typeof item.seasonNotes === "object" ? item.seasonNotes : {};
+      item.seasonNotes[sNum] = e.target.value;
+      saveState(false);
+    });
+
+    // Save personalRating on form submit
+    document.getElementById("seriesForm")?.addEventListener("submit", () => {
+      const id = document.getElementById("fId").value;
+      const prRaw = document.getElementById("fPersonalRating")?.value;
+      const pr = prRaw !== "" && prRaw !== undefined ? Math.min(10, Math.max(0, Number(prRaw) || 0)) : 0;
+      setTimeout(() => {
+        const target = id ? state.series.find((s) => s.id === id) : state.series[0];
+        if (target) {
+          target.personalRating = pr;
+          pushHistory(target, id ? "حفظ تعديلات المسلسل" : "إضافة مسلسل جديد");
+          saveState(false);
+          renderAll();
+        }
+      }, 20);
+    });
+
+    // TMDB Integration (optional Arabic synopses & fallback)
+    async function fetchFromTMDB(query) {
+      if (!prefs.tmdbKey) return null;
+      const url = `https://api.themoviedb.org/3/search/tv?api_key=${encodeURIComponent(prefs.tmdbKey)}&query=${encodeURIComponent(query)}&language=ar-SA`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("tmdb_http_" + res.status);
+      const data = await res.json();
+      return (data.results && data.results[0]) || null;
+    }
+
+    document.getElementById("tmdbKeyInput") && (document.getElementById("tmdbKeyInput").value = prefs.tmdbKey || "");
+    document.getElementById("tmdbSaveBtn")?.addEventListener("click", () => {
+      prefs.tmdbKey = (document.getElementById("tmdbKeyInput")?.value || "").trim();
+      savePrefs();
+      const st = document.getElementById("tmdbStatusText");
+      if (st) st.textContent = prefs.tmdbKey ? "تم حفظ مفتاح TMDB محليا بنجاح." : "تم مسح المفتاح.";
+      showToast(prefs.tmdbKey ? "تم حفظ مفتاح TMDB" : "تم مسح مفتاح TMDB");
+    });
+    document.getElementById("tmdbClearBtn")?.addEventListener("click", () => {
+      prefs.tmdbKey = "";
+      if (document.getElementById("tmdbKeyInput")) document.getElementById("tmdbKeyInput").value = "";
+      savePrefs();
+      const st = document.getElementById("tmdbStatusText");
+      if (st) st.textContent = "تمت إزالة مفتاح TMDB.";
+    });
+    document.getElementById("tmdbTestBtn")?.addEventListener("click", async () => {
+      const k = (document.getElementById("tmdbKeyInput")?.value || prefs.tmdbKey || "").trim();
+      const st = document.getElementById("tmdbStatusText");
+      if (!k) { if (st) st.textContent = "أدخل مفتاح TMDB أولا."; return; }
+      try {
+        const res = await fetch(`https://api.themoviedb.org/3/configuration?api_key=${encodeURIComponent(k)}`);
+        if (!res.ok) throw new Error("bad");
+        prefs.tmdbKey = k; savePrefs();
+        if (st) st.textContent = "الاتصال بـ TMDB ناجح!";
+        showToast("تم التحقق من مفتاح TMDB");
+      } catch (err) {
+        if (st) st.textContent = "تعذر الاتصال بـ TMDB — تحقق من صحة المفتاح.";
+      }
+    });
+    document.getElementById("hybridTmdbBtn")?.addEventListener("click", async () => {
+      const id = document.getElementById("fId").value;
+      const item = state.series.find((s) => s.id === id);
+      if (!item || !prefs.tmdbKey) return;
+      showToast("جاري جلب الملخص العربي من TMDB...");
+      try {
+        const hit = await fetchFromTMDB(item.title);
+        if (!hit) { showToast("لم يُعثر على نتائج مطابقة في TMDB"); return; }
+        let changed = false;
+        if (hit.overview) { item.summary = hit.overview; changed = true; }
+        if (!item.cover && hit.poster_path) { item.cover = `https://image.tmdb.org/t/p/w780${hit.poster_path}`; changed = true; }
+        if (!item.rating && hit.vote_average) { item.rating = Number(hit.vote_average.toFixed(1)); changed = true; }
+        if (!item.year && hit.first_air_date) { item.year = hit.first_air_date.slice(0, 4); changed = true; }
+        if (changed) { saveState(false); openEditModal(id); showToast("تم تحديث البيانات من TMDB (عربي)"); }
+        else showToast("لا توجد بيانات جديدة متاحة في TMDB");
+      } catch (err) {
+        showToast("تعذر الجلب من TMDB — تحقق من المفتاح أو الاتصال");
+      }
+    });
+
+    // Keyboard shortcut H for Watch History
+    document.addEventListener("keydown", (e) => {
+      if (e.target.matches("input, textarea, select")) return;
+      if (e.key === "h" || e.key === "H") {
+        renderHistoryModal();
+        openModal("historyModal");
+      }
+    });
+
+    // Sync TMDB input when opening settings
+    document.getElementById("openSettingsBtn")?.addEventListener("click", () => {
+      const ti = document.getElementById("tmdbKeyInput");
+      if (ti) ti.value = prefs.tmdbKey || "";
+    });
+
+
+    // === Discover Redesign & Crunchyroll Live Feed ===
+    const CRUNCHYROLL_SEEDS = [
+      "Solo Leveling", "Frieren Beyond Journey's End", "Jujutsu Kaisen",
+      "Demon Slayer", "Chainsaw Man", "Dandadan", "Kaiju No 8",
+      "Attack on Titan", "Spy x Family", "Vinland Saga", "Blue Lock",
+      "Mob Psycho 100", "One Piece", "Mushoku Tensei", "My Hero Academia",
+      "Dr Stone", "Black Clover", "Hell's Paradise"
+    ];
+    let crunchyrollLoaded = false;
+    let crunchyrollLoading = false;
+
+    async function loadCrunchyrollShows(force = false) {
+      if (crunchyrollLoading) return;
+      if (crunchyrollLoaded && !force) { renderDiscover(); return; }
+      crunchyrollLoading = true;
+      discoverState.loading = true;
+      renderDiscoverSkeletons();
+      try {
+        const fetched = await Promise.allSettled(
+          CRUNCHYROLL_SEEDS.map((title) =>
+            fetchWithTimeout(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(title)}`, 9000)
+              .then((r) => (r.ok ? r.json() : null))
+          )
+        );
+        const existingIds = new Set(discoverState.items.map((x) => x.tvmazeId));
+        fetched.forEach((res) => {
+          if (res.status !== "fulfilled" || !res.value || !res.value.id) return;
+          const show = res.value;
+          const norm = normalizeDiscoverShow(show, show.premiered || "", false);
+          if (!norm) return;
+          norm.platform = "Crunchyroll";
+          norm.isWeb = true;
+          norm.isCrunchyroll = true;
+          if (!norm.genres.includes("Animation")) norm.genres.push("Animation");
+          if (existingIds.has(norm.tvmazeId)) {
+            const idx = discoverState.items.findIndex((x) => x.tvmazeId === norm.tvmazeId);
+            if (idx >= 0) {
+              discoverState.items[idx].isCrunchyroll = true;
+              discoverState.items[idx].platform = "Crunchyroll";
+            }
+          } else {
+            discoverState.items.push(norm);
+            existingIds.add(norm.tvmazeId);
+          }
+        });
+        crunchyrollLoaded = true;
+      } catch (e) {
+        showToast("تعذر جلب بعض مسلسلات Crunchyroll");
+      } finally {
+        crunchyrollLoading = false;
+        discoverState.loading = false;
+        renderDiscover();
+      }
+    }
+
+    // Update Crunchyroll tab filter mode
+    const _origRenderDiscoverCR = renderDiscover;
+    renderDiscover = function() {
+      _origRenderDiscoverCR();
+      const counter = document.getElementById("dHeroCounter");
+      const list = (discoverState.filtered || []).slice(0, 8);
+      if (counter && list.length) {
+        const idx = Math.max(0, list.findIndex((x) => x.tvmazeId === discoverState.spotlightId));
+        counter.textContent = `${idx + 1} / ${list.length}`;
+      }
+      // Highlight Crunchyroll badges on cards
+      document.querySelectorAll(".d-card").forEach((card) => {
+        if (card.textContent.includes("Crunchyroll")) {
+          card.querySelectorAll(".d-plat-badge, .badge").forEach((b) => {
+            if (b.textContent.trim() === "Crunchyroll") b.classList.add("d-card-badge-cr");
+          });
+        }
+      });
+    };
+
+    // Hero Spotlight Carousel Next / Prev
+    function stepDiscoverHero(dir) {
+      const list = (discoverState.filtered || []).slice(0, 8);
+      if (!list.length) return;
+      let idx = list.findIndex((x) => x.tvmazeId === discoverState.spotlightId);
+      if (idx < 0) idx = 0;
+      idx = (idx + dir + list.length) % list.length;
+      discoverState.spotlightId = list[idx].tvmazeId;
+      renderDiscoverHero(list[idx]);
+      const counter = document.getElementById("dHeroCounter");
+      if (counter) counter.textContent = `${idx + 1} / ${list.length}`;
+    }
+    document.getElementById("dHeroPrevBtn")?.addEventListener("click", () => stepDiscoverHero(-1));
+    document.getElementById("dHeroNextBtn")?.addEventListener("click", () => stepDiscoverHero(1));
+
+    // Collapsible advanced filters toggle (starts collapsed on mobile for clean fold)
+    const advStack = document.getElementById("discoverFiltersStack");
+    const advBtn = document.getElementById("discoverAdvToggleBtn");
+    if (advStack && window.innerWidth < 760) advStack.classList.add("collapsed");
+    advBtn?.addEventListener("click", () => {
+      if (!advStack) return;
+      const collapsed = advStack.classList.toggle("collapsed");
+      advBtn.textContent = collapsed ? "تصفية متقدمة ▾" : "إخفاء التصفية ▴";
+    });
+
+    // Trigger Crunchyroll load when clicking Crunchyroll tab or platform chip
+    document.addEventListener("click", (e) => {
+      const dtab = e.target.closest('.d-tab[data-dmode="crunchyroll"]');
+      if (dtab) {
+        discoverState.mode = "crunchyroll";
+        discoverState.isRemoteMode = false;
+        discoverState.platform = "Crunchyroll";
+        discoverState.spotlightId = null;
+        document.querySelectorAll(".d-tab").forEach((b) => b.classList.toggle("active", b === dtab));
+        loadCrunchyrollShows(false);
+        return;
+      }
+      const otherTab = e.target.closest(".d-tab[data-dmode]");
+      if (otherTab && otherTab.dataset.dmode !== "crunchyroll" && discoverState.platform === "Crunchyroll") {
+        discoverState.platform = "ALL";
+      }
+      const crPlat = e.target.closest('.d-plat-chip[data-dplat="Crunchyroll"]');
+      if (crPlat) {
+        discoverState.platform = "Crunchyroll";
+        loadCrunchyrollShows(false);
+      }
+    }, true);
+
+
+    // === Version Indicator & Gentle What's New Banner ===
+    const APP_VERSION = "1.3.0";
+    const APP_RELEASE_DATE = "2026-12-21";
+    const VERSION_KEY = "shashati_last_seen_version";
+    const APP_CHANGELOG = [
+      "تخزين كاش أرشيف المستكشف في IndexedDB لمدة 24 ساعة ليفتح فورًا دون إعادة التحميل في كل مرة.",
+      "إضافة خيار «مزامنة المظهر والخطوط بين الأجهزة» في الإعدادات لإتاحة مظهر مستقل لكل جهاز (مثل OLED للهاتف وكاكاو للحاسوب).",
+      "جلب تلقائي للملخص العربي من TMDB داخل نافذة تفاصيل المستكشف عند إدخال مفتاح TMDB.",
+      "توفير حزمة مقسّمة اختيارية (index.html وstyle.css وapp.js) جاهزة للرفع على GitHub Pages."
+    ];
+
+    function populateChangelogModal() {
+      const vp = document.getElementById("changelogVerPill");
+      const dt = document.getElementById("changelogDateText");
+      const list = document.getElementById("changelogList");
+      const sv = document.getElementById("settingsAppVer");
+      if (vp) vp.textContent = "v" + APP_VERSION;
+      if (sv) sv.textContent = "v" + APP_VERSION;
+      if (dt) dt.textContent = APP_RELEASE_DATE;
+      if (list) {
+        list.innerHTML = APP_CHANGELOG.map((item) => `<li>${esc(item)}</li>`).join("");
+      }
+    }
+
+    function markVersionSeen() {
+      try { localStorage.setItem(VERSION_KEY, APP_VERSION); } catch (e) {}
+      document.getElementById("updateBanner")?.classList.remove("show");
+    }
+
+    function checkAppVersionBanner() {
+      populateChangelogModal();
+      let seen = "";
+      try { seen = localStorage.getItem(VERSION_KEY) || ""; } catch (e) {}
+      if (seen !== APP_VERSION) {
+        const title = document.getElementById("updateBannerTitle");
+        const sub = document.getElementById("updateBannerSub");
+        if (title) title.textContent = `تم تحديث شاشتي إلى الإصدار v${APP_VERSION}`;
+        if (sub) sub.textContent = seen ? `ترقية من v${seen} إلى v${APP_VERSION}` : "تعرّف على أبرز التحسينات والإضافات الجديدة.";
+        setTimeout(() => {
+          document.getElementById("updateBanner")?.classList.add("show");
+        }, 900);
+      }
+    }
+
+    document.getElementById("updateBannerDismissBtn")?.addEventListener("click", markVersionSeen);
+    document.getElementById("updateBannerViewBtn")?.addEventListener("click", () => {
+      markVersionSeen();
+      openModal("changelogModal");
+    });
+    document.getElementById("changelogGotItBtn")?.addEventListener("click", () => {
+      markVersionSeen();
+      closeModal("changelogModal");
+    });
+    document.getElementById("openChangelogBtn")?.addEventListener("click", () => {
+      populateChangelogModal();
+      openModal("changelogModal");
+    });
+
+
+    // === Topbar Mini Gist Sync Indicator Controller ===
+    function setTopbarGistState(stateName, labelText) {
+      const dot = document.getElementById("topbarGistDot");
+      const lbl = document.getElementById("topbarGistLabel");
+      const btn = document.getElementById("topbarGistSyncBtn");
+      if (!dot) return;
+      dot.className = "gist-status-dot" + (stateName ? " " + stateName : "");
+      if (lbl && labelText) lbl.textContent = labelText;
+      if (btn) btn.title = labelText || "المزامنة السحابية";
+    }
+    const _origUpdateGistUiV101 = updateGistUi;
+    updateGistUi = function(msg = "", isError = false) {
+      _origUpdateGistUiV101(msg, isError);
+      if (gistBusy) setTopbarGistState("syncing", "جاري...");
+      else if (isError) setTopbarGistState("err", "خطأ");
+      else if (prefs.gistToken && prefs.gistId) setTopbarGistState("ok", "متزامن");
+      else if (prefs.gistToken) setTopbarGistState("syncing", "جاهز");
+      else setTopbarGistState("", "سحابة");
+    };
+    document.getElementById("topbarGistSyncBtn")?.addEventListener("click", () => {
+      if (!prefs.gistToken) {
+        openModal("settingsModal");
+        document.querySelector('.s-tab[data-stab="cloud"]')?.click();
+        showToast("أدخل رمز GitHub Token لتفعيل المزامنة السحابية");
+        return;
+      }
+      setTopbarGistState("syncing", "جاري...");
+      syncWithGist(false);
+    });
+
+
+    // === Release v1.3.0 JS ===
+    const DELETED_KEY = "shashati_deleted_v1";
+    window.__smartFilter = "all";
+
+    function recordDeletionTombstone(title) {
+      const k = String(title || "").toLowerCase().trim();
+      if (!k) return;
+      try {
+        const m = JSON.parse(localStorage.getItem(DELETED_KEY) || "{}") || {};
+        m[k] = Date.now();
+        localStorage.setItem(DELETED_KEY, JSON.stringify(m));
+      } catch (e) {}
+    }
+    function clearDeletionTombstone(title) {
+      const k = String(title || "").toLowerCase().trim();
+      if (!k) return;
+      try {
+        const m = JSON.parse(localStorage.getItem(DELETED_KEY) || "{}") || {};
+        delete m[k];
+        localStorage.setItem(DELETED_KEY, JSON.stringify(m));
+      } catch (e) {}
+    }
+
+    function getAvailableNewEps(item) {
+      if (!item || !item.seasonEpCounts) return 0;
+      const maxEp = Number(item.seasonEpCounts[String(item.season || 1)]) || 0;
+      const curEp = Number(item.episode) || 0;
+      return maxEp > curEp ? (maxEp - curEp) : 0;
+    }
+
+    function getPlatformWatchUrl(item) {
+      const q = encodeURIComponent(item.title || "");
+      const p = item.platform || "";
+      if (p === "Netflix") return `https://www.netflix.com/search?q=${q}`;
+      if (p === "Apple TV+") return `https://tv.apple.com/search?term=${q}`;
+      if (p === "Prime Video") return `https://www.amazon.com/s?k=${q}&i=instant-video`;
+      if (p === "Disney+") return `https://www.disneyplus.com/search?q=${q}`;
+      if (p === "HBO Max") return `https://www.max.com/search?q=${q}`;
+      if (p === "Hulu") return `https://www.hulu.com/search?q=${q}`;
+      if (p === "Paramount+") return `https://www.paramountplus.com/search/?q=${q}`;
+      if (p === "Peacock") return `https://www.peacocktv.com/search/${q}`;
+      if (p === "Crunchyroll") return `https://www.crunchyroll.com/search?q=${q}`;
+      return "";
+    }
+
+    // Smart Lists click handlers
+    document.getElementById("smartListsBar")?.addEventListener("click", (e) => {
+      const pill = e.target.closest(".smart-pill");
+      if (!pill) return;
+      window.__smartFilter = pill.dataset.smart || "all";
+      document.querySelectorAll(".smart-pill").forEach((b) => b.classList.toggle("active", b === pill));
+      state.visibleCount = 24;
+      if (typeof transitionStage === "function") transitionStage(renderGrid);
+      else renderGrid();
+    });
+
+    // Hybrid B: Watch links & Real TVmaze season episodes fetch
+    const _origOpenEditV110 = openEditModal;
+    openEditModal = function(id) {
+      _origOpenEditV110(id);
+      const item = id ? state.series.find((s) => s.id === id) : null;
+      const wb = document.getElementById("hybridWatchBtn");
+      const cwb = document.getElementById("hybridCustomWatchBtn");
+      if (wb) {
+        const u = item ? getPlatformWatchUrl(item) : "";
+        if (u) {
+          wb.href = u;
+          wb.textContent = `فتح في ${item.platform} ↗`;
+          wb.style.display = "inline-flex";
+        } else wb.style.display = "none";
+      }
+      if (cwb) {
+        if (item && prefs.customWatchUrl && prefs.customWatchUrl.includes("{title}")) {
+          cwb.href = prefs.customWatchUrl.replace("{title}", encodeURIComponent(item.title));
+          cwb.style.display = "inline-flex";
+        } else cwb.style.display = "none";
+      }
+    };
+
+    document.getElementById("hFetchSeasonEpsBtn")?.addEventListener("click", async () => {
+      const id = document.getElementById("fId").value;
+      const item = state.series.find((s) => s.id === id);
+      if (!item) return;
+      const sNum = Math.max(1, Number(document.getElementById("hSeasonToolSelect")?.value) || 1);
+      showToast("جاري جلب حلقات الموسم من TVmaze...");
+      try {
+        const res = await fetch(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(item.title)}&embed=episodes`);
+        if (!res.ok) throw new Error("http");
+        const data = await res.json();
+        const eps = (data._embedded && Array.isArray(data._embedded.episodes)) ? data._embedded.episodes : [];
+        if (!eps.length) { showToast("لم تُوجد حلقات مسجلة لهذا المسلسل"); return; }
+        const maxSeason = eps.reduce((m, ep) => Math.max(m, Number(ep.season) || 1), 1);
+        item.totalSeasons = maxSeason;
+        item.seasonEpCounts = item.seasonEpCounts && typeof item.seasonEpCounts === "object" ? item.seasonEpCounts : {};
+        const seasonCounts = {};
+        eps.forEach((ep) => {
+          const sk = String(ep.season || 1);
+          seasonCounts[sk] = (seasonCounts[sk] || 0) + 1;
+        });
+        Object.assign(item.seasonEpCounts, seasonCounts);
+        const sEps = eps.filter((ep) => Number(ep.season) === sNum);
+        const count = sEps.length || seasonCounts[String(sNum)] || 10;
+        const cntEl = document.getElementById("hSeasonEpCount");
+        if (cntEl) cntEl.value = count;
+        saveState(false);
+        renderAll();
+        if (typeof renderSeasonChecklist === "function") renderSeasonChecklist(item);
+        showToast(`تم جلب ${count} حلقة للموسم ${sNum} (إجمالي المواسم: ${maxSeason})`);
+      } catch (e) {
+        showToast("تعذر جلب الحلقات من TVmaze");
+      }
+    });
+
+    // Wrapped / Year-in-Review Analytics
+    function renderWrappedModal() {
+      const body = document.getElementById("wrappedBody");
+      if (!body) return;
+      const total = state.series.length;
+      const completed = state.series.filter((s) => s.status === "completed").length;
+      const watching = state.series.filter((s) => s.status === "watching").length;
+      let totalEps = 0;
+      const platMap = {};
+      const personalRated = [];
+      const publicRated = [];
+      state.series.forEach((s) => {
+        const checked = s.watchedEpisodes ? Object.keys(s.watchedEpisodes).length : 0;
+        const fallback = s.status === "completed" ? ((Number(s.season) || 1) * Math.max(8, Number(s.episode) || 8)) : (Number(s.episode) || 0);
+        totalEps += Math.max(checked, fallback);
+        const p = s.platform || "Other";
+        platMap[p] = (platMap[p] || 0) + 1;
+        if (Number(s.personalRating) > 0) personalRated.push(Number(s.personalRating));
+        if (Number(s.rating) > 0) publicRated.push(Number(s.rating));
+      });
+      const estHours = Math.round((totalEps * 45) / 60);
+      const avgPersonal = personalRated.length ? (personalRated.reduce((a, b) => a + b, 0) / personalRated.length).toFixed(1) : "—";
+      const avgPublic = publicRated.length ? (publicRated.reduce((a, b) => a + b, 0) / publicRated.length).toFixed(1) : "—";
+      const topPlats = Object.entries(platMap).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const maxPlat = topPlats.length ? topPlats[0][1] : 1;
+      const topPersonalShows = [...state.series].filter((s) => Number(s.personalRating) > 0).sort((a, b) => b.personalRating - a.personalRating).slice(0, 5);
+
+      let histArr = [];
+      try { histArr = JSON.parse(localStorage.getItem("shashati_history_v1") || "[]") || []; } catch (e) {}
+      const monthCounts = {};
+      histArr.forEach((h) => {
+        if (!h || !h.at) return;
+        const mk = String(h.at).slice(0, 7);
+        monthCounts[mk] = (monthCounts[mk] || 0) + 1;
+      });
+      const months = Object.entries(monthCounts).sort((a, b) => a[0].localeCompare(b[0])).slice(-6);
+      const maxM = months.length ? Math.max(...months.map((m) => m[1])) : 1;
+
+      body.innerHTML = `
+        <div class="wrapped-kpi-grid">
+          <div class="wrapped-kpi"><strong>${estHours.toLocaleString("en-US")}</strong><span>ساعة مشاهدة مقدّرة</span></div>
+          <div class="wrapped-kpi"><strong>${totalEps.toLocaleString("en-US")}</strong><span>حلقة مشاهَدة</span></div>
+          <div class="wrapped-kpi"><strong>${completed}</strong><span>مسلسل مكتمل (من ${total})</span></div>
+          <div class="wrapped-kpi"><strong>${watching}</strong><span>تتابعه حاليا</span></div>
+        </div>
+        <div class="wrapped-section">
+          <h4>مقارنة متوسط التقييمات</h4>
+          <div class="w-bar-row"><span class="w-bar-label">تقييمك الشخصي</span><div class="w-bar-track"><div class="w-bar-fill" style="width:${avgPersonal !== "—" ? (Number(avgPersonal)*10) : 0}%; background:#f4c150;"></div></div><span class="w-bar-val">${avgPersonal}</span></div>
+          <div class="w-bar-row"><span class="w-bar-label">تقييم IMDb العام</span><div class="w-bar-track"><div class="w-bar-fill" style="width:${avgPublic !== "—" ? (Number(avgPublic)*10) : 0}%;"></div></div><span class="w-bar-val">${avgPublic}</span></div>
+        </div>
+        <div class="wrapped-section">
+          <h4>أكثر المنصات حضورًا في مكتبتك</h4>
+          ${topPlats.map(([p, c]) => `<div class="w-bar-row"><span class="w-bar-label" dir="ltr">${esc(p)}</span><div class="w-bar-track"><div class="w-bar-fill" style="width:${Math.round((c/maxPlat)*100)}%;"></div></div><span class="w-bar-val">${c}</span></div>`).join("")}
+        </div>
+        ${months.length ? `<div class="wrapped-section"><h4>نشاطك الشهري (من سجل المشاهدة)</h4>
+          ${months.map(([m, c]) => `<div class="w-bar-row"><span class="w-bar-label" dir="ltr">${esc(m)}</span><div class="w-bar-track"><div class="w-bar-fill" style="width:${Math.round((c/maxM)*100)}%; background:#6bbf7b;"></div></div><span class="w-bar-val">${c}</span></div>`).join("")}
+        </div>` : ""}
+        ${topPersonalShows.length ? `<div class="wrapped-section"><h4>أعلى 5 مسلسلات في تقييمك الشخصي</h4>
+          ${topPersonalShows.map((s) => `<div class="w-bar-row"><span class="w-bar-label" style="width:160px;" dir="ltr">${esc(s.title)}</span><div class="w-bar-track"><div class="w-bar-fill" style="width:${Math.min(100, Number(s.personalRating)*10)}%; background:#f4c150;"></div></div><span class="w-bar-val">★${Number(s.personalRating).toFixed(1)}</span></div>`).join("")}
+        </div>` : ""}
+      `;
+    }
+    document.getElementById("openWrappedBtn")?.addEventListener("click", () => {
+      renderWrappedModal();
+      openModal("wrappedModal");
+    });
+
+    // Smart Watchlist Picker
+    function populatePickerPlatforms() {
+      const sel = document.getElementById("pickerPlatSelect");
+      if (!sel) return;
+      const plats = Array.from(new Set(state.series.filter((s) => s.status === "planned").map((s) => s.platform || "Other"))).sort();
+      sel.innerHTML = `<option value="ALL">كل المنصات</option>` + plats.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+    }
+    function spinWatchlistPicker() {
+      const wrap = document.getElementById("pickerResultWrap");
+      if (!wrap) return;
+      const plat = document.getElementById("pickerPlatSelect")?.value || "ALL";
+      const minR = Number(document.getElementById("pickerMinRating")?.value) || 0;
+      const pool = state.series.filter((s) => s.status === "planned" && (plat === "ALL" || s.platform === plat) && ((Number(s.rating) || 0) >= minR));
+      if (!pool.length) {
+        wrap.innerHTML = `<div class="empty-state" style="margin-top:12px;">لا توجد مسلسلات في قائمة الانتظار مطابقة لهذا الفلتر.</div>`;
+        return;
+      }
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      wrap.innerHTML = `
+        <div class="picker-result-card">
+          <div class="picker-poster">${posterHtml(pick, false, true)}</div>
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:1.15rem; font-weight:900; color:var(--text-main);" dir="ltr">${esc(pick.title)}</div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin:6px 0;">
+              ${pick.platform ? `<span class="badge badge-ltr">${esc(pick.platform)}</span>` : ""}
+              ${pick.rating ? `<span class="badge badge-amber">★ ${Number(pick.rating).toFixed(1)}</span>` : ""}
+              ${pick.year ? `<span class="badge badge-ltr">${esc(pick.year)}</span>` : ""}
+            </div>
+            ${pick.summary ? `<p style="font-size:0.8rem; color:var(--text-muted); line-height:1.5; margin:6px 0 12px;">${esc(pick.summary.slice(0, 220))}${pick.summary.length > 220 ? "..." : ""}</p>` : ""}
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="pickerStartBtn" data-pick-id="${esc(pick.id)}">بدء المشاهدة الآن</button>
+              <button type="button" class="btn btn-sm" id="pickerDetailsBtn" data-pick-id="${esc(pick.id)}">التفاصيل</button>
+            </div>
+          </div>
+        </div>`;
+      document.getElementById("pickerStartBtn")?.addEventListener("click", () => {
+        pick.status = "watching";
+        pick.sourceOrder = Date.now();
+        pushHistory(pick, "بدء المشاهدة من المُختار الذكي");
+        saveState(); closeModal("pickerModal"); renderAll();
+        showToast(`بدأ الآن: ${pick.title}`);
+      });
+      document.getElementById("pickerDetailsBtn")?.addEventListener("click", () => {
+        closeModal("pickerModal");
+        openEditModal(pick.id);
+      });
+    }
+    document.getElementById("openPickerBtn")?.addEventListener("click", () => {
+      populatePickerPlatforms();
+      openModal("pickerModal");
+      spinWatchlistPicker();
+    });
+    document.getElementById("pickerSpinBtn")?.addEventListener("click", spinWatchlistPicker);
+
+    // Custom Watch URL Settings
+    document.getElementById("customWatchSaveBtn")?.addEventListener("click", () => {
+      prefs.customWatchUrl = (document.getElementById("customWatchUrlInput")?.value || "").trim();
+      savePrefs();
+      showToast(prefs.customWatchUrl ? "تم حفظ رابط البحث المخصص" : "تم مسح الرابط");
+    });
+    document.getElementById("customWatchClearBtn")?.addEventListener("click", () => {
+      prefs.customWatchUrl = "";
+      const el = document.getElementById("customWatchUrlInput");
+      if (el) el.value = "";
+      savePrefs();
+      showToast("تمت إزالة الرابط المخصص");
+    });
+    document.getElementById("openSettingsBtn")?.addEventListener("click", () => {
+      const el = document.getElementById("customWatchUrlInput");
+      if (el) el.value = prefs.customWatchUrl || "";
+    });
+
+    // Keyboard shortcut W for Wrapped
+    document.addEventListener("keydown", (e) => {
+      if (e.target.matches("input, textarea, select")) return;
+      if (e.key === "w" || e.key === "W") {
+        renderWrappedModal();
+        openModal("wrappedModal");
+      }
+    });
+
+
+    // === Rich Per-Platform Discover Loader (v1.3.0) ===
+    const PLATFORM_DISCOVER_SEEDS = {
+      "Netflix": [
+        "Stranger Things", "Squid Game", "Black Mirror", "Wednesday", "The Witcher",
+        "Ozark", "Dark", "Mindhunter", "Arcane", "Beef", "The Crown", "Bridgerton",
+        "Adolescence", "The Diplomat", "One Piece", "3 Body Problem"
+      ],
+      "Apple TV+": [
+        "Severance", "Slow Horses", "Silo", "Ted Lasso", "Foundation",
+        "For All Mankind", "Pachinko", "Shrinking", "The Morning Show", "Presumed Innocent",
+        "Dark Matter", "Bad Sisters", "Hijack", "The Studio"
+      ],
+      "Prime Video": [
+        "The Boys", "Fallout", "Reacher", "Invincible", "Fleabag",
+        "The Marvelous Mrs. Maisel", "Jack Ryan", "Gen V", "The Terminal List",
+        "The Rings of Power", "Mr. & Mrs. Smith", "Bosch"
+      ],
+      "HBO Max": [
+        "The Last of Us", "House of the Dragon", "Succession", "The White Lotus",
+        "The Penguin", "True Detective", "Chernobyl", "Barry", "Hacks",
+        "The Wire", "The Sopranos", "Euphoria", "Peacemaker", "Dune: Prophecy"
+      ],
+      "Disney+": [
+        "Andor", "The Bear", "Shogun", "The Mandalorian", "Loki",
+        "WandaVision", "Daredevil: Born Again", "Only Murders in the Building",
+        "Agatha All Along", "Ahsoka", "X-Men '97"
+      ],
+      "Hulu": [
+        "The Handmaid's Tale", "Only Murders in the Building", "The Bear",
+        "Shogun", "Fargo", "Reservation Dogs", "Paradise", "Dopesick",
+        "The Great", "Atlanta", "Under the Banner of Heaven"
+      ],
+      "Paramount+": [
+        "Yellowjackets", "Tulsa King", "Lioness", "1923", "1883",
+        "Star Trek: Strange New Worlds", "Evil", "Mayor of Kingstown",
+        "Landman", "Dexter: Original Sin", "The Agency"
+      ],
+      "Peacock": [
+        "Poker Face", "The Day of the Jackal", "Twisted Metal", "Based on a True Story",
+        "Ted", "Dr. Death", "Mrs. Davis", "Bel-Air", "Apples Never Fall"
+      ],
+      "AMC+": [
+        "Better Call Saul", "Interview with the Vampire", "Mad Men",
+        "The Walking Dead: Daryl Dixon", "Dark Winds", "Breaking Bad",
+        "Halt and Catch Fire", "Silo"
+      ]
+    };
+    const loadedDiscoverPlatforms = new Set();
+    let platformLoadingBusy = false;
+
+    async function loadPlatformCatalog(plat) {
+      if (!plat || plat === "ALL" || plat === "Crunchyroll") return;
+      if (loadedDiscoverPlatforms.has(plat) || platformLoadingBusy) return;
+      const seeds = PLATFORM_DISCOVER_SEEDS[plat];
+      if (!seeds || !seeds.length) return;
+      platformLoadingBusy = true;
+      discoverState.loading = true;
+      renderDiscoverSkeletons();
+      try {
+        const fetched = await Promise.allSettled(
+          seeds.map((title) =>
+            fetchWithTimeout(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(title)}`, 9000)
+              .then((r) => (r.ok ? r.json() : null))
+          )
+        );
+        const existingMap = new Map(discoverState.items.map((x) => [x.tvmazeId, x]));
+        fetched.forEach((res) => {
+          if (res.status !== "fulfilled" || !res.value || !res.value.id) return;
+          const show = res.value;
+          const norm = normalizeDiscoverShow(show, show.premiered || "", false);
+          if (!norm) return;
+          // Ensure this curated title shows cleanly under the selected platform tab
+          norm.platform = plat;
+          norm.isWeb = true;
+          if (!existingMap.has(norm.tvmazeId)) {
+            discoverState.items.push(norm);
+            existingMap.set(norm.tvmazeId, norm);
+          } else {
+            const cur = existingMap.get(norm.tvmazeId);
+            if (!cur.coverFull && norm.coverFull) { cur.cover = norm.coverFull; cur.coverFull = norm.coverFull; }
+            if (!cur.premiered && norm.premiered) cur.premiered = norm.premiered;
+            // Only reassign if not already explicitly matching the requested platform
+            if (cur.platform !== plat) cur.extraPlatforms = Array.from(new Set([...(cur.extraPlatforms || []), plat]));
+          }
+        });
+        loadedDiscoverPlatforms.add(plat);
+      } catch (e) {
+        showToast(`تعذر جلب بعض مسلسلات ${plat}`);
+      } finally {
+        platformLoadingBusy = false;
+        discoverState.loading = false;
+        renderDiscover();
+      }
+    }
+
+    // Trigger platform loader when user picks any platform chip in Discover
+    document.addEventListener("click", (e) => {
+      const chip = e.target.closest(".d-plat-chip[data-dplat]");
+      if (!chip) return;
+      const p = chip.dataset.dplat;
+      if (p && p !== "ALL" && p !== "Crunchyroll") {
+        loadPlatformCatalog(p);
+      }
+    }, true);
+
+
+    // === Release v1.3.0: Smart Genre Normalization & Per-Genre Live TVmaze Loaders ===
+    function discoverGenreMatches(item, g) {
+      if (!g || g === "ALL") return true;
+      const list = Array.isArray(item.genres) ? item.genres.map((x) => String(x).toLowerCase()) : [];
+      const target = String(g).toLowerCase();
+      if (target === "sci-fi") return list.includes("sci-fi") || list.includes("science-fiction");
+      if (target === "documentary") return list.includes("documentary") || String(item.showType || "").toLowerCase() === "documentary";
+      if (target === "animation") return list.includes("animation") || list.includes("anime") || String(item.showType || "").toLowerCase() === "animation";
+      return list.includes(target);
+    }
+
+    const GENRE_DISCOVER_SEEDS = {
+      "Sci-Fi": [
+        "Severance", "Silo", "Foundation", "Dark", "For All Mankind", "3 Body Problem",
+        "Dark Matter", "Fallout", "Black Mirror", "Andor", "The Expanse", "Westworld",
+        "Stranger Things", "Dune: Prophecy", "Doctor Who"
+      ],
+      "Documentary": [
+        "Planet Earth", "Our Planet", "The Last Dance", "Chernobyl", "Formula 1: Drive to Survive",
+        "The Jinx", "Making a Murderer", "Tiger King", "Cosmos", "Wild Wild Country",
+        "Welcome to Wrexham", "Prehistoric Planet", "Night on Earth"
+      ],
+      "Drama": [
+        "Succession", "The Last of Us", "Shogun", "Slow Horses", "The White Lotus",
+        "Better Call Saul", "Mad Men", "The Crown", "Ozark", "Adolescence", "The Bear", "Pachinko"
+      ],
+      "Thriller": [
+        "True Detective", "Mindhunter", "The Day of the Jackal", "The Night Manager",
+        "Homeland", "Yellowjackets", "Presumed Innocent", "The Americans", "Bodyguard",
+        "Killing Eve", "Hijack", "Tehran"
+      ],
+      "Crime": [
+        "The Sopranos", "The Wire", "Fargo", "Breaking Bad", "Narcos", "The Penguin",
+        "Peaky Blinders", "Bosch", "Broadchurch", "Reacher", "Mare of Easttown", "Poker Face"
+      ],
+      "Comedy": [
+        "Ted Lasso", "Only Murders in the Building", "Shrinking", "Hacks", "Barry",
+        "Fleabag", "Beef", "The Office", "The Studio", "Atlanta", "What We Do in the Shadows", "Succession"
+      ],
+      "Action": [
+        "The Boys", "Reacher", "Fallout", "Invincible", "Jack Ryan", "Lioness",
+        "Daredevil: Born Again", "The Mandalorian", "Gen V", "Warrior", "Banshee", "Tulsa King"
+      ],
+      "Mystery": [
+        "Severance", "Dark", "Twin Peaks", "Poker Face", "From", "Lost", "Broadchurch",
+        "The Sinner", "Only Murders in the Building", "Bad Sisters", "Sherlock", "True Detective"
+      ],
+      "Fantasy": [
+        "House of the Dragon", "Game of Thrones", "The Rings of Power", "The Witcher",
+        "Arcane", "The Sandman", "Agatha All Along", "Interview with the Vampire",
+        "The Wheel of Time", "His Dark Materials", "Shadow and Bone"
+      ],
+      "Horror": [
+        "The Last of Us", "From", "Yellowjackets", "The Haunting of Hill House",
+        "Midnight Mass", "The Fall of the House of Usher", "Evil", "Hannibal",
+        "The Walking Dead", "Interview with the Vampire", "Penny Dreadful"
+      ],
+      "Animation": [
+        "Arcane", "Invincible", "X-Men '97", "Solo Leveling", "Frieren Beyond Journey's End",
+        "Jujutsu Kaisen", "Attack on Titan", "Blue Eye Samurai", "BoJack Horseman",
+        "Rick and Morty", "Castlevania", "Dandadan"
+      ]
+    };
+
+    const loadedDiscoverGenres = new Set();
+    let genreLoadingBusy = false;
+
+    async function loadGenreCatalog(genre) {
+      if (!genre || genre === "ALL") return;
+      if (loadedDiscoverGenres.has(genre) || genreLoadingBusy) return;
+      const seeds = GENRE_DISCOVER_SEEDS[genre];
+      if (!seeds || !seeds.length) return;
+      genreLoadingBusy = true;
+      discoverState.loading = true;
+      renderDiscoverSkeletons();
+      try {
+        const fetched = await Promise.allSettled(
+          seeds.map((title) =>
+            fetchWithTimeout(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(title)}`, 9000)
+              .then((r) => (r.ok ? r.json() : null))
+          )
+        );
+        const existingMap = new Map(discoverState.items.map((x) => [x.tvmazeId, x]));
+        fetched.forEach((res) => {
+          if (res.status !== "fulfilled" || !res.value || !res.value.id) return;
+          const show = res.value;
+          const norm = normalizeDiscoverShow(show, show.premiered || "", false);
+          if (!norm) return;
+          if (!norm.genres.some((x) => x.toLowerCase() === genre.toLowerCase())) {
+            norm.genres.push(genre);
+          }
+          if (!existingMap.has(norm.tvmazeId)) {
+            discoverState.items.push(norm);
+            existingMap.set(norm.tvmazeId, norm);
+          } else {
+            const cur = existingMap.get(norm.tvmazeId);
+            if (!cur.genres.some((x) => x.toLowerCase() === genre.toLowerCase())) cur.genres.push(genre);
+            if (!cur.coverFull && norm.coverFull) { cur.cover = norm.coverFull; cur.coverFull = norm.coverFull; }
+            if (!cur.premiered && norm.premiered) cur.premiered = norm.premiered;
+          }
+        });
+        loadedDiscoverGenres.add(genre);
+      } catch (e) {
+        showToast(`تعذر جلب بعض أعمال تصنيف ${genre}`);
+      } finally {
+        genreLoadingBusy = false;
+        discoverState.loading = false;
+        renderDiscover();
+      }
+    }
+
+    function renderDiscoverActiveChips() {
+      const wrap = document.getElementById("discoverActiveFilters");
+      const resetBtn = document.getElementById("discoverResetFiltersBtn");
+      if (!wrap) return;
+      const chips = [];
+      if (discoverState.genre && discoverState.genre !== "ALL") chips.push({ key: "genre", label: discoverState.genre });
+      if (discoverState.platform && discoverState.platform !== "ALL") chips.push({ key: "platform", label: discoverState.platform });
+      if (discoverState.yearFilter && discoverState.yearFilter !== "ALL") chips.push({ key: "year", label: discoverState.yearFilter });
+      if (Number(discoverState.minRating) > 0) chips.push({ key: "rating", label: `${discoverState.minRating}+` });
+      if (discoverState.query) chips.push({ key: "query", label: discoverState.query });
+      wrap.innerHTML = chips.map((c) => `<button type="button" class="d-active-chip" data-clear-dfilter="${c.key}">${esc(c.label)} ×</button>`).join("");
+      if (resetBtn) resetBtn.style.display = chips.length ? "inline-flex" : "none";
+    }
+
+    function resetAllDiscoverFilters() {
+      discoverState.genre = "ALL";
+      discoverState.platform = "ALL";
+      discoverState.yearFilter = "ALL";
+      discoverState.minRating = 0;
+      discoverState.query = "";
+      discoverState.isRemoteMode = false;
+      const si = document.getElementById("discoverSearchInput");
+      if (si) si.value = "";
+      const ys = document.getElementById("discoverYearSelect");
+      if (ys) ys.value = "ALL";
+      const rs = document.getElementById("discoverMinRatingSelect");
+      if (rs) rs.value = "0";
+      renderDiscover();
+    }
+
+    const _origRenderDiscoverV112 = renderDiscover;
+    renderDiscover = function() {
+      _origRenderDiscoverV112();
+      renderDiscoverActiveChips();
+    };
+
+    document.getElementById("discoverResetFiltersBtn")?.addEventListener("click", resetAllDiscoverFilters);
+    document.getElementById("discoverShuffleBtn")?.addEventListener("click", () => {
+      const list = discoverState.filtered || [];
+      if (!list.length) { showToast("لا توجد نتائج حاليا"); return; }
+      const pick = list[Math.floor(Math.random() * list.length)];
+      discoverState.spotlightId = pick.tvmazeId;
+      renderDiscoverHero(pick);
+      document.getElementById("discoverHero")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      showToast(`اختير لك: ${pick.title}`);
+    });
+
+    document.addEventListener("click", (e) => {
+      const gchip = e.target.closest(".d-genre-chip[data-dgenre]");
+      if (gchip) {
+        const g = gchip.dataset.dgenre;
+        if (g && g !== "ALL") loadGenreCatalog(g);
+        return;
+      }
+      const clr = e.target.closest("[data-clear-dfilter]");
+      if (clr) {
+        const k = clr.dataset.clearDfilter;
+        if (k === "genre") discoverState.genre = "ALL";
+        if (k === "platform") discoverState.platform = "ALL";
+        if (k === "year") { discoverState.yearFilter = "ALL"; const ys = document.getElementById("discoverYearSelect"); if (ys) ys.value = "ALL"; }
+        if (k === "rating") { discoverState.minRating = 0; const rs = document.getElementById("discoverMinRatingSelect"); if (rs) rs.value = "0"; }
+        if (k === "query") { discoverState.query = ""; discoverState.isRemoteMode = false; const si = document.getElementById("discoverSearchInput"); if (si) si.value = ""; }
+        renderDiscover();
+      }
+    }, true);
+
+
+    // === Release v1.3.0: Paginated TVmaze Archive Engine (500 -> 1500+ Shows) ===
+    discoverState.nextArchivePage = 0;
+    discoverState.archiveLoading = false;
+    discoverState.visibleCount = 48;
+    discoverState.totalMatched = 0;
+
+    async function loadTVmazeArchivePages(pages = [0, 1], silent = false) {
+      if (discoverState.archiveLoading) return;
+      discoverState.archiveLoading = true;
+      try {
+        const fetched = await Promise.allSettled(
+          pages.map((pg) =>
+            fetchWithTimeout(`https://api.tvmaze.com/shows?page=${pg}`, 14000)
+              .then((r) => (r.ok ? r.json() : []))
+          )
+        );
+        const existingMap = new Map(discoverState.items.map((x) => [x.tvmazeId, x]));
+        let addedCount = 0;
+        fetched.forEach((res) => {
+          if (res.status !== "fulfilled" || !Array.isArray(res.value)) return;
+          res.value.forEach((show) => {
+            if (!show || !show.id) return;
+            if (!show.image || !(show.image.original || show.image.medium)) return;
+            const norm = normalizeDiscoverShow(show, show.premiered || "", false);
+            if (!norm) return;
+            if (!existingMap.has(norm.tvmazeId)) {
+              discoverState.items.push(norm);
+              existingMap.set(norm.tvmazeId, norm);
+              addedCount++;
+            }
+          });
+        });
+        const maxPg = Math.max(...pages);
+        if (maxPg >= discoverState.nextArchivePage) discoverState.nextArchivePage = maxPg + 1;
+        if (!silent && addedCount > 0) {
+          showToast(`تم تحميل +${addedCount} مسلسل جديد من أرشيف TVmaze (الإجمالي: ${discoverState.items.length})`);
+        }
+      } catch (e) {
+        if (!silent) showToast("تعذر تحميل دفعة إضافية من أرشيف TVmaze");
+      } finally {
+        discoverState.archiveLoading = false;
+        renderDiscover();
+      }
+    }
+
+    function renderDiscoverLoadMoreBar() {
+      const wrap = document.getElementById("discoverLoadMoreWrap");
+      if (!wrap) return;
+      if (discoverState.loading || discoverState.lastError) { wrap.style.display = "none"; return; }
+      const total = discoverState.totalMatched || (discoverState.filtered || []).length;
+      const shown = Math.min(discoverState.visibleCount || 48, total);
+      const rem = Math.max(0, total - shown);
+      const btns = [];
+      if (rem > 0) {
+        btns.push(`<button type="button" class="btn btn-primary btn-sm" id="discoverShowMoreBtn">عرض المزيد من النتائج (+${Math.min(48, rem)})</button>`);
+      }
+      if (!discoverState.isRemoteMode) {
+        const lbl = discoverState.archiveLoading
+          ? "جاري تحميل دفعة جديدة..."
+          : `جلب +250 مسلسل إضافي من الأرشيف (صفحة ${discoverState.nextArchivePage + 1})`;
+        btns.push(`<button type="button" class="btn btn-sm" id="discoverLoadArchiveBtn" ${discoverState.archiveLoading ? "disabled" : ""}>${lbl}</button>`);
+      }
+      btns.push(`<span class="d-archive-badge">المحمّل حاليا: ${discoverState.items.length} مسلسلا</span>`);
+      wrap.innerHTML = btns.join("");
+      wrap.style.display = "flex";
+    }
+
+    // Hook into renderDiscover & initial fetch
+    const _origRenderDiscoverV120 = renderDiscover;
+    renderDiscover = function() {
+      _origRenderDiscoverV120();
+      renderDiscoverLoadMoreBar();
+    };
+
+    const _origFetchDiscoverV120 = fetchDiscoverShows;
+    fetchDiscoverShows = async function(force = false) {
+      await _origFetchDiscoverV120(force);
+      // Warm up TVmaze pages 0 & 1 (~500 real shows) right after schedule loads
+      if (discoverState.nextArchivePage === 0) {
+        loadTVmazeArchivePages([0, 1], true);
+      }
+    };
+
+    // Load more button delegation
+    document.addEventListener("click", (e) => {
+      if (e.target.id === "discoverShowMoreBtn") {
+        discoverState.visibleCount = (discoverState.visibleCount || 48) + 48;
+        renderDiscover();
+        return;
+      }
+      if (e.target.id === "discoverLoadArchiveBtn") {
+        const pg = discoverState.nextArchivePage || 2;
+        loadTVmazeArchivePages([pg], false);
+        return;
+      }
+      const presetBtn = e.target.closest(".d-preset-pill[data-dpreset]");
+      if (presetBtn) {
+        const p = presetBtn.dataset.dpreset;
+        document.querySelectorAll(".d-preset-pill").forEach((b) => b.classList.toggle("active", b === presetBtn));
+        discoverState.isRemoteMode = false;
+        discoverState.visibleCount = 48;
+        discoverState.query = "";
+        const si = document.getElementById("discoverSearchInput");
+        if (si) si.value = "";
+        discoverState.mode = "all";
+        discoverState.platform = "ALL";
+        discoverState.genre = "ALL";
+        discoverState.yearFilter = "ALL";
+        discoverState.minRating = 0;
+        discoverState.sort = "rating";
+
+        if (p === "top") { discoverState.minRating = 8; discoverState.sort = "rating"; }
+        else if (p === "new") { discoverState.yearFilter = "ALL"; discoverState.sort = "latest"; }
+        else if (p === "scifi") { discoverState.genre = "Sci-Fi"; if (typeof loadGenreCatalog === "function") loadGenreCatalog("Sci-Fi"); }
+        else if (p === "docs") { discoverState.genre = "Documentary"; if (typeof loadGenreCatalog === "function") loadGenreCatalog("Documentary"); }
+        else if (p === "anime") { discoverState.mode = "crunchyroll"; discoverState.platform = "Crunchyroll"; if (typeof loadCrunchyrollShows === "function") loadCrunchyrollShows(false); }
+        else if (p === "comedy") { discoverState.genre = "Comedy"; if (typeof loadGenreCatalog === "function") loadGenreCatalog("Comedy"); }
+        else if (p === "action") { discoverState.genre = "Action"; if (typeof loadGenreCatalog === "function") loadGenreCatalog("Action"); }
+
+        const rs = document.getElementById("discoverMinRatingSelect");
+        if (rs) rs.value = String(discoverState.minRating);
+        const ss = document.getElementById("discoverSortSelect");
+        if (ss) ss.value = discoverState.sort;
+        const ys = document.getElementById("discoverYearSelect");
+        if (ys) ys.value = discoverState.yearFilter;
+        document.querySelectorAll(".d-tab").forEach((t) => t.classList.toggle("active", t.dataset.dmode === discoverState.mode));
+        renderDiscover();
+      }
+    });
+
+    // Discover Back-to-Top button
+    const discBackdrop = document.getElementById("discoverModal");
+    const discTopBtn = document.getElementById("discoverBackTopBtn");
+    discBackdrop?.addEventListener("scroll", () => {
+      if (discTopBtn) discTopBtn.classList.toggle("show", discBackdrop.scrollTop > 420);
+    }, { passive: true });
+    discTopBtn?.addEventListener("click", () => {
+      discBackdrop?.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // Escape closes Discover smoothly when no child modal is open
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && discBackdrop?.classList.contains("open")) {
+        const childOpen = document.querySelector("#discoverDetailModal.open, #imageLightbox.open");
+        if (!childOpen) {
+          discBackdrop.classList.remove("open");
+          document.body.style.overflow = "";
+        }
+      }
+    });
+
+
+    // === Release v1.3.0: 24h Discover IDB Cache + Per-Device Theme Toggle + Auto TMDB Arabic Synopsis ===
+    const DISCOVER_CACHE_KEY = "discover_cache_v1";
+    const DISCOVER_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+    const tmdbArCache = new Map();
+
+    async function saveDiscoverCache() {
+      try {
+        if (!Array.isArray(discoverState.items) || discoverState.items.length < 20) return;
+        const payload = {
+          savedAt: Date.now(),
+          nextArchivePage: discoverState.nextArchivePage || 0,
+          items: discoverState.items.slice(0, 1200)
+        };
+        if (typeof idbSet === "function") await idbSet(DISCOVER_CACHE_KEY, payload);
+      } catch (e) {}
+    }
+
+    async function loadDiscoverCache() {
+      try {
+        if (typeof idbGet !== "function") return null;
+        const data = await idbGet(DISCOVER_CACHE_KEY);
+        if (!data || !Array.isArray(data.items) || !data.items.length) return null;
+        if ((Date.now() - (Number(data.savedAt) || 0)) > DISCOVER_CACHE_TTL_MS) return null;
+        return data;
+      } catch (e) { return null; }
+    }
+
+    // Wrap fetchDiscoverShows with instant 24h IDB cache
+    const _origFetchDiscoverV130 = fetchDiscoverShows;
+    fetchDiscoverShows = async function(force = false) {
+      if (!force && !discoverState.loaded) {
+        const cached = await loadDiscoverCache();
+        if (cached) {
+          discoverState.items = cached.items;
+          discoverState.nextArchivePage = cached.nextArchivePage || 2;
+          discoverState.loaded = true;
+          discoverState.loading = false;
+          renderDiscover();
+          return;
+        }
+      }
+      await _origFetchDiscoverV130(force);
+      setTimeout(() => saveDiscoverCache(), 2600);
+    };
+
+    // Save cache after loading extra archive pages too
+    const _origLoadArchiveV130 = loadTVmazeArchivePages;
+    loadTVmazeArchivePages = async function(pages = [0, 1], silent = false) {
+      await _origLoadArchiveV130(pages, silent);
+      saveDiscoverCache();
+    };
+
+    // Per-device Theme Sync toggle binding
+    const syncAppToggle = document.getElementById("syncAppearanceToggle");
+    if (syncAppToggle) {
+      syncAppToggle.checked = Boolean(prefs.syncAppearance);
+      syncAppToggle.addEventListener("change", () => {
+        prefs.syncAppearance = syncAppToggle.checked;
+        savePrefs(false);
+        showToast(prefs.syncAppearance ? "سيتم مزامنة المظهر والخطوط بين أجهزتك" : "تم تفعيل المظهر المستقل لكل جهاز");
+      });
+    }
+    document.getElementById("openSettingsBtn")?.addEventListener("click", () => {
+      const t = document.getElementById("syncAppearanceToggle");
+      if (t) t.checked = Boolean(prefs.syncAppearance);
+    });
+
+    // Auto-fetch Arabic synopsis from TMDB inside Discover Detail Modal when tmdbKey is configured
+    async function tryAutoArabicDiscoverSynopsis(title) {
+      if (!prefs.tmdbKey || !title) return;
+      const synEl = document.getElementById("ddSynopsis");
+      if (!synEl) return;
+      if (tmdbArCache.has(title)) {
+        const cachedOverview = tmdbArCache.get(title);
+        if (cachedOverview) synEl.textContent = cachedOverview;
+        return;
+      }
+      try {
+        const hit = await fetchFromTMDB(title);
+        if (hit && hit.overview) {
+          tmdbArCache.set(title, hit.overview);
+          // Only update if modal is still showing this show
+          const curTitle = (document.getElementById("ddTitle")?.textContent || "").trim();
+          if (curTitle.toLowerCase() === String(title).trim().toLowerCase()) {
+            synEl.textContent = hit.overview;
+          }
+        }
+      } catch (e) {}
+    }
+
+    if (typeof openDiscoverDetail === "function") {
+      const _origOpenDDV130 = openDiscoverDetail;
+      openDiscoverDetail = function(id) {
+        _origOpenDDV130(id);
+        const item = discoverState.items.find((x) => x.tvmazeId === Number(id))
+          || discoverState.remoteItems.find((x) => x.tvmazeId === Number(id));
+        if (item && prefs.tmdbKey) tryAutoArabicDiscoverSynopsis(item.title);
+      };
+    }
+
+    // Init
+    loadPrefs();
+    loadState();
+    renderAll();
+    hydrateFromIDB();
+    if (prefs.gistAutoSync && prefs.gistToken && prefs.gistId) {
+      setTimeout(() => pullFromGist(true), 1100);
+    }
+    updateSyncBanner(state.series.filter((s) => s.cover).length, state.series.length, "", 0, false);
+    setTimeout(() => positionTabSlider(), 80);
+    setTimeout(() => { if (state.series.some((s) => !s.cover || !s.imdbId)) runBatchSync(); }, 700);
+    checkAppVersionBanner();

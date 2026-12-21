@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="cocoa" data-layout="classic">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شاشتي | متتبع المسلسلات الشخصي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Readex+Pro:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <meta name="theme-color" content="#181513" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="شاشتي" />
+</head>
+<body>
+  <div class="custom-app-bg" id="customAppBg" aria-hidden="true"></div>
+  <aside class="studio-sidebar" id="studioSidebar" aria-label="قائمة استوديو شاشتي الجانبية">
+    <div class="studio-brand">
+      <div class="studio-brand-mark">ش</div>
+      <div>
+        <strong>شاشتي</strong>
+        <span id="studioTotalSub">متتبع المسلسلات</span>
+      </div>
+    </div>
+
+    <div class="studio-sec-label">حالة المتابعة</div>
+    <div class="studio-nav-list" id="studioStatusNav">
+      <button type="button" class="studio-nav-btn active" data-studio-status="all"><span>الكل</span><span class="studio-nav-count" id="scnt-all">0</span></button>
+      <button type="button" class="studio-nav-btn" data-studio-status="watching"><span>أتابعه حاليا</span><span class="studio-nav-count" id="scnt-watching">0</span></button>
+      <button type="button" class="studio-nav-btn" data-studio-status="completed"><span>مكتمل</span><span class="studio-nav-count" id="scnt-completed">0</span></button>
+      <button type="button" class="studio-nav-btn" data-studio-status="planned"><span>قائمة الانتظار</span><span class="studio-nav-count" id="scnt-planned">0</span></button>
+      <button type="button" class="studio-nav-btn" data-studio-status="paused"><span>متوقف مؤقتا</span><span class="studio-nav-count" id="scnt-paused">0</span></button>
+      <button type="button" class="studio-nav-btn" data-studio-status="favorites"><span>المفضلة ★</span><span class="studio-nav-count" id="scnt-fav">0</span></button>
+    </div>
+
+    <div class="studio-sec-label">تصفح سريع</div>
+    <div class="studio-nav-list">
+      <button type="button" class="studio-nav-btn" data-studio-click="openDiscoverBtn"><span>استكشاف الأحدث</span></button>
+      <button type="button" class="studio-nav-btn" data-studio-click="openCalendarBtn"><span>حلقات هذا الأسبوع</span></button>
+      <button type="button" class="studio-nav-btn" data-studio-click="openStatsBtn"><span>إحصائيات المكتبة</span></button>
+      <button type="button" class="studio-nav-btn" data-studio-click="openCompareBtn"><span>مقارنة المسلسلات</span></button>
+      <button type="button" class="studio-nav-btn" data-studio-click="openWrappedBtn"><span>ملخص السنة</span></button>
+      <button type="button" class="studio-nav-btn" data-studio-click="openPickerBtn"><span>اقتراح من قائمتي</span></button>
+      <button type="button" class="studio-nav-btn" data-studio-click="openHistoryBtn"><span>سجل المشاهدة</span></button>
+      <button type="button" class="studio-nav-btn" data-studio-click="toggleBulkBtn"><span>تحديد متعدد</span></button>
+      <button type="button" class="studio-nav-btn" data-studio-click="openSettingsBtn"><span>الإعدادات والمظهر</span></button>
+    </div>
+
+    <div class="studio-sec-label">المنصات</div>
+    <div class="studio-plat-list" id="studioPlatList"></div>
+
+    <div class="studio-spacer"></div>
+    <button type="button" class="btn btn-sm" id="studioBackClassicBtn" style="width:100%;">التبديل للنمط الكلاسيكي</button>
+  </aside>
+  <div class="studio-drawer-backdrop" id="studioDrawerBackdrop"></div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <header class="topbar" id="topbar">
+    <div class="container topbar-inner">
+      <button type="button" class="btn btn-sm studio-menu-toggle" id="studioMenuToggle" aria-label="فتح القائمة الجانبية" title="القائمة الجانبية">☰</button>
+      <div class="brand" id="brandHome" title="العودة للأعلى">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect>
+            <polyline points="17 2 12 7 7 2"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">شاشتي</div>
+          <div class="brand-sub">متتبع المسلسلات الشخصي</div>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="searchInput" type="search" placeholder="ابحث باسم المسلسل أو السنة أو المنصة..." autocomplete="off" />
+      </div>
+
+      <div class="top-actions">
+        <div class="topbar-more-wrap" id="topbarMoreWrap">
+          <button type="button" class="btn btn-sm" id="topbarMoreBtn" aria-haspopup="true" aria-expanded="false">أدوات ▾</button>
+          <div class="topbar-more-menu" id="topbarMoreMenu" role="menu">
+            <button id="openCalendarBtn" class="btn btn-sm" type="button" title="حلقات هذا الأسبوع (اختصار: C)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+              <span>حلقات هذا الأسبوع</span>
+            </button>
+            <button id="openStatsBtn" class="btn btn-sm" type="button" title="إحصائيات المكتبة (اختصار: A)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+              <span>إحصائيات المكتبة</span>
+            </button>
+            <button id="openCompareBtn" class="btn btn-sm" type="button" title="مقارنة مسلسلات جنبا إلى جنب">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="21"></line><rect x="3" y="6" width="6" height="12" rx="1"></rect><rect x="15" y="6" width="6" height="12" rx="1"></rect></svg>
+              <span>مقارنة المسلسلات</span>
+            </button>
+            <button id="openWrappedBtn" class="btn btn-sm" type="button" title="ملخص السنة والإحصاءات المتقدمة (اختصار: W)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"></path><path d="M18 20V4"></path><path d="M6 20v-4"></path></svg>
+              <span>ملخص السنة (Wrapped)</span>
+            </button>
+            <button id="openPickerBtn" class="btn btn-sm" type="button" title="اقتراح ذكي من قائمة الانتظار">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              <span>اقتراح من قائمتي</span>
+            </button>
+            <button id="openHistoryBtn" class="btn btn-sm" type="button" title="سجل المشاهدة الزمني (اختصار: H)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              <span>سجل المشاهدة</span>
+            </button>
+            <button id="toggleBulkBtn" class="btn btn-sm" type="button" title="تفعيل التحديد المتعدد">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+              <span>تحديد متعدد</span>
+            </button>
+          </div>
+        </div>
+        <button id="openDiscoverBtn" class="btn btn-sm" type="button" title="استكشاف أحدث المسلسلات (اختصار: D)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+          </svg>
+          <span>استكشاف</span>
+        </button>
+        <button id="toggleSyncBtn" class="btn btn-sm" type="button" title="إظهار أو تشغيل جلب الأغلفة">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+          <span id="syncTopLabel">الأغلفة</span>
+        </button>
+        <button id="topbarGistSyncBtn" class="topbar-gist-btn" type="button" title="حالة المزامنة السحابية (اضغط للمزامنة الآن)">
+          <span class="gist-status-dot" id="topbarGistDot" aria-hidden="true"></span>
+          <span class="topbar-gist-label" id="topbarGistLabel">سحابة</span>
+        </button>
+        <button id="openSettingsBtn" class="btn btn-sm" type="button" title="الألوان والخطوط والنسخ الاحتياطي">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          الإعدادات والمظهر
+        </button>
+        <button id="openAddBtn" class="btn btn-primary btn-sm" type="button">+ إضافة مسلسل</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Clear Non-Flickering Cover Fetch Progress Banner -->
+  <div class="container">
+    <div class="sync-banner" id="syncBanner" role="status" aria-live="polite">
+      <div class="sync-banner-top">
+        <div class="sync-banner-left">
+          <div class="sync-spinner"></div>
+          <strong id="syncStatusHeading">جاري تحميل صور الأغلفة وروابط IMDb</strong>
+          <span class="sync-current" id="syncCurrentTitle"></span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="syncPct" style="font-family:'Inter',sans-serif; font-weight:700; color:var(--accent);">0%</span>
+          <button type="button" class="btn btn-sm" id="syncPauseBtn">إيقاف مؤقت</button>
+          <button type="button" class="btn btn-sm" id="syncHideBtn">إخفاء</button>
+        </div>
+      </div>
+      <div class="sync-progress-track">
+        <div class="sync-progress-fill" id="syncProgressBar" style="width:0%;"></div>
+      </div>
+      <div class="sync-meta">
+        <span id="syncCountDetail">تم فحص: 0 من 179</span>
+        <span id="syncEta">جاري التقدير...</span>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <div class="controls-row">
+      <div class="tabs-track" id="statusTabs">
+        <div class="tab-slider" id="tabSlider" aria-hidden="true"></div>
+        <button class="tab-btn active" data-status="all" type="button">الكل <span class="tab-count" id="cnt-all">0</span></button>
+        <button class="tab-btn" data-status="watching" type="button">أتابعه حاليا <span class="tab-count" id="cnt-watching">0</span></button>
+        <button class="tab-btn" data-status="completed" type="button">مكتمل <span class="tab-count" id="cnt-completed">0</span></button>
+        <button class="tab-btn" data-status="planned" type="button">قائمة الانتظار <span class="tab-count" id="cnt-planned">0</span></button>
+        <button class="tab-btn" data-status="paused" type="button">متوقف مؤقتا <span class="tab-count" id="cnt-paused">0</span></button>
+      </div>
+
+      <div class="stats-inline">
+        <span class="stat-pill">الإجمالي: <strong id="statTotal">0</strong></span>
+        <span class="stat-pill">الأغلفة: <strong id="statCovers">0</strong></span>
+        <span class="stat-pill">IMDb: <strong id="statImdb">0</strong></span>
+      </div>
+    </div>
+
+    <div class="platforms-shell">
+      <div class="platforms-strip" id="platformStrip" aria-label="تصفية حسب المنصة"></div>
+    </div>
+    <div class="tag-strip" id="tagStrip" style="display:none;" aria-label="تصفية حسب الوسم"></div>
+
+    <section id="heroSection">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">أكمل المشاهدة</h2>
+          <div class="section-sub">اختر أي مسلسل من البطاقات الجانبية لإبرازه هنا، أو زد الحلقة مباشرة</div>
+        </div>
+      </div>
+      <div class="hero-grid" id="heroGrid"></div>
+    </section>
+
+    <section class="favorites-shelf" id="favoritesShelf">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">المفضلة ★</h2>
+          <div class="section-sub" id="favoritesSub">مسلسلاتك المميزة للوصول السريع</div>
+        </div>
+      </div>
+      <div class="fav-strip" id="favoritesStrip"></div>
+    </section>
+
+    <section>
+      <div class="grid-toolbar">
+        <div>
+          <h2 class="section-title">مسلسلاتك المتابعة</h2>
+          <div class="section-sub" id="resultsSubtitle"></div>
+        </div>
+        <div class="toolbar-right">
+          <div class="view-toggle" role="group" aria-label="طريقة العرض">
+            <button type="button" class="view-btn active" id="viewGridBtn" title="عرض الشبكة">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+            </button>
+            <button type="button" class="view-btn" id="viewListBtn" title="عرض القائمة">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+            </button>
+          </div>
+          <select id="sortSelect" class="sort-select" aria-label="ترتيب المسلسلات">
+            <option value="recent">الأحدث في السجل</option>
+            <option value="alpha">الترتيب الأبجدي (A–Z)</option>
+            <option value="favorites">المفضلة أولا</option>
+            <option value="personal_rating">أعلى تقييم شخصي</option>
+            <option value="rating">أعلى تقييم عام (IMDb/TVmaze)</option>
+            <option value="season">أكثر المواسم</option>
+            <option value="year_desc">الأحدث إصدارا</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="smart-lists-bar" id="smartListsBar" role="group" aria-label="قوائم ذكية تلقائية">
+        <button type="button" class="smart-pill active" data-smart="all">الكل</button>
+        <button type="button" class="smart-pill" data-smart="short">قصيرة (موسم واحد)</button>
+        <button type="button" class="smart-pill" data-smart="top_planned">جواهر الانتظار (8.0+)</button>
+        <button type="button" class="smart-pill" data-smart="rated">بتقييم شخصي</button>
+        <button type="button" class="smart-pill" data-smart="noted">لديها ملاحظات</button>
+        <button type="button" class="smart-pill" data-smart="new_eps">حلقات جديدة متاحة</button>
+      </div>
+      <div class="library-stage" id="libraryStage">
+        <div class="series-grid" id="seriesGrid"></div>
+      </div>
+      <div class="load-more-wrap" id="loadMoreWrap"></div>
+    </section>
+  </main>
+
+  <button type="button" class="back-top-btn" id="backTopBtn" title="العودة للأعلى" aria-label="العودة للأعلى">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+  </button>
+
+  <!-- Settings & Appearance Modal (Design 1: Split Sidebar) -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal modal-settings">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="settingsModalTitle">الإعدادات والمظهر</div>
+          <div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">تخصيص الألوان والخطوط والمزامنة السحابية وبيانات مكتبتك</div>
+        </div>
+        <button class="modal-close" type="button" data-close="settingsModal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="settings-split">
+        <!-- Right Vertical Navigation Rail (RTL) -->
+        <nav class="settings-nav" aria-label="أقسام الإعدادات">
+          <button type="button" class="s-tab active" data-stab="appearance">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"></circle><circle cx="17.5" cy="10.5" r=".5"></circle><circle cx="8.5" cy="7.5" r=".5"></circle><circle cx="6.5" cy="12.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
+            <span>المظهر والألوان</span>
+          </button>
+          <button type="button" class="s-tab" data-stab="fonts">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
+            <span>الخطوط والقراءة</span>
+          </button>
+          <button type="button" class="s-tab" data-stab="cloud">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>
+            <span>المزامنة السحابية</span>
+          </button>
+          <button type="button" class="s-tab" data-stab="local">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            <span>النسخ المحلي</span>
+          </button>
+          <button type="button" class="s-tab" data-stab="library">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+            <span>المكتبة والبيانات</span>
+          </button>
+          <div class="settings-nav-spacer"></div>
+          <div class="settings-version">
+            <strong style="color:var(--text-main); display:block;">شاشتي <span id="settingsAppVer" dir="ltr" style="color:var(--accent);">v1.3.0</span></strong>
+            حفظ محلي ومزامنة GitHub Gist خاصة
+            <button type="button" class="settings-ver-btn" id="openChangelogBtn">سجل التحديثات</button>
+          </div>
+        </nav>
+
+        <!-- Left Active Content Panel -->
+        <div class="settings-content">
+          <!-- Appearance Panel -->
+          <div class="s-panel active" id="panel-appearance">
+            <div class="settings-section-head">
+              <h4>المظهر والألوان</h4>
+            </div>
+            <div class="toggle-row" style="margin-bottom:14px;">
+              <div class="toggle-info">
+                <h4>مزامنة المظهر والخطوط بين الأجهزة</h4>
+                <p>عند الإيقاف، يحتفظ كل جهاز بمظهره المستقل (مثل OLED للهاتف وكاكاو للحاسوب) بينما تستمر مزامنة المسلسلات.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="syncAppearanceToggle" />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+            <div>
+              <p>اختر لوحة ألوان مريحة للعين؛ تُحفظ تلقائيا في متصفحك.</p>
+            </div>
+            <div style="font-size:0.82rem; font-weight:700; margin-bottom:7px; color:var(--text-main);">نمط تخطيط الموقع</div>
+            <div class="layout-picker-grid" id="layoutPickerGrid">
+              <button type="button" class="layout-pick-card active" data-layout-pick="classic">
+                <div class="layout-pick-top"><span>النمط الكلاسيكي</span><span class="badge" style="font-size:0.65rem;">الحالي</span></div>
+                <p>شريط علوي أفقي وتبويبات أنيقة فوق شبكة المسلسلات.</p>
+              </button>
+              <button type="button" class="layout-pick-card" data-layout-pick="studio">
+                <div class="layout-pick-top"><span>استوديو العمود الجانبي</span><span class="badge" style="font-size:0.65rem; color:var(--accent);">تجريبي</span></div>
+                <p>عمود تنقل ثابت على اليمين يجمع الحالات والأقسام والمنصات (للحاسوب والشاشات الكبيرة).</p>
+              </button>
+            </div>
+            <div style="font-size:0.82rem; font-weight:700; margin-bottom:7px; color:var(--text-main);">لوحات الألوان</div>
+            <div class="theme-grid" id="themeGrid"></div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:12px; padding:10px 12px; background:var(--bg-deep); border:1px solid var(--border); border-radius:12px;">
+              <span style="font-size:0.78rem; color:var(--text-muted);">خلفية مخصصة من مستعرض الصور</span>
+              <button type="button" class="btn btn-sm" id="clearCustomBgBtn">إزالة الخلفية المخصصة</button>
+            </div>
+          </div>
+
+          <!-- Fonts & Reading Panel -->
+          <div class="s-panel" id="panel-fonts">
+            <div class="settings-section-head">
+              <h4>الخطوط والقراءة</h4>
+              <p>تُحمّل الخطوط العربية تلقائيا من غوغل فونت مع تحكم مريح بحجم النص.</p>
+            </div>
+            <div class="font-grid" id="fontGrid"></div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <h4>حجم الخط</h4>
+                <p>تعديل مريح لحجم النصوص في كامل الموقع</p>
+              </div>
+              <select id="fontScaleSelect" class="sort-select">
+                <option value="0.93">مضغوط</option>
+                <option value="1">متوسط (افتراضي)</option>
+                <option value="1.08">كبير ومريح</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Cloud Sync Panel (GitHub Gist) -->
+          <div class="s-panel" id="panel-cloud">
+            <div class="settings-section-head">
+              <h4>المزامنة السحابية (GitHub Gist)</h4>
+              <p>مزامنة سلسة بين الهاتف والحاسوب بدمج ذكي يمنع تعارض الحلقات، وتعمل على فايرفوكس وجميع المتصفحات.</p>
+            </div>
+            <div class="backup-option" style="border-color:rgba(207,163,106,0.32);">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <h4>حالة الاتصال بـ GitHub Gist</h4>
+                <span id="gistBadge" class="badge" style="font-size:0.7rem;">غير متصل</span>
+              </div>
+              <p>أنشئ رمز وصول شخصيا (Token) من GitHub بصلاحية <code>gist</code> فقط وألصقه هنا، واترك معرف Gist فارغا في أول مرة لينشأ لك ملف خاص تلقائيا باسم <code>shashati-backup.json</code>.</p>
+              <div class="form-grid">
+                <div class="field full">
+                  <label for="gistTokenInput">GitHub Token (صلاحية gist فقط)</label>
+                  <input id="gistTokenInput" class="ltr" type="password" placeholder="ghp_... أو github_pat_..." autocomplete="off" />
+                </div>
+                <div class="field full">
+                  <label for="gistIdInput">معرف Gist (اتركه فارغا للإنشاء التلقائي)</label>
+                  <input id="gistIdInput" class="ltr" type="text" placeholder="يُملأ تلقائيا بعد أول رفع..." autocomplete="off" />
+                </div>
+              </div>
+              <div class="toggle-row" style="padding:10px 12px;">
+                <div class="toggle-info">
+                  <h4 style="font-size:0.84rem;">مزامنة تلقائية بالخلفية</h4>
+                  <p style="font-size:0.73rem;">سحب أحدث نسخة عند فتح الموقع ورفع التعديلات تلقائيا بعد كل تغيير.</p>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="gistAutoSync" />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+              <div id="gistStatusText" class="linked-status"></div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="gistSyncNowBtn">مزامنة ورفع الآن</button>
+                <button type="button" class="btn btn-sm" id="gistPullBtn">سحب ودمج فقط</button>
+                <button type="button" class="btn btn-sm" id="gistTestBtn">اختبار الاتصال</button>
+                <button type="button" class="btn btn-sm" id="gistOpenWebBtn">فتح ملف Gist ↗</button>
+              </div>
+            </div>
+
+            <div class="backup-option" style="margin-top:14px;">
+              <h4>مصدر بيانات إضافي: TMDB API (اختياري)</h4>
+              <p>يُستخدم احتياطيا عند غياب الملخص أو الغلاف من TVmaze، ويجلب ملخصات عربية وتقييمات أحدث المسلسلات مباشرة. مفتاحك يُحفظ محليا فقط ولا يُصدَّر ضمن ملفات النسخ الاحتياطي.</p>
+              <div class="field full">
+                <label for="tmdbKeyInput">TMDB API Key (v3)</label>
+                <input id="tmdbKeyInput" class="ltr" type="password" placeholder="ألصق مفتاح TMDB هنا..." autocomplete="off" />
+              </div>
+              <div id="tmdbStatusText" class="linked-status"></div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+                <button type="button" class="btn btn-primary btn-sm" id="tmdbSaveBtn">حفظ المفتاح</button>
+                <button type="button" class="btn btn-sm" id="tmdbTestBtn">اختبار الاتصال</button>
+                <button type="button" class="btn btn-sm" id="tmdbClearBtn">إزالة</button>
+              </div>
+            </div>
+            <div class="backup-option" style="margin-top:14px;">
+              <h4>قالب رابط بحث/مشاهدة مخصص (اختياري)</h4>
+              <p>استخدم <code>{title}</code> مكان اسم المسلسل ليظهر زر فتح مباشر داخل كل مسلسل. مثال: <code>https://www.google.com/search?q={title}+watch</code></p>
+              <div class="field full">
+                <input id="customWatchUrlInput" class="ltr" type="url" placeholder="https://...{title}..." />
+              </div>
+              <div style="display:flex; gap:8px; margin-top:6px;">
+                <button type="button" class="btn btn-primary btn-sm" id="customWatchSaveBtn">حفظ الرابط</button>
+                <button type="button" class="btn btn-sm" id="customWatchClearBtn">إزالة</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Local Backup Panel -->
+          <div class="s-panel" id="panel-local">
+            <div class="settings-section-head">
+              <h4>النسخ المحلي</h4>
+              <p>خيارات حفظ واسترجاع ملف JSON على جهازك مباشرة.</p>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <h4>تصدير نسخة تلقائية عند إغلاق الموقع</h4>
+                <p>ينشئ نسخة JSON تلقائيا عند الإغلاق إذا أُجريت تعديلات منذ آخر حفظ.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="autoBackupOnClose" />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+
+            <div class="backup-option">
+              <h4>تحديد ملف حفظ مباشر على جهازك (Chrome / Edge)</h4>
+              <p>اختر مسار ملف JSON على جهازك مرة واحدة ليقوم الموقع بالكتابة المباشرة فيه تلقائيا بعد كل تعديل وعند الإغلاق من دون نافذة تنزيل متكررة. هذه الواجهة غير مدعومة في فايرفوكس لأسباب أمنية في المتصفح.</p>
+              <div class="linked-status" id="linkedFileStatus"></div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="pickSaveFileBtn">اختيار موقع/ملف الحفظ</button>
+                <button type="button" class="btn btn-sm" id="saveNowToLinkedBtn" style="display:none;">حفظ الآن في الملف</button>
+              </div>
+            </div>
+
+            <div class="backup-option">
+              <h4>الحفظ والاسترجاع اليدوي (JSON)</h4>
+              <p>يشمل المسلسلات والمواسم والحلقات والتقييمات والملاحظات والأغلفة وروابط IMDb وإعدادات المظهر والخط (ويستبعد رمز GitHub لحمايتك).</p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="exportJsonBtn">تحميل نسخة احتياطية</button>
+                <input type="file" id="importJsonInput" accept=".json" style="display:none;" />
+                <button type="button" class="btn btn-sm" id="importReplaceBtn">استبدال من ملف</button>
+                <button type="button" class="btn btn-sm" id="importMergeBtn">دمج مع الحالي</button>
+              </div>
+            </div>
+
+            <div class="backup-option">
+              <h4>تصدير القائمة بصيغة CSV أو Markdown</h4>
+              <p>تصدير CSV يدعم اللغة العربية داخل Excel وGoogle Sheets، بينما Markdown ينشئ جدول قراءة نصي منظم.</p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" id="exportCsvBtn">تصدير CSV</button>
+                <button type="button" class="btn btn-sm" id="exportMdBtn">تصدير Markdown (.md)</button>
+              </div>
+            </div>
+
+            <div class="backup-option">
+              <h4>تطبيق مستقل والعمل دون إنترنت (PWA)</h4>
+              <p id="pwaStatusText">يمكنك تنزيل ملفي <code>manifest.json</code> و<code>sw.js</code> ووضعهما بجانب ملف الموقع على أي استضافة HTTPS لتثبيته كتطبيق كامل على الهاتف والعمل دون إنترنت.</p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" id="downloadManifestBtn">تحميل manifest.json</button>
+                <button type="button" class="btn btn-sm" id="downloadSwBtn">تحميل sw.js</button>
+              </div>
+            </div>
+
+            <div class="backup-option" style="border-color:rgba(212,175,122,0.28);">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <h4>صحة التخزين المحلي والتخزين الدائم</h4>
+                <span class="badge" id="storagePersistBadge">جاري الفحص...</span>
+              </div>
+              <p id="storageQuotaText">يُحسب حجم التخزين الفعلي المستخدم داخل المتصفح.</p>
+              <div class="hybrid-ep-track"><div class="hybrid-ep-fill" id="storageQuotaBar" style="width:0%;"></div></div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+                <button type="button" class="btn btn-primary btn-sm" id="requestPersistBtn">تفعيل التخزين الدائم</button>
+                <button type="button" class="btn btn-sm" id="refreshStorageBtn">تحديث المساحة</button>
+                <button type="button" class="btn btn-sm" id="clearTempCacheBtn">تنظيف الكاش المؤقت</button>
+              </div>
+            </div>
+
+            <div class="backup-option">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <h4>لقطات أمان تلقائية داخل المتصفح (آخر 5 نسخ)</h4>
+                <button type="button" class="btn btn-sm" id="saveSnapshotNowBtn">حفظ لقطة الآن</button>
+              </div>
+              <p>تُحفظ لقطات احتياطية سريعة داخل <code>IndexedDB</code> للرجوع لأي حالة سابقة بنقرة واحدة دون ملفات خارجية.</p>
+              <div id="snapshotsList" style="display:flex; flex-direction:column; gap:7px;"></div>
+            </div>
+
+            <div class="backup-option">
+              <h4>تشفير النسخة الاحتياطية المحلية (AES-GCM)</h4>
+              <p>صدّر نسخة JSON مشفرة بكلمة مرور عبر <code>Web Crypto API</code> قبل حفظها على جهاز مشترك، واستعدها بنفس الكلمة.</p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <input id="encBackupPassword" class="ltr" type="password" placeholder="كلمة مرور التشفير..." autocomplete="off" style="flex:1; min-width:160px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:10px; padding:7px 11px; font-family:inherit; font-size:0.8rem;" />
+                <button type="button" class="btn btn-primary btn-sm" id="exportEncBtn">تصدير مشفر</button>
+                <input type="file" id="importEncInput" accept=".json,.enc" style="display:none;" />
+                <button type="button" class="btn btn-sm" id="importEncBtn">استيراد مشفر</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Library & Data Panel -->
+          <div class="s-panel" id="panel-library">
+            <div class="settings-section-head">
+              <h4>المكتبة والبيانات</h4>
+              <p>استيراد قوائم نصية جديدة أو إعادة ضبط البيانات الأولية.</p>
+            </div>
+            <div class="backup-option" style="border-color:rgba(212,175,122,0.3);">
+              <h4>فحص وتنظيف المكتبة</h4>
+              <p>يكشف التكرارات والنواقص (أغلفة، منصات، سنوات، تقييمات) ويتيح إصلاحها بنقرة واحدة.</p>
+              <div class="diag-grid" id="diagGrid"></div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+                <button type="button" class="btn btn-primary btn-sm" id="cleanDuplicatesBtn">دمج وحذف التكرارات</button>
+                <button type="button" class="btn btn-sm" id="fillMissingBtn">جلب النواقص تلقائيا</button>
+              </div>
+            </div>
+
+            <div class="backup-option">
+              <h4>اختصارات لوحة المفاتيح (للحاسوب)</h4>
+              <div class="kbd-grid">
+                <div class="kbd-item"><span>البحث السريع</span><kbd>/</kbd></div>
+                <div class="kbd-item"><span>إضافة مسلسل جديد</span><kbd>N</kbd></div>
+                <div class="kbd-item"><span>فتح الاستكشاف</span><kbd>D</kbd></div>
+                <div class="kbd-item"><span>حلقات هذا الأسبوع</span><kbd>C</kbd></div>
+                <div class="kbd-item"><span>إحصائيات المكتبة</span><kbd>A</kbd></div>
+                <div class="kbd-item"><span>الإعدادات والمظهر</span><kbd>S</kbd></div>
+              </div>
+            </div>
+
+            <div class="backup-option">
+              <h4>استيراد إضافي من ملف نصي (TXT)</h4>
+              <p>أضف مسلسلات جديدة من أي ملف يحتوي على أسماء بصيغة S01E01.</p>
+              <div>
+                <input type="file" id="importTxtInput" accept=".txt" style="display:none;" />
+                <button type="button" class="btn btn-sm" id="importTxtBtn">اختيار ملف TXT</button>
+              </div>
+            </div>
+
+            <div class="backup-option">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <h4>سلة المحذوفات المؤقتة (30 يوما)</h4>
+                <span class="badge" id="trashCountBadge">0</span>
+              </div>
+              <p>تُحفظ المسلسلات المحذوفة هنا لمدة 30 يوما لتتمكن من استعادتها حتى بعد إغلاق المتصفح.</p>
+              <div>
+                <button type="button" class="btn btn-sm" id="openTrashBtn">فتح سلة المحذوفات</button>
+              </div>
+            </div>
+
+            <div class="backup-option">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <h4>قفل الموقع برمز مرور (PIN)</h4>
+                <span class="badge" id="pinStatusBadge">غير مفعل</span>
+              </div>
+              <p>يحمي مكتبتك وملاحظاتك الشخصية على الأجهزة المشتركة برمز من 4 إلى 6 أرقام (يُحفظ كهاش SHA-256 محليا).</p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <input id="pinSetupInput" class="ltr" type="password" inputmode="numeric" maxlength="6" placeholder="4 إلى 6 أرقام" style="width:140px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:10px; padding:7px 10px; font-family:inherit;" />
+                <button type="button" class="btn btn-primary btn-sm" id="pinSaveBtn">تفعيل / تغيير الرمز</button>
+                <button type="button" class="btn btn-sm" id="pinLockNowBtn" style="display:none;">قفل الآن</button>
+                <button type="button" class="btn btn-sm" id="pinRemoveBtn" style="display:none; color:var(--rose);">إزالة القفل</button>
+              </div>
+            </div>
+
+            <div class="backup-option" style="border-color:rgba(207,137,128,0.28);">
+              <h4 style="color:var(--rose);">إعادة ضبط البيانات الأولية</h4>
+              <p>يعيد القائمة الأصلية (179 مسلسلا) مع مسح التعديلات المحلية.</p>
+              <div><button type="button" class="btn btn-sm" id="resetDataBtn" style="color:var(--rose);">إعادة التعيين</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Discover Latest Shows — Full-Screen Cinematic Showcase -->
+  <div class="discover-backdrop" id="discoverModal" role="dialog" aria-modal="true" aria-labelledby="discoverModalTitle">
+    <div class="discover-topbar">
+      <div class="discover-brand">
+        <div class="discover-brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+          </svg>
+        </div>
+        <div>
+          <h2 id="discoverModalTitle">استكشاف أحدث المسلسلات</h2>
+          <p>عرض كامل الشاشة • صور عالية الدقة • إعلانات وتحميل مباشر</p>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button class="btn btn-primary btn-sm" type="button" id="discoverRandomBtn" title="اقتراح عشوائي عالي التقييم">ماذا أشاهد الليلة؟</button>
+        <button class="discover-close-btn" type="button" data-close="discoverModal">
+          <span>العودة لمكتبتي</span>
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+    </div>
+
+    <section class="discover-hero" id="discoverHero" style="display:none;">
+      <div class="discover-hero-bg" id="discoverHeroBg" aria-hidden="true"></div>
+      <div class="discover-hero-vignette" aria-hidden="true"></div>
+      <div class="discover-hero-inner">
+        <div class="discover-hero-poster" id="discoverHeroPoster"></div>
+        <div class="discover-hero-info">
+          <div class="discover-hero-kicker">مختار للاستكشاف</div>
+          <h3 class="discover-hero-title" id="discoverHeroTitle"></h3>
+          <div class="discover-hero-meta" id="discoverHeroMeta"></div>
+          <p class="discover-hero-synopsis" id="discoverHeroSynopsis"></p>
+          <div class="discover-hero-actions" id="discoverHeroActions"></div>
+          <div class="discover-hero-nav" id="discoverHeroNav">
+            <button type="button" class="d-hero-nav-btn" id="dHeroPrevBtn" aria-label="العرض السابق">السابق</button>
+            <span class="d-hero-counter" id="dHeroCounter">1 / 6</span>
+            <button type="button" class="d-hero-nav-btn" id="dHeroNextBtn" aria-label="العرض التالي">التالي</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="discover-main">
+            <div class="discover-presets-bar" id="discoverPresetsBar" role="group" aria-label="قوائم استكشاف سريعة">
+        <button type="button" class="d-preset-pill" data-dpreset="top">الأعلى تقييما (8.0+)</button>
+        <button type="button" class="d-preset-pill" data-dpreset="new">أحدث الإصدارات (2024–2026)</button>
+        <button type="button" class="d-preset-pill" data-dpreset="scifi">خيال علمي وغموض</button>
+        <button type="button" class="d-preset-pill" data-dpreset="docs">وثائقيات مختارة</button>
+        <button type="button" class="d-preset-pill" data-dpreset="anime">أنمي Crunchyroll</button>
+        <button type="button" class="d-preset-pill" data-dpreset="comedy">كوميديا خفيفة</button>
+        <button type="button" class="d-preset-pill" data-dpreset="action">أكشن وإثارة</button>
+      </div>
+      <div class="discover-toolbar">
+        <div class="discover-tabs" id="discoverTabs">
+          <button type="button" class="d-tab active" data-dmode="streaming">منصات البث الآن</button>
+          <button type="button" class="d-tab" data-dmode="upcoming">قادمة قريبا</button>
+          <button type="button" class="d-tab" data-dmode="crunchyroll"><span class="cr-dot" aria-hidden="true"></span>Crunchyroll أنمي</button>
+          <button type="button" class="d-tab" data-dmode="broadcast">تلفزيون أمريكا</button>
+          <button type="button" class="d-tab" data-dmode="all">الكل معا</button>
+        </div>
+        <div class="discover-controls">
+          <input type="search" id="discoverSearchInput" class="discover-search" placeholder="ابحث في القائمة أو أرشيف TVmaze..." autocomplete="off" />
+          <button type="button" class="btn btn-sm" id="discoverRemoteSearchBtn">بحث في TVmaze</button>
+          <button type="button" class="btn btn-sm" id="discoverAdvToggleBtn">تصفية متقدمة ▾</button>
+          <button type="button" class="btn btn-sm" id="discoverRefreshBtn">تحديث</button>
+        </div>
+      </div>
+
+      <div class="discover-filters-stack" id="discoverFiltersStack">
+        <div class="discover-filter-row">
+          <span class="discover-filter-label">التصنيف:</span>
+          <div id="discoverGenres" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+        </div>
+        <div class="discover-filter-row">
+          <span class="discover-filter-label">المنصة:</span>
+          <div class="discover-platforms" id="discoverPlatforms"></div>
+        </div>
+        <div class="discover-filter-row" style="justify-content:space-between;">
+          <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
+            <select id="discoverSortSelect" class="sort-select">
+              <option value="rating">الأعلى تقييما</option>
+              <option value="latest">الأحدث إصدارا (الأعمال الجديدة)</option>
+              <option value="airdate">أحدث حلقة معروضة</option>
+              <option value="title">الاسم (A-Z)</option>
+            </select>
+            <select id="discoverMinRatingSelect" class="sort-select">
+              <option value="0">كل التقييمات</option>
+              <option value="6.5">6.5+</option>
+              <option value="7">7.0+</option>
+              <option value="7.5">7.5+</option>
+              <option value="8">8.0+</option>
+              <option value="8.5">8.5+</option>
+            </select>
+            <select id="discoverYearSelect" class="sort-select">
+              <option value="ALL">جميع السنوات</option>
+              <option value="2026">2026</option>
+              <option value="2025">2025</option>
+              <option value="2024">2024</option>
+              <option value="2020-2023">2020 – 2023</option>
+              <option value="older">أقدم من 2020</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
+            <label class="d-toggle-pill">
+              <input type="checkbox" id="discoverHideInLib" />
+              <span>إخفاء الموجود في مكتبتي</span>
+            </label>
+            <button type="button" class="btn btn-sm" id="discoverRestoreHiddenBtn" style="display:none;"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="discover-count-bar">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span id="discoverCountLabel"></span>
+          <div id="discoverActiveFilters" class="d-active-chips"></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" id="discoverShuffleBtn" title="اختيار مسلسل عشوائي من النتائج الظاهرة">عشوائي من النتائج</button>
+          <button type="button" class="btn btn-sm" id="discoverResetFiltersBtn" style="display:none;">إعادة تعيين الفلاتر</button>
+        </div>
+      </div>
+      <div class="discover-grid" id="discoverGrid"></div>
+      <div class="discover-loadmore-wrap" id="discoverLoadMoreWrap" style="display:none;"></div>
+    </div>
+    <button type="button" class="discover-back-top" id="discoverBackTopBtn" title="العودة للأعلى" aria-label="العودة للأعلى">↑</button>
+  </div>
+
+  <!-- Discover Series Pop-up Detail Modal -->
+  <div class="modal-backdrop" id="discoverDetailModal" role="dialog" aria-modal="true" aria-labelledby="ddTitle">
+    <div class="modal dd-modal">
+      <div class="dd-bg" id="ddBg" aria-hidden="true"></div>
+      <div class="dd-shade" aria-hidden="true"></div>
+      <div class="dd-content">
+        <div class="dd-poster-wrap">
+          <div class="dd-poster" id="ddPoster"></div>
+          <button type="button" class="btn btn-sm" id="ddDownloadPosterBtn" style="width:100%;">تحميل الغلاف بجودة عالية</button>
+        </div>
+        <div class="dd-info">
+          <div class="dd-top">
+            <h3 class="dd-title" id="ddTitle"></h3>
+            <button class="modal-close" type="button" data-close="discoverDetailModal" aria-label="إغلاق">&times;</button>
+          </div>
+          <div class="dd-badges" id="ddBadges"></div>
+          <div class="dd-genres" id="ddGenres"></div>
+          <div class="dd-air" id="ddAir"></div>
+          <div class="dd-synopsis" id="ddSynopsis"></div>
+          <div class="dd-actions" id="ddActions"></div>
+        </div>
+        <div class="dd-gallery-section" id="ddGallerySection" style="display:none;">
+          <div class="dd-gallery-head">
+            <span>معرض الصور عالية الدقة (أغلفة وخلفيات)</span>
+            <span id="ddGalleryCount" style="font-size:0.72rem; color:var(--text-muted);"></span>
+          </div>
+          <div class="dd-gallery-grid" id="ddGalleryGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <!-- Design د: Luxury Bottom-Dock Lightbox Viewer -->
+  <div class="lightbox-backdrop" id="imageLightbox" role="dialog" aria-modal="true" aria-label="مستعرض الصور عالية الدقة">
+    <div class="lb-ambient-bg" id="lbAmbientBg" aria-hidden="true"></div>
+    <div class="lb-float-corners">
+      <div class="lb-counter-card">
+        <span class="lb-counter" id="lbCounter">1 / 1</span>
+        <span class="lb-counter-sub" id="lbCounterSub">صورة 1 من 1</span>
+      </div>
+      <button type="button" class="lb-close-pill" id="lbCloseBtn" aria-label="إغلاق المستعرض">
+        <span>إغلاق</span>
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div class="lb-stage" id="lbStage">
+      <button type="button" class="lb-nav lb-prev" id="lbPrevBtn" aria-label="الصورة السابقة" dir="ltr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+      <img class="lb-img" id="lbImg" src="" alt="" decoding="async" />
+      <button type="button" class="lb-nav lb-next" id="lbNextBtn" aria-label="الصورة التالية" dir="ltr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+    </div>
+    <div class="lb-dock" id="lbDock">
+      <div class="lb-dock-info">
+        <div class="lb-title" id="lbTitle"></div>
+        <div class="lb-dock-badges">
+          <span class="lb-badge" id="lbTypeBadge" style="color:var(--accent,#e2b870); border-color:rgba(212,175,122,0.35);"></span>
+          <span class="lb-badge" id="lbResBadge"></span>
+        </div>
+      </div>
+      <div class="lb-dock-thumbs-wrap">
+        <div class="lb-thumbs" id="lbThumbs"></div>
+      </div>
+      <div class="lb-dock-actions">
+        <button type="button" class="lb-btn" id="lbPlayBtn" title="عرض شرائح تلقائي">تشغيل</button>
+        <button type="button" class="lb-btn" id="lbRotateBtn" title="تدوير الصورة 90 درجة">تدوير</button>
+        <button type="button" class="lb-btn" id="lbZoomBtn" title="تكبير أو تصغير">تكبير +</button>
+        <button type="button" class="lb-btn" id="lbFullBtn" title="ملء الشاشة">⛶</button>
+        <button type="button" class="lb-btn" id="lbSetBgBtn" title="تعيين كخلفية لموقع شاشتي">كخلفية</button>
+        <button type="button" class="lb-btn" id="lbCopyUrlBtn" title="نسخ رابط الصورة">نسخ</button>
+        <button type="button" class="lb-btn" id="lbDownloadAllBtn" title="تحميل جميع صور المسلسل">الكل</button>
+        <a class="lb-btn" id="lbOpenOrigBtn" href="#" target="_blank" rel="noopener noreferrer" title="فتح الصورة الأصلية">↗</a>
+        <button type="button" class="lb-btn lb-btn-primary" id="lbDownloadBtn">تحميل</button>
+      </div>
+    </div>
+  </div>
+
+    <!-- Library Stats Modal -->
+  <div class="modal-backdrop" id="statsModal" role="dialog" aria-modal="true" aria-labelledby="statsModalTitle">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="statsModalTitle">إحصائيات مكتبتي</div>
+          <div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">نظرة سريعة على توزيع مشاهداتك ومنصاتك وتصنيفاتك المفضلة</div>
+        </div>
+        <button class="modal-close" type="button" data-close="statsModal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="modal-body" id="statsModalBody" style="gap:16px;"></div>
+    </div>
+  </div>
+
+  <!-- Weekly Episodes Calendar Modal -->
+  <div class="modal-backdrop" id="calendarModal" role="dialog" aria-modal="true" aria-labelledby="calendarModalTitle">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="calendarModalTitle">حلقات هذا الأسبوع لمسلسلاتك</div>
+          <div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">مواعيد الحلقات القادمة للمسلسلات الموجودة في «أتابعه حاليا»</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button type="button" class="btn btn-sm" id="calRefreshBtn">تحديث</button>
+          <button class="modal-close" type="button" data-close="calendarModal" aria-label="إغلاق">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body" id="calendarModalBody" style="gap:14px;">
+        <div class="discover-status">اضغط تحديث لجلب مواعيد الحلقات القادمة...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compare Series Side-by-Side Modal -->
+  <div class="modal-backdrop" id="compareModal" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="compareModalTitle">مقارنة مسلسلات جنبا إلى جنب</div>
+          <div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">اختر 2 أو 3 مسلسلات لمقارنة التقييم والمنصة والحالة والتقدم قبل المتابعة</div>
+        </div>
+        <button class="modal-close" type="button" data-close="compareModal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="modal-body" style="gap:16px;">
+        <div class="compare-pickers">
+          <select id="cmpSel1" class="sort-select"></select>
+          <select id="cmpSel2" class="sort-select"></select>
+          <select id="cmpSel3" class="sort-select"></select>
+        </div>
+        <div class="compare-grid" id="compareGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 30-Day Trash Bin Modal -->
+  <div class="modal-backdrop" id="trashModal" role="dialog" aria-modal="true" aria-labelledby="trashModalTitle">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="trashModalTitle">سلة المحذوفات المؤقتة (30 يوما)</div>
+          <div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">تُحذف العناصر نهائيا تلقائيا بعد مرور 30 يوما من تاريخ حذفها</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button type="button" class="btn btn-sm" id="emptyTrashBtn" style="color:var(--rose);">إفراغ السلة</button>
+          <button class="modal-close" type="button" data-close="trashModal" aria-label="إغلاق">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body" id="trashModalBody" style="gap:10px;"></div>
+    </div>
+  </div>
+
+  <!-- PIN Lock Overlay -->
+  <div class="pin-overlay" id="pinLockOverlay" role="dialog" aria-modal="true" aria-label="قفل الموقع برمز المرور">
+    <div class="pin-box" id="pinBox">
+      <div style="font-size:1.15rem; font-weight:800; color:var(--text-main);">شاشتي مقفل</div>
+      <div style="font-size:0.8rem; color:var(--text-muted);">أدخل رمز المرور للمتابعة</div>
+      <div class="pin-dots" id="pinDots"></div>
+      <div class="pin-err" id="pinErr"></div>
+      <div class="pin-pad">
+        <button type="button" class="pin-key" data-pkey="1">1</button>
+        <button type="button" class="pin-key" data-pkey="2">2</button>
+        <button type="button" class="pin-key" data-pkey="3">3</button>
+        <button type="button" class="pin-key" data-pkey="4">4</button>
+        <button type="button" class="pin-key" data-pkey="5">5</button>
+        <button type="button" class="pin-key" data-pkey="6">6</button>
+        <button type="button" class="pin-key" data-pkey="7">7</button>
+        <button type="button" class="pin-key" data-pkey="8">8</button>
+        <button type="button" class="pin-key" data-pkey="9">9</button>
+        <button type="button" class="pin-key" data-pkey="clear" style="font-size:0.82rem;">مسح</button>
+        <button type="button" class="pin-key" data-pkey="0">0</button>
+        <button type="button" class="pin-key" data-pkey="back" style="font-size:0.95rem;">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hybrid B Widescreen Series Detail & Edit Modal -->
+  <div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true" aria-labelledby="hybridModalHeading">
+    <div class="modal modal-hybrid">
+      <div class="hybrid-bg" id="hybridBg" aria-hidden="true"></div>
+      <div class="hybrid-bg-shade" aria-hidden="true"></div>
+      <form id="seriesForm" class="hybrid-form">
+        <input type="hidden" id="fId" />
+        <select id="fStatus" style="display:none;">
+          <option value="watching">أتابعه حاليا</option>
+          <option value="completed">مكتمل</option>
+          <option value="planned">قائمة الانتظار</option>
+          <option value="paused">متوقف مؤقتا</option>
+        </select>
+
+        <div class="hybrid-grid">
+          <!-- Right Showcase Column -->
+          <div class="hybrid-poster-col">
+            <div class="hybrid-poster-frame" id="hybridPosterFrame">
+              <img id="previewImg" src="" alt="" />
+              <div id="previewFallback" class="poster-fallback" style="display:none;">
+                <div class="poster-fallback-title" id="previewFbTitle"></div>
+                <div class="poster-fallback-ep" id="previewFbEp"></div>
+              </div>
+            </div>
+            <div class="hybrid-genres" id="previewGenres"></div>
+            <button type="button" class="btn btn-sm" id="refetchOneBtn" style="width:100%;">إعادة جلب الغلاف والبيانات</button>
+          </div>
+
+          <!-- Left Instant Control Column -->
+          <div class="hybrid-info-col">
+            <div class="hybrid-top-row">
+              <div style="min-width:0; flex:1;">
+                <h3 class="hybrid-title" id="hybridModalHeading">تفاصيل المسلسل</h3>
+                <div class="hybrid-badges" id="hybridBadges">
+                  <a id="previewImdbLink" class="imdb-link" href="#" target="_blank" rel="noopener noreferrer">IMDb ↗</a>
+                  <span class="badge badge-ltr" id="hybridYearBadge"></span>
+                  <span class="badge badge-ltr" id="hybridPlatBadge"></span>
+                  <span class="badge badge-ltr" id="hybridQualBadge"></span>
+                  <span class="badge badge-personal" id="hybridPersonalBadge" style="display:none;"></span>
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <button type="button" class="fav-star-inline" id="hybridFavBtn" title="إضافة/إزالة من المفضلة" aria-label="المفضلة">☆</button>
+                <button class="modal-close" type="button" data-close="editModal" aria-label="إغلاق">&times;</button>
+              </div>
+            </div>
+
+            <div class="hybrid-synopsis" id="hybridSynopsis" style="display:none;"></div>
+            <div class="hybrid-extra-bar" id="hybridExtraBar">
+              <span class="d-status-chip" id="hybridShowStatus" style="display:none;"></span>
+              <span class="badge" id="hybridSeasonsBadge" style="display:none;"></span>
+              <a class="btn btn-sm" id="hybridTrailerBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">الإعلان (YouTube) ↗</a>
+              <button type="button" class="btn btn-sm" id="hybridGalleryBtn" style="display:none;">معرض الصور والمستعرض</button>
+              <button type="button" class="btn btn-sm" id="hybridTmdbBtn" style="display:none;">ملخص عربي (TMDB)</button>
+              <a class="btn btn-sm" id="hybridWatchBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">مشاهدة على المنصة ↗</a>
+              <a class="btn btn-sm" id="hybridCustomWatchBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">رابط مخصص ↗</a>
+            </div>
+            <div class="hybrid-ep-progress" id="hybridEpProgress" style="display:none;">
+              <div class="hybrid-ep-progress-top">
+                <span id="hybridEpProgressText"></span>
+                <strong id="hybridEpProgressPct" style="color:var(--accent);"></strong>
+              </div>
+              <div class="hybrid-ep-track"><div class="hybrid-ep-fill" id="hybridEpProgressFill" style="width:0%;"></div></div>
+            </div>
+            <div class="hybrid-tags-box" id="hybridTagsBox">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <label for="fTags" style="font-size:0.74rem; color:var(--text-muted); font-weight:700;">الوسوم والمجموعات (مفصولة بفاصلة)</label>
+              </div>
+              <input id="fTags" type="text" placeholder="مثال: مفضلاتي، عائلي، موسم واحد" style="background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:10px; padding:7px 11px; font-family:inherit; font-size:0.8rem;" />
+              <div class="tag-preset-row" id="tagPresetRow"></div>
+            </div>
+
+            <div class="hybrid-progress-row">
+              <div class="hybrid-stepper-group">
+                <div class="hybrid-stepper-box">
+                  <span class="hybrid-stepper-label">الموسم</span>
+                  <div class="hybrid-stepper">
+                    <button type="button" class="h-step-btn" id="hSeasonDec" aria-label="إنقاص موسم">-</button>
+                    <input id="fSeason" class="h-step-val" type="number" min="1" max="99" value="1" required />
+                    <button type="button" class="h-step-btn" id="hSeasonInc" aria-label="زيادة موسم">+</button>
+                  </div>
+                </div>
+                <div class="hybrid-stepper-box">
+                  <span class="hybrid-stepper-label">الحلقة</span>
+                  <div class="hybrid-stepper">
+                    <button type="button" class="h-step-btn" id="hEpDec" aria-label="إنقاص حلقة">-</button>
+                    <input id="fEpisode" class="h-step-val" type="number" min="0" max="999" value="1" required />
+                    <button type="button" class="h-step-btn" id="hEpInc" aria-label="زيادة حلقة">+</button>
+                  </div>
+                </div>
+              </div>
+              <div class="hybrid-meter-wrap">
+                <div class="hybrid-meter-label" id="hybridMeterText">Season 1 • Episode 1</div>
+                <div class="progress-track" style="margin:0;"><div class="progress-fill" id="hybridMeterBar" style="width:40%;"></div></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="hybrid-stepper-label" style="margin-bottom:6px;">حالة المشاهدة</div>
+              <div class="hybrid-status-pills" id="hybridStatusPills">
+                <button type="button" class="h-status-pill" data-hstatus="watching">أتابعه حاليا</button>
+                <button type="button" class="h-status-pill" data-hstatus="completed">مكتمل</button>
+                <button type="button" class="h-status-pill" data-hstatus="planned">قائمة الانتظار</button>
+                <button type="button" class="h-status-pill" data-hstatus="paused">متوقف مؤقتا</button>
+              </div>
+            </div>
+
+            <div class="hybrid-personal-row">
+              <label for="fPersonalRating">تقييمك الشخصي (مستقل عن IMDb/TVmaze)</label>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <input id="fPersonalRating" class="ltr" type="number" min="0" max="10" step="0.5" placeholder="—" style="width:76px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:9px; padding:5px 8px; font-weight:700; text-align:center;" />
+                <span style="font-size:0.74rem; color:var(--text-muted);">/ 10</span>
+              </div>
+            </div>
+
+            <div class="hybrid-season-tools" id="hybridSeasonTools">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <strong style="font-size:0.8rem;">قائمة الحلقات وملاحظات الموسم</strong>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <label for="hSeasonToolSelect" style="font-size:0.72rem; color:var(--text-muted);">الموسم:</label>
+                  <input id="hSeasonToolSelect" type="number" min="1" max="99" value="1" class="ltr" style="width:52px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:8px; padding:3px 6px; font-size:0.76rem; text-align:center;" />
+                  <label for="hSeasonEpCount" style="font-size:0.72rem; color:var(--text-muted);">عددها:</label>
+                  <input id="hSeasonEpCount" type="number" min="1" max="40" value="10" class="ltr" style="width:52px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:8px; padding:3px 6px; font-size:0.76rem; text-align:center;" />
+                  <button type="button" class="btn btn-sm" id="hFetchSeasonEpsBtn" style="padding:3px 8px; font-size:0.7rem;">جلب من TVmaze</button>
+                  <button type="button" class="btn btn-sm" id="hMarkSeasonAllBtn" style="padding:3px 8px; font-size:0.7rem;">تحديد الكل</button>
+                </div>
+              </div>
+              <div class="ep-checklist-grid" id="epChecklistGrid"></div>
+              <textarea id="fSeasonNote" rows="2" placeholder="ملاحظة خاصة بهذا الموسم فقط..." style="width:100%; margin-top:8px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:9px; padding:7px 10px; font-family:inherit; font-size:0.78rem;"></textarea>
+            </div>
+
+            <div class="field">
+              <label for="fNotes">ملاحظات عامة عن المسلسل</label>
+              <textarea id="fNotes" rows="3" placeholder="أضف ملاحظاتك أو انطباعك العام هنا..."></textarea>
+            </div>
+
+            <div class="hybrid-accordion" id="hybridAccordion">
+              <button type="button" class="hybrid-acc-btn" id="hybridAccBtn">
+                <span>الروابط والبيانات المتقدمة (الاسم، المنصة، الغلاف، IMDb)</span>
+                <span class="hybrid-acc-arrow">▾</span>
+              </button>
+              <div class="hybrid-acc-body">
+                <div class="form-grid" style="margin-top:8px;">
+                  <div class="field full">
+                    <label for="fTitle">اسم المسلسل (بالإنكليزية) — يجلب البيانات تلقائيا بعد الكتابة</label>
+                    <div style="display:flex; gap:7px; align-items:center;">
+                      <input id="fTitle" class="ltr" type="text" required placeholder="e.g. The Bridge, Shameless, Severance" style="flex:1;" autocomplete="off" />
+                      <button type="button" class="btn btn-sm" id="manualLookupBtn">بحث</button>
+                    </div>
+                    <div class="search-picker-wrap" id="searchPickerWrap">
+                      <div class="search-picker-status" id="searchPickerStatus"></div>
+                      <div class="search-picker-list" id="searchPickerList"></div>
+                    </div>
+                  </div>
+                  <div class="field"><label for="fPlatform">المنصة</label>
+                    <select id="fPlatform">
+                      <option value="Other">أخرى / تلفزيون</option><option value="Apple TV+">Apple TV+</option><option value="Netflix">Netflix</option>
+                      <option value="Prime Video">Prime Video</option><option value="Disney+">Disney+</option><option value="HBO Max">HBO Max</option>
+                      <option value="Peacock">Peacock</option><option value="Hulu">Hulu</option><option value="Paramount+">Paramount+</option>
+                      <option value="AMC+">AMC+</option><option value="Acorn TV">Acorn TV</option><option value="Fandango">Fandango</option><option value="Crunchyroll">Crunchyroll</option>
+                    </select>
+                  </div>
+                  <div class="field"><label for="fRating">التقييم العام IMDb/TVmaze (من 10)</label><input id="fRating" class="ltr" type="number" min="0" max="10" step="0.1" value="0" /></div>
+                  <div class="field"><label for="fYear">السنة</label><input id="fYear" class="ltr" type="text" /></div>
+                  <div class="field"><label for="fQuality">الجودة</label>
+                    <select id="fQuality"><option value="">غير محدد</option><option value="4K">4K</option><option value="1080p">1080p</option><option value="720p">720p</option><option value="SD">SD</option></select>
+                  </div>
+                  <div class="field full"><label for="fImdb">معرف IMDb (مثل tt33204276)</label><input id="fImdb" class="ltr" type="text" placeholder="tt11280740" /></div>
+                  <div class="field full"><label for="fCover">رابط صورة الغلاف</label><input id="fCover" class="ltr" type="url" placeholder="https://..." /></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hybrid-footer">
+          <button type="button" class="btn btn-sm" id="deleteSeriesBtn" style="color:var(--rose); border-color:rgba(207,137,128,0.34); display:none;">حذف المسلسل</button>
+          <div style="display:flex; gap:8px; margin-right:auto;">
+            <button type="button" class="btn" data-close="editModal">إلغاء</button>
+            <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  
+  <!-- Bulk Actions Floating Bar -->
+  <div class="bulk-action-bar" id="bulkActionBar" role="region" aria-label="إجراءات التحديد المتعدد">
+    <span class="bulk-count-pill" id="bulkCountPill">0 محدد</span>
+    <button type="button" class="btn btn-sm" id="bulkSelectAllBtn">تحديد الظاهر</button>
+    <button type="button" class="btn btn-sm" id="bulkClearBtn">إلغاء</button>
+    <select id="bulkStatusSelect" aria-label="تغيير الحالة">
+      <option value="watching">أتابعه حاليا</option>
+      <option value="completed">مكتمل</option>
+      <option value="planned">قائمة الانتظار</option>
+      <option value="paused">متوقف مؤقتا</option>
+    </select>
+    <button type="button" class="btn btn-sm btn-primary" id="bulkApplyStatusBtn">تطبيق الحالة</button>
+    <input type="text" id="bulkTagInput" placeholder="وسم جديد..." style="width:110px;" />
+    <button type="button" class="btn btn-sm" id="bulkApplyTagBtn">إضافة وسم</button>
+    <button type="button" class="btn btn-sm" id="bulkFavBtn">★ مفضلة</button>
+    <button type="button" class="btn btn-sm" id="bulkDeleteBtn" style="color:var(--rose); border-color:rgba(207,137,128,0.4);">حذف</button>
+  </div>
+
+  <!-- Watch History Modal -->
+  <div class="modal-backdrop" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="modal" style="max-width:680px;">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="historyModalTitle">سجل المشاهدة الزمني</div>
+          <div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">آخر الحلقات وتغييرات الحالة المسجلة محليا</div>
+        </div>
+        <button class="modal-close" type="button" data-close="historyModal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:12px;">
+        <input id="historySearchInput" type="search" placeholder="ابحث في السجل..." style="flex:1; min-width:180px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:10px; padding:7px 11px; font-family:inherit; font-size:0.82rem;" />
+        <button type="button" class="btn btn-sm" id="historyClearBtn" style="color:var(--rose);">مسح السجل</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+
+  
+  <!-- Gentle Update Notification Banner -->
+  <div class="update-banner" id="updateBanner" role="status" aria-live="polite">
+    <div class="update-banner-top">
+      <span class="update-dot" aria-hidden="true"></span>
+      <div style="min-width:0; flex:1;">
+        <div class="update-banner-title" id="updateBannerTitle">تم تحديث شاشتي</div>
+        <div class="update-banner-sub" id="updateBannerSub">يتوفر إصدار جديد بتحسينات وإضافات جديدة.</div>
+      </div>
+    </div>
+    <div class="update-banner-actions">
+      <button type="button" class="btn btn-sm" id="updateBannerDismissBtn">حسنا</button>
+      <button type="button" class="btn btn-sm btn-primary" id="updateBannerViewBtn">ما الجديد؟</button>
+    </div>
+  </div>
+
+  <!-- What's New Modal -->
+  <div class="modal-backdrop" id="changelogModal" role="dialog" aria-modal="true" aria-labelledby="changelogModalTitle">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="changelogModalTitle">ما الجديد في شاشتي</div>
+          <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
+            <span class="changelog-ver-pill" id="changelogVerPill">v1.3.0</span>
+            <span style="font-size:0.75rem; color:var(--text-muted);" id="changelogDateText"></span>
+          </div>
+        </div>
+        <button class="modal-close" type="button" data-close="changelogModal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div style="padding: 6px 2px 14px;">
+        <ul class="changelog-list" id="changelogList"></ul>
+      </div>
+      <div style="display:flex; justify-content:flex-end;">
+        <button type="button" class="btn btn-primary btn-sm" id="changelogGotItBtn">مفهوم</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- Wrapped / Year-in-Review Modal -->
+  <div class="modal-backdrop" id="wrappedModal" role="dialog" aria-modal="true" aria-labelledby="wrappedModalTitle">
+    <div class="modal" style="max-width:720px;">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="wrappedModalTitle">ملخص السنة والإحصاءات المتقدمة (Wrapped)</div>
+          <div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">تحليل مباشر لمكتبتك وساعات المشاهدة وتقييماتك</div>
+        </div>
+        <button class="modal-close" type="button" data-close="wrappedModal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div id="wrappedBody" style="max-height:72vh; overflow-y:auto; padding-left:2px;"></div>
+    </div>
+  </div>
+
+  <!-- Smart Watchlist Picker Modal -->
+  <div class="modal-backdrop" id="pickerModal" role="dialog" aria-modal="true" aria-labelledby="pickerModalTitle">
+    <div class="modal" style="max-width:600px;">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="pickerModalTitle">المُختار الذكي من قائمة الانتظار</div>
+          <div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">دع الموقع يرشح لك مسلسلًا جاهزًا من قائمتك</div>
+        </div>
+        <button class="modal-close" type="button" data-close="pickerModal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <select id="pickerPlatSelect" class="sort-select"><option value="ALL">كل المنصات</option></select>
+        <select id="pickerMinRating" class="sort-select">
+          <option value="0">أي تقييم</option>
+          <option value="7">7.0+</option>
+          <option value="7.5">7.5+</option>
+          <option value="8">8.0+</option>
+          <option value="8.5">8.5+</option>
+        </select>
+        <button type="button" class="btn btn-primary btn-sm" id="pickerSpinBtn">اقترح مسلسلًا الآن</button>
+      </div>
+      <div id="pickerResultWrap"></div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
