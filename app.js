@@ -2988,7 +2988,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.5.1";
+      const swCode = `const CACHE_NAME = "shashati-v1.6.0";
 const CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS).catch(() => {})));
@@ -4219,17 +4219,16 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.5.1";
+    const APP_VERSION = "1.6.0";
     const APP_RELEASE_DATE = "2026-12-22";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "ربط مخزن بوسترات العمل بدون إنترنت (shashati-posters-v1) فعليا داخل sw.js بنمط Cache-First.",
-      "إضافة إعادة التسمية وحذف مسلسل مفرد من داخل القوائم المخصصة، ومزامنتها مع الهدف السنوي داخل ملف Gist دائما.",
-      "ربط زر (+1 حلقة) في شريط «تابع المشاهدة» بسجل المشاهدة الزمني (H) والمزامنة التلقائية.",
-      "توحيد زري التقويم داخل قائمة «أدوات ▾» لتبسيط الواجهة.",
-      "إضافة التنقل الكامل بالأسهم (↑ ↓) وEnter داخل لوحة الأوامر السريعة (Ctrl+K)، وترتيب إغلاق النوافذ العليا بزر Esc.",
-      "إصلاح موضع شارة «توافق %» داخل صف «لك خصيصا»، وإتاحة اختيار الحالة عند الإضافة من تفاصيل المستكشف.",
-      "انتظار تحميل الخطوط العربية قبل توليد بطاقة المشاركة وإضافة وضع «أحدث 5 إضافات»، وزر جلب الأغلفة بعد استيراد CSV."
+      "إعادة تصميم فاخرة لشريط المنصات الرئيسي إلى صف زجاجي أفقي واحد متدرج الحواف بنقاط ألوان متوهجة وشارات عداد دائرية.",
+      "إعادة تصميم لوحة تصفية المستكشف كبطاقة تحكم زجاجية بأشرطة تمرير أفقية أنيقة وسهم ذهبي مخصص ومفتاح تبديل عصري لإخفاء الموجود في مكتبتك.",
+      "توحيد نظام الأيقونات (stroke-width 1.85) واستبدال الرموز النصية بأيقونات SVG، وتوحيد زوايا الحواف والأسطح الزجاجية التكيفية (color-mix) لجميع الثيمات.",
+      "حركات دخول سلسة للبطاقات وصفوف السينما والجدول مع احترام إعداد تقليل الحركة في النظام.",
+      "إضافة زر مسح سريع (×) داخل حقول البحث في المكتبة والمستكشف مع اختصار (/) للتركيز الفوري على البحث.",
+      "إضافة نافذة اختصارات لوحة المفاتيح (?) وشريط تقدم التمرير العلوي وزر «نسخة احتياطية سريعة» JSON داخل قائمة الأدوات."
     ];
 
     function populateChangelogModal() {
@@ -5202,8 +5201,8 @@ self.addEventListener("fetch", (e) => {
           <div class="d-cinema-row-head">
             <div class="d-cinema-row-title">${esc(sec.title)} <span class="d-cinema-row-count">(${sec.items.length})</span></div>
             <div class="d-cinema-row-nav">
-              <button type="button" class="d-row-arrow" data-rowscroll="dtrack-${sec.id}" data-dir="right" aria-label="السابق">›</button>
-              <button type="button" class="d-row-arrow" data-rowscroll="dtrack-${sec.id}" data-dir="left" aria-label="التالي">‹</button>
+              <button type="button" class="d-row-arrow" data-rowscroll="dtrack-${sec.id}" data-dir="right" aria-label="السابق"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+              <button type="button" class="d-row-arrow" data-rowscroll="dtrack-${sec.id}" data-dir="left" aria-label="التالي"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
             </div>
           </div>
           <div class="d-cinema-track" id="dtrack-${sec.id}">
@@ -5742,7 +5741,7 @@ self.addEventListener("fetch", (e) => {
         tb.type = "button";
         tb.id = "ddTrailerBtn";
         tb.className = "btn btn-sm";
-        tb.textContent = "▶ الإعلان الرسمي";
+        tb.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="margin-inline-end:4px;vertical-align:-2px;"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>الإعلان الرسمي';
         tb.onclick = () => openTrailerModal(item.title);
         acts.appendChild(tb);
       }
@@ -6183,6 +6182,92 @@ self.addEventListener("fetch", (e) => {
         }
       }
     }, true);
+
+
+    // === Fluid UX Polish JS: Discover Search Clear & Shortcuts (?) ===
+    const dsi = document.getElementById("discoverSearchInput");
+    const dsc = document.getElementById("discoverSearchClearBtn");
+    function syncDsc() { if (dsc && dsi) dsc.classList.toggle("show", Boolean(dsi.value.trim())); }
+    dsi?.addEventListener("input", syncDsc);
+    dsc?.addEventListener("click", () => {
+      if (!dsi) return;
+      dsi.value = "";
+      discoverState.query = "";
+      discoverState.isRemoteMode = false;
+      syncDsc();
+      dsi.focus();
+      renderDiscover();
+    });
+
+    document.getElementById("openShortcutsBtn")?.addEventListener("click", () => {
+      document.getElementById("topbarMoreMenu")?.classList.remove("open");
+      openModal("shortcutsModal");
+    });
+    document.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "?") {
+        e.preventDefault();
+        openModal("shortcutsModal");
+      } else if (e.key === "Escape") {
+        const sm = document.getElementById("shortcutsModal");
+        if (sm && sm.classList.contains("open")) { e.stopPropagation(); closeModal("shortcutsModal"); }
+      }
+    });
+
+
+    // === Release v1.6.0: Scroll Progress Bar, Library Search Clear, "/" Shortcut, Quick Backup ===
+    const _spb = document.getElementById("scrollProgressBar");
+    function updateScrollProgress() {
+      if (!_spb) return;
+      const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const pct = Math.min(100, Math.max(0, (window.scrollY / docH) * 100));
+      _spb.style.width = pct.toFixed(1) + "%";
+    }
+    window.addEventListener("scroll", updateScrollProgress, { passive: true });
+
+    const _libSi = document.getElementById("searchInput");
+    const _libClr = document.getElementById("libSearchClearBtn");
+    function syncLibClear() { if (_libClr && _libSi) _libClr.classList.toggle("show", Boolean(_libSi.value.trim())); }
+    _libSi?.addEventListener("input", syncLibClear);
+    _libClr?.addEventListener("click", () => {
+      if (!_libSi) return;
+      _libSi.value = "";
+      state.search = "";
+      syncLibClear();
+      _libSi.focus();
+      renderAll();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "/" && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        document.getElementById("searchInput")?.focus();
+      }
+    });
+
+    document.getElementById("quickBackupBtn")?.addEventListener("click", () => {
+      document.getElementById("topbarMoreMenu")?.classList.remove("open");
+      if (typeof buildBackupObject === "function") {
+        const blob = new Blob([JSON.stringify(buildBackupObject(), null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `shashati-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        showToast("تم تحميل النسخة الاحتياطية بنجاح");
+      } else {
+        const blob = new Blob([JSON.stringify({ app: "Shashati", version: APP_VERSION, exportedAt: new Date().toISOString(), prefs, series: state.series }, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `shashati-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        showToast("تم تحميل النسخة الاحتياطية بنجاح");
+      }
+    });
 
     // Init
     loadPrefs();

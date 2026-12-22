@@ -4641,3 +4641,284 @@
       .discover-filters-stack { padding: 12px 12px !important; border-radius: 18px !important; }
       .platform-chip { padding: 6px 10px !important; font-size: 0.72rem !important; }
     }
+
+
+    /* === Unified Design System & Icon Consistency Pass (v1.5.1, no bump) === */
+    :root {
+      --r-chip: 12px;
+      --r-card: 18px;
+      --r-modal: 22px;
+      --r-pill: 999px;
+      --ui-hairline: color-mix(in srgb, var(--text-main) 10%, transparent);
+      --ui-surface-soft: color-mix(in srgb, var(--text-main) 4.5%, transparent);
+      --ui-surface-hover: color-mix(in srgb, var(--text-main) 8.5%, transparent);
+      --ui-gloss: inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent);
+    }
+
+    /* Unified icons inside buttons & labels */
+    .btn svg, .topbar-more-menu button svg, .d-row-arrow svg, .modal-title svg {
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+
+    /* Unified adaptive selects & inputs across ALL modals and toolbars */
+    .sort-select,
+    .discover-search,
+    .modal select:not([multiple]),
+    .modal input[type="text"],
+    .modal input[type="search"],
+    .modal input[type="number"],
+    .modal input[type="url"],
+    .modal input[type="password"] {
+      border-radius: var(--r-chip) !important;
+      border: 1px solid var(--ui-hairline) !important;
+      background-color: var(--ui-surface-soft) !important;
+      color: var(--text-main) !important;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease !important;
+    }
+    .sort-select:hover,
+    .modal select:not([multiple]):hover,
+    .discover-search:hover {
+      border-color: color-mix(in srgb, var(--accent) 48%, transparent) !important;
+      background-color: var(--ui-surface-hover) !important;
+    }
+    .sort-select:focus,
+    .discover-search:focus,
+    .modal select:focus,
+    .modal input:focus {
+      outline: none;
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent) !important;
+    }
+    .sort-select,
+    .modal select:not([multiple]) {
+      appearance: none;
+      -webkit-appearance: none;
+      min-height: 36px;
+      padding-inline: 12px 30px !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23d4af7a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+      background-repeat: no-repeat !important;
+      background-position: left 10px center !important;
+    }
+
+    /* Unified Cards (Library & Discover) */
+    .card, .d-card, .cw-card {
+      border-radius: var(--r-card) !important;
+      border-color: var(--ui-hairline) !important;
+      box-shadow: var(--ui-gloss), 0 10px 26px rgba(0, 0, 0, 0.22);
+    }
+    .card:hover, .d-card:hover, .cw-card:hover {
+      border-color: color-mix(in srgb, var(--accent) 52%, transparent) !important;
+    }
+    .d-body {
+      display: flex !important;
+      flex-direction: column !important;
+      flex: 1 !important;
+    }
+    .d-actions {
+      margin-top: auto !important;
+      padding-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .d-actions .btn, .d-actions .imdb-link {
+      min-height: 31px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--r-chip) !important;
+    }
+
+    /* Unified poster overlay pills (same blur, border & crisp contrast) */
+    .d-rating-pill,
+    .d-plat-pill,
+    .d-countdown-pill,
+    .d-match-pill,
+    .badge-status,
+    .badge-platform {
+      backdrop-filter: blur(10px) !important;
+      -webkit-backdrop-filter: blur(10px) !important;
+      letter-spacing: 0.01em;
+    }
+
+    /* Unified Modal Surfaces, Headers & Circular Close Buttons */
+    .modal {
+      border-radius: var(--r-modal) !important;
+      border: 1px solid var(--ui-hairline) !important;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.5), var(--ui-gloss) !important;
+    }
+    .modal-head {
+      border-bottom: 1px solid var(--ui-hairline) !important;
+      padding: 16px 22px !important;
+    }
+    .modal-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+    }
+    .modal-close {
+      width: 34px !important;
+      height: 34px !important;
+      border-radius: 50% !important;
+      border: 1px solid var(--ui-hairline) !important;
+      background: var(--ui-surface-soft) !important;
+      color: var(--text-muted) !important;
+      display: grid !important;
+      place-items: center !important;
+      transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease !important;
+    }
+    .modal-close:hover {
+      background: var(--ui-surface-hover) !important;
+      border-color: var(--accent) !important;
+      color: var(--accent) !important;
+      transform: rotate(90deg);
+    }
+
+    /* Unified Glass Toolbars: Discover Tabs, Smart Lists, Collections */
+    .discover-tabs {
+      background: var(--ui-surface-soft) !important;
+      border: 1px solid var(--ui-hairline) !important;
+      border-radius: var(--r-pill) !important;
+      padding: 4px !important;
+      box-shadow: var(--ui-gloss);
+    }
+    .d-tab {
+      border-radius: var(--r-pill) !important;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    .smart-pill, .col-pill {
+      border-radius: var(--r-pill) !important;
+      border-color: var(--ui-hairline) !important;
+      background: var(--ui-surface-soft) !important;
+      box-shadow: var(--ui-gloss);
+    }
+    .smart-pill.active, .col-pill.active {
+      background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 80%, #fff)) !important;
+      color: #16110e !important;
+      border-color: transparent !important;
+      box-shadow: 0 5px 16px color-mix(in srgb, var(--accent) 30%, transparent) !important;
+    }
+
+    /* Unified Back-to-Top & Row Arrow Icons */
+    .back-top-btn, .discover-back-top, .d-row-arrow {
+      display: grid !important;
+      place-items: center !important;
+      border-color: var(--ui-hairline) !important;
+      box-shadow: var(--ui-gloss), 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+    .back-top-btn:hover, .discover-back-top:hover, .d-row-arrow:hover {
+      border-color: var(--accent) !important;
+      color: var(--accent) !important;
+    }
+
+
+    /* === Fluid UX Polish: Stagger Reveal & Shortcuts Modal (v1.5.1, no bump) === */
+    @keyframes shashatiFadeUp {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .series-grid .card,
+    .discover-grid .d-card,
+    .discover-rows-wrap .d-cinema-row,
+    .series-table-wrap {
+      animation: shashatiFadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .discover-search-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex: 1;
+      min-width: 180px;
+    }
+    .discover-search-wrap .discover-search { width: 100%; padding-inline-end: 30px !important; }
+    .search-clear-btn {
+      position: absolute;
+      left: 8px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: var(--ui-surface-hover);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      line-height: 1;
+      display: none;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .search-clear-btn.show { display: grid; }
+    .search-clear-btn:hover { background: var(--accent); color: #16110e; }
+
+    .kbd-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .kbd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--r-chip);
+      border: 1px solid var(--ui-hairline);
+      background: var(--ui-surface-soft);
+      font-size: 0.8rem;
+    }
+    .kbd-key {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--ui-hairline);
+      background: var(--bg-deep);
+      color: var(--accent);
+      direction: ltr;
+      white-space: nowrap;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .series-grid .card, .discover-grid .d-card, .discover-rows-wrap .d-cinema-row, .series-table-wrap {
+        animation: none !important;
+      }
+    }
+
+
+    /* === Release v1.6.0: Scroll Progress Bar & Quick Search Clear === */
+    .scroll-progress-bar {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 2.5px;
+      width: 0%;
+      z-index: 200;
+      background: linear-gradient(to left, var(--accent), color-mix(in srgb, var(--accent) 55%, #fff));
+      box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 55%, transparent);
+      pointer-events: none;
+      transition: width 0.08s linear;
+    }
+    .lib-search-clear {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: var(--ui-surface-hover);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      line-height: 1;
+      display: none;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .lib-search-clear.show { display: grid; }
+    .lib-search-clear:hover { background: var(--accent); color: #16110e; }
