@@ -6,8 +6,8 @@
   <title>شاشتي | متتبع المسلسلات الشخصي</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Readex+Pro:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.24.0" />
+  <link id="shBaseFonts" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=1.25.0" />
   <meta name="theme-color" content="#181513" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -830,6 +830,13 @@
               <span style="font-size:0.78rem; color:var(--text-muted);">خلفية مخصصة من مستعرض الصور</span>
               <button type="button" class="btn btn-sm" id="clearCustomBgBtn">إزالة الخلفية المخصصة</button>
             </div>
+            <label class="sh-datasaver-row" for="dataSaverToggle">
+              <span class="sh-datasaver-info">
+                <strong>توفير بيانات الصور على الهاتف</strong>
+                <small>جلب ملصقات TMDB بدقة أخف (w342) لتقليل استهلاك البيانات — متوقف افتراضيا</small>
+              </span>
+              <input type="checkbox" id="dataSaverToggle" class="sh-switch-input" />
+            </label>
           </div>
 
           <!-- Fonts & Reading Panel -->
@@ -2064,10 +2071,6 @@
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
       <span>قريبا</span>
     </button>
-    <button type="button" class="mbn-btn" id="mbnSettingsBtn">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-      <span>الإعدادات</span>
-    </button>
   </nav>
 
 
@@ -2124,7 +2127,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=1.24.0"></script>
+  <script src="app.js?v=1.25.0"></script>
   <div class="sh-update-banner" id="shUpdateBanner" role="status" aria-live="polite">
     <span class="sh-update-dot" aria-hidden="true"></span>
     <span class="sh-update-text" id="shUpdateText">يتوفر تحديث جديد لشاشتي</span>

@@ -1,4 +1,4 @@
-const CACHE_NAME = "shashati-v1.24.0";
+const CACHE_NAME = "shashati-v1.25.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -28,20 +28,40 @@ self.addEventListener("fetch", (e) => {
   const isHtml = req.mode === "navigate" || (req.headers.get("accept") || "").includes("text/html");
   const isCodeAsset = isSameOrigin && /\.(css|js|json)$/i.test(url.pathname);
 
-  if (isHtml || isCodeAsset) {
+  // Network-First for HTML navigations so users get latest release immediately
+  if (isHtml) {
     e.respondWith(
-      fetch(req, { cache: "no-store" }).then((res) => {
+      fetch(req, { cache: "no-cache" }).then((res) => {
         if (res && res.ok) {
           const clone = res.clone();
-          caches.open(CACHE_NAME).then((c) => {
-            c.put(req, clone);
-            if (isCodeAsset) c.put(url.pathname.replace(/^\/+/, "./"), res.clone());
-          });
+          caches.open(CACHE_NAME).then((c) => c.put("./index.html", clone)).catch(() => {});
         }
         return res;
       }).catch(() =>
-        caches.match(req, { ignoreSearch: true }).then((m) => m || (isHtml ? caches.match("./index.html") : undefined))
+        caches.match(req, { ignoreSearch: true }).then((m) => m || caches.match("./index.html"))
       )
+    );
+    return;
+  }
+
+  // Stale-While-Revalidate for same-origin CSS/JS/JSON (synchronous clones prevent body-used errors)
+  if (isCodeAsset) {
+    e.respondWith(
+      caches.match(req, { ignoreSearch: true }).then((cached) => {
+        const net = fetch(req).then((res) => {
+          if (res && res.ok) {
+            const cloneReq = res.clone();
+            const cloneBase = res.clone();
+            const baseKey = url.pathname.replace(/^\/+/, "./");
+            caches.open(CACHE_NAME).then((c) => {
+              c.put(req, cloneReq);
+              if (baseKey && baseKey !== "./") c.put(baseKey, cloneBase);
+            }).catch(() => {});
+          }
+          return res;
+        }).catch(() => cached);
+        return cached || net;
+      })
     );
     return;
   }
