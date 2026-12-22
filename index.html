@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Readex+Pro:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.14.1" />
+  <link rel="stylesheet" href="style.css?v=1.15.0" />
   <meta name="theme-color" content="#181513" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -123,6 +123,14 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
               <span>القوائم المخصصة</span>
             </button>
+            <button id="openActiveEpsBtn" class="btn btn-sm" type="button" title="رادار الحلقات القادمة لمسلسلاتك النشطة">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+              <span>حلقاتي القادمة</span>
+            </button>
+            <button id="openWrappedCardBtn" class="btn btn-sm" type="button" title="تصدير بطاقة ملخص شاشتي كصورة PNG">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"></path><path d="M18 20V4"></path><path d="M6 20v-4"></path></svg>
+              <span>بطاقة ملخص (PNG)</span>
+            </button>
             <button id="openGoalsBtn" class="btn btn-sm" type="button" title="حاسبة الساعات والأهداف السنوية">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
               <span>الساعات والأهداف</span>
@@ -174,6 +182,10 @@
         <button id="topbarGistSyncBtn" class="topbar-gist-btn" type="button" title="حالة المزامنة السحابية (اضغط للمزامنة الآن)">
           <span class="gist-status-dot" id="topbarGistDot" aria-hidden="true"></span>
           <span class="topbar-gist-label" id="topbarGistLabel">سحابة</span>
+        </button>
+        <button id="notifBellBtn" class="btn btn-sm notif-bell-btn" type="button" title="مركز التنبيهات" aria-label="مركز التنبيهات">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+          <span class="notif-bell-badge" id="notifBellBadge" style="display:none;">0</span>
         </button>
         <button id="openSettingsBtn" class="btn btn-sm" type="button" title="الألوان والخطوط والنسخ الاحتياطي">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
@@ -234,6 +246,14 @@
         </div>
       </div>
       <div class="lite-sub" id="liteSub">وضع الأداء المخفف</div>
+      <div class="inline-mini-controls">
+        <input type="search" id="liteSearchInput" class="mini-search-inp" placeholder="ابحث في قائمتك..." autocomplete="off" />
+        <select id="liteSortSelect" class="sort-select mini-sort-sel" aria-label="ترتيب">
+          <option value="updated">الأحدث تحديثا</option>
+          <option value="rating">الأعلى تقييما</option>
+          <option value="title">الاسم</option>
+        </select>
+      </div>
       <div class="lite-chips" id="liteChips" role="tablist" aria-label="تصفية سريعة"></div>
       <div class="lite-list" id="liteList"></div>
     </section>
@@ -270,6 +290,14 @@
           </div>
           <div class="mapp-hero-dots" id="mappHeroDots" role="tablist" aria-label="الأعمال المميزة"></div>
         </div>
+      </div>
+      <div class="inline-mini-controls">
+        <input type="search" id="mappSearchInput" class="mini-search-inp" placeholder="ابحث سريع في مكتبتك..." autocomplete="off" />
+        <select id="mappSortSelect" class="sort-select mini-sort-sel" aria-label="ترتيب">
+          <option value="updated">الأحدث تحديثا</option>
+          <option value="rating">الأعلى تقييما</option>
+          <option value="title">الاسم</option>
+        </select>
       </div>
       <div class="mapp-chips" id="mappChips" role="tablist" aria-label="تصفية سريعة"></div>
       <div class="mapp-shelves" id="mappShelves"></div>
@@ -928,6 +956,14 @@
 
         <div id="tmdbCatBody">
           <div class="tmdb-plat-dock" id="tmdbPlatDock" role="tablist" aria-label="اختر المنصة"></div>
+          <div class="tmdb-mood-bar" id="tmdbMoodBar" role="group" aria-label="اكتشاف حسب المزاج">
+            <button type="button" class="mood-chip" data-mood="short">قصير وممتع</button>
+            <button type="button" class="mood-chip" data-mood="thriller">مشوق ومثير</button>
+            <button type="button" class="mood-chip" data-mood="scifi">خيال علمي</button>
+            <button type="button" class="mood-chip" data-mood="comedy">كوميديا خفيفة</button>
+            <button type="button" class="mood-chip" data-mood="classic">كلاسيكيات خالدة</button>
+            <button type="button" class="mood-chip" data-mood="doc">وثائقيات ملهمة</button>
+          </div>
           <div class="tmdb-controls-bar">
             <select id="tmdbCatSort" class="sort-select" title="الترتيب">
               <option value="popularity.desc">الأكثر رواجا</option>
@@ -1294,6 +1330,8 @@
                 <div style="display:flex; align-items:center; gap:6px;">
                   <label for="hSeasonToolSelect" style="font-size:0.72rem; color:var(--text-muted);">الموسم:</label>
                   <input id="hSeasonToolSelect" type="number" min="1" max="99" value="1" class="ltr" style="width:52px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:8px; padding:3px 6px; font-size:0.76rem; text-align:center;" />
+                  <span style="margin-inline-start:6px; font-size:0.74rem; color:var(--text-muted);">تقييم الموسم:</span>
+                  <input id="hSeasonRatingInput" type="number" min="0" max="10" step="0.5" placeholder="—" class="ltr" style="width:54px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:8px; padding:3px 6px; font-size:0.76rem; text-align:center;" />
                   <label for="hSeasonEpCount" style="font-size:0.72rem; color:var(--text-muted);">عددها:</label>
                   <input id="hSeasonEpCount" type="number" min="1" max="40" value="10" class="ltr" style="width:52px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:8px; padding:3px 6px; font-size:0.76rem; text-align:center;" />
                   <button type="button" class="btn btn-sm" id="hFetchSeasonEpsBtn" style="padding:3px 8px; font-size:0.7rem;">جلب من TVmaze</button>
@@ -1660,6 +1698,60 @@
     </button>
   </nav>
 
-  <script src="app.js?v=1.14.1" defer></script>
+
+  <!-- v1.15.0: Active Shows Next-Episode Radar Modal -->
+  <div class="modal-backdrop" id="activeEpsRadarModal" role="dialog" aria-modal="true" aria-label="حلقاتي القادمة">
+    <div class="modal" style="max-width:740px;">
+      <div class="modal-head">
+        <h3 style="margin:0;">رادار الحلقات القادمة لمسلسلاتك</h3>
+        <button class="modal-close" type="button" data-close="activeEpsRadarModal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <span id="activeEpsSub" style="font-size:0.8rem; color:var(--text-muted);">جاري فحص مواعيد الحلقات القادمة من TMDB...</span>
+          <button type="button" class="btn btn-sm" id="refreshActiveEpsBtn">تحديث الآن</button>
+        </div>
+        <div id="activeEpsList" class="active-eps-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- v1.15.0: Notification Center Modal -->
+  <div class="modal-backdrop" id="notifCenterModal" role="dialog" aria-modal="true" aria-label="مركز التنبيهات">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head">
+        <h3 style="margin:0;">مركز التنبيهات</h3>
+        <button class="modal-close" type="button" data-close="notifCenterModal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="notif-perm-row">
+          <span style="font-size:0.8rem; color:var(--text-muted);">تنبيهات المتصفح عند فتح الموقع</span>
+          <button type="button" class="btn btn-sm btn-primary" id="enableBrowserNotifBtn">تفعيل إشعارات المتصفح</button>
+        </div>
+        <div id="notifCenterList" class="notif-center-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- v1.15.0: Shashati Wrapped Modal -->
+  <div class="modal-backdrop" id="wrappedCardModal" role="dialog" aria-modal="true" aria-label="ملخص شاشتي">
+    <div class="modal" style="max-width:680px;">
+      <div class="modal-head">
+        <h3 style="margin:0;">ملخص شاشتي (Wrapped)</h3>
+        <button class="modal-close" type="button" data-close="wrappedCardModal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="wrappedStatsGrid" class="wrapped-stats-grid"></div>
+        <div class="wrapped-canvas-wrap">
+          <canvas id="wrappedCanvas" width="1080" height="1350"></canvas>
+        </div>
+        <div style="display:flex; justify-content:center; gap:10px; margin-top:12px;">
+          <button type="button" class="btn btn-primary" id="downloadWrappedPngBtn">تحميل البطاقة كصورة (PNG)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=1.15.0" defer></script>
 </body>
 </html>
