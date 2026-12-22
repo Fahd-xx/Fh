@@ -2993,7 +2993,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.7.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.8.0";
 const CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS).catch(() => {})));
@@ -4224,14 +4224,13 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.7.0";
+    const APP_VERSION = "1.8.0";
     const APP_RELEASE_DATE = "2026-12-22";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "إضافة شريط تنقل سفلي عائم بزجاج ضبابي للهاتف (المكتبة، المستكشف، أوامر، الإعدادات).",
-      "ترقية ميزة «ماذا أشاهد الليلة؟» لترجيح الأعمال الحديثة (2023+ و2020+) مع خيار السحب من أحدث أعمال المستكشف أو قائمة الانتظار.",
-      "ضغط شارات التفاصيل داخل نافذة المسلسل في سطر وصفي أنيق مع صف أزرار متوازن الارتفاع.",
-      "إضافة هياكل تحميل متوهجة (Shimmer) أثناء جلب طاقم العمل، وحالات فارغة مصممة بأيقونات SVG، وإضاءة محيطية ناعمة خلف الشريط العلوي."
+      "إضافة النمط التخطيطي الثالث التجريبي: المجلة السينمائية (Apple TV+) بغلاف عريض كامل أعلى الصفحة وصفوف أفقية للبوسترات.",
+      "التبديل الفوري بين الأنماط الثلاثة (النمط الكلاسيكي، استوديو العمود الجانبي، المجلة السينمائية) من الإعدادات → المظهر والألوان.",
+      "إصلاح قص شارة Crunchyroll على طرف صف المنصات في المستكشف على شاشات الحاسوب."
     ];
 
     function populateChangelogModal() {
@@ -6435,6 +6434,109 @@ self.addEventListener("fetch", (e) => {
     document.getElementById("pickerEraSelect")?.addEventListener("change", () => {
       if (typeof spinWatchlistPicker === "function") spinWatchlistPicker();
     });
+
+
+    // === Release v1.8.0: Editorial Cinema Layout (#3) Renderer ===
+    let _cinemaHeroIdx = 0;
+    function getCinemaFeaturedPool() {
+      const watching = state.series.filter((s) => s.status === "watching" && s.cover);
+      const favs = state.series.filter((s) => s.favorite && s.cover);
+      const top = [...state.series].filter((s) => s.cover).sort((a, b) => (Number(b.personalRating || b.rating) || 0) - (Number(a.personalRating || a.rating) || 0));
+      const merged = [...watching, ...favs, ...top];
+      const seen = new Set();
+      return merged.filter((s) => { if (seen.has(s.id)) return false; seen.add(s.id); return true; }).slice(0, 12);
+    }
+
+    function renderCinemaLayout() {
+      if (document.documentElement.dataset.layout !== "cinema") return;
+      const pool = getCinemaFeaturedPool();
+      if (!pool.length) return;
+      _cinemaHeroIdx = _cinemaHeroIdx % pool.length;
+      const feat = pool[_cinemaHeroIdx];
+
+      const bg = document.getElementById("cinemaHeroBg");
+      if (bg) bg.style.backgroundImage = feat.cover ? `url("${feat.cover}")` : "none";
+      const tEl = document.getElementById("cinemaHeroTitle");
+      if (tEl) tEl.textContent = feat.title;
+      const stLabels = { watching: "أشاهده الآن", planned: "في خطتي", completed: "مكتمل", paused: "موقوف" };
+      const mEl = document.getElementById("cinemaHeroMeta");
+      if (mEl) {
+        const parts = [];
+        const r = Number(feat.personalRating || feat.rating || 0);
+        if (r > 0) parts.push(`★ ${r.toFixed(1)}`);
+        if (feat.platform && feat.platform !== "Other") parts.push(feat.platform);
+        if (feat.year) parts.push(feat.year);
+        parts.push(`الموسم ${Number(feat.season)||1} • الحلقة ${Number(feat.episode)||0}`);
+        parts.push(stLabels[feat.status] || feat.status);
+        mEl.textContent = parts.join("  •  ");
+      }
+      const subEl = document.getElementById("cinemaHeroSub");
+      if (subEl) subEl.textContent = feat.notes ? String(feat.notes).slice(0, 150) : "اضغط لمتابعة المشاهدة أو عرض تفاصيل الحلقات والتقييم.";
+      const pWrap = document.getElementById("cinemaHeroProgress");
+      if (pWrap) {
+        const curE = Number(feat.episode) || 0;
+        const pct = feat.status === "completed" ? 100 : Math.min(96, Math.round((curE / Math.max(curE + 2, 10)) * 100));
+        pWrap.innerHTML = `<div style="width:${pct}%"></div>`;
+      }
+
+      const plusBtn = document.getElementById("cinemaHeroPlusBtn");
+      if (plusBtn) plusBtn.onclick = () => {
+        const prevEp = Number(feat.episode) || 0;
+        feat.episode = prevEp + 1;
+        feat.status = "watching";
+        feat.updatedAt = Date.now();
+        saveState();
+        renderAll();
+        showToast(`تم تسجيل الحلقة ${feat.episode} من ${feat.title}`, "تراجع", () => {
+          feat.episode = prevEp; saveState(); renderAll();
+        });
+      };
+      const openBtn = document.getElementById("cinemaHeroOpenBtn");
+      if (openBtn) openBtn.onclick = () => { if (typeof openEditModal === "function") openEditModal(feat.id); };
+      const nextBtn = document.getElementById("cinemaHeroNextBtn");
+      if (nextBtn) nextBtn.onclick = () => { _cinemaHeroIdx = (_cinemaHeroIdx + 1) % pool.length; renderCinemaLayout(); };
+
+      const shelvesEl = document.getElementById("cinemaShelves");
+      if (!shelvesEl) return;
+      const sections = [
+        { title: "أتابعها الآن", items: state.series.filter((s) => s.status === "watching").slice(0, 18) },
+        { title: "الأعلى تقييما في مكتبتي", items: [...state.series].sort((a, b) => (Number(b.personalRating || b.rating) || 0) - (Number(a.personalRating || a.rating) || 0)).slice(0, 18) },
+        { title: "مختارات قائمة الانتظار", items: state.series.filter((s) => s.status === "planned").slice(0, 18) },
+        { title: "المكتملة والمفضلة", items: state.series.filter((s) => s.favorite || s.status === "completed").slice(0, 18) }
+      ].filter((sec) => sec.items.length > 0);
+
+      shelvesEl.innerHTML = sections.map((sec) => `
+        <section>
+          <div class="cin-shelf-head"><div class="cin-shelf-title">${esc(sec.title)}</div></div>
+          <div class="cin-shelf-track">
+            ${sec.items.map((s) => {
+              const r = Number(s.personalRating || s.rating || 0);
+              return `<div class="cin-poster-card" data-cwopen="${esc(s.id)}">
+                <div class="cin-poster-frame">
+                  ${s.cover ? `<img src="${esc(s.cover)}" alt="${esc(s.title)}" loading="lazy" />` : `<div class="poster-fallback" style="height:100%;font-size:0.7rem;">${esc(s.title)}</div>`}
+                  ${r > 0 ? `<div class="cin-rate-pill">★ ${r.toFixed(1)}</div>` : ""}
+                </div>
+                <div class="cin-card-title" title="${esc(s.title)}">${esc(s.title)}</div>
+                <div class="cin-card-meta">${esc(s.platform || "")} • م${Number(s.season)||1} ح${Number(s.episode)||0}</div>
+              </div>`;
+            }).join("")}
+          </div>
+        </section>
+      `).join("");
+    }
+
+    const _origRenderAllV180 = renderAll;
+    renderAll = function() {
+      _origRenderAllV180();
+      renderCinemaLayout();
+    };
+    const _origApplyLayoutV180 = typeof applyLayout === "function" ? applyLayout : null;
+    if (_origApplyLayoutV180) {
+      applyLayout = function(mode) {
+        _origApplyLayoutV180(mode);
+        renderCinemaLayout();
+      };
+    }
 
     // Init
     loadPrefs();

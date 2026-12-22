@@ -5334,3 +5334,217 @@
         background: color-mix(in srgb, var(--accent) 14%, transparent);
       }
     }
+
+
+    /* === Fix: Prevent clipped Crunchyroll chip at edge of Discover filter row === */
+    @media (min-width: 769px) {
+      #discoverGenres,
+      .discover-platforms {
+        flex-wrap: wrap !important;
+        overflow-x: visible !important;
+        gap: 6px !important;
+      }
+      .d-genre-chip,
+      .d-plat-chip {
+        padding: 5px 10px !important;
+        font-size: 0.72rem !important;
+        gap: 5px !important;
+      }
+      .d-chip-cnt {
+        padding: 1px 5px !important;
+        font-size: 0.63rem !important;
+      }
+    }
+
+
+    /* === Release v1.8.0: Layout #3 — Editorial Cinema (Apple TV+) === */
+    .cinema-layout-view { display: none; }
+    [data-layout="cinema"] .cinema-layout-view { display: block; margin-bottom: 34px; }
+    [data-layout="cinema"] .hero-section,
+    [data-layout="cinema"] .continue-shelf,
+    [data-layout="cinema"] .favorites-shelf { display: none !important; }
+    [data-layout="cinema"] header.topbar {
+      background: color-mix(in srgb, var(--bg-main) 58%, transparent) !important;
+      backdrop-filter: blur(22px) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    }
+    [data-layout="cinema"] .layout-pick-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    @media (max-width: 780px) {
+      [data-layout="cinema"] .layout-pick-grid,
+      .layout-pick-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+    .cinema-hero {
+      position: relative;
+      min-height: 430px;
+      border-radius: 26px;
+      overflow: hidden;
+      margin: 10px 0 28px;
+      border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--ui-hairline));
+      background: var(--bg-deep);
+      display: flex;
+      align-items: flex-end;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .cinema-hero-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center 22%;
+      filter: brightness(0.72) saturate(1.12);
+      transform: scale(1.02);
+      transition: background-image 0.45s ease;
+    }
+    .cinema-hero-shade {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to top, rgba(12, 9, 7, 0.96) 0%, rgba(12, 9, 7, 0.62) 48%, rgba(12, 9, 7, 0.14) 100%),
+        linear-gradient(to left, rgba(12, 9, 7, 0.88) 0%, rgba(12, 9, 7, 0.42) 55%, rgba(12, 9, 7, 0.05) 100%);
+    }
+    .cinema-hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 34px 36px;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cinema-hero-kicker {
+      display: inline-flex;
+      width: fit-content;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 16%, rgba(0, 0, 0, 0.4));
+      border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent);
+      backdrop-filter: blur(10px);
+    }
+    .cinema-hero-title {
+      font-size: clamp(1.9rem, 4vw, 3.1rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin: 0;
+      color: #fff;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+    }
+    .cinema-hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.88);
+    }
+    .cinema-hero-sub {
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: rgba(255, 255, 255, 0.74);
+      margin: 2px 0 4px;
+      max-width: 560px;
+    }
+    .cinema-hero-progress {
+      width: min(320px, 100%);
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+    .cinema-hero-progress > div {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+    .cinema-hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .cinema-shelves {
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+    .cin-shelf-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+    .cin-shelf-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .cin-shelf-track {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 4px 4px 12px;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .cin-shelf-track::-webkit-scrollbar { display: none; }
+    .cin-poster-card {
+      flex: 0 0 170px;
+      scroll-snap-align: start;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cin-poster-card:hover { transform: translateY(-5px); }
+    .cin-poster-frame {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--ui-hairline);
+      background: var(--bg-deep);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34);
+    }
+    .cin-poster-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cin-rate-pill {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 3px 7px;
+      border-radius: 8px;
+      background: rgba(12, 9, 7, 0.82);
+      color: #f3c87b;
+      font-size: 0.7rem;
+      font-weight: 800;
+      backdrop-filter: blur(8px);
+      direction: ltr;
+    }
+    .cin-card-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cin-card-meta {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (max-width: 640px) {
+      .cinema-hero { min-height: 340px; border-radius: 20px; }
+      .cinema-hero-content { padding: 20px; }
+      .cin-poster-card { flex: 0 0 138px; }
+    }
