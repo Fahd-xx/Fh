@@ -3013,7 +3013,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.12.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.13.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -4290,14 +4290,14 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.12.0";
+    const APP_VERSION = "1.13.0";
     const APP_RELEASE_DATE = "2026-12-22";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "إضافة تبويب «مكتبة المنصات الأصلية (TMDB)» داخل المستكشف لتصفح كتالوج الأعمال الأصلية الكامل لكل منصة: Netflix وHBO/Max وApple TV+ وPrime Video وDisney+ وHulu وParamount+ وPeacock وAMC وCrunchyroll.",
-      "إضافة خيارات ترتيب متقدمة من السيرفر مباشرة: الأكثر رواجا، الأحدث إصدارا، الأقدم أولا (الكلاسيكيات)، الأعلى تقييما، الأكثر تصويتا، والاسم (A-Z).",
-      "إضافة فلاتر التصنيف والحالة واللغة والفترة الزمنية مع بحث فوري وزر تحميل المزيد من الصفحات (Pagination) وتخزين مؤقت للنتائج.",
-      "إمكانية إضافة أي مسلسل من المكتبة مباشرة إلى قائمتك بزر + السريع أو فتح تفاصيله الكاملة مع النبذة العربية وتحديد الحالة."
+      "إظهار الاسم الإنكليزي بوضوح إلى جانب الاسم الأصلي للمسلسلات غير الإنكليزية (اليابانية والكورية وغيرها) في مكتبة المنصات الأصلية ونافذة التفاصيل.",
+      "إضافة رابط مباشر لصفحة المسلسل على IMDb (باستخدام external_ids الرسمي مع بحث احتياطي)، وزر «بحث غوغل ↗»، وزر نسخ الاسم والرابط.",
+      "إضافة مشغل فيديو الإعلان الرسمي (Trailer) داخل نافذة تفاصيل المسلسل من YouTube عبر بيانات TMDB مباشرة.",
+      "إضافة معرض الصور والخلفيات عالية الدقة، وشريط طاقم العمل بصورهم، وشريط الأعمال المشابهة القابل للنقر، وتفاصيل المواسم والحلقات ومدة الحلقة."
     ];
 
     function populateChangelogModal() {
@@ -7024,12 +7024,12 @@ self.addEventListener("fetch", (e) => {
       const key = (prefs.tmdbKey || "").trim();
       const q = (_tmdbCatState.query || "").trim();
       if (q) {
-        return `https://api.themoviedb.org/3/search/tv?api_key=${encodeURIComponent(key)}&language=ar-SA&query=${encodeURIComponent(q)}&page=${page}`;
+        return `https://api.themoviedb.org/3/search/tv?api_key=${encodeURIComponent(key)}&language=en-US&query=${encodeURIComponent(q)}&page=${page}`;
       }
       const plat = TMDB_PLATFORMS.find((p) => p.key === _tmdbCatState.platform) || TMDB_PLATFORMS[0];
       const params = new URLSearchParams({
         api_key: key,
-        language: "ar-SA",
+        language: "en-US",
         with_networks: plat.ids,
         sort_by: _tmdbCatState.sort,
         page: String(page),
@@ -7049,12 +7049,23 @@ self.addEventListener("fetch", (e) => {
       return `https://api.themoviedb.org/3/discover/tv?${params.toString()}`;
     }
 
+    const _tmdbDetailCache = new Map();
+
+    function tmdbTitlePair(it) {
+      const en = (it && (it.name || it.title) || "").trim();
+      const orig = (it && (it.original_name || it.original_title) || "").trim();
+      const primary = en || orig || "Untitled";
+      const hasDiff = orig && orig.toLowerCase() !== primary.toLowerCase();
+      return { primary, orig: hasDiff ? orig : "" };
+    }
+
     function tmdbIsInLibrary(item) {
-      const normT = (item.original_name || item.name || "").toLowerCase().trim();
-      const normAr = (item.name || "").toLowerCase().trim();
+      const { primary, orig } = tmdbTitlePair(item);
+      const normP = primary.toLowerCase().trim();
+      const normO = orig.toLowerCase().trim();
       return state.series.some((s) => {
         const st = (s.title || "").toLowerCase().trim();
-        return st && (st === normT || st === normAr);
+        return st && (st === normP || (normO && st === normO));
       });
     }
 
@@ -7093,19 +7104,20 @@ self.addEventListener("fetch", (e) => {
           : `<div class="empty-state-nice" style="grid-column:1/-1;">لم يتم العثور على نتائج مطابقة في TMDB.</div>`;
       } else {
         grid.innerHTML = _tmdbCatState.items.map((it) => {
-          const title = it.original_name || it.name || "Untitled";
+          const { primary, orig } = tmdbTitlePair(it);
           const poster = it.poster_path ? `https://image.tmdb.org/t/p/w342${it.poster_path}` : "";
           const yr = (it.first_air_date || "").slice(0, 4);
           const rating = Number(it.vote_average || 0);
           const inLib = tmdbIsInLibrary(it);
           return `<article class="d-card" data-tmdb-open="${it.id}" style="cursor:pointer;">
             <div class="d-poster">
-              ${poster ? `<img src="${esc(poster)}" alt="${esc(title)}" loading="lazy" decoding="async" />` : `<div class="poster-fallback">${esc(title)}</div>`}
+              ${poster ? `<img src="${esc(poster)}" alt="${esc(primary)}" loading="lazy" decoding="async" />` : `<div class="poster-fallback">${esc(primary)}</div>`}
               ${rating > 0 ? `<div class="d-rating">★ ${rating.toFixed(1)}</div>` : ""}
               ${inLib ? `<div class="tmdb-inlib-badge">✓ في مكتبتك</div>` : `<button type="button" class="d-quick-add" data-tmdb-add="${it.id}" title="إضافة سريعة لقائمة الانتظار" aria-label="إضافة سريعة">+</button>`}
             </div>
             <div class="d-body">
-              <h4 class="d-title" dir="auto">${esc(title)}</h4>
+              <h4 class="d-title" dir="auto">${esc(primary)}</h4>
+              ${orig ? `<div class="tmdb-orig-sub" dir="auto" title="${esc(orig)}">${esc(orig)}</div>` : ""}
               <div class="d-meta">
                 ${yr ? `<span class="tmdb-card-year">${esc(yr)}</span>` : ""}
                 <span class="badge" style="font-size:0.64rem;">${esc(_tmdbCatState.platform === "ALL" ? "TMDB" : _tmdbCatState.platform)}</span>
@@ -7186,7 +7198,8 @@ self.addEventListener("fetch", (e) => {
 
     function addTmdbItemToLibrary(it, status = "planned") {
       if (!it) return;
-      const title = it.original_name || it.name || "Untitled";
+      const { primary } = tmdbTitlePair(it);
+      const title = primary;
       if (tmdbIsInLibrary(it)) {
         showToast(`${title} موجود مسبقا في مكتبتك`);
         return;
@@ -7215,20 +7228,31 @@ self.addEventListener("fetch", (e) => {
       showToast(`تمت إضافة ${title} إلى مكتبتك`);
     }
 
+    function clearTmdbTrailerBox() {
+      const old = document.getElementById("tmdbTrailerBox");
+      if (old) old.remove();
+    }
+
     function openTmdbCatalogDetail(it) {
       if (!it) return;
-      const title = it.original_name || it.name || "Untitled";
+      clearTmdbTrailerBox();
+      const { primary, orig } = tmdbTitlePair(it);
       const poster = it.poster_path ? `https://image.tmdb.org/t/p/w500${it.poster_path}` : "";
       const bg = it.backdrop_path ? `https://image.tmdb.org/t/p/w780${it.backdrop_path}` : poster;
+      const yr = (it.first_air_date || "").slice(0, 4);
+      const rating = Number(it.vote_average || 0);
+
       const ddBg = document.getElementById("ddBg");
       if (ddBg) ddBg.style.backgroundImage = bg ? `url("${bg}")` : "none";
       const ddPoster = document.getElementById("ddPoster");
-      if (ddPoster) ddPoster.innerHTML = poster ? `<img src="${esc(poster)}" alt="${esc(title)}" />` : `<div class="poster-fallback">${esc(title)}</div>`;
+      if (ddPoster) ddPoster.innerHTML = poster ? `<img src="${esc(poster)}" alt="${esc(primary)}" />` : `<div class="poster-fallback">${esc(primary)}</div>`;
       const ddTitle = document.getElementById("ddTitle");
-      if (ddTitle) ddTitle.textContent = title;
+      if (ddTitle) {
+        ddTitle.innerHTML = orig
+          ? `${esc(primary)}<div class="dd-orig-title" dir="auto">${esc(orig)}</div>`
+          : esc(primary);
+      }
       const ddBadges = document.getElementById("ddBadges");
-      const yr = (it.first_air_date || "").slice(0, 4);
-      const rating = Number(it.vote_average || 0);
       if (ddBadges) {
         ddBadges.innerHTML = [
           rating > 0 ? `<span class="badge">★ ${rating.toFixed(1)}</span>` : "",
@@ -7246,25 +7270,189 @@ self.addEventListener("fetch", (e) => {
       if (ddAir) ddAir.textContent = it.first_air_date ? `تاريخ العرض الأول: ${it.first_air_date}` : "";
       const ddSyn = document.getElementById("ddSynopsis");
       if (ddSyn) {
-        const synTxt = (it.overview || "").trim() || "لا توجد نبذة عربية مسجلة حاليا لهذا العمل على TMDB.";
-        const hasAr = /[؀-ۿ]/.test(synTxt);
+        const synTxt = (it.overview || "").trim() || "جاري جلب النبذة والتفاصيل الكاملة من TMDB...";
+        const hasAr = /[\u0600-\u06FF]/.test(synTxt);
         ddSyn.textContent = synTxt;
         ddSyn.setAttribute("dir", hasAr ? "rtl" : "ltr");
         ddSyn.style.textAlign = hasAr ? "right" : "left";
       }
-      const ddActions = document.getElementById("ddActions");
-      if (ddActions) {
+
+      const renderActions = (extra = {}) => {
+        const ddActions = document.getElementById("ddActions");
+        if (!ddActions) return;
         const inLib = tmdbIsInLibrary(it);
-        ddActions.innerHTML = inLib
-          ? `<button type="button" class="btn btn-primary" disabled>✓ موجود في مكتبتك</button>`
-          : `<button type="button" class="btn btn-primary" id="tmdbDetailAddPlan">+ قائمة الانتظار</button>
-             <button type="button" class="btn" id="tmdbDetailAddWatch">أتابعه الآن</button>`;
-        document.getElementById("tmdbDetailAddPlan")?.addEventListener("click", () => { addTmdbItemToLibrary(it, "planned"); closeModal("discoverDetailModal"); });
-        document.getElementById("tmdbDetailAddWatch")?.addEventListener("click", () => { addTmdbItemToLibrary(it, "watching"); closeModal("discoverDetailModal"); });
-      }
+        const imdbUrl = extra.imdbId
+          ? `https://www.imdb.com/title/${encodeURIComponent(extra.imdbId)}/`
+          : `https://www.imdb.com/find/?q=${encodeURIComponent(primary)}&s=tt&ttype=tv`;
+        const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(primary + (yr ? " " + yr : "") + " TV series")}`;
+        const ytSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(primary + (yr ? " " + yr : "") + " official trailer")}`;
+        ddActions.innerHTML = `
+          ${inLib
+            ? `<button type="button" class="btn btn-primary" disabled>✓ موجود في مكتبتك</button>`
+            : `<button type="button" class="btn btn-primary" id="tmdbDetailAddPlan">+ قائمة الانتظار</button>
+               <button type="button" class="btn" id="tmdbDetailAddWatch">أتابعه الآن</button>`}
+          <div class="tmdb-ext-links" style="width:100%;">
+            <a class="tmdb-ext-btn imdb" href="${esc(imdbUrl)}" target="_blank" rel="noopener">${extra.imdbId ? "IMDb الرسمي ↗" : "بحث IMDb ↗"}</a>
+            <a class="tmdb-ext-btn" href="${esc(googleUrl)}" target="_blank" rel="noopener">بحث غوغل ↗</a>
+            ${extra.trailerKey
+              ? `<button type="button" class="tmdb-ext-btn trailer" id="tmdbPlayTrailerBtn">▶ تشغيل الإعلان الرسمي</button>`
+              : `<a class="tmdb-ext-btn trailer" href="${esc(ytSearchUrl)}" target="_blank" rel="noopener">إعلان YouTube ↗</a>`}
+            <button type="button" class="tmdb-ext-btn" id="tmdbCopyInfoBtn">نسخ الاسم والرابط</button>
+          </div>`;
+        document.getElementById("tmdbDetailAddPlan")?.addEventListener("click", () => {
+          addTmdbItemToLibrary({ ...it, imdbId: extra.imdbId || "" }, "planned");
+          closeModal("discoverDetailModal");
+        });
+        document.getElementById("tmdbDetailAddWatch")?.addEventListener("click", () => {
+          addTmdbItemToLibrary({ ...it, imdbId: extra.imdbId || "" }, "watching");
+          closeModal("discoverDetailModal");
+        });
+        document.getElementById("tmdbPlayTrailerBtn")?.addEventListener("click", () => {
+          const existing = document.getElementById("tmdbTrailerBox");
+          if (existing) { existing.remove(); return; }
+          const box = document.createElement("div");
+          box.id = "tmdbTrailerBox";
+          box.className = "tmdb-trailer-box";
+          box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(extra.trailerKey)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" title="الإعلان الرسمي"></iframe>`;
+          ddActions.insertAdjacentElement("afterend", box);
+        });
+        document.getElementById("tmdbCopyInfoBtn")?.addEventListener("click", async () => {
+          const text = `${primary}${orig ? " (" + orig + ")" : ""}\n${imdbUrl}`;
+          try {
+            await navigator.clipboard.writeText(text);
+            showToast("تم نسخ الاسم ورابط IMDb");
+          } catch (e) {
+            showToast("تعذر النسخ التلقائي");
+          }
+        });
+      };
+
+      renderActions({});
       const cs = document.getElementById("ddCastSection"); if (cs) cs.style.display = "none";
       const ss = document.getElementById("ddSimilarSection"); if (ss) ss.style.display = "none";
+      const gs = document.getElementById("ddGallerySection"); if (gs) gs.style.display = "none";
+      const dlBtn = document.getElementById("ddDownloadPosterBtn");
+      if (dlBtn) {
+        dlBtn.onclick = () => {
+          const full = it.poster_path ? `https://image.tmdb.org/t/p/original${it.poster_path}` : poster;
+          if (full) window.open(full, "_blank", "noopener");
+        };
+      }
       openModal("discoverDetailModal");
+
+      // Fetch rich details in one single TMDB call
+      const key = (prefs.tmdbKey || "").trim();
+      if (!key) return;
+      const cacheKey = String(it.id);
+      const applyDetails = (d) => {
+        if (!d) return;
+        const enTitle = d.name || primary;
+        const origTitle = (d.original_name && d.original_name.toLowerCase() !== enTitle.toLowerCase()) ? d.original_name : "";
+        if (ddTitle) {
+          ddTitle.innerHTML = origTitle
+            ? `${esc(enTitle)}<div class="dd-orig-title" dir="auto">${esc(origTitle)}</div>`
+            : esc(enTitle);
+        }
+        // Prefer Arabic overview from translations if available
+        let arOverview = "";
+        const trs = d.translations && Array.isArray(d.translations.translations) ? d.translations.translations : [];
+        const arTr = trs.find((t) => t.iso_639_1 === "ar" && t.data && t.data.overview && t.data.overview.trim());
+        if (arTr) arOverview = arTr.data.overview.trim();
+        const finalSyn = arOverview || (d.overview || "").trim() || (it.overview || "").trim() || "لا تتوفر نبذة لهذا العمل حاليا.";
+        if (ddSyn) {
+          const hasAr = /[\u0600-\u06FF]/.test(finalSyn);
+          ddSyn.textContent = finalSyn;
+          ddSyn.setAttribute("dir", hasAr ? "rtl" : "ltr");
+          ddSyn.style.textAlign = hasAr ? "right" : "left";
+        }
+        // Extra badges
+        const stMap = { "Returning Series": "مستمر", "Ended": "منتهي", "In Production": "قيد الإنتاج", "Canceled": "ملغي", "Planned": "مخطط" };
+        const netName = (Array.isArray(d.networks) && d.networks[0] && d.networks[0].name) || (_tmdbCatState.platform !== "ALL" ? _tmdbCatState.platform : "");
+        const rt = Array.isArray(d.episode_run_time) && d.episode_run_time[0] ? `${d.episode_run_time[0]} د` : "";
+        if (ddBadges) {
+          ddBadges.innerHTML = [
+            Number(d.vote_average || rating) > 0 ? `<span class="badge">★ ${Number(d.vote_average || rating).toFixed(1)}</span>` : "",
+            yr ? `<span class="badge">${esc(yr)}</span>` : "",
+            netName ? `<span class="badge">${esc(netName)}</span>` : "",
+            d.status ? `<span class="badge">${esc(stMap[d.status] || d.status)}</span>` : "",
+            d.number_of_seasons ? `<span class="badge">${d.number_of_seasons} مواسم${d.number_of_episodes ? " • " + d.number_of_episodes + " حلقة" : ""}</span>` : "",
+            rt ? `<span class="badge">${esc(rt)}</span>` : ""
+          ].filter(Boolean).join("");
+        }
+        // Trailer + IMDb
+        const imdbId = (d.external_ids && d.external_ids.imdb_id) || "";
+        const vids = (d.videos && Array.isArray(d.videos.results)) ? d.videos.results : [];
+        const ytVid = vids.find((v) => v.site === "YouTube" && v.type === "Trailer")
+          || vids.find((v) => v.site === "YouTube" && v.type === "Teaser")
+          || vids.find((v) => v.site === "YouTube");
+        renderActions({ imdbId, trailerKey: ytVid ? ytVid.key : "" });
+
+        // Cast strip
+        const cast = (d.credits && Array.isArray(d.credits.cast)) ? d.credits.cast.slice(0, 12) : [];
+        const castStrip = document.getElementById("ddCastStrip");
+        if (cs && castStrip && cast.length) {
+          castStrip.innerHTML = cast.map((c) => {
+            const p = c.profile_path ? `https://image.tmdb.org/t/p/w185${c.profile_path}` : "";
+            return `<div class="dd-cast-card" title="${esc(c.name || "")}">
+              ${p ? `<img class="dd-cast-img" src="${esc(p)}" alt="${esc(c.name || "")}" loading="lazy" />` : `<div class="dd-cast-img" style="display:grid;place-items:center;font-size:0.68rem;">${esc((c.name || "?").slice(0, 1))}</div>`}
+              <div class="dd-cast-name">${esc(c.name || "")}</div>
+              <div class="dd-cast-char">${esc(c.character || "")}</div>
+            </div>`;
+          }).join("");
+          cs.style.display = "block";
+        }
+
+        // Gallery (backdrops + posters)
+        const bds = (d.images && Array.isArray(d.images.backdrops)) ? d.images.backdrops.slice(0, 8) : [];
+        const gGrid = document.getElementById("ddGalleryGrid");
+        const gCnt = document.getElementById("ddGalleryCount");
+        if (gs && gGrid && bds.length) {
+          if (gCnt) gCnt.textContent = `${bds.length} صور عالية الدقة`;
+          gGrid.innerHTML = bds.map((img) => {
+            const thumb = `https://image.tmdb.org/t/p/w500${img.file_path}`;
+            const full = `https://image.tmdb.org/t/p/original${img.file_path}`;
+            return `<div class="dd-gallery-item" data-lightbox-src="${esc(full)}" data-lightbox-cap="${esc(enTitle)}"><img src="${esc(thumb)}" alt="${esc(enTitle)}" loading="lazy" /></div>`;
+          }).join("");
+          gs.style.display = "flex";
+        }
+
+        // Similar shows
+        const sims = (d.similar && Array.isArray(d.similar.results)) ? d.similar.results.slice(0, 10) : [];
+        const simStrip = document.getElementById("ddSimilarStrip");
+        if (ss && simStrip && sims.length) {
+          simStrip.innerHTML = sims.map((sim) => {
+            const sp = sim.poster_path ? `https://image.tmdb.org/t/p/w185${sim.poster_path}` : "";
+            const st = tmdbTitlePair(sim).primary;
+            return `<div class="dd-sim-card" data-tmdb-sim="${sim.id}">
+              ${sp ? `<img src="${esc(sp)}" alt="${esc(st)}" loading="lazy" />` : `<div class="poster-fallback" style="aspect-ratio:2/3;font-size:0.62rem;">${esc(st)}</div>`}
+              <div class="dd-sim-body">
+                <div class="dd-sim-title" dir="auto">${esc(st)}</div>
+              </div>
+            </div>`;
+          }).join("");
+          simStrip.querySelectorAll("[data-tmdb-sim]").forEach((el) => {
+            el.addEventListener("click", () => {
+              const found = sims.find((x) => String(x.id) === String(el.dataset.tmdbSim));
+              if (found) openTmdbCatalogDetail(found);
+            });
+          });
+          ss.style.display = "block";
+        }
+      };
+
+      if (_tmdbDetailCache.has(cacheKey)) {
+        applyDetails(_tmdbDetailCache.get(cacheKey));
+        return;
+      }
+      fetch(`https://api.themoviedb.org/3/tv/${encodeURIComponent(it.id)}?api_key=${encodeURIComponent(key)}&language=en-US&append_to_response=external_ids,videos,images,credits,similar,translations&include_image_language=en,null,ja,ar`)
+        .then((r) => r.ok ? r.json() : null)
+        .then((d) => {
+          if (d) {
+            _tmdbDetailCache.set(cacheKey, d);
+            applyDetails(d);
+          }
+        })
+        .catch(() => {});
     }
 
     function initTmdbCatalogOnce() {
@@ -7324,6 +7512,18 @@ self.addEventListener("fetch", (e) => {
       });
     }
 
+
+    document.addEventListener("click", (e) => {
+      if (e.target.closest('[data-close="discoverDetailModal"]')) {
+        if (typeof clearTmdbTrailerBox === "function") clearTmdbTrailerBox();
+      }
+      const lb = e.target.closest("[data-lightbox-src]");
+      if (lb) {
+        const srcUrl = lb.dataset.lightboxSrc;
+        if (typeof openLightbox === "function") openLightbox(srcUrl, lb.dataset.lightboxCap || "");
+        else window.open(srcUrl, "_blank", "noopener");
+      }
+    });
     // Init
     loadPrefs();
     setTimeout(() => { if (typeof renderMobileAppLayout === "function") renderMobileAppLayout(); }, 160);
