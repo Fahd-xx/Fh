@@ -1,4 +1,4 @@
-const CACHE_NAME = "shashati-v1.10.1";
+const CACHE_NAME = "shashati-v1.11.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -19,21 +19,31 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   const req = e.request;
+  const url = new URL(req.url);
+  const isSameOrigin = url.origin === self.location.origin;
   const isHtml = req.mode === "navigate" || (req.headers.get("accept") || "").includes("text/html");
-  if (isHtml) {
+  const isCodeAsset = isSameOrigin && /\.(css|js|json)$/i.test(url.pathname);
+
+  if (isHtml || isCodeAsset) {
     e.respondWith(
       fetch(req, { cache: "no-store" }).then((res) => {
         if (res && res.ok) {
           const clone = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(req, clone));
+          const cloneBare = isCodeAsset ? res.clone() : null;
+          caches.open(CACHE_NAME).then((c) => {
+            c.put(req, clone);
+            if (cloneBare) c.put(url.pathname.replace(/^\/+/, "./"), cloneBare);
+          });
         }
         return res;
-      }).catch(() => caches.match(req).then((m) => m || caches.match("./index.html")))
+      }).catch(() =>
+        caches.match(req, { ignoreSearch: true }).then((m) => m || (isHtml ? caches.match("./index.html") : undefined))
+      )
     );
     return;
   }
-  const isImage = req.destination === "image";
-  if (isImage) {
+
+  if (req.destination === "image") {
     e.respondWith(
       caches.open(POSTER_CACHE).then((pCache) =>
         pCache.match(req).then((cached) => {
@@ -49,8 +59,9 @@ self.addEventListener("fetch", (e) => {
     );
     return;
   }
+
   e.respondWith(
-    caches.match(req).then((cached) => {
+    caches.match(req, { ignoreSearch: true }).then((cached) => {
       const net = fetch(req).then((res) => {
         if (res && res.ok) {
           const clone = res.clone();

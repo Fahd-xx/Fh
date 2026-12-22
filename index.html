@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Readex+Pro:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.10.1" />
+  <link rel="stylesheet" href="style.css?v=1.11.0" />
   <meta name="theme-color" content="#181513" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -213,6 +213,30 @@
   </div>
 
   <main class="container">
+
+    <!-- v1.11.0: Layout #5 — Lite Mode (Compact List, Design #1) -->
+    <section class="lite-app-view" id="liteAppView" aria-label="الوضع الخفيف">
+      <div class="lite-top">
+        <div class="lite-brand">
+          <span class="lite-title">شاشتي</span>
+          <span class="lite-pill">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+            لايت
+          </span>
+        </div>
+        <div class="lite-top-actions">
+          <button type="button" class="lite-icon-btn" id="liteSearchBtn" title="بحث سريع" aria-label="بحث سريع">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </button>
+          <button type="button" class="lite-icon-btn" id="liteSettingsBtn" title="الإعدادات" aria-label="الإعدادات">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="var(--bg-card)"/><circle cx="15" cy="12" r="2" fill="var(--bg-card)"/><circle cx="8" cy="18" r="2" fill="var(--bg-card)"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="lite-sub" id="liteSub">وضع الأداء المخفف</div>
+      <div class="lite-chips" id="liteChips" role="tablist" aria-label="تصفية سريعة"></div>
+      <div class="lite-list" id="liteList"></div>
+    </section>
 
     <!-- v1.10.0: Layout #4 — Apple TV Mobile Native Style -->
     <section class="mobile-app-view" id="mobileAppView" aria-label="وضع تطبيق الهاتف السينمائي">
@@ -457,6 +481,10 @@
               <button type="button" class="layout-pick-card" data-layout-pick="mobile">
                 <div class="layout-pick-top"><span>تطبيق الهاتف السينمائي</span><span class="badge" style="font-size:0.65rem; color:var(--accent);">جديد • للهاتف</span></div>
                 <p>واجهة تشبه تطبيق Apple TV الأصلي: بطاقة بطل رئيسية وصفوف أفقية وشريط تنقل سفلي عائم.</p>
+              </button>
+              <button type="button" class="layout-pick-card" data-layout-pick="lite">
+                <div class="layout-pick-top"><span>الوضع الخفيف (لايت)</span><span class="badge" style="font-size:0.65rem; color:var(--accent);">أداء فائق</span></div>
+                <p>قائمة مدمجة سريعة جدا للأجهزة الضعيفة: دون ضبابية أو ظلال أو مؤثرات ثقيلة مع زر +1 مباشر.</p>
               </button>
             </div>
             <div style="font-size:0.82rem; font-weight:700; margin-bottom:7px; color:var(--text-main);">لوحات الألوان</div>
@@ -1544,6 +1572,6 @@
     </button>
   </nav>
 
-  <script src="app.js?v=1.10.1" defer></script>
+  <script src="app.js?v=1.11.0" defer></script>
 </body>
 </html>

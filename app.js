@@ -2993,38 +2993,71 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.10.1";
-const CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+      const swCode = `const CACHE_NAME = "shashati-v1.11.0";
+const POSTER_CACHE = "shashati-posters-v1";
+const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS).catch(() => {})));
   self.skipWaiting();
 });
+
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))));
+  e.waitUntil(
+    caches.keys().then((ks) =>
+      Promise.all(ks.filter((k) => k !== CACHE_NAME && k !== POSTER_CACHE).map((k) => caches.delete(k)))
+    )
+  );
   self.clients.claim();
 });
+
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   const req = e.request;
+  const url = new URL(req.url);
+  const isSameOrigin = url.origin === self.location.origin;
   const isHtml = req.mode === "navigate" || (req.headers.get("accept") || "").includes("text/html");
-  if (isHtml) {
-    // Network First so new versions on GitHub Pages always load immediately
+  const isCodeAsset = isSameOrigin && /\.(css|js|json)$/i.test(url.pathname);
+
+  if (isHtml || isCodeAsset) {
     e.respondWith(
       fetch(req, { cache: "no-store" }).then((res) => {
         if (res && res.ok) {
           const clone = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(req, clone));
+          caches.open(CACHE_NAME).then((c) => {
+            c.put(req, clone);
+            if (isCodeAsset) c.put(url.pathname.replace(/^\/+/, "./"), res.clone());
+          });
         }
         return res;
-      }).catch(() => caches.match(req).then((m) => m || caches.match("./index.html")))
+      }).catch(() =>
+        caches.match(req, { ignoreSearch: true }).then((m) => m || (isHtml ? caches.match("./index.html") : undefined))
+      )
     );
     return;
   }
-  const isImage = req.destination === "image";
+
+  if (req.destination === "image") {
+    e.respondWith(
+      caches.open(POSTER_CACHE).then((pCache) =>
+        pCache.match(req).then((cached) => {
+          if (cached) return cached;
+          return fetch(req).then((res) => {
+            if (res && (res.ok || res.type === "opaque")) {
+              pCache.put(req, res.clone());
+            }
+            return res;
+          }).catch(() => cached || caches.match(req));
+        })
+      )
+    );
+    return;
+  }
+
   e.respondWith(
-    caches.match(req).then((cached) => {
+    caches.match(req, { ignoreSearch: true }).then((cached) => {
       const net = fetch(req).then((res) => {
-        if (res && (res.ok || (isImage && res.type === "opaque"))) {
+        if (res && res.ok) {
           const clone = res.clone();
           caches.open(CACHE_NAME).then((c) => c.put(req, clone));
         }
@@ -3570,7 +3603,7 @@ self.addEventListener("fetch", (e) => {
 
     // === Dual Layout Controller (Classic & Studio Sidebar) ===
     function applyLayoutPref() {
-      const mode = (prefs.layout === "studio" || prefs.layout === "cinema" || prefs.layout === "mobile") ? prefs.layout : "classic";
+      const mode = (prefs.layout === "studio" || prefs.layout === "cinema" || prefs.layout === "mobile" || prefs.layout === "lite") ? prefs.layout : "classic";
       document.documentElement.setAttribute("data-layout", mode);
       document.querySelectorAll("[data-layout-pick]").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.layoutPick === mode);
@@ -3627,12 +3660,24 @@ self.addEventListener("fetch", (e) => {
     document.addEventListener("click", (e) => {
       const lp = e.target.closest("[data-layout-pick]");
       if (lp) {
-        prefs.layout = ["studio", "cinema", "mobile"].includes(lp.dataset.layoutPick) ? lp.dataset.layoutPick : "classic";
+        prefs.layout = ["studio", "cinema", "mobile", "lite"].includes(lp.dataset.layoutPick) ? lp.dataset.layoutPick : "classic";
         savePrefs();
         applyLayoutPref();
         syncStudioSidebar();
         if (typeof renderCinemaLayout === "function") renderCinemaLayout();
-        window.scrollTo({ top: 0, behavior: "smooth" }); if (typeof renderMobileAppLayout === "function") renderMobileAppLayout(); showToast(prefs.layout === "mobile" ? "تم التبديل إلى وضع تطبيق الهاتف السينمائي" : prefs.layout === "cinema" ? "تم التبديل إلى وضع المجلة السينمائية" : prefs.layout === "studio" ? "تم تفعيل نمط استوديو العمود الجانبي" : "تم تفعيل النمط الكلاسيكي");
+        if (typeof renderMobileAppLayout === "function") renderMobileAppLayout();
+        if (typeof renderLiteAppLayout === "function") renderLiteAppLayout();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        const modeToast = prefs.layout === "lite"
+          ? "تم تفعيل الوضع الخفيف (لايت)"
+          : prefs.layout === "mobile"
+            ? "تم التبديل إلى وضع تطبيق الهاتف السينمائي"
+            : prefs.layout === "cinema"
+              ? "تم التبديل إلى وضع المجلة السينمائية"
+              : prefs.layout === "studio"
+                ? "تم تفعيل نمط استوديو العمود الجانبي"
+                : "تم تفعيل النمط الكلاسيكي";
+        showToast(modeToast);
         return;
       }
       const ss = e.target.closest("[data-studio-status]");
@@ -4225,14 +4270,14 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.10.1";
+    const APP_VERSION = "1.11.0";
     const APP_RELEASE_DATE = "2026-12-22";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "إصلاح جذري لخروج نافذة تفاصيل المسلسل (#discoverDetailModal) عن حافة الشاشة على الهاتف بسبب تمدد شريط الممثلين داخل الشبكة.",
-      "إصلاح تموضع شريط التنقل السفلي العائم ليظهر متمركزا بالكامل بأزراره الأربعة على جميع متصفحات الهاتف في اتجاه RTL.",
-      "إصلاح ترتيب العناوين الإنكليزية التي تبدأ بأرقام (مثل 3 Body Problem) عبر عزل اتجاه النص (unicode-bidi: isolate).",
-      "صقل واجهة وضع الهاتف بإخفاء شريط اكتمال المزامنة تلقائيا لتوفير مساحة عرض أكبر وتقليل زحمة الشريط العلوي، مع تحديث رابط الكاش لمنع تداخل الأنماط القديمة."
+      "إضافة الوضع الخامس «الوضع الخفيف (لايت)» بتصميم القائمة السريعة (النموذج 1) والمخصص للهواتف والأجهزة الضعيفة.",
+      "تعطيل التأثيرات الثقيلة تلقائيا داخل الوضع الخفيف: إيقاف ضبابية الخلفية (backdrop-filter)، الكرات المتحركة، الظلال الثقيلة، وحركات الظهور لتحقيق تمرير سلس ومستقر.",
+      "إضافة شريط تصفية مسطح (الكل، أشاهد، مخطط، المكتملة) وزر +1 مباشر بجانب كل صف مع التراجع وحفظ سلسلة المشاهدة والمزامنة السحابية.",
+      "استخدام تقنية content-visibility للصفوف في الوضع الخفيف لتقليل استهلاك الذاكرة والبطارية."
     ];
 
     function populateChangelogModal() {
@@ -6568,11 +6613,13 @@ self.addEventListener("fetch", (e) => {
     let _mappFilter = "all";
     let _mappLastHeroId = null;
     let _mappTouchStartX = null;
+    let _mappSwapTimer = null;
 
     function logMobileEpisodePlus(s) {
       if (!s) return;
       const prevEp = Number(s.episode) || 0;
       const prevStatus = s.status;
+      const prevUpdatedAt = s.updatedAt;
       s.episode = prevEp + 1;
       s.status = "watching";
       s.updatedAt = Date.now();
@@ -6589,6 +6636,7 @@ self.addEventListener("fetch", (e) => {
       showToast(`تم تسجيل الحلقة ${s.episode} من ${s.title}`, "تراجع", () => {
         s.episode = prevEp;
         s.status = prevStatus;
+        if (prevUpdatedAt !== undefined) s.updatedAt = prevUpdatedAt; else delete s.updatedAt;
         saveState();
         if (typeof scheduleGistPush === "function") scheduleGistPush();
         renderAll();
@@ -6648,10 +6696,13 @@ self.addEventListener("fetch", (e) => {
         const bg = document.getElementById("mappHeroBg");
         if (bg) {
           if (_mappLastHeroId !== feat.id) {
+            if (_mappSwapTimer) clearTimeout(_mappSwapTimer);
+            const targetCover = feat.cover ? `url("${feat.cover}")` : "none";
             bg.classList.add("swapping");
-            setTimeout(() => {
-              bg.style.backgroundImage = feat.cover ? `url("${feat.cover}")` : "none";
+            _mappSwapTimer = setTimeout(() => {
+              bg.style.backgroundImage = targetCover;
               bg.classList.remove("swapping");
+              _mappSwapTimer = null;
             }, 90);
             _mappLastHeroId = feat.id;
           } else {
@@ -6706,7 +6757,7 @@ self.addEventListener("fetch", (e) => {
             const dx = e.changedTouches[0].clientX - _mappTouchStartX;
             _mappTouchStartX = null;
             if (Math.abs(dx) < 42) return;
-            _mappIdx = dx < 0 ? _mappIdx - 1 : _mappIdx + 1;
+            _mappIdx = dx < 0 ? _mappIdx + 1 : _mappIdx - 1;
             renderMobileAppLayout();
           }, { passive: true });
         }
@@ -6801,6 +6852,116 @@ self.addEventListener("fetch", (e) => {
     applyLayoutPref = function() {
       _origApplyPrefV190();
       renderMobileAppLayout();
+    };
+
+    // === v1.11.0: Lite Mode (Compact List) Controller ===
+    let _liteFilter = "all";
+    function renderLiteAppLayout() {
+      if (document.documentElement.dataset.layout !== "lite") return;
+      const subEl = document.getElementById("liteSub");
+      const chipsEl = document.getElementById("liteChips");
+      const listEl = document.getElementById("liteList");
+      if (!chipsEl || !listEl) return;
+
+      const sBtn = document.getElementById("liteSearchBtn");
+      if (sBtn && !sBtn._liteBound) {
+        sBtn._liteBound = true;
+        sBtn.addEventListener("click", () => {
+          const cmd = document.getElementById("cmdKModal");
+          if (cmd && typeof openCmdK === "function") { openCmdK(); return; }
+          const openBtn = document.getElementById("openDiscoverBtn");
+          if (openBtn) openBtn.click();
+        });
+      }
+      const setBtn = document.getElementById("liteSettingsBtn");
+      if (setBtn && !setBtn._liteBound) {
+        setBtn._liteBound = true;
+        setBtn.addEventListener("click", () => {
+          const t = document.getElementById("openSettingsBtn");
+          if (t) t.click();
+        });
+      }
+
+      const watching = state.series.filter((s) => s.status === "watching");
+      const planned = state.series.filter((s) => s.status === "planned");
+      const completed = state.series.filter((s) => s.status === "completed");
+      if (subEl) subEl.textContent = `وضع الأداء المخفف • ${watching.length} نشط • ${state.series.length} إجمالي`;
+
+      const chipDefs = [
+        ["all", "الكل", state.series.length],
+        ["watching", "أشاهد", watching.length],
+        ["planned", "مخطط", planned.length],
+        ["completed", "المكتملة", completed.length]
+      ];
+      chipsEl.innerHTML = chipDefs.map(([k, lbl, n]) =>
+        `<button type="button" class="lite-chip ${_liteFilter === k ? "active" : ""}" data-lite-filter="${k}">${esc(lbl)} <span class="lite-chip-n">(${n})</span></button>`
+      ).join("");
+
+      const pool = _liteFilter === "watching" ? watching
+        : _liteFilter === "planned" ? planned
+        : _liteFilter === "completed" ? completed
+        : [...watching, ...planned, ...completed, ...state.series.filter((s) => s.status !== "watching" && s.status !== "planned" && s.status !== "completed")];
+
+      if (!pool.length) {
+        listEl.innerHTML = `<div class="lite-empty">لا توجد مسلسلات في هذه القائمة حاليا.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = pool.map((s) => {
+        const ep = Number(s.episode) || 0;
+        const se = Number(s.season) || 1;
+        const totalEst = s.status === "completed" ? Math.max(ep, 1) : Math.max(ep + 2, 10);
+        const pct = s.status === "completed" ? 100 : Math.min(95, Math.round((ep / totalEst) * 100));
+        const meta = s.status === "watching"
+          ? `الحلقة ${ep} • موسم ${se}${s.platform && s.platform !== "Other" ? " • " + s.platform : ""}`
+          : s.status === "completed"
+            ? `مكتمل • ${ep ? ep + " حلقة" : "موسم " + se}${s.platform && s.platform !== "Other" ? " • " + s.platform : ""}`
+            : `في الانتظار${s.platform && s.platform !== "Other" ? " • " + s.platform : ""}`;
+        const rightAction = s.status === "watching"
+          ? `<button type="button" class="lite-plus-btn" data-lite-plus="${esc(s.id)}" aria-label="إضافة حلقة">+1</button>`
+          : `<span class="lite-status-dot ${esc(s.status || "planned")}" title="${esc(s.status || "")}"></span>`;
+        return `<div class="lite-row" data-cwopen="${esc(s.id)}">
+          <div class="lite-thumb">
+            ${s.cover ? `<img src="${esc(s.cover)}" alt="${esc(s.title)}" loading="lazy" decoding="async" />` : `<div class="poster-fallback" style="height:100%;font-size:0.55rem;padding:2px;">${esc(s.title)}</div>`}
+          </div>
+          <div class="lite-info">
+            <div class="lite-row-title" dir="auto">${esc(s.title)}</div>
+            <div class="lite-row-meta">${esc(meta)}</div>
+            <div class="lite-bar-wrap">
+              <div class="lite-bar"><div style="width:${pct}%"></div></div>
+              <span class="lite-bar-txt">${ep}${s.status === "completed" ? "" : " / " + totalEst}</span>
+            </div>
+          </div>
+          ${rightAction}
+        </div>`;
+      }).join("");
+    }
+
+    document.addEventListener("click", (e) => {
+      const lf = e.target.closest("[data-lite-filter]");
+      if (lf) {
+        _liteFilter = lf.dataset.liteFilter || "all";
+        renderLiteAppLayout();
+        return;
+      }
+      const lp = e.target.closest("[data-lite-plus]");
+      if (lp) {
+        e.stopPropagation();
+        e.preventDefault();
+        const item = state.series.find((x) => x.id === lp.dataset.litePlus);
+        if (item && typeof logMobileEpisodePlus === "function") logMobileEpisodePlus(item);
+      }
+    });
+
+    const _origRenderAllV1110 = renderAll;
+    renderAll = function() {
+      _origRenderAllV1110();
+      renderLiteAppLayout();
+    };
+    const _origApplyPrefV1110 = applyLayoutPref;
+    applyLayoutPref = function() {
+      _origApplyPrefV1110();
+      renderLiteAppLayout();
     };
 
     // Init
