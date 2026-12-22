@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Readex+Pro:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.16.1" />
+  <link rel="stylesheet" href="style.css?v=1.17.0" />
   <meta name="theme-color" content="#181513" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -87,6 +87,7 @@
 
         <nav class="topbar-segmented" aria-label="التنقل الرئيسي">
           <button id="navLibBtn" class="seg-btn active" type="button" title="العودة إلى مكتبتي">مكتبتي</button>
+          <button id="navMoviesBtn" class="seg-btn" type="button" title="قسم الأفلام">الأفلام</button>
           <button id="openDiscoverBtn" class="seg-btn" type="button" title="استكشاف أحدث المسلسلات (اختصار: D)">استكشاف</button>
           <button id="navUpcomingBtn" class="seg-btn" type="button" title="المسلسلات والمواسم القادمة قريبا">قادمة قريبا <span class="up-tab-badge" id="upTabBadge" style="display:none;">0</span></button>
         </nav>
@@ -433,6 +434,152 @@
       </div>
       <div class="load-more-wrap" id="loadMoreWrap"></div>
     </section>
+  
+    <!-- === v1.17.0: Dedicated Movies Section === -->
+    <section class="movies-view-section" id="moviesViewSection" aria-label="قسم الأفلام" style="display:none;">
+      <div class="movies-head">
+        <div class="movies-head-info">
+          <h2>الأفلام</h2>
+          <p>مكتبتك الشخصية للأفلام مع استكشاف مباشر عبر TMDB</p>
+        </div>
+        <div class="movies-head-actions">
+          <div class="movies-subtabs" role="tablist" aria-label="أقسام الأفلام">
+            <button type="button" class="mv-subtab active" data-mv-tab="library">أفلامي</button>
+            <button type="button" class="mv-subtab" data-mv-tab="explore">استكشف الأفلام (TMDB)</button>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="mvAddBtn">+ إضافة فيلم</button>
+        </div>
+      </div>
+
+      <!-- Library Tab -->
+      <div class="mv-pane" id="mvLibraryPane">
+        <div class="mv-stats-strip" id="mvStatsStrip"></div>
+        <div class="mv-toolbar">
+          <div class="mv-status-chips" id="mvStatusChips">
+            <button type="button" class="mv-chip active" data-mv-status="all">الكل</button>
+            <button type="button" class="mv-chip" data-mv-status="planned">أرغب بمشاهدته</button>
+            <button type="button" class="mv-chip" data-mv-status="watching">أشاهده</button>
+            <button type="button" class="mv-chip" data-mv-status="completed">مكتمل</button>
+            <button type="button" class="mv-chip" data-mv-status="dropped">متوقف</button>
+          </div>
+          <div class="mv-controls">
+            <input type="search" id="mvSearchInput" class="mv-search" placeholder="ابحث في أفلامك..." autocomplete="off" />
+            <select id="mvSortSelect" class="sort-select" title="ترتيب الأفلام">
+              <option value="recent">الأحدث إضافة</option>
+              <option value="rating">الأعلى تقييما</option>
+              <option value="year">الأحدث إصدارا</option>
+              <option value="title">الاسم</option>
+            </select>
+          </div>
+        </div>
+        <div class="mv-grid" id="mvLibraryGrid"></div>
+      </div>
+
+      <!-- Explore TMDB Movies Tab -->
+      <div class="mv-pane" id="mvExplorePane" style="display:none;">
+        <div class="mv-no-key-card" id="mvNoKeyCard" style="display:none;">
+          <h3>أضف مفتاح TMDB لتصفح آلاف الأفلام</h3>
+          <p>يمكنك إضافة أفلامك يدويا الآن، أو إدخال مفتاح TMDB API (v3) في الإعدادات لتصفح الأفلام الرائجة والأعلى تقييما والبحث المباشر.</p>
+          <button type="button" class="btn btn-primary btn-sm" id="mvGoSettingsBtn">فتح الإعدادات لإضافة المفتاح</button>
+        </div>
+        <div id="mvExploreBody">
+          <div class="mv-toolbar">
+            <div class="mv-status-chips" id="mvExploreCats">
+              <button type="button" class="mv-chip active" data-mv-cat="popular">رائجة الآن</button>
+              <button type="button" class="mv-chip" data-mv-cat="top_rated">الأعلى تقييما</button>
+              <button type="button" class="mv-chip" data-mv-cat="now_playing">في السينما الآن</button>
+              <button type="button" class="mv-chip" data-mv-cat="upcoming">تُعرض قريبا</button>
+            </div>
+            <div class="mv-controls">
+              <input type="search" id="mvExploreSearch" class="mv-search" placeholder="ابحث عن فيلم في TMDB..." autocomplete="off" />
+              <button type="button" class="btn btn-sm" id="mvExploreSearchBtn">بحث</button>
+            </div>
+          </div>
+          <div class="mv-grid" id="mvExploreGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Movie Add / Edit Modal -->
+    <div class="modal-backdrop" id="movieEditModal" role="dialog" aria-modal="true" aria-labelledby="mvEditTitle">
+      <div class="modal">
+        <div class="modal-head">
+          <div class="modal-title" id="mvEditTitle">إضافة فيلم</div>
+          <button class="modal-close" type="button" data-close="movieEditModal" aria-label="إغلاق">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="mv-autofill-row">
+            <input type="text" id="mvAutoQuery" placeholder="اكتب اسم الفيلم للبحث والتعبئة من TMDB..." />
+            <button type="button" class="btn btn-sm btn-primary" id="mvAutoFillBtn">جلب من TMDB</button>
+          </div>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="mvTitleInput">اسم الفيلم</label>
+              <input id="mvTitleInput" type="text" placeholder="مثال: Interstellar" required />
+            </div>
+            <div class="field">
+              <label for="mvYearInput">سنة الإصدار</label>
+              <input id="mvYearInput" type="number" min="1900" max="2035" placeholder="2025" />
+            </div>
+            <div class="field">
+              <label for="mvRuntimeInput">المدة (بالدقائق)</label>
+              <input id="mvRuntimeInput" type="number" min="1" max="600" placeholder="120" />
+            </div>
+            <div class="field">
+              <label for="mvStatusInput">الحالة</label>
+              <select id="mvStatusInput">
+                <option value="planned">أرغب بمشاهدته</option>
+                <option value="watching">أشاهده</option>
+                <option value="completed">مكتمل</option>
+                <option value="dropped">متوقف</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="mvMyRatingInput">تقييمي (من 10)</label>
+              <input id="mvMyRatingInput" type="number" min="0" max="10" step="0.5" placeholder="8.5" />
+            </div>
+            <div class="field">
+              <label for="mvImdbInput">معرف IMDb (اختياري)</label>
+              <input id="mvImdbInput" class="ltr" type="text" placeholder="tt0816692" />
+            </div>
+            <div class="field">
+              <label for="mvDirectorInput">المخرج (اختياري)</label>
+              <input id="mvDirectorInput" type="text" placeholder="Christopher Nolan" />
+            </div>
+            <div class="field full">
+              <label for="mvPosterInput">رابط البوستر (اختياري)</label>
+              <input id="mvPosterInput" class="ltr" type="url" placeholder="https://image.tmdb.org/..." />
+            </div>
+            <div class="field full">
+              <label for="mvOverviewInput">نبذة أو ملاحظات</label>
+              <textarea id="mvOverviewInput" rows="3" placeholder="ملاحظاتك أو ملخص الفيلم..."></textarea>
+            </div>
+          </div>
+          <input type="hidden" id="mvEditId" />
+          <input type="hidden" id="mvTmdbId" />
+          <input type="hidden" id="mvGlobalRating" />
+          <input type="hidden" id="mvOrigTitle" />
+          <div class="modal-actions" style="display:flex; justify-content:space-between; gap:10px; margin-top:14px;">
+            <button type="button" class="btn btn-sm" id="mvDeleteBtn" style="display:none; color:#ff6b81; border-color:rgba(255,107,129,0.4);">حذف الفيلم</button>
+            <div style="display:flex; gap:8px; margin-right:auto;">
+              <button type="button" class="btn btn-sm" data-close="movieEditModal">إلغاء</button>
+              <button type="button" class="btn btn-primary btn-sm" id="mvSaveBtn">حفظ الفيلم</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Movie Detail Modal -->
+    <div class="modal-backdrop" id="movieDetailModal" role="dialog" aria-modal="true" aria-labelledby="mvDetailTitle">
+      <div class="modal modal-wide">
+        <div class="modal-head">
+          <div class="modal-title" id="mvDetailTitle">تفاصيل الفيلم</div>
+          <button class="modal-close" type="button" data-close="movieDetailModal" aria-label="إغلاق">&times;</button>
+        </div>
+        <div class="modal-body" id="mvDetailBody"></div>
+      </div>
+    </div>
   </main>
 
   <button type="button" class="back-top-btn" id="backTopBtn" title="العودة للأعلى" aria-label="العودة للأعلى">
@@ -1804,6 +1951,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=1.16.1"></script>
+  <script src="app.js?v=1.17.0"></script>
 </body>
 </html>

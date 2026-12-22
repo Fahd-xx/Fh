@@ -3098,7 +3098,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.16.1";
+      const swCode = `const CACHE_NAME = "shashati-v1.17.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -4378,15 +4378,14 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.16.1";
+    const APP_VERSION = "1.17.0";
     const APP_RELEASE_DATE = "2026-12-22";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "إزالة تبويب «قادمة قريبا» المكرر من داخل شريط تبويبات الاستكشاف ونقل شارة عدد التذكيرات إلى زر «قادمة قريبا» في الشريط العلوي مع ربطه مباشرة بالصفحة.",
-      "تحسين تصميم قسم الاستكشاف: صقل شريط القوائم السريعة والتبويبات الدائرية، توحيد ألوان وحدود البطاقات والبانر مع متغيرات الثيم، قص العناوين الطويلة بسطرين، وتعطيل الحركات والظلال بالوضع الخفيف.",
-      "تحسينات الأداء: إضافة روابط preconnect/dns-prefetch لخوادم TMDB وTVmaze وصور الأغلفة لتسريع الفتح الأولي وتحميل البوسترات.",
-      "تحسين سلاسة التمرير: تحويل مستمع التمرير الرئيسي إلى passive مع requestAnimationFrame لمنع تقطيع التمرير وإعادة حساب الأبعاد المتكررة.",
-      "تسريع عرض القوائم الطويلة: تطبيق content-visibility: auto و contain: layout style على بطاقات المكتبة والاستكشاف و«قادمة قريبا»، وتخفيف مراقب نظام الأرقام (إزالة characterData ورفع التجميع إلى 120ms)."
+      "إضافة قسم مخصص بالكامل للأفلام («الأفلام») في الشريط العلوي مستقل عن مكتبة المسلسلات ومواءم مع جميع أنماط التخطيط الخمسة.",
+      "تبويب «أفلامي»: إدارة قائمة أفلامك (أرغب بمشاهدته، أشاهده، مكتمل، متوقف) مع إحصائيات الساعات ومتوسط التقييم، بحث فوري وفرز، ونافذة إضافة/تعديل مع جلب تلقائي من TMDB.",
+      "تبويب «استكشف الأفلام (TMDB)»: تصفح الأفلام الرائجة والأعلى تقييما وفي السينما الآن والقادمة قريبا مع بحث مباشر وإضافة بضغطة واحدة إلى قائمتك.",
+      "دعم كامل لنافذة تفاصيل الفيلم (المدة، التقييم، النبذة، رابط IMDb الرسمي، وزر الإعلان على يوتيوب) مع حفظ محلي آمن (shashati_movies_v1)."
     ];
 
     function populateChangelogModal() {
@@ -8827,12 +8826,17 @@ self.addEventListener("fetch", (e) => {
     setTimeout(updateNotifBell, 800);
     function syncTopbarSegmented(activeKey) {
       const libBtn = document.getElementById("navLibBtn");
+      const mvBtn = document.getElementById("navMoviesBtn");
       const discBtn = document.getElementById("openDiscoverBtn");
       const upBtn = document.getElementById("navUpcomingBtn");
       if (libBtn) libBtn.classList.toggle("active", activeKey === "library");
+      if (mvBtn) mvBtn.classList.toggle("active", activeKey === "movies");
       if (discBtn) discBtn.classList.toggle("active", activeKey === "discover");
       if (upBtn) upBtn.classList.toggle("active", activeKey === "upcoming");
       document.body.classList.toggle("view-upcoming", activeKey === "upcoming");
+      document.body.classList.toggle("view-movies", activeKey === "movies");
+      const mvSec = document.getElementById("moviesViewSection");
+      if (mvSec) mvSec.style.display = activeKey === "movies" ? "block" : "none";
     }
     document.getElementById("navLibBtn")?.addEventListener("click", () => {
       if (document.body.classList.contains("view-discover")) closeModal("discoverModal");
@@ -8965,3 +8969,432 @@ self.addEventListener("fetch", (e) => {
         obs.observe(document.body, { childList: true, subtree: true });
       } catch (e) {}
     })();
+
+  
+    /* === v1.17.0: Dedicated Movies Section Engine === */
+    const MOVIES_KEY = "shashati_movies_v1";
+    const _mvState = {
+      tab: "library",
+      statusFilter: "all",
+      sort: "recent",
+      search: "",
+      cat: "popular",
+      exploreQuery: "",
+      exploreItems: [],
+      exploreLoading: false,
+      movies: []
+    };
+
+    function loadMoviesStore() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(MOVIES_KEY) || "[]");
+        _mvState.movies = Array.isArray(arr) ? arr : [];
+      } catch (e) { _mvState.movies = []; }
+    }
+    function saveMoviesStore() {
+      try { localStorage.setItem(MOVIES_KEY, JSON.stringify(_mvState.movies)); } catch (e) {}
+    }
+    function mvStatusLabel(st) {
+      if (st === "completed") return "مكتمل";
+      if (st === "watching") return "أشاهده";
+      if (st === "dropped") return "متوقف";
+      return "أرغب بمشاهدته";
+    }
+    function renderMoviesStats() {
+      const el = document.getElementById("mvStatsStrip");
+      if (!el) return;
+      const all = _mvState.movies;
+      const completed = all.filter((m) => m.status === "completed");
+      const planned = all.filter((m) => m.status === "planned");
+      const watching = all.filter((m) => m.status === "watching");
+      const rated = all.filter((m) => Number(m.myRating || 0) > 0);
+      const avg = rated.length ? (rated.reduce((s, m) => s + Number(m.myRating), 0) / rated.length).toFixed(1) : "—";
+      const mins = completed.reduce((s, m) => s + Number(m.runtime || 110), 0);
+      const hrs = Math.round(mins / 60);
+      el.innerHTML = [
+        ["إجمالي الأفلام", all.length],
+        ["تمت المشاهدة", completed.length],
+        ["أرغب بمشاهدته", planned.length],
+        ["أشاهده الآن", watching.length],
+        ["متوسط تقييمي", avg],
+        ["ساعات المشاهدة", hrs + " س"]
+      ].map(([l, v]) => `<div class="mv-stat-card"><span class="mv-stat-val">${esc(String(v))}</span><span class="mv-stat-lbl">${esc(l)}</span></div>`).join("");
+    }
+    function renderMoviesLibrary() {
+      renderMoviesStats();
+      const grid = document.getElementById("mvLibraryGrid");
+      if (!grid) return;
+      const q = _mvState.search.trim().toLowerCase();
+      let list = _mvState.movies.filter((m) => {
+        if (_mvState.statusFilter !== "all" && m.status !== _mvState.statusFilter) return false;
+        if (q && !String(m.title || "").toLowerCase().includes(q) && !String(m.originalTitle || "").toLowerCase().includes(q) && !String(m.director || "").toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (_mvState.sort === "rating") list.sort((a, b) => (Number(b.myRating || b.rating || 0) - Number(a.myRating || a.rating || 0)));
+      else if (_mvState.sort === "year") list.sort((a, b) => Number(b.year || 0) - Number(a.year || 0));
+      else if (_mvState.sort === "title") list.sort((a, b) => String(a.title || "").localeCompare(String(b.title || "")));
+      else list.sort((a, b) => Number(b.updatedAt || b.createdAt || 0) - Number(a.updatedAt || a.createdAt || 0));
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="mv-empty" style="grid-column:1/-1;">
+          <h3>${_mvState.movies.length ? "لا توجد أفلام تطابق البحث أو التصفية" : "قائمة أفلامك فارغة بعد"}</h3>
+          <p>${_mvState.movies.length ? "جرّب تغيير الفلتر أو البحث." : "أضف أول فيلم يدويا أو تصفّح الأفلام الرائجة عبر TMDB."}</p>
+          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px;">
+            <button type="button" class="btn btn-primary btn-sm" id="mvEmptyAddBtn">+ إضافة فيلم</button>
+            <button type="button" class="btn btn-sm" id="mvEmptyExploreBtn">استكشف أفلام TMDB</button>
+          </div>
+        </div>`;
+        return;
+      }
+      grid.innerHTML = list.map((m) => {
+        const rate = Number(m.myRating || m.rating || 0);
+        const isDone = m.status === "completed";
+        return `
+          <article class="mv-card" data-mv-open="${esc(m.id)}">
+            <div class="mv-poster-wrap">
+              ${m.poster ? `<img src="${esc(m.poster)}" alt="${esc(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />` : `<div class="mv-poster-empty">${esc(m.title)}</div>`}
+              ${rate > 0 ? `<span class="mv-rate-badge">★ ${rate.toFixed(1)}</span>` : ""}
+              <button type="button" class="mv-quick-btn ${isDone ? "done" : ""}" data-mv-toggle-done="${esc(m.id)}" title="${isDone ? "مكتمل" : "تحديد كمكتمل"}">${isDone ? "✓" : "○"}</button>
+              <span class="mv-status-badge ${esc(m.status)}">${esc(mvStatusLabel(m.status))}</span>
+            </div>
+            <div class="mv-card-body">
+              <h4 class="mv-card-title" dir="auto">${esc(m.title)}</h4>
+              ${m.originalTitle ? `<div class="mv-card-orig" dir="auto">${esc(m.originalTitle)}</div>` : ""}
+              <div class="mv-card-meta">
+                <span>${esc(m.year || "—")}</span>
+                <span>${m.runtime ? esc(m.runtime + " د") : ""}</span>
+              </div>
+            </div>
+          </article>`;
+      }).join("");
+    }
+    function openMovieEditModal(movie = null) {
+      document.getElementById("mvEditTitle").textContent = movie ? "تعديل الفيلم" : "إضافة فيلم";
+      document.getElementById("mvEditId").value = movie ? movie.id : "";
+      document.getElementById("mvTmdbId").value = movie ? (movie.tmdbId || "") : "";
+      document.getElementById("mvGlobalRating").value = movie ? (movie.rating || "") : "";
+      document.getElementById("mvOrigTitle").value = movie ? (movie.originalTitle || "") : "";
+      document.getElementById("mvTitleInput").value = movie ? (movie.title || "") : "";
+      document.getElementById("mvYearInput").value = movie ? (movie.year || "") : "";
+      document.getElementById("mvRuntimeInput").value = movie ? (movie.runtime || "") : "";
+      document.getElementById("mvStatusInput").value = movie ? (movie.status || "planned") : "planned";
+      document.getElementById("mvMyRatingInput").value = movie && movie.myRating ? movie.myRating : "";
+      document.getElementById("mvImdbInput").value = movie ? (movie.imdbId || "") : "";
+      document.getElementById("mvDirectorInput").value = movie ? (movie.director || "") : "";
+      document.getElementById("mvPosterInput").value = movie ? (movie.poster || "") : "";
+      document.getElementById("mvOverviewInput").value = movie ? (movie.overview || "") : "";
+      document.getElementById("mvAutoQuery").value = "";
+      document.getElementById("mvDeleteBtn").style.display = movie ? "inline-flex" : "none";
+      openModal("movieEditModal");
+    }
+    async function autofillMovieFromTmdb() {
+      const q = (document.getElementById("mvAutoQuery").value || document.getElementById("mvTitleInput").value || "").trim();
+      const key = typeof getTmdbKey === "function" ? getTmdbKey() : "";
+      if (!key) { showToast("أضف مفتاح TMDB في الإعدادات أولا"); return; }
+      if (!q) { showToast("اكتب اسم الفيلم أولا"); return; }
+      const btn = document.getElementById("mvAutoFillBtn");
+      if (btn) { btn.disabled = true; btn.textContent = "جاري الجلب..."; }
+      try {
+        const r = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(key)}&language=en-US&query=${encodeURIComponent(q)}`);
+        const j = await r.json();
+        const hit = (j.results || [])[0];
+        if (!hit) { showToast("لم يُعثر على الفيلم في TMDB"); return; }
+        const dr = await fetch(`https://api.themoviedb.org/3/movie/${hit.id}?api_key=${encodeURIComponent(key)}&language=en-US&append_to_response=credits,external_ids`);
+        const d = dr.ok ? await dr.json() : hit;
+        const dir = (d.credits && Array.isArray(d.credits.crew)) ? (d.credits.crew.find((c) => c.job === "Director")?.name || "") : "";
+        document.getElementById("mvTmdbId").value = d.id || "";
+        document.getElementById("mvTitleInput").value = d.title || d.original_title || "";
+        document.getElementById("mvOrigTitle").value = (d.original_title && d.original_title !== d.title) ? d.original_title : "";
+        document.getElementById("mvYearInput").value = d.release_date ? String(d.release_date).slice(0, 4) : "";
+        document.getElementById("mvRuntimeInput").value = d.runtime || "";
+        document.getElementById("mvGlobalRating").value = d.vote_average ? Number(d.vote_average).toFixed(1) : "";
+        document.getElementById("mvImdbInput").value = (d.external_ids && d.external_ids.imdb_id) || d.imdb_id || "";
+        document.getElementById("mvDirectorInput").value = dir;
+        document.getElementById("mvPosterInput").value = d.poster_path ? `https://image.tmdb.org/t/p/w500${d.poster_path}` : "";
+        if (!document.getElementById("mvOverviewInput").value.trim()) document.getElementById("mvOverviewInput").value = d.overview || "";
+        showToast("تم جلب بيانات الفيلم من TMDB بنجاح");
+      } catch (e) {
+        showToast("تعذر الاتصال بـ TMDB حاليا");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "جلب من TMDB"; }
+      }
+    }
+    async function loadTmdbMoviesExplore(forceSearch = false) {
+      const key = typeof getTmdbKey === "function" ? getTmdbKey() : "";
+      const noKey = document.getElementById("mvNoKeyCard");
+      const body = document.getElementById("mvExploreBody");
+      const grid = document.getElementById("mvExploreGrid");
+      if (!key) {
+        if (noKey) noKey.style.display = "block";
+        if (body) body.style.display = "none";
+        return;
+      }
+      if (noKey) noKey.style.display = "none";
+      if (body) body.style.display = "block";
+      if (!grid) return;
+      _mvState.exploreLoading = true;
+      grid.innerHTML = Array.from({ length: 10 }).map(() => `<div class="d-skeleton" aria-hidden="true"></div>`).join("");
+      try {
+        const q = _mvState.exploreQuery.trim();
+        const url = q
+          ? `https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(key)}&language=en-US&query=${encodeURIComponent(q)}`
+          : `https://api.themoviedb.org/3/movie/${_mvState.cat}?api_key=${encodeURIComponent(key)}&language=en-US&page=1`;
+        const r = await fetch(url);
+        const j = await r.json();
+        _mvState.exploreItems = (j.results || []).filter((x) => x && x.title);
+        renderTmdbMoviesExplore();
+      } catch (e) {
+        grid.innerHTML = `<div class="mv-empty" style="grid-column:1/-1;">تعذر جلب الأفلام من TMDB حاليا.</div>`;
+      } finally {
+        _mvState.exploreLoading = false;
+      }
+    }
+    function renderTmdbMoviesExplore() {
+      const grid = document.getElementById("mvExploreGrid");
+      if (!grid) return;
+      if (!_mvState.exploreItems.length) {
+        grid.innerHTML = `<div class="mv-empty" style="grid-column:1/-1;">لا توجد نتائج مطابقة.</div>`;
+        return;
+      }
+      const savedIds = new Set(_mvState.movies.map((m) => String(m.tmdbId || "")));
+      grid.innerHTML = _mvState.exploreItems.map((raw) => {
+        const inLib = savedIds.has(String(raw.id));
+        const poster = raw.poster_path ? `https://image.tmdb.org/t/p/w342${raw.poster_path}` : "";
+        const year = raw.release_date ? String(raw.release_date).slice(0, 4) : "—";
+        const rate = Number(raw.vote_average || 0);
+        const orig = (raw.original_title && raw.original_title.toLowerCase() !== raw.title.toLowerCase()) ? raw.original_title : "";
+        return `
+          <article class="mv-card" data-mv-tmdb-open="${raw.id}">
+            <div class="mv-poster-wrap">
+              ${poster ? `<img src="${esc(poster)}" alt="${esc(raw.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />` : `<div class="mv-poster-empty">${esc(raw.title)}</div>`}
+              ${rate > 0 ? `<span class="mv-rate-badge">★ ${rate.toFixed(1)}</span>` : ""}
+              <button type="button" class="mv-quick-btn ${inLib ? "done" : ""}" data-mv-tmdb-add="${raw.id}" title="${inLib ? "مضاف لقائمتك" : "إضافة لقائمة أفلامي"}">${inLib ? "✓" : "+"}</button>
+            </div>
+            <div class="mv-card-body">
+              <h4 class="mv-card-title" dir="auto">${esc(raw.title)}</h4>
+              ${orig ? `<div class="mv-card-orig" dir="auto">${esc(orig)}</div>` : ""}
+              <div class="mv-card-meta"><span>${esc(year)}</span><span>TMDB</span></div>
+            </div>
+          </article>`;
+      }).join("");
+    }
+    async function openTmdbMovieDetail(tmdbId) {
+      const key = typeof getTmdbKey === "function" ? getTmdbKey() : "";
+      const body = document.getElementById("mvDetailBody");
+      const titleEl = document.getElementById("mvDetailTitle");
+      if (!body || !key) return;
+      titleEl.textContent = "جاري التحميل...";
+      body.innerHTML = `<div style="padding:30px; text-align:center; color:var(--text-muted);">جاري جلب تفاصيل الفيلم...</div>`;
+      openModal("movieDetailModal");
+      try {
+        const r = await fetch(`https://api.themoviedb.org/3/movie/${tmdbId}?api_key=${encodeURIComponent(key)}&language=en-US&append_to_response=credits,external_ids,videos`);
+        const d = await r.json();
+        const dir = (d.credits && Array.isArray(d.credits.crew)) ? (d.credits.crew.find((c) => c.job === "Director")?.name || "") : "";
+        const poster = d.poster_path ? `https://image.tmdb.org/t/p/w500${d.poster_path}` : "";
+        const imdb = (d.external_ids && d.external_ids.imdb_id) || d.imdb_id || "";
+        const yt = (d.videos && Array.isArray(d.videos.results)) ? d.videos.results.find((v) => v.site === "YouTube" && v.type === "Trailer") : null;
+        const already = _mvState.movies.find((m) => String(m.tmdbId) === String(d.id));
+        titleEl.textContent = d.title || d.original_title || "تفاصيل الفيلم";
+        body.innerHTML = `
+          <div class="mv-detail-layout">
+            <div class="mv-detail-poster">${poster ? `<img src="${esc(poster)}" alt="${esc(d.title)}" />` : ""}</div>
+            <div class="mv-detail-info">
+              <h3 dir="auto">${esc(d.title || "")}</h3>
+              <div class="mv-detail-pills">
+                ${d.release_date ? `<span>${esc(String(d.release_date).slice(0, 4))}</span>` : ""}
+                ${d.runtime ? `<span>${esc(d.runtime)} دقيقة</span>` : ""}
+                ${d.vote_average ? `<span>★ ${Number(d.vote_average).toFixed(1)}</span>` : ""}
+                ${dir ? `<span>المخرج: ${esc(dir)}</span>` : ""}
+              </div>
+              <p class="mv-detail-overview" dir="auto">${esc(d.overview || "لا تتوفر نبذة حاليا.")}</p>
+              <div class="mv-detail-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="mvDetailAddBtn">${already ? "تعديل في قائمتي" : "+ إضافة لقائمة أفلامي"}</button>
+                ${yt ? `<a class="btn btn-sm" href="https://www.youtube.com/watch?v=${encodeURIComponent(yt.key)}" target="_blank" rel="noopener">الإعلان (YouTube) ↗</a>` : ""}
+                ${imdb ? `<a class="btn btn-sm" href="https://www.imdb.com/title/${encodeURIComponent(imdb)}/" target="_blank" rel="noopener">IMDb ↗</a>` : ""}
+              </div>
+            </div>
+          </div>`;
+        document.getElementById("mvDetailAddBtn")?.addEventListener("click", () => {
+          closeModal("movieDetailModal");
+          if (already) openMovieEditModal(already);
+          else {
+            _mvState.movies.unshift({
+              id: "mv_" + Date.now(),
+              tmdbId: d.id,
+              title: d.title || d.original_title,
+              originalTitle: (d.original_title && d.original_title !== d.title) ? d.original_title : "",
+              year: d.release_date ? String(d.release_date).slice(0, 4) : "",
+              runtime: d.runtime || "",
+              director: dir,
+              rating: d.vote_average ? Number(d.vote_average).toFixed(1) : "",
+              myRating: "",
+              status: "planned",
+              poster: d.poster_path ? `https://image.tmdb.org/t/p/w500${d.poster_path}` : "",
+              imdbId: imdb,
+              overview: d.overview || "",
+              createdAt: Date.now(),
+              updatedAt: Date.now()
+            });
+            saveMoviesStore();
+            renderMoviesLibrary();
+            renderTmdbMoviesExplore();
+            showToast("أُضيف الفيلم إلى قائمتك");
+          }
+        });
+      } catch (e) {
+        body.innerHTML = `<div style="padding:24px; text-align:center;">تعذر تحميل التفاصيل.</div>`;
+      }
+    }
+    function switchMoviesTab(tab) {
+      _mvState.tab = tab;
+      document.querySelectorAll(".mv-subtab").forEach((b) => b.classList.toggle("active", b.dataset.mvTab === tab));
+      document.getElementById("mvLibraryPane").style.display = tab === "library" ? "block" : "none";
+      document.getElementById("mvExplorePane").style.display = tab === "explore" ? "block" : "none";
+      if (tab === "explore" && !_mvState.exploreItems.length) loadTmdbMoviesExplore();
+      if (tab === "library") renderMoviesLibrary();
+    }
+
+    // Init Movies Section Events
+    loadMoviesStore();
+    document.getElementById("navMoviesBtn")?.addEventListener("click", () => {
+      if (document.body.classList.contains("view-discover")) closeModal("discoverModal");
+      syncTopbarSegmented("movies");
+      renderMoviesLibrary();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    document.getElementById("mvAddBtn")?.addEventListener("click", () => openMovieEditModal(null));
+    document.getElementById("mvAutoFillBtn")?.addEventListener("click", autofillMovieFromTmdb);
+    document.getElementById("mvGoSettingsBtn")?.addEventListener("click", () => document.getElementById("openSettingsBtn")?.click());
+    document.getElementById("mvSearchInput")?.addEventListener("input", (e) => {
+      _mvState.search = e.target.value;
+      renderMoviesLibrary();
+    });
+    document.getElementById("mvSortSelect")?.addEventListener("change", (e) => {
+      _mvState.sort = e.target.value;
+      renderMoviesLibrary();
+    });
+    document.getElementById("mvExploreSearchBtn")?.addEventListener("click", () => {
+      _mvState.exploreQuery = document.getElementById("mvExploreSearch").value || "";
+      loadTmdbMoviesExplore(true);
+    });
+    document.getElementById("mvExploreSearch")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        _mvState.exploreQuery = e.target.value || "";
+        loadTmdbMoviesExplore(true);
+      }
+    });
+    document.getElementById("mvSaveBtn")?.addEventListener("click", () => {
+      const title = document.getElementById("mvTitleInput").value.trim();
+      if (!title) { showToast("أدخل اسم الفيلم أولا"); return; }
+      const editId = document.getElementById("mvEditId").value;
+      const obj = {
+        id: editId || ("mv_" + Date.now()),
+        tmdbId: document.getElementById("mvTmdbId").value || "",
+        title,
+        originalTitle: document.getElementById("mvOrigTitle").value.trim(),
+        year: document.getElementById("mvYearInput").value.trim(),
+        runtime: document.getElementById("mvRuntimeInput").value.trim(),
+        status: document.getElementById("mvStatusInput").value || "planned",
+        myRating: document.getElementById("mvMyRatingInput").value.trim(),
+        rating: document.getElementById("mvGlobalRating").value.trim(),
+        imdbId: document.getElementById("mvImdbInput").value.trim(),
+        director: document.getElementById("mvDirectorInput").value.trim(),
+        poster: document.getElementById("mvPosterInput").value.trim(),
+        overview: document.getElementById("mvOverviewInput").value.trim(),
+        updatedAt: Date.now()
+      };
+      if (editId) {
+        const idx = _mvState.movies.findIndex((m) => m.id === editId);
+        if (idx !== -1) _mvState.movies[idx] = { ..._mvState.movies[idx], ...obj };
+        showToast("تم تحديث بيانات الفيلم");
+      } else {
+        obj.createdAt = Date.now();
+        _mvState.movies.unshift(obj);
+        showToast("تمت إضافة الفيلم بنجاح");
+      }
+      saveMoviesStore();
+      closeModal("movieEditModal");
+      renderMoviesLibrary();
+    });
+    document.getElementById("mvDeleteBtn")?.addEventListener("click", () => {
+      const id = document.getElementById("mvEditId").value;
+      if (!id) return;
+      _mvState.movies = _mvState.movies.filter((m) => m.id !== id);
+      saveMoviesStore();
+      closeModal("movieEditModal");
+      renderMoviesLibrary();
+      showToast("تم حذف الفيلم");
+    });
+    document.addEventListener("click", (e) => {
+      const st = e.target.closest(".mv-subtab[data-mv-tab]");
+      if (st) { switchMoviesTab(st.dataset.mvTab); return; }
+      const ch = e.target.closest("[data-mv-status]");
+      if (ch) {
+        _mvState.statusFilter = ch.dataset.mvStatus;
+        document.querySelectorAll("[data-mv-status]").forEach((b) => b.classList.toggle("active", b === ch));
+        renderMoviesLibrary();
+        return;
+      }
+      const cat = e.target.closest("[data-mv-cat]");
+      if (cat) {
+        _mvState.cat = cat.dataset.mvCat;
+        _mvState.exploreQuery = "";
+        const sq = document.getElementById("mvExploreSearch");
+        if (sq) sq.value = "";
+        document.querySelectorAll("[data-mv-cat]").forEach((b) => b.classList.toggle("active", b === cat));
+        loadTmdbMoviesExplore();
+        return;
+      }
+      if (e.target.closest("#mvEmptyAddBtn")) { openMovieEditModal(null); return; }
+      if (e.target.closest("#mvEmptyExploreBtn")) { switchMoviesTab("explore"); return; }
+      const td = e.target.closest("[data-mv-toggle-done]");
+      if (td) {
+        e.stopPropagation();
+        const m = _mvState.movies.find((x) => x.id === td.dataset.mvToggleDone);
+        if (m) {
+          m.status = m.status === "completed" ? "planned" : "completed";
+          m.updatedAt = Date.now();
+          saveMoviesStore();
+          renderMoviesLibrary();
+        }
+        return;
+      }
+      const tmdbAdd = e.target.closest("[data-mv-tmdb-add]");
+      if (tmdbAdd) {
+        e.stopPropagation();
+        const raw = _mvState.exploreItems.find((x) => String(x.id) === String(tmdbAdd.dataset.mvTmdbAdd));
+        if (!raw) return;
+        const exists = _mvState.movies.find((m) => String(m.tmdbId) === String(raw.id));
+        if (exists) { showToast("الفيلم موجود بالفعل في قائمتك"); return; }
+        _mvState.movies.unshift({
+          id: "mv_" + Date.now(),
+          tmdbId: raw.id,
+          title: raw.title || raw.original_title,
+          originalTitle: (raw.original_title && raw.original_title !== raw.title) ? raw.original_title : "",
+          year: raw.release_date ? String(raw.release_date).slice(0, 4) : "",
+          runtime: "",
+          rating: raw.vote_average ? Number(raw.vote_average).toFixed(1) : "",
+          myRating: "",
+          status: "planned",
+          poster: raw.poster_path ? `https://image.tmdb.org/t/p/w500${raw.poster_path}` : "",
+          imdbId: "",
+          overview: raw.overview || "",
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        });
+        saveMoviesStore();
+        renderTmdbMoviesExplore();
+        showToast("أُضيف الفيلم إلى قائمتك");
+        return;
+      }
+      const openMv = e.target.closest("[data-mv-open]");
+      if (openMv) {
+        const m = _mvState.movies.find((x) => x.id === openMv.dataset.mvOpen);
+        if (m) openMovieEditModal(m);
+        return;
+      }
+      const openTm = e.target.closest("[data-mv-tmdb-open]");
+      if (openTm) {
+        openTmdbMovieDetail(openTm.dataset.mvTmdbOpen);
+      }
+    });
