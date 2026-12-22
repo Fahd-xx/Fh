@@ -2967,7 +2967,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.4.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.5.0";
 const CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS).catch(() => {})));
@@ -4198,16 +4198,17 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.4.0";
+    const APP_VERSION = "1.5.0";
     const APP_RELEASE_DATE = "2026-12-22";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "نقل Crunchyroll ليكون حصرا ضمن صف خدمات البث لتبسيط شريط التبويبات العلوي مع تحميل تلقائي فوري لقائمة الأنمي عند اختياره.",
-      "إضافة زر (+) عائم على زاوية كل بطاقة في المستكشف للإضافة السريعة بنقرة واحدة إلى قائمة «خطتي» ويتحول فورا إلى ✓.",
-      "إظهار عدادات النتائج الحية بجانب كل منصة وكل تصنيف (مثل Netflix (24) وSci-Fi (42)).",
-      "إضافة قائمتي تصفية للحالة (مستمر / منتهي / قيد الإنتاج) واللغة (الإنكليزية، اليابانية، الكورية، وغيرها) مع شارة حالة مدمجة داخل البطاقة.",
-      "إضافة تبديل بين عرض الشبكة ووضع صفوف السينما الأفقية (أعمال بتقييم عال، أحدث الإصدارات، خيال علمي، أنمي Crunchyroll، وثائقيات، كوميديا وأكشن).",
-      "توسيع التحميل الأولي لأرشيف TVmaze إلى 3 صفحات متوازية (~750 مسلسلا حقيقيا) محفوظة في كاش IndexedDB لمدة 24 ساعة."
+      "إصلاح جذري لمشكلة تمرير الصفحة الرئيسية أثناء التمرير داخل الإعدادات أو أي نافذة منبثقة عبر قفل تمرير الخلفية وoverscroll-behavior.",
+      "شريط «تابع المشاهدة» أعلى المكتبة مع زر (+1 حلقة) وتراجع فوري (Undo)، وإضافة عرض الجدول التفصيلي بجانب الشبكة والقائمة.",
+      "تقويم الحلقات الأسبوعي والشهري لمسلسلات مكتبتك مع رادار فحص المواسم الجديدة.",
+      "القوائم والمجلدات المخصصة (مثل رمضان 2027 أو للمشاهدة مع العائلة) مع شريط تصفية مباشر.",
+      "حاسبة الساعات والأيام الفعلية للمشاهدة مع هدف سنوي وشريط تقدم.",
+      "محرك توصيات «لك خصيصا» بنسبة توافق رقمية في المستكشف، وقسم المسلسلات المشابهة وطاقم العمل ومشغل الإعلان الرسمي داخل تفاصيل المسلسل.",
+      "لوحة الأوامر السريعة (Ctrl+K)، واستيراد شامل CSV من IMDb وTrakt، ومولد بطاقات مشاركة PNG، وحفظ بوسترات المكتبة للعمل بدون إنترنت."
     ];
 
     function populateChangelogModal() {
@@ -5263,6 +5264,741 @@ self.addEventListener("fetch", (e) => {
         return;
       }
     }, true);
+
+
+    // === Release v1.5.0: All 14 Major Upgrades + Global Scroll Lock Fix ===
+    (function setupGlobalModalScrollLock() {
+      function syncModalLock() {
+        const anyOpen = Boolean(document.querySelector(".modal-backdrop.open, .discover-backdrop.open, .lightbox-backdrop.open"));
+        document.documentElement.classList.toggle("modal-open", anyOpen);
+        document.body.classList.toggle("modal-open", anyOpen);
+      }
+      const mo = new MutationObserver(syncModalLock);
+      mo.observe(document.body, { attributes: true, attributeFilter: ["class"], subtree: true });
+      window._syncModalLock = syncModalLock;
+    })();
+
+    // Offline indicator
+    function updateOfflineIndicator() {
+      document.body.classList.toggle("is-offline", !navigator.onLine);
+    }
+    window.addEventListener("online", updateOfflineIndicator);
+    window.addEventListener("offline", updateOfflineIndicator);
+    updateOfflineIndicator();
+
+    // Ensure safe defaults for v1.5.0 prefs
+    function ensureV150Prefs() {
+      if (!Array.isArray(prefs.collections)) prefs.collections = [];
+      if (!prefs.annualGoal) prefs.annualGoal = 24;
+      if (!prefs.radarCache) prefs.radarCache = {};
+      if (!prefs.activeCollectionId) prefs.activeCollectionId = "ALL";
+    }
+
+    // 1. Continue Watching Strip with +1 Episode & Undo
+    let _lastCwUndo = null;
+    function renderContinueWatchingStrip() {
+      ensureV150Prefs();
+      const shelf = document.getElementById("continueShelf");
+      const strip = document.getElementById("continueStrip");
+      const sub = document.getElementById("continueSub");
+      if (!shelf || !strip) return;
+      const watching = state.series.filter((s) => s.status === "watching");
+      if (!watching.length) {
+        shelf.classList.remove("has-items");
+        strip.innerHTML = "";
+        return;
+      }
+      shelf.classList.add("has-items");
+      if (sub) sub.textContent = `${watching.length} مسلسلات تتابعها حاليا — تقدم بنقرة واحدة`;
+      strip.innerHTML = watching.slice(0, 18).map((s) => {
+        const curS = Number(s.season) || 1;
+        const curE = Number(s.episode) || 0;
+        const estTotal = Math.max(curE + 2, 10);
+        const pct = Math.min(100, Math.round((curE / estTotal) * 100));
+        const cov = s.cover ? `<img src="${esc(s.cover)}" alt="${esc(s.title)}" loading="lazy" />` : `<div class="poster-fallback" style="height:100%;font-size:0.62rem;">${esc(s.title)}</div>`;
+        return `<div class="cw-card">
+          <div class="cw-thumb" data-cwopen="${esc(s.id)}">${cov}</div>
+          <div class="cw-info">
+            <div class="cw-title" data-cwopen="${esc(s.id)}" title="${esc(s.title)}">${esc(s.title)}</div>
+            <div class="cw-ep">الموسم ${curS} • الحلقة ${curE}</div>
+            <div class="cw-bar"><div class="cw-bar-fill" style="width:${pct}%"></div></div>
+            <button type="button" class="cw-plus-btn" data-cwplus="${esc(s.id)}">+1 حلقة</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function showUndoToast(msg, onUndo) { showToast(msg, "تراجع", onUndo); }
+
+    document.addEventListener("click", (e) => {
+      const plusBtn = e.target.closest("[data-cwplus]");
+      if (plusBtn) {
+        const s = state.series.find((x) => String(x.id) === String(plusBtn.dataset.cwplus));
+        if (!s) return;
+        const prevEp = Number(s.episode) || 0;
+        s.episode = prevEp + 1;
+        s.updatedAt = Date.now();
+        saveState();
+        renderAll();
+        showUndoToast(`تم تسجيل الحلقة ${s.episode} من ${s.title}`, () => {
+          s.episode = prevEp;
+          saveState();
+          renderAll();
+        });
+        return;
+      }
+      const openEl = e.target.closest("[data-cwopen]");
+      if (openEl) {
+        const s = state.series.find((x) => String(x.id) === String(openEl.dataset.cwopen));
+        if (s && typeof openEditModal === "function") openEditModal(s.id);
+      }
+    });
+
+    // 2. Table View Mode
+    let _isTableView = false;
+    let _tableSortKey = "title";
+    let _tableSortAsc = true;
+    function renderTableViewIfActive() {
+      const stage = document.getElementById("libraryStage");
+      const grid = document.getElementById("seriesGrid");
+      const tableBtn = document.getElementById("viewTableBtn");
+      if (!stage || !grid) return;
+      let existingWrap = document.getElementById("seriesTableWrap");
+      if (!_isTableView) {
+        grid.style.display = "";
+        if (existingWrap) existingWrap.remove();
+        tableBtn?.classList.remove("active");
+        return;
+      }
+      grid.style.display = "none";
+      tableBtn?.classList.add("active");
+      document.getElementById("viewGridBtn")?.classList.remove("active");
+      document.getElementById("viewListBtn")?.classList.remove("active");
+      if (!existingWrap) {
+        existingWrap = document.createElement("div");
+        existingWrap.id = "seriesTableWrap";
+        existingWrap.className = "series-table-wrap";
+        stage.appendChild(existingWrap);
+      }
+      let rows = typeof getFiltered === "function" ? [...getFiltered()] : [...state.series];
+      if (prefs.activeCollectionId && prefs.activeCollectionId !== "ALL") {
+        const col = (prefs.collections || []).find((c) => c.id === prefs.activeCollectionId);
+        if (col) rows = rows.filter((s) => col.ids.includes(String(s.id)));
+      }
+      rows.sort((a, b) => {
+        const av = a[_tableSortKey] ?? "";
+        const bv = b[_tableSortKey] ?? "";
+        if (typeof av === "number" || typeof bv === "number") return _tableSortAsc ? (Number(av) - Number(bv)) : (Number(bv) - Number(av));
+        return _tableSortAsc ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+      });
+      const stLabels = { watching: "أشاهده", planned: "خطتي", completed: "مكتمل", paused: "موقوف" };
+      existingWrap.innerHTML = `<table class="series-table">
+        <thead><tr>
+          <th>الغلاف</th>
+          <th data-tsort="title">المسلسل</th>
+          <th data-tsort="platform">المنصة</th>
+          <th data-tsort="status">الحالة</th>
+          <th data-tsort="season">الموسم / الحلقة</th>
+          <th data-tsort="rating">التقييم</th>
+          <th data-tsort="personalRating">تقييمي</th>
+        </tr></thead>
+        <tbody>${rows.map((s) => `<tr data-cwopen="${esc(s.id)}" style="cursor:pointer;">
+          <td>${s.cover ? `<img class="st-mini-poster" src="${esc(s.cover)}" alt="" loading="lazy" />` : "—"}</td>
+          <td style="font-weight:700;">${esc(s.title)}${s.favorite ? " ★" : ""}${prefs.radarCache && prefs.radarCache[s.id]?.hasNew ? ' <span class="radar-badge">موسم جديد</span>' : ""}</td>
+          <td dir="ltr">${esc(s.platform || "—")}</td>
+          <td>${esc(stLabels[s.status] || s.status)}</td>
+          <td>م${Number(s.season)||1} ح${Number(s.episode)||0}</td>
+          <td dir="ltr">${s.rating ? "★ " + Number(s.rating).toFixed(1) : "—"}</td>
+          <td dir="ltr">${s.personalRating ? "♥ " + Number(s.personalRating).toFixed(1) : "—"}</td>
+        </tr>`).join("")}</tbody>
+      </table>`;
+    }
+    document.getElementById("viewTableBtn")?.addEventListener("click", () => {
+      _isTableView = true;
+      renderTableViewIfActive();
+    });
+    document.getElementById("viewGridBtn")?.addEventListener("click", () => { _isTableView = false; renderTableViewIfActive(); });
+    document.getElementById("viewListBtn")?.addEventListener("click", () => { _isTableView = false; renderTableViewIfActive(); });
+    document.addEventListener("click", (e) => {
+      const th = e.target.closest("th[data-tsort]");
+      if (th) {
+        const k = th.dataset.tsort;
+        if (_tableSortKey === k) _tableSortAsc = !_tableSortAsc;
+        else { _tableSortKey = k; _tableSortAsc = k === "title"; }
+        renderTableViewIfActive();
+      }
+    });
+
+    // 3. Custom Collections
+    function renderCollectionsBar() {
+      ensureV150Prefs();
+      const bar = document.getElementById("collectionsBar");
+      if (!bar) return;
+      if (!prefs.collections.length) { bar.style.display = "none"; return; }
+      bar.style.display = "flex";
+      bar.innerHTML = `<span style="font-size:0.74rem;color:var(--text-muted);font-weight:700;">قوائمي:</span>
+        <button type="button" class="col-pill ${prefs.activeCollectionId === "ALL" ? "active" : ""}" data-colfilter="ALL">الكل</button>` +
+        prefs.collections.map((c) => `<button type="button" class="col-pill ${prefs.activeCollectionId === c.id ? "active" : ""}" data-colfilter="${esc(c.id)}">${esc(c.name)} (${c.ids.length})</button>`).join("");
+    }
+    function renderCollectionsManager() {
+      ensureV150Prefs();
+      const wrap = document.getElementById("collectionsManagerList");
+      if (!wrap) return;
+      if (!prefs.collections.length) {
+        wrap.innerHTML = `<div style="color:var(--text-muted);font-size:0.84rem;text-align:center;padding:18px;">لا توجد قوائم مخصصة بعد. أنشئ أول قائمة بالأعلى.</div>`;
+        return;
+      }
+      wrap.innerHTML = prefs.collections.map((c) => `
+        <div style="border:1px solid var(--border);border-radius:12px;padding:12px;background:rgba(255,255,255,0.02);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <strong>${esc(c.name)} (${c.ids.length} مسلسل)</strong>
+            <button type="button" class="btn btn-sm" data-coldel="${esc(c.id)}" style="color:#fca5a5;">حذف</button>
+          </div>
+          <select class="sort-select" style="width:100%;" data-coladd="${esc(c.id)}">
+            <option value="">+ إضافة مسلسل إلى هذه القائمة...</option>
+            ${state.series.map((s) => `<option value="${esc(s.id)}">${esc(s.title)}</option>`).join("")}
+          </select>
+        </div>`).join("");
+    }
+    document.getElementById("openCollectionsBtn")?.addEventListener("click", () => {
+      document.getElementById("topbarMoreMenu")?.classList.remove("open");
+      renderCollectionsManager();
+      openModal("collectionsModal");
+    });
+    document.getElementById("createColBtn")?.addEventListener("click", () => {
+      ensureV150Prefs();
+      const inp = document.getElementById("newColNameInput");
+      const name = (inp?.value || "").trim();
+      if (!name) return;
+      prefs.collections.push({ id: "col_" + Date.now(), name, ids: [] });
+      inp.value = "";
+      savePrefs(false);
+      renderCollectionsManager();
+      renderCollectionsBar();
+    });
+    document.addEventListener("click", (e) => {
+      const cf = e.target.closest("[data-colfilter]");
+      if (cf) {
+        prefs.activeCollectionId = cf.dataset.colfilter;
+        renderCollectionsBar();
+        if (prefs.activeCollectionId !== "ALL") {
+          const col = prefs.collections.find((c) => c.id === prefs.activeCollectionId);
+          document.querySelectorAll("#seriesGrid .card").forEach((card) => {
+            const id = card.dataset.id;
+            card.style.display = (!col || col.ids.includes(String(id))) ? "" : "none";
+          });
+        } else {
+          document.querySelectorAll("#seriesGrid .card").forEach((c) => { c.style.display = ""; });
+        }
+        renderTableViewIfActive();
+        return;
+      }
+      const cd = e.target.closest("[data-coldel]");
+      if (cd) {
+        prefs.collections = (prefs.collections || []).filter((c) => c.id !== cd.dataset.coldel);
+        if (prefs.activeCollectionId === cd.dataset.coldel) prefs.activeCollectionId = "ALL";
+        savePrefs(false);
+        renderCollectionsManager();
+        renderCollectionsBar();
+      }
+    });
+    document.addEventListener("change", (e) => {
+      const ca = e.target.closest("select[data-coladd]");
+      if (ca && ca.value) {
+        const col = (prefs.collections || []).find((c) => c.id === ca.dataset.coladd);
+        if (col && !col.ids.includes(String(ca.value))) {
+          col.ids.push(String(ca.value));
+          savePrefs(false);
+          renderCollectionsManager();
+          renderCollectionsBar();
+          showToast(`تمت الإضافة إلى قائمة «${col.name}»`);
+        }
+        ca.value = "";
+      }
+    });
+
+    // 4. Watch Hours & Annual Goal
+    function openGoalsModal() {
+      ensureV150Prefs();
+      const totalEps = state.series.reduce((sum, s) => {
+        if (s.status === "completed") return sum + Math.max(Number(s.episode) || 0, (Number(s.season) || 1) * 10);
+        return sum + (Number(s.episode) || 0) + Math.max(0, (Number(s.season) || 1) - 1) * 8;
+      }, 0);
+      const totalHours = Math.round(totalEps * 0.75);
+      const totalDays = (totalHours / 24).toFixed(1);
+      const completedCount = state.series.filter((s) => s.status === "completed").length;
+      const goal = Math.max(1, Number(prefs.annualGoal) || 24);
+      const pct = Math.min(100, Math.round((completedCount / goal) * 100));
+
+      const kpi = document.getElementById("goalKpiGrid");
+      if (kpi) {
+        kpi.innerHTML = `
+          <div class="goal-kpi"><div class="goal-kpi-val">${totalEps}</div><div class="goal-kpi-lbl">إجمالي الحلقات</div></div>
+          <div class="goal-kpi"><div class="goal-kpi-val">${totalHours}</div><div class="goal-kpi-lbl">ساعة مشاهدة تقديرية</div></div>
+          <div class="goal-kpi"><div class="goal-kpi-val">${totalDays}</div><div class="goal-kpi-lbl">يوما متواصلا</div></div>
+          <div class="goal-kpi"><div class="goal-kpi-val">${completedCount}</div><div class="goal-kpi-lbl">مسلسل مكتمل</div></div>`;
+      }
+      const gi = document.getElementById("annualGoalInput");
+      if (gi) gi.value = goal;
+      const bar = document.getElementById("goalBarFill");
+      if (bar) bar.style.width = pct + "%";
+      const txt = document.getElementById("goalProgressText");
+      if (txt) txt.textContent = `أنجزت ${completedCount} من أصل ${goal} مسلسلا (${pct}%)`;
+      openModal("goalsModal");
+    }
+    document.getElementById("openGoalsBtn")?.addEventListener("click", () => {
+      document.getElementById("topbarMoreMenu")?.classList.remove("open");
+      openGoalsModal();
+    });
+    document.getElementById("annualGoalInput")?.addEventListener("change", (e) => {
+      prefs.annualGoal = Math.max(1, Math.min(500, Number(e.target.value) || 24));
+      savePrefs(false);
+      openGoalsModal();
+    });
+
+    // 5. Release Calendar & New Season Radar
+    let _calTab = "week";
+    function renderReleaseCalendarList() {
+      ensureV150Prefs();
+      const listEl = document.getElementById("releaseCalList");
+      const stEl = document.getElementById("releaseCalStatus");
+      if (!listEl) return;
+      const entries = Object.values(prefs.radarCache || {}).filter(Boolean);
+      const now = Date.now();
+      let items = [];
+      if (_calTab === "radar") {
+        items = entries.filter((x) => x.hasNew);
+      } else {
+        const horizon = _calTab === "week" ? 7 : 30;
+        items = entries.filter((x) => x.airstamp && x.airstamp >= now - 86400000 && x.airstamp <= now + horizon * 86400000)
+          .sort((a, b) => a.airstamp - b.airstamp);
+      }
+      if (!items.length) {
+        if (stEl) stEl.textContent = entries.length ? "لا توجد حلقات مجدولة ضمن هذا النطاق حاليا." : "اضغط «فحص التحديثات الآن» لجلب مواعيد الحلقات القادمة من TVmaze.";
+        listEl.innerHTML = "";
+        return;
+      }
+      if (stEl) stEl.textContent = `عرض ${items.length} عناصر`;
+      listEl.innerHTML = items.map((x) => `<div class="cal-row">
+        <div class="cal-row-main">
+          <div class="cal-row-title">${esc(x.title)}</div>
+          <div class="cal-row-ep">${esc(x.epLabel || "حلقة / موسم قادم")}</div>
+        </div>
+        <div class="cal-date-pill">${esc(x.airdate || "قريبا")}</div>
+      </div>`).join("");
+    }
+    async function scanLibraryRadar() {
+      ensureV150Prefs();
+      const stEl = document.getElementById("releaseCalStatus");
+      const targets = state.series.filter((s) => s.status === "watching" || s.status === "planned").slice(0, 20);
+      if (!targets.length) { if (stEl) stEl.textContent = "لا توجد مسلسلات في قيد المشاهدة أو خطتي للفحص."; return; }
+      if (stEl) stEl.textContent = `جاري فحص ${targets.length} مسلسلا عبر TVmaze...`;
+      let foundNew = 0;
+      for (const s of targets) {
+        try {
+          const r = await fetch(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(s.title)}&embed=nextepisode`);
+          if (!r.ok) continue;
+          const d = await r.json();
+          const ne = d._embedded?.nextepisode;
+          if (ne && ne.airdate) {
+            const hasNew = Number(ne.season) > (Number(s.season) || 1);
+            if (hasNew) foundNew++;
+            prefs.radarCache[s.id] = {
+              title: s.title,
+              airdate: ne.airdate,
+              airstamp: new Date(ne.airdate).getTime(),
+              epLabel: `S${String(ne.season).padStart(2,"0")}E${String(ne.number||0).padStart(2,"0")} — ${ne.name || ""}`,
+              hasNew
+            };
+          }
+        } catch (e) {}
+      }
+      savePrefs(false);
+      renderReleaseCalendarList();
+      if (stEl) stEl.textContent = `اكتمل الفحص! تم اكتشاف ${foundNew} مواسم جديدة.`;
+      showToast(`اكتمل فحص الرادار (${foundNew} مواسم جديدة)`);
+    }
+    document.getElementById("openReleaseCalBtn")?.addEventListener("click", () => {
+      document.getElementById("topbarMoreMenu")?.classList.remove("open");
+      renderReleaseCalendarList();
+      openModal("releaseCalModal");
+    });
+    document.getElementById("scanRadarBtn")?.addEventListener("click", scanLibraryRadar);
+    document.addEventListener("click", (e) => {
+      const ct = e.target.closest("[data-caltab]");
+      if (ct) {
+        _calTab = ct.dataset.caltab;
+        document.querySelectorAll("[data-caltab]").forEach((b) => b.classList.toggle("active", b === ct));
+        renderReleaseCalendarList();
+      }
+    });
+
+    // 6. Taste Engine ("لك خصيصا") in Discover Cinema Rows
+    function getTasteProfile() {
+      const genreScore = {};
+      const platScore = {};
+      for (const s of state.series) {
+        const w = s.favorite ? 3 : ((Number(s.personalRating) || Number(s.rating) || 0) >= 8 ? 2 : 1);
+        if (s.platform && s.platform !== "Other") platScore[s.platform] = (platScore[s.platform] || 0) + w;
+        if (s.genre) String(s.genre).split(/[,/]/).forEach((g) => {
+          const gg = g.trim();
+          if (gg) genreScore[gg] = (genreScore[gg] || 0) + w;
+        });
+      }
+      return { genreScore, platScore };
+    }
+    function computeMatchScore(item, profile) {
+      let raw = (Number(item.rating) || 6.5) * 7;
+      if (item.platform && profile.platScore[item.platform]) raw += Math.min(14, profile.platScore[item.platform] * 2);
+      if (Array.isArray(item.genres)) {
+        for (const g of item.genres) {
+          if (profile.genreScore[g]) raw += Math.min(10, profile.genreScore[g] * 2);
+        }
+      }
+      return Math.min(99, Math.max(62, Math.round(raw)));
+    }
+    if (typeof renderDiscoverCinemaRows === "function") {
+      const _origRowsV150 = renderDiscoverCinemaRows;
+      renderDiscoverCinemaRows = function() {
+        _origRowsV150();
+        const wrap = document.getElementById("discoverRowsWrap");
+        if (!wrap || discoverState.viewMode !== "rows" || discoverState.loading) return;
+        const prof = getTasteProfile();
+        const candidates = discoverState.items
+          .filter((x) => !isSeriesInLibrary(x.title) && !getDismissedSet().has(x.tvmazeId))
+          .map((x) => ({ ...x, _match: computeMatchScore(x, prof) }))
+          .sort((a, b) => b._match - a._match)
+          .slice(0, 18);
+        if (candidates.length >= 3 && !document.getElementById("dtrack-foryou")) {
+          const sec = document.createElement("section");
+          sec.className = "d-cinema-row";
+          sec.innerHTML = `<div class="d-cinema-row-head">
+              <div class="d-cinema-row-title">لك خصيصا — توافق مع ذوقك <span class="d-cinema-row-count">(${candidates.length})</span></div>
+              <div class="d-cinema-row-nav">
+                <button type="button" class="d-row-arrow" data-rowscroll="dtrack-foryou" data-dir="right">›</button>
+                <button type="button" class="d-row-arrow" data-rowscroll="dtrack-foryou" data-dir="left">‹</button>
+              </div>
+            </div>
+            <div class="d-cinema-track" id="dtrack-foryou">
+              ${candidates.map((item) => {
+                const html = buildDiscoverCardMarkup(item);
+                return html.replace('<div class="d-body">', `<div class="d-match-pill">توافق ${item._match}%</div></div><div class="d-body">`).replace('</div></div><div class="d-body">', '</div><div class="d-body">');
+              }).join("")}
+            </div>`;
+          wrap.prepend(sec);
+        }
+      };
+    }
+
+    // 7. Cast, Similar Shows & Inline Trailer Player inside #discoverDetailModal
+    const _castCache = new Map();
+    async function loadDiscoverCastAndExtras(item) {
+      if (!item) return;
+      // Add Trailer button in #ddActions
+      const acts = document.getElementById("ddActions");
+      if (acts && !acts.querySelector("#ddTrailerBtn")) {
+        const tb = document.createElement("button");
+        tb.type = "button";
+        tb.id = "ddTrailerBtn";
+        tb.className = "btn btn-sm";
+        tb.textContent = "▶ الإعلان الرسمي";
+        tb.onclick = () => openTrailerModal(item.title);
+        acts.appendChild(tb);
+      }
+      // Similar shows
+      const simSec = document.getElementById("ddSimilarSection");
+      const simStrip = document.getElementById("ddSimilarStrip");
+      if (simSec && simStrip) {
+        const sims = discoverState.items.filter((x) => {
+          if (x.tvmazeId === item.tvmazeId) return false;
+          const sharedG = (x.genres || []).some((g) => (item.genres || []).includes(g));
+          return sharedG || (item.platform && x.platform === item.platform);
+        }).sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 10);
+        if (sims.length) {
+          simSec.style.display = "block";
+          simStrip.innerHTML = sims.map((s) => `<div class="dd-sim-card" data-simopen="${s.tvmazeId}">
+            ${s.coverFull ? `<img src="${esc(s.coverFull)}" alt="${esc(s.title)}" loading="lazy" />` : `<div class="poster-fallback" style="aspect-ratio:2/3;font-size:0.65rem;">${esc(s.title)}</div>`}
+            <div class="dd-sim-body">
+              <div class="dd-sim-title" title="${esc(s.title)}">${esc(s.title)}</div>
+              <button type="button" class="btn btn-primary btn-sm" style="padding:3px 6px;font-size:0.65rem;" data-dquickadd="${s.tvmazeId}">+ إضافة</button>
+            </div>
+          </div>`).join("");
+        } else {
+          simSec.style.display = "none";
+        }
+      }
+      // Cast from TVmaze
+      const castSec = document.getElementById("ddCastSection");
+      const castStrip = document.getElementById("ddCastStrip");
+      if (castSec && castStrip) {
+        let cast = _castCache.get(item.tvmazeId);
+        if (!cast) {
+          try {
+            const r = await fetch(`https://api.tvmaze.com/shows/${item.tvmazeId}/cast`);
+            if (r.ok) {
+              cast = (await r.json()).slice(0, 12);
+              _castCache.set(item.tvmazeId, cast);
+            }
+          } catch (e) { cast = []; }
+        }
+        if (cast && cast.length) {
+          castSec.style.display = "block";
+          castStrip.innerHTML = cast.map((c) => {
+            const name = c.person?.name || "";
+            const ch = c.character?.name || "";
+            const img = c.person?.image?.medium || "";
+            return `<div class="dd-cast-card" data-castsearch="${esc(name)}">
+              ${img ? `<img class="dd-cast-img" src="${esc(img)}" alt="${esc(name)}" loading="lazy" />` : `<div class="dd-cast-img" style="display:grid;place-items:center;font-weight:800;">${esc(name.slice(0,1))}</div>`}
+              <div class="dd-cast-name">${esc(name)}</div>
+              <div class="dd-cast-char">${esc(ch)}</div>
+            </div>`;
+          }).join("");
+        } else {
+          castSec.style.display = "none";
+        }
+      }
+    }
+    async function openTrailerModal(title) {
+      document.getElementById("trailerModalTitle").textContent = `الإعلان الرسمي — ${title}`;
+      const wrap = document.getElementById("trailerFrameContainer");
+      const ytSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(title + " official trailer")}`;
+      wrap.innerHTML = `<div style="padding:14px;text-align:center;color:var(--text-muted);font-size:0.84rem;">جاري البحث عن الإعلان الرسمي...</div>`;
+      openModal("trailerModal");
+      if (prefs.tmdbKey) {
+        try {
+          const hit = await fetchFromTMDB(title);
+          if (hit && hit.id) {
+            const vr = await fetch(`https://api.themoviedb.org/3/tv/${hit.id}/videos?api_key=${encodeURIComponent(prefs.tmdbKey)}`);
+            if (vr.ok) {
+              const vd = await vr.json();
+              const tr = (vd.results || []).find((v) => v.site === "YouTube" && (v.type === "Trailer" || v.type === "Teaser")) || (vd.results || []).find((v) => v.site === "YouTube");
+              if (tr && tr.key) {
+                wrap.innerHTML = `<div class="trailer-frame-wrap"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(tr.key)}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
+                return;
+              }
+            }
+          }
+        } catch (e) {}
+      }
+      wrap.innerHTML = `<div style="padding:20px;text-align:center;">
+        <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:14px;">للتشغيل المباشر داخل التطبيق أضف مفتاح TMDB في الإعدادات، أو افتح الإعلان مباشرة على YouTube:</p>
+        <a class="btn btn-primary" href="${ytSearchUrl}" target="_blank" rel="noopener noreferrer">مشاهدة الإعلان على YouTube ↗</a>
+      </div>`;
+    }
+    if (typeof openDiscoverDetail === "function") {
+      const _origOpenDDV150 = openDiscoverDetail;
+      openDiscoverDetail = function(id) {
+        _origOpenDDV150(id);
+        const item = discoverState.items.find((x) => x.tvmazeId === Number(id)) || discoverState.remoteItems.find((x) => x.tvmazeId === Number(id));
+        if (item) loadDiscoverCastAndExtras(item);
+      };
+    }
+    document.addEventListener("click", (e) => {
+      const sim = e.target.closest("[data-simopen]");
+      if (sim && !e.target.closest("[data-dquickadd]")) {
+        openDiscoverDetail(Number(sim.dataset.simopen));
+        return;
+      }
+      const cs = e.target.closest("[data-castsearch]");
+      if (cs) {
+        const q = cs.dataset.castsearch;
+        closeModal("discoverDetailModal");
+        const si = document.getElementById("discoverSearchInput");
+        if (si) si.value = q;
+        if (typeof runRemoteDiscoverSearch === "function") runRemoteDiscoverSearch(q);
+      }
+    });
+
+    // 8. Command Palette (Ctrl+K)
+    function renderCmdK(query = "") {
+      const list = document.getElementById("cmdKList");
+      if (!list) return;
+      const q = query.trim().toLowerCase();
+      const actions = [
+        { label: "فتح المستكشف", sub: "تصفح الأرشيف وصفوف السينما", run: () => document.getElementById("openDiscoverBtn")?.click() },
+        { label: "تقويم الحلقات والرادار", sub: "مواعيد الحلقات والمواسم الجديدة", run: () => { renderReleaseCalendarList(); openModal("releaseCalModal"); } },
+        { label: "القوائم المخصصة", sub: "إنشاء وتنظيم قوائمك", run: () => { renderCollectionsManager(); openModal("collectionsModal"); } },
+        { label: "الساعات والأهداف السنوية", sub: "حاسبة وقت المشاهدة", run: () => openGoalsModal() },
+        { label: "ماذا أشاهد الليلة؟", sub: "اقتراح ذكي من قائمتك", run: () => document.getElementById("openPickerBtn")?.click() },
+        { label: "مولد بطاقة المشاركة", sub: "تصدير صورة PNG لأفضل أعمالك", run: () => openModal("shareCardModal") },
+        { label: "استيراد CSV (IMDb / Trakt)", sub: "إضافة تاريخك وتقييماتك", run: () => openModal("csvImportModal") },
+        { label: "فتح الإعدادات والمظهر", sub: "الألوان والمزامنة", run: () => document.getElementById("openSettingsBtn")?.click() }
+      ];
+      const matchesAct = actions.filter((a) => !q || a.label.toLowerCase().includes(q) || a.sub.toLowerCase().includes(q));
+      const matchesSeries = state.series.filter((s) => q && s.title.toLowerCase().includes(q)).slice(0, 8).map((s) => ({
+        label: s.title, sub: `${s.platform || ""} • ${s.status}`, run: () => { if (typeof openEditModal === "function") openEditModal(s.id); }
+      }));
+      const all = [...matchesAct, ...matchesSeries];
+      list.innerHTML = all.map((it, i) => `<button type="button" class="cmdk-item" data-cmdi="${i}"><span>${esc(it.label)}</span><span class="cmdk-sub">${esc(it.sub)}</span></button>`).join("") || `<div style="padding:14px;color:var(--text-muted);text-align:center;">لا توجد نتائج مطابقة</div>`;
+      window._cmdKItems = all;
+    }
+    document.getElementById("openCmdKBtn")?.addEventListener("click", () => {
+      document.getElementById("topbarMoreMenu")?.classList.remove("open");
+      renderCmdK("");
+      openModal("cmdKModal");
+      setTimeout(() => document.getElementById("cmdKInput")?.focus(), 80);
+    });
+    document.getElementById("cmdKInput")?.addEventListener("input", (e) => renderCmdK(e.target.value));
+    document.getElementById("cmdKList")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-cmdi]");
+      if (!btn || !window._cmdKItems) return;
+      const item = window._cmdKItems[Number(btn.dataset.cmdi)];
+      closeModal("cmdKModal");
+      item?.run();
+    });
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        renderCmdK("");
+        openModal("cmdKModal");
+        setTimeout(() => document.getElementById("cmdKInput")?.focus(), 80);
+      }
+    });
+
+    // 9. CSV Import (IMDb / Trakt)
+    function parseCsvLine(line) {
+      const out = []; let cur = ""; let inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') inQ = !inQ;
+        else if (ch === "," && !inQ) { out.push(cur); cur = ""; }
+        else cur += ch;
+      }
+      out.push(cur);
+      return out;
+    }
+    document.getElementById("openCsvImportBtn")?.addEventListener("click", () => {
+      document.getElementById("topbarMoreMenu")?.classList.remove("open");
+      openModal("csvImportModal");
+    });
+    document.getElementById("runCsvImportBtn")?.addEventListener("click", async () => {
+      const f = document.getElementById("csvFileInput")?.files?.[0];
+      const res = document.getElementById("csvImportResult");
+      if (!f) { if (res) res.textContent = "اختر ملف CSV أولا."; return; }
+      const txt = await f.text();
+      const lines = txt.split(/\r?\n/).filter((l) => l.trim());
+      if (lines.length < 2) { if (res) res.textContent = "الملف فارغ أو غير صالح."; return; }
+      const headers = parseCsvLine(lines[0]).map((h) => h.trim().toLowerCase());
+      const titleIdx = headers.findIndex((h) => h === "title" || h === "name" || h === "show");
+      const rateIdx = headers.findIndex((h) => h.includes("your rating") || h === "rating" || h === "user_rating");
+      const yearIdx = headers.findIndex((h) => h === "year");
+      const defStatus = document.getElementById("csvDefaultStatus")?.value || "planned";
+      if (titleIdx === -1) { if (res) res.textContent = "لم يتم العثور على عمود العنوان (Title) في الملف."; return; }
+      const existing = new Set(state.series.map((s) => String(s.title || "").trim().toLowerCase()));
+      let added = 0, skipped = 0;
+      for (let i = 1; i < lines.length; i++) {
+        const cols = parseCsvLine(lines[i]);
+        const title = (cols[titleIdx] || "").trim();
+        if (!title) continue;
+        if (existing.has(title.toLowerCase())) { skipped++; continue; }
+        const pr = rateIdx >= 0 ? (parseFloat(cols[rateIdx]) || 0) : 0;
+        const yr = yearIdx >= 0 ? (cols[yearIdx] || "").trim() : "";
+        state.series.push({
+          id: "csv_" + Date.now() + "_" + i,
+          title, platform: "Other", status: defStatus, season: 1, episode: 0,
+          year: yr, rating: 0, personalRating: pr > 0 ? pr : undefined,
+          notes: "مستورد عبر CSV", updatedAt: Date.now()
+        });
+        existing.add(title.toLowerCase());
+        added++;
+      }
+      saveState();
+      renderAll();
+      if (res) res.innerHTML = `<strong style="color:#6ee7b7;">تم بنجاح!</strong> تمت إضافة <strong>${added}</strong> مسلسلا جديدا، وتخطي <strong>${skipped}</strong> مكررا.`;
+      showToast(`تم استيراد ${added} مسلسلا من CSV`);
+    });
+
+    // 10. Shareable Card Generator (Canvas PNG)
+    function generateShareCard() {
+      const fmt = document.getElementById("shareCardFormat")?.value || "square";
+      const W = 1080, H = fmt === "story" ? 1920 : 1080;
+      const canvas = document.getElementById("shareCardCanvas");
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext("2d");
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, "#1c1512"); grad.addColorStop(1, "#0d0907");
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "rgba(212,175,122,0.45)"; ctx.lineWidth = 6; ctx.strokeRect(44, 44, W - 88, H - 88);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#d4af7a";
+      ctx.font = "bold 62px 'IBM Plex Sans Arabic', sans-serif";
+      ctx.fillText("أفضل مسلسلاتي في شاشتي", W - 96, fmt === "story" ? 210 : 150);
+      ctx.fillStyle = "rgba(255,255,255,0.65)";
+      ctx.font = "34px 'IBM Plex Sans Arabic', sans-serif";
+      ctx.fillText(`إجمالي مكتبتي: ${state.series.length} مسلسلا`, W - 96, fmt === "story" ? 275 : 208);
+
+      const top5 = [...state.series].sort((a, b) => (Number(b.personalRating || b.rating) || 0) - (Number(a.personalRating || a.rating) || 0)).slice(0, 5);
+      const startY = fmt === "story" ? 440 : 320;
+      const gapY = fmt === "story" ? 220 : 132;
+      top5.forEach((s, idx) => {
+        const y = startY + idx * gapY;
+        ctx.fillStyle = "rgba(255,255,255,0.06)";
+        ctx.fillRect(90, y - 62, W - 180, gapY - 22);
+        ctx.fillStyle = "#d4af7a";
+        ctx.font = "bold 46px sans-serif";
+        ctx.fillText(`${idx + 1}.`, W - 120, y);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 40px 'IBM Plex Sans Arabic', sans-serif";
+        ctx.fillText(String(s.title).slice(0, 32), W - 180, y);
+        const rt = Number(s.personalRating || s.rating || 0);
+        if (rt > 0) {
+          ctx.textAlign = "left";
+          ctx.fillStyle = "#f3c87b";
+          ctx.font = "bold 36px sans-serif";
+          ctx.fillText(`★ ${rt.toFixed(1)}`, 125, y);
+          ctx.textAlign = "right";
+        }
+      });
+
+      ctx.fillStyle = "rgba(212,175,122,0.85)";
+      ctx.font = "30px 'IBM Plex Sans Arabic', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("شاشتي — Fahd-xx.github.io/Fh", W / 2, H - 82);
+
+      const dataUrl = canvas.toDataURL("image/png");
+      const prev = document.getElementById("shareCardPreview");
+      const dl = document.getElementById("dlShareCardBtn");
+      prev.src = dataUrl; prev.style.display = "block";
+      dl.style.display = "inline-flex";
+      dl.onclick = () => {
+        const a = document.createElement("a");
+        a.href = dataUrl; a.download = `shashati-top5-${fmt}.png`; a.click();
+      };
+    }
+    document.getElementById("openShareCardBtn")?.addEventListener("click", () => {
+      document.getElementById("topbarMoreMenu")?.classList.remove("open");
+      openModal("shareCardModal");
+    });
+    document.getElementById("genShareCardBtn")?.addEventListener("click", generateShareCard);
+
+    // 11. Full Offline Snapshot (Cache API posters)
+    document.getElementById("cacheOfflineBtn")?.addEventListener("click", async () => {
+      document.getElementById("topbarMoreMenu")?.classList.remove("open");
+      if (!("caches" in window)) { showToast("المتصفح لا يدعم تخزين Cache API."); return; }
+      const covers = state.series.map((s) => s.cover).filter((u) => u && u.startsWith("http")).slice(0, 120);
+      showToast(`جاري حفظ ${covers.length} غلافا للعمل بدون إنترنت...`);
+      try {
+        const cache = await caches.open("shashati-posters-v1");
+        let ok = 0;
+        await Promise.allSettled(covers.map(async (u) => {
+          try { await cache.add(new Request(u, { mode: "no-cors" })); ok++; } catch (e) {}
+        }));
+        showToast(`تم حفظ ${ok} غلافا بنجاح! مكتبتك جاهزة بدون إنترنت.`);
+      } catch (e) {
+        showToast("تعذر إتمام التخزين دون إنترنت.");
+      }
+    });
+
+    // Hook into renderAll so Continue Watching, Collections & Table View always stay fresh
+    const _origRenderAllV150 = renderAll;
+    renderAll = function() {
+      _origRenderAllV150();
+      renderContinueWatchingStrip();
+      renderCollectionsBar();
+      renderTableViewIfActive();
+    };
 
     // Init
     loadPrefs();
