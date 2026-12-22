@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Readex+Pro:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.13.0" />
+  <link rel="stylesheet" href="style.css?v=1.14.1" />
   <meta name="theme-color" content="#181513" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -807,11 +807,11 @@
       </div>
       <div class="discover-toolbar">
         <div class="discover-tabs" id="discoverTabs">
-          <button type="button" class="d-tab active" data-dmode="streaming">منصات البث الآن</button>
-          <button type="button" class="d-tab" data-dmode="upcoming">قادمة قريبا</button>
+          <button type="button" class="d-tab active" data-dmode="streaming">منصات البث</button>
+          <button type="button" class="d-tab" data-dmode="upcoming">قادمة قريبا <span class="up-tab-badge" id="upTabBadge" style="display:none;">0</span></button>
           <button type="button" class="d-tab" data-dmode="broadcast">تلفزيون أمريكا</button>
-          <button type="button" class="d-tab" data-dmode="all">الكل معا</button>
-          <button type="button" class="d-tab tmdb-orig-tab" data-dmode="tmdb_originals">مكتبة المنصات (TMDB)</button>
+          <button type="button" class="d-tab" data-dmode="all">الكل</button>
+          <button type="button" class="d-tab tmdb-orig-tab" data-dmode="tmdb_originals">مكتبة المنصات</button>
         </div>
         <div class="discover-controls">
           <span class="discover-search-wrap"><input type="search" id="discoverSearchInput" class="discover-search" placeholder="ابحث في القائمة أو أرشيف TVmaze..." autocomplete="off" /><button type="button" class="search-clear-btn" id="discoverSearchClearBtn" title="مسح البحث" aria-label="مسح البحث">&times;</button></span>
@@ -892,6 +892,7 @@
             <button type="button" class="d-view-btn active" data-dview="grid" title="عرض الشبكة">شبكة</button>
             <button type="button" class="d-view-btn" data-dview="rows" title="صفوف السينما الأفقية">صفوف السينما</button>
           </div>
+          <button type="button" class="btn btn-sm tmdb-latest-jump-btn" id="discoverTmdbLatestBtn" title="فتح مكتبة TMDB مرتبة بالأحدث لنفس المنصة">الأحدث في TMDB ↗</button>
           <button type="button" class="btn btn-sm" id="discoverShuffleBtn" title="اختيار مسلسل عشوائي من النتائج الظاهرة">عشوائي من النتائج</button>
           <button type="button" class="btn btn-sm" id="discoverResetFiltersBtn" style="display:none;">إعادة تعيين الفلاتر</button>
         </div>
@@ -899,6 +900,25 @@
       <div class="discover-grid" id="discoverGrid"></div>
       <div class="discover-rows-wrap" id="discoverRowsWrap" style="display:none;"></div>
       <div class="discover-loadmore-wrap" id="discoverLoadMoreWrap" style="display:none;"></div>
+      <section class="up-radar-panel" id="upcomingRadarPanel" style="display:none;" aria-label="رادار المسلسلات القادمة قريبا">
+        <div class="up-radar-head">
+          <div class="up-radar-title-wrap">
+            <h3 class="up-radar-title">رادار الإصدارات القادمة</h3>
+            <span class="up-radar-sub" id="upRadarSub">جاري تجهيز جدول العروض القادمة...</span>
+          </div>
+          <div class="up-radar-controls">
+            <select id="upRadarSort" class="sort-select" title="ترتيب الإصدارات القادمة">
+              <option value="soonest">الأقرب موعدا</option>
+              <option value="popularity">الأكثر ترقبا ورواجا</option>
+              <option value="rating">الأعلى تقييما</option>
+            </select>
+            <button type="button" class="btn btn-sm" id="upRadarRefreshBtn">تحديث</button>
+          </div>
+        </div>
+        <div class="up-time-chips" id="upTimeChips" role="tablist" aria-label="المدة الزمنية"></div>
+        <div class="tmdb-plat-dock" id="upPlatDock" role="tablist" aria-label="المنصة"></div>
+        <div class="discover-grid up-radar-grid" id="upRadarGrid"></div>
+      </section>
       <section class="tmdb-cat-panel" id="tmdbCatalogPanel" style="display:none;" aria-label="مكتبة المنصات الأصلية عبر TMDB">
         <div class="tmdb-no-key-card" id="tmdbNoKeyCard" style="display:none;">
           <h3>أضف مفتاح TMDB لعرض مكتبة المنصات الكاملة</h3>
@@ -1640,6 +1660,6 @@
     </button>
   </nav>
 
-  <script src="app.js?v=1.13.0" defer></script>
+  <script src="app.js?v=1.14.1" defer></script>
 </body>
 </html>

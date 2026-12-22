@@ -6508,3 +6508,165 @@
       border-color: rgba(235, 76, 76, 0.45);
       color: #ff8080;
     }
+
+
+    /* === v1.14.0: Upcoming Releases Radar & Site-wide Accessibility Polish === */
+    .up-tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      margin-inline-start: 4px;
+      border-radius: 999px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      background: var(--accent);
+      color: #16110e;
+    }
+    .up-radar-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 6px 0 28px;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    .up-radar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--bg-card) 78%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--ui-hairline));
+    }
+    .up-radar-title { margin: 0; font-size: 1rem; font-weight: 800; color: var(--text-main); }
+    .up-radar-sub { display: block; font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+    .up-radar-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .up-time-chips {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 2px 4px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .up-time-chips::-webkit-scrollbar { display: none; }
+    .up-chip {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: color-mix(in srgb, var(--bg-card) 85%, transparent);
+      border: 1px solid var(--ui-hairline);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .up-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #16110e;
+    }
+    .up-chip-n { font-size: 0.68rem; opacity: 0.8; }
+    .up-countdown-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      background: rgba(16, 13, 10, 0.86);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .up-countdown-badge.soon {
+      background: rgba(212, 170, 112, 0.94);
+      color: #16110e;
+      border-color: #f3d7a8;
+    }
+    .up-countdown-badge.today {
+      background: #e05a5a;
+      color: #fff;
+      border-color: #ff9c9c;
+    }
+    .up-bell-btn {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(16, 13, 10, 0.82);
+      color: #f5ede4;
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .up-bell-btn.active {
+      background: var(--accent);
+      color: #16110e;
+      border-color: var(--accent);
+    }
+    .up-date-line {
+      font-size: 0.7rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Crisp keyboard focus rings across the app */
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid color-mix(in srgb, var(--accent) 78%, #fff);
+      outline-offset: 2px;
+    }
+
+
+    /* === v1.14.1: Cleaner Discover Tabs & Latest-in-TMDB Shortcut === */
+    .discover-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+    .discover-tabs::-webkit-scrollbar { display: none; }
+    .discover-tabs .d-tab {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .tmdb-latest-jump-btn {
+      border-color: color-mix(in srgb, var(--accent) 44%, var(--ui-hairline)) !important;
+      color: var(--accent) !important;
+      background: color-mix(in srgb, var(--accent) 12%, transparent) !important;
+    }
+    .tmdb-latest-jump-btn:hover {
+      background: color-mix(in srgb, var(--accent) 22%, transparent) !important;
+    }
