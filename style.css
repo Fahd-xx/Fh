@@ -5584,23 +5584,26 @@
       display: grid !important;
       position: fixed;
       bottom: max(12px, env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(520px, calc(100vw - 24px));
+      left: 12px;
+      right: 12px;
+      width: auto;
+      max-width: 520px;
+      margin-inline: auto;
+      transform: none;
       height: 62px;
       z-index: 65;
       grid-template-columns: repeat(4, 1fr);
       align-items: center;
       padding: 4px 6px;
       border-radius: 22px;
-      background: color-mix(in srgb, var(--bg-card) 86%, transparent);
-      border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--ui-hairline));
+      background: color-mix(in srgb, var(--bg-card) 88%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--ui-hairline));
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     }
     [data-layout="mobile"] body.modal-open .mobile-bottom-nav {
-      transform: translateX(-50%) translateY(24px);
+      transform: translateY(24px);
     }
 
     .mapp-greet {
@@ -5913,4 +5916,134 @@
       border-radius: 18px;
       border: 1px dashed var(--ui-hairline);
       background: color-mix(in srgb, var(--bg-card) 50%, transparent);
+    }
+
+
+    /* === v1.10.1: Mobile Horizontal Overflow Fixes & RTL Bidi Polish === */
+    html, body {
+      max-width: 100%;
+      overflow-x: clip;
+    }
+    #mappHeroTitle,
+    .mapp-card-title,
+    .cin-hero-title,
+    .dd-title,
+    .cw-title {
+      unicode-bidi: isolate;
+    }
+    [data-layout="mobile"] .sync-banner.done {
+      display: none !important;
+    }
+    @media (max-width: 768px) {
+      .container,
+      main,
+      .mobile-app-view,
+      .cinema-layout-view {
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      [data-layout="mobile"] .app-header,
+      [data-layout="mobile"] header {
+        padding-top: 8px !important;
+        padding-bottom: 6px !important;
+        gap: 6px !important;
+      }
+      .modal-backdrop {
+        padding: 10px !important;
+        box-sizing: border-box !important;
+      }
+      .modal-backdrop > * {
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      .dd-modal {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 92dvh !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        border-radius: 20px !important;
+      }
+      .dd-content {
+        grid-template-columns: minmax(0, 1fr) !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        padding: 16px 14px 20px !important;
+        gap: 14px !important;
+        box-sizing: border-box !important;
+      }
+      .dd-content > *,
+      .dd-info,
+      .dd-extra-section,
+      .dd-gallery-section,
+      .dd-poster-wrap {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      .dd-poster-wrap {
+        align-items: center !important;
+      }
+      .dd-poster {
+        width: 152px !important;
+        max-width: 152px !important;
+        margin: 0 auto !important;
+      }
+      .dd-top {
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+      }
+      .dd-title {
+        text-align: center !important;
+        width: 100% !important;
+        overflow-wrap: anywhere !important;
+      }
+      .dd-badges {
+        width: 100% !important;
+        max-width: 100% !important;
+        justify-content: center !important;
+        box-sizing: border-box !important;
+        padding: 7px 10px !important;
+      }
+      .dd-genres,
+      .dd-actions {
+        width: 100% !important;
+        max-width: 100% !important;
+        justify-content: center !important;
+      }
+      .dd-synopsis {
+        max-width: 100% !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        overflow-wrap: anywhere !important;
+      }
+      .dd-cast-strip,
+      .dd-similar-strip {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 10px !important;
+      }
+      .dd-gallery-grid {
+        max-width: 100% !important;
+        overflow-x: auto !important;
+      }
+      .dd-actions .btn,
+      .dd-actions .imdb-link,
+      .dd-actions select {
+        height: 36px !important;
+        padding-inline: 12px !important;
+        font-size: 0.78rem !important;
+      }
+      .mapp-hero {
+        height: 372px;
+        border-radius: 24px;
+      }
+      .mapp-greet {
+        margin: 4px 2px 12px;
+      }
     }

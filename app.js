@@ -2993,7 +2993,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.10.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.10.1";
 const CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS).catch(() => {})));
@@ -4225,14 +4225,14 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.10.0";
+    const APP_VERSION = "1.10.1";
     const APP_RELEASE_DATE = "2026-12-22";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "ترقية شاملة لوضع تطبيق الهاتف السينمائي: سحب باللمس بين الأعمال المميزة في البطاقة الرئيسية مع نقاط تنقل تفاعلية وشارات المنصة والتقييم.",
-      "إضافة شريط فلاتر سريع أسفل البطاقة الرئيسية (الكل، أتابعها، الانتظار، مكتملة، الأعلى تقييما) مع عدادات حية وعرض شبكي أنيق من 3 أعمدة.",
-      "إضافة زر +1 سريع مباشر على بطاقات «تابع المشاهدة» في وضع الهاتف مع التراجع وتحديث سلسلة المشاهدة والمزامنة.",
-      "إضافة زر سريع لاقتراح «ماذا أشاهد الليلة؟» بجانب شارة السلسلة وتحية زمنية تلقائية (صباح الخير / مساء الخير)."
+      "إصلاح جذري لخروج نافذة تفاصيل المسلسل (#discoverDetailModal) عن حافة الشاشة على الهاتف بسبب تمدد شريط الممثلين داخل الشبكة.",
+      "إصلاح تموضع شريط التنقل السفلي العائم ليظهر متمركزا بالكامل بأزراره الأربعة على جميع متصفحات الهاتف في اتجاه RTL.",
+      "إصلاح ترتيب العناوين الإنكليزية التي تبدأ بأرقام (مثل 3 Body Problem) عبر عزل اتجاه النص (unicode-bidi: isolate).",
+      "صقل واجهة وضع الهاتف بإخفاء شريط اكتمال المزامنة تلقائيا لتوفير مساحة عرض أكبر وتقليل زحمة الشريط العلوي، مع تحديث رابط الكاش لمنع تداخل الأنماط القديمة."
     ];
 
     function populateChangelogModal() {
@@ -6609,7 +6609,7 @@ self.addEventListener("fetch", (e) => {
           ${opts.rank != null ? `<div class="mapp-rank-pill">${opts.rank + 1}</div>` : ""}
           ${s.status === "watching" ? `<button type="button" class="mapp-plus-btn" data-mapp-plus="${esc(s.id)}" aria-label="إضافة حلقة">+1</button>` : ""}
         </div>
-        <div class="mapp-card-title">${esc(s.title)}</div>
+        <div class="mapp-card-title" dir="auto">${esc(s.title)}</div>
         ${sub ? `<div class="mapp-card-sub">${esc(sub)}</div>` : ""}
         ${s.status === "watching" ? `<div class="mapp-card-bar"><div style="width:${p}%"></div></div>` : ""}
       </div>`;
