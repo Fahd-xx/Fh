@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Readex+Pro:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.15.0" />
+  <link rel="stylesheet" href="style.css?v=1.16.0" />
   <meta name="theme-color" content="#181513" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -64,33 +64,64 @@
 
   <header class="topbar" id="topbar">
     <div class="container topbar-inner">
-      <button type="button" class="btn btn-sm studio-menu-toggle" id="studioMenuToggle" aria-label="فتح القائمة الجانبية" title="القائمة الجانبية">☰</button>
-      <div class="brand" id="brandHome" title="العودة للأعلى">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect>
-            <polyline points="17 2 12 7 7 2"></polyline>
-          </svg>
+      <div class="topbar-right-group">
+        <button type="button" class="btn btn-sm studio-menu-toggle" id="studioMenuToggle" aria-label="فتح القائمة الجانبية" title="القائمة الجانبية">☰</button>
+        <div class="brand" id="brandHome" title="العودة للأعلى">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect>
+              <polyline points="17 2 12 7 7 2"></polyline>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">شاشتي</div>
+            <div class="brand-sub">متتبع المسلسلات الشخصي</div>
+          </div>
         </div>
-        <div>
-          <div class="brand-title">شاشتي</div>
-          <div class="brand-sub">متتبع المسلسلات الشخصي</div>
-        </div>
+
+        <nav class="topbar-segmented" aria-label="التنقل الرئيسي">
+          <button id="navLibBtn" class="seg-btn active" type="button" title="العودة إلى مكتبتي">مكتبتي</button>
+          <button id="openDiscoverBtn" class="seg-btn" type="button" title="استكشاف أحدث المسلسلات (اختصار: D)">استكشاف</button>
+          <button id="navUpcomingBtn" class="seg-btn" type="button" title="المسلسلات والمواسم القادمة قريبا">قادمة قريبا</button>
+        </nav>
       </div>
 
       <div class="search-box">
-        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input id="searchInput" type="search" placeholder="ابحث باسم المسلسل أو السنة أو المنصة... (اختصار: /)" autocomplete="off" />
+        <input id="searchInput" type="search" placeholder="ابحث عن مسلسل، ممثل، أو سنة..." autocomplete="off" />
         <button type="button" class="lib-search-clear" id="libSearchClearBtn" title="مسح البحث" aria-label="مسح البحث">&times;</button>
       </div>
 
       <div class="top-actions">
+        <button id="openAddBtn" class="btn btn-primary btn-sm topbar-add-btn" type="button" title="إضافة مسلسل جديد (اختصار: N)">+ إضافة</button>
+
+        <button id="openSettingsBtn" class="btn btn-sm topbar-icon-btn" type="button" title="الإعدادات والمظهر والنسخ الاحتياطي" aria-label="الإعدادات والمظهر">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+
+        <button id="notifBellBtn" class="btn btn-sm notif-bell-btn topbar-icon-btn" type="button" title="مركز التنبيهات" aria-label="مركز التنبيهات">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+          <span class="notif-bell-badge" id="notifBellBadge" style="display:none;">0</span>
+        </button>
+
         <div class="topbar-more-wrap" id="topbarMoreWrap">
-          <button type="button" class="btn btn-sm" id="topbarMoreBtn" aria-haspopup="true" aria-expanded="false">أدوات ▾</button>
+          <button type="button" class="btn btn-sm topbar-icon-btn" id="topbarMoreBtn" aria-haspopup="true" aria-expanded="false" aria-label="أدوات إضافية" title="أدوات إضافية">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+          </button>
           <div class="topbar-more-menu" id="topbarMoreMenu" role="menu">
+            <button id="toggleSyncBtn" class="btn btn-sm" type="button" title="إظهار أو تشغيل جلب الأغلفة">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+              <span id="syncTopLabel">الأغلفة</span>
+            </button>
             <button id="openCalendarBtn" class="btn btn-sm" type="button" style="display:none;" title="حلقات هذا الأسبوع (اختصار: C)">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
               <span>حلقات هذا الأسبوع</span>
@@ -165,36 +196,11 @@
             </button>
           </div>
         </div>
-        <button id="openDiscoverBtn" class="btn btn-sm" type="button" title="استكشاف أحدث المسلسلات (اختصار: D)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
-          </svg>
-          <span>استكشاف</span>
-        </button>
-        <button id="toggleSyncBtn" class="btn btn-sm" type="button" title="إظهار أو تشغيل جلب الأغلفة">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="23 4 23 10 17 10"></polyline>
-            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-          </svg>
-          <span id="syncTopLabel">الأغلفة</span>
-        </button>
-        <button id="topbarGistSyncBtn" class="topbar-gist-btn" type="button" title="حالة المزامنة السحابية (اضغط للمزامنة الآن)">
+
+        <button id="topbarGistSyncBtn" class="topbar-gist-btn topbar-dot-btn" type="button" title="حالة المزامنة السحابية (اضغط للمزامنة الآن)" aria-label="حالة المزامنة السحابية">
           <span class="gist-status-dot" id="topbarGistDot" aria-hidden="true"></span>
-          <span class="topbar-gist-label" id="topbarGistLabel">سحابة</span>
+          <span class="topbar-gist-label sr-only-label" id="topbarGistLabel">سحابة</span>
         </button>
-        <button id="notifBellBtn" class="btn btn-sm notif-bell-btn" type="button" title="مركز التنبيهات" aria-label="مركز التنبيهات">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-          <span class="notif-bell-badge" id="notifBellBadge" style="display:none;">0</span>
-        </button>
-        <button id="openSettingsBtn" class="btn btn-sm" type="button" title="الألوان والخطوط والنسخ الاحتياطي">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-          الإعدادات والمظهر
-        </button>
-        <button id="openAddBtn" class="btn btn-primary btn-sm" type="button">+ إضافة مسلسل</button>
       </div>
     </div>
   </header>
@@ -540,6 +546,16 @@
                 <option value="1">متوسط (افتراضي)</option>
                 <option value="1.08">كبير ومريح</option>
               </select>
+            </div>
+            <div class="toggle-row" id="numeralSysRow">
+              <div class="toggle-info">
+                <h4>نظام الأرقام</h4>
+                <p>التبديل الفوري بين الأرقام العربية الغبارية والمشرقية في كامل الموقع</p>
+              </div>
+              <div class="numsys-toggle" id="numeralSysToggle" data-no-num-conv="1" role="group" aria-label="نظام الأرقام">
+                <button type="button" class="numsys-btn active" data-numsys="western">الغبارية (0-9)</button>
+                <button type="button" class="numsys-btn" data-numsys="eastern">المشرقية (٠-٩)</button>
+              </div>
             </div>
           </div>
 
@@ -935,6 +951,24 @@
             <span class="up-radar-sub" id="upRadarSub">جاري تجهيز جدول العروض القادمة...</span>
           </div>
           <div class="up-radar-controls">
+            <div class="up-view-switcher" id="upViewSwitcher" role="tablist" aria-label="طريقة عرض القادمة قريبا">
+              <button type="button" class="up-view-btn active" data-up-view="timeline" title="الخط الزمني للعروض المرتقبة">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                <span>الخط الزمني</span>
+              </button>
+              <button type="button" class="up-view-btn" data-up-view="spotlight" title="بانر العد التنازلي وشبكة البوسترات">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                <span>بانر وشبكة</span>
+              </button>
+              <button type="button" class="up-view-btn" data-up-view="calendar" title="التقويم الشهري التفاعلي">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                <span>التقويم</span>
+              </button>
+              <button type="button" class="up-view-btn" data-up-view="rows" title="صفوف البث الأفقية العريضة">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="5" rx="1"></rect><rect x="2" y="14" width="20" height="5" rx="1"></rect></svg>
+                <span>صفوف البث</span>
+              </button>
+            </div>
             <select id="upRadarSort" class="sort-select" title="ترتيب الإصدارات القادمة">
               <option value="soonest">الأقرب موعدا</option>
               <option value="popularity">الأكثر ترقبا ورواجا</option>
@@ -945,7 +979,7 @@
         </div>
         <div class="up-time-chips" id="upTimeChips" role="tablist" aria-label="المدة الزمنية"></div>
         <div class="tmdb-plat-dock" id="upPlatDock" role="tablist" aria-label="المنصة"></div>
-        <div class="discover-grid up-radar-grid" id="upRadarGrid"></div>
+        <div class="up-radar-views-host" id="upRadarGrid"></div>
       </section>
       <section class="tmdb-cat-panel" id="tmdbCatalogPanel" style="display:none;" aria-label="مكتبة المنصات الأصلية عبر TMDB">
         <div class="tmdb-no-key-card" id="tmdbNoKeyCard" style="display:none;">
@@ -1080,13 +1114,13 @@
         <span class="lb-counter-sub" id="lbCounterSub">صورة 1 من 1</span>
       </div>
       <button type="button" class="lb-close-pill" id="lbCloseBtn" aria-label="إغلاق المستعرض">
-        <span>إغلاق</span>
+        <span>المكتبة</span>
         <span aria-hidden="true">&times;</span>
       </button>
     </div>
     <div class="lb-stage" id="lbStage">
       <button type="button" class="lb-nav lb-prev" id="lbPrevBtn" aria-label="الصورة السابقة" dir="ltr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
-      <img class="lb-img" id="lbImg" src="" alt="" decoding="async" />
+      <img loading="lazy" class="lb-img" id="lbImg" src="" alt="" decoding="async" />
       <button type="button" class="lb-nav lb-next" id="lbNextBtn" aria-label="الصورة التالية" dir="ltr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
     </div>
     <div class="lb-dock" id="lbDock">
@@ -1227,7 +1261,7 @@
           <!-- Right Showcase Column -->
           <div class="hybrid-poster-col">
             <div class="hybrid-poster-frame" id="hybridPosterFrame">
-              <img id="previewImg" src="" alt="" />
+              <img decoding="async" loading="lazy" id="previewImg" src="" alt="" />
               <div id="previewFallback" class="poster-fallback" style="display:none;">
                 <div class="poster-fallback-title" id="previewFbTitle"></div>
                 <div class="poster-fallback-ep" id="previewFbEp"></div>
@@ -1345,6 +1379,19 @@
             <div class="field">
               <label for="fNotes">ملاحظات عامة عن المسلسل</label>
               <textarea id="fNotes" rows="3" placeholder="أضف ملاحظاتك أو انطباعك العام هنا..."></textarea>
+            </div>
+
+            <div class="edit-extra-tools-row" id="editExtraToolsRow">
+              <button type="button" class="btn btn-sm tmdb-autofill-btn" id="tmdbAutoFillBtn" title="جلب الغلاف وعدد المواسم وIMDb والحالة تلقائيا من TMDB">إكمال تلقائي من TMDB</button>
+              <div class="rewatch-pill">
+                <span>إعادة مشاهدة:</span>
+                <button type="button" class="rw-step" id="rwDecBtn" aria-label="إنقاص">−</button>
+                <strong id="rwCountLabel">0</strong>
+                <button type="button" class="rw-step" id="rwIncBtn" aria-label="زيادة">+</button>
+              </div>
+            </div>
+            <div class="season-note-row">
+              <input type="text" id="hSeasonNoteInput" placeholder="ملاحظة خاصة بالموسم المحدد حاليا..." autocomplete="off" />
             </div>
 
             <div class="hybrid-accordion" id="hybridAccordion">
@@ -1635,7 +1682,7 @@
           <button type="button" class="btn btn-primary btn-sm" id="genShareCardBtn">توليد الصورة</button>
           <button type="button" class="btn btn-sm" id="dlShareCardBtn" style="display:none;">تحميل PNG</button>
         </div>
-        <img id="shareCardPreview" class="share-preview-img" alt="معاينة بطاقة المشاركة" style="display:none;" />
+        <img decoding="async" loading="lazy" id="shareCardPreview" class="share-preview-img" alt="معاينة بطاقة المشاركة" style="display:none;" />
         <canvas id="shareCardCanvas" style="display:none;"></canvas>
       </div>
     </div>
@@ -1752,6 +1799,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=1.15.0" defer></script>
+  <script src="app.js?v=1.16.0"></script>
 </body>
 </html>

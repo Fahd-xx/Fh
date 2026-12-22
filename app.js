@@ -631,8 +631,36 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       renderPlatforms();
     }
 
-    function openModal(id) { document.getElementById(id).classList.add("open"); }
-    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add("open");
+      if (id === "discoverModal") {
+        document.body.classList.add("view-discover");
+        document.getElementById("mbnDiscoverBtn")?.classList.add("active");
+        document.getElementById("mbnLibBtn")?.classList.remove("active");
+        document.getElementById("openDiscoverBtn")?.classList.add("active");
+        document.getElementById("navLibBtn")?.classList.remove("active");
+        document.getElementById("navUpcomingBtn")?.classList.remove("active");
+        document.body.classList.remove("view-upcoming");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("open");
+      if (id === "discoverModal") {
+        document.body.classList.remove("view-discover");
+        document.getElementById("mbnDiscoverBtn")?.classList.remove("active");
+        document.getElementById("mbnLibBtn")?.classList.add("active");
+        document.getElementById("openDiscoverBtn")?.classList.remove("active");
+        document.getElementById("navLibBtn")?.classList.add("active");
+        document.getElementById("navUpcomingBtn")?.classList.remove("active");
+        document.body.classList.remove("view-upcoming");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      if (id === "discoverDetailModal" && typeof clearTmdbTrailerBox === "function") clearTmdbTrailerBox();
+    }
 
     function syncHybridMeter() {
       const s = Number(document.getElementById("fSeason").value) || 1;
@@ -1805,7 +1833,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       const posterEl = document.getElementById("discoverHeroPoster");
       if (posterEl) {
         posterEl.innerHTML = item.coverFull
-          ? `<img src="${esc(item.coverFull)}" alt="${esc(item.title)}" decoding="async" />`
+          ? `<img loading="lazy" src="${esc(item.coverFull)}" alt="${esc(item.title)}" decoding="async" />`
           : `<div class="poster-fallback" style="height:100%;"><div class="poster-fallback-title">${esc(item.title)}</div></div>`;
       }
       document.getElementById("discoverHeroTitle").textContent = item.title;
@@ -2261,7 +2289,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       document.getElementById("ddBg").style.backgroundImage = img ? `url("${img}")` : "none";
       lightboxState.items = img ? [{ url: img, title: item.title, type: "غلاف رئيسي", res: "Original" }] : [];
       document.getElementById("ddPoster").innerHTML = img
-        ? `<img src="${esc(img)}" alt="${esc(item.title)}" decoding="async" data-lb-idx="0" title="اضغط لاستعراض الغلاف بالحجم الكامل" />`
+        ? `<img loading="lazy" src="${esc(img)}" alt="${esc(item.title)}" decoding="async" data-lb-idx="0" title="اضغط لاستعراض الغلاف بالحجم الكامل" />`
         : `<div class="poster-fallback" style="height:100%;"><div class="poster-fallback-title">${esc(item.title)}</div></div>`;
       const dlPosterBtn = document.getElementById("ddDownloadPosterBtn");
       if (dlPosterBtn) {
@@ -2847,7 +2875,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       const rowHtml = (item, ep, days) => {
         const cd = days === 0 ? "اليوم" : days === 1 ? "غدا" : days < 0 ? "عُرضت أمس" : `بعد ${days} أيام`;
         const epLabel = ep ? `S${String(ep.season).padStart(2,"0")}E${String(ep.number).padStart(2,"0")} • ${ep.airdate} (${cd})` : "لا يوجد موعد حلقة قادمة حاليا";
-        const img = item.cover ? `<img class="cal-thumb" src="${esc(item.cover)}" alt="" loading="lazy" />` : `<div class="cal-thumb"></div>`;
+        const img = item.cover ? `<img decoding="async" class="cal-thumb" src="${esc(item.cover)}" alt="" loading="lazy" />` : `<div class="cal-thumb"></div>`;
         return `<div class="cal-row">
           ${img}
           <div class="cal-info">
@@ -3056,7 +3084,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.15.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.16.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -3263,7 +3291,7 @@ self.addEventListener("fetch", (e) => {
         return;
       }
       grid.innerHTML = unique.map((s) => {
-        const poster = s.cover ? `<img src="${esc(s.cover)}" alt="${esc(s.title)}" loading="lazy" />` : `<div class="poster-fallback" style="height:100%;"><div class="poster-fallback-title">${esc(s.title)}</div></div>`;
+        const poster = s.cover ? `<img decoding="async" src="${esc(s.cover)}" alt="${esc(s.title)}" loading="lazy" />` : `<div class="poster-fallback" style="height:100%;"><div class="poster-fallback-title">${esc(s.title)}</div></div>`;
         const imdbUrl = getImdbUrl(s);
         return `<div class="cmp-card">
           <div class="cmp-poster">${poster}</div>
@@ -3674,6 +3702,7 @@ self.addEventListener("fetch", (e) => {
     }
 
     function syncStudioSidebar() {
+      if (document.documentElement.dataset.layout !== "studio") return;
       const total = state.series.length;
       const counts = {
         all: total,
@@ -3745,6 +3774,7 @@ self.addEventListener("fetch", (e) => {
       }
       const ss = e.target.closest("[data-studio-status]");
       if (ss) {
+        if (document.body.classList.contains("view-discover")) closeModal("discoverModal");
         const st = ss.dataset.studioStatus;
         const tab = document.querySelector(`.tab-btn[data-status="${st}"]`);
         if (tab) tab.click();
@@ -3754,6 +3784,7 @@ self.addEventListener("fetch", (e) => {
       }
       const sp = e.target.closest("[data-studio-plat]");
       if (sp) {
+        if (document.body.classList.contains("view-discover")) closeModal("discoverModal");
         state.platformFilter = sp.dataset.studioPlat;
         state.visibleCount = 24;
         renderPlatforms();
@@ -4333,7 +4364,7 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.15.0";
+    const APP_VERSION = "1.16.0";
     const APP_RELEASE_DATE = "2026-12-22";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
@@ -5412,7 +5443,7 @@ self.addEventListener("fetch", (e) => {
     // === Release v1.5.0: All 14 Major Upgrades + Global Scroll Lock Fix ===
     (function setupGlobalModalScrollLock() {
       function syncModalLock() {
-        const anyOpen = Boolean(document.querySelector(".modal-backdrop.open, .discover-backdrop.open, .lightbox-backdrop.open"));
+        const anyOpen = Boolean(document.querySelector(".modal-backdrop.open, .lightbox-backdrop.open"));
         document.documentElement.classList.toggle("modal-open", anyOpen);
         document.body.classList.toggle("modal-open", anyOpen);
       }
@@ -5458,7 +5489,7 @@ self.addEventListener("fetch", (e) => {
         const curE = Number(s.episode) || 0;
         const estTotal = Math.max(curE + 2, 10);
         const pct = Math.min(100, Math.round((curE / estTotal) * 100));
-        const cov = s.cover ? `<img src="${esc(s.cover)}" alt="${esc(s.title)}" loading="lazy" />` : `<div class="poster-fallback" style="height:100%;font-size:0.62rem;">${esc(s.title)}</div>`;
+        const cov = s.cover ? `<img decoding="async" src="${esc(s.cover)}" alt="${esc(s.title)}" loading="lazy" />` : `<div class="poster-fallback" style="height:100%;font-size:0.62rem;">${esc(s.title)}</div>`;
         return `<div class="cw-card">
           <div class="cw-thumb" data-cwopen="${esc(s.id)}">${cov}</div>
           <div class="cw-info">
@@ -5554,7 +5585,7 @@ self.addEventListener("fetch", (e) => {
           <th data-tsort="personalRating">تقييمي</th>
         </tr></thead>
         <tbody>${rows.map((s) => `<tr data-cwopen="${esc(s.id)}" style="cursor:pointer;">
-          <td>${s.cover ? `<img class="st-mini-poster" src="${esc(s.cover)}" alt="" loading="lazy" />` : "—"}</td>
+          <td>${s.cover ? `<img decoding="async" class="st-mini-poster" src="${esc(s.cover)}" alt="" loading="lazy" />` : "—"}</td>
           <td style="font-weight:700;">${esc(s.title)}${s.favorite ? " ★" : ""}${prefs.radarCache && prefs.radarCache[s.id]?.hasNew ? ' <span class="radar-badge">موسم جديد</span>' : ""}</td>
           <td dir="ltr">${esc(s.platform || "—")}</td>
           <td>${esc(stLabels[s.status] || s.status)}</td>
@@ -5881,7 +5912,7 @@ self.addEventListener("fetch", (e) => {
         if (sims.length) {
           simSec.style.display = "block";
           simStrip.innerHTML = sims.map((s) => `<div class="dd-sim-card" data-simopen="${s.tvmazeId}">
-            ${s.coverFull ? `<img src="${esc(s.coverFull)}" alt="${esc(s.title)}" loading="lazy" />` : `<div class="poster-fallback" style="aspect-ratio:2/3;font-size:0.65rem;">${esc(s.title)}</div>`}
+            ${s.coverFull ? `<img decoding="async" src="${esc(s.coverFull)}" alt="${esc(s.title)}" loading="lazy" />` : `<div class="poster-fallback" style="aspect-ratio:2/3;font-size:0.65rem;">${esc(s.title)}</div>`}
             <div class="dd-sim-body">
               <div class="dd-sim-title" title="${esc(s.title)}">${esc(s.title)}</div>
               <button type="button" class="btn btn-primary btn-sm" style="padding:3px 6px;font-size:0.65rem;" data-dquickadd="${s.tvmazeId}">+ إضافة</button>
@@ -5914,7 +5945,7 @@ self.addEventListener("fetch", (e) => {
             const ch = c.character?.name || "";
             const img = c.person?.image?.medium || "";
             return `<div class="dd-cast-card" data-castsearch="${esc(name)}">
-              ${img ? `<img class="dd-cast-img" src="${esc(img)}" alt="${esc(name)}" loading="lazy" />` : `<div class="dd-cast-img" style="display:grid;place-items:center;font-weight:800;">${esc(name.slice(0,1))}</div>`}
+              ${img ? `<img decoding="async" class="dd-cast-img" src="${esc(img)}" alt="${esc(name)}" loading="lazy" />` : `<div class="dd-cast-img" style="display:grid;place-items:center;font-weight:800;">${esc(name.slice(0,1))}</div>`}
               <div class="dd-cast-name">${esc(name)}</div>
               <div class="dd-cast-char">${esc(ch)}</div>
             </div>`;
@@ -6446,6 +6477,8 @@ self.addEventListener("fetch", (e) => {
 
     // === Release v1.7.0: Mobile Bottom Nav + Modern "What Should I Watch Tonight?" ===
     document.getElementById("mbnLibBtn")?.addEventListener("click", () => {
+      if (document.body.classList.contains("view-discover")) closeModal("discoverModal");
+      if (typeof syncTopbarSegmented === "function") syncTopbarSegmented("library");
       document.querySelectorAll(".modal-backdrop.open, .discover-backdrop.open").forEach((el) => el.classList.remove("open"));
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
@@ -6485,7 +6518,7 @@ self.addEventListener("fetch", (e) => {
           }
           const pick = topPool[Math.floor(Math.random() * topPool.length)];
           wrap.innerHTML = `<div class="picker-result-card" style="margin-top:12px;">
-            <div class="picker-poster">${pick.coverFull ? `<img src="${esc(pick.coverFull)}" alt="${esc(pick.title)}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" />` : ""}</div>
+            <div class="picker-poster">${pick.coverFull ? `<img decoding="async" loading="lazy" src="${esc(pick.coverFull)}" alt="${esc(pick.title)}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" />` : ""}</div>
             <div style="flex:1;min-width:0;">
               <div style="font-size:1rem;font-weight:800;margin-bottom:4px;">${esc(pick.title)}</div>
               <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:10px;">${esc(pick.year || "")} • ${esc(pick.platform || "")} ${pick.rating ? `• ★ ${pick.rating.toFixed(1)}` : ""}</div>
@@ -6624,7 +6657,7 @@ self.addEventListener("fetch", (e) => {
               const r = Number(s.personalRating || s.rating || 0);
               return `<div class="cin-poster-card" data-cwopen="${esc(s.id)}">
                 <div class="cin-poster-frame">
-                  ${s.cover ? `<img src="${esc(s.cover)}" alt="${esc(s.title)}" loading="lazy" />` : `<div class="poster-fallback" style="height:100%;font-size:0.7rem;">${esc(s.title)}</div>`}
+                  ${s.cover ? `<img decoding="async" src="${esc(s.cover)}" alt="${esc(s.title)}" loading="lazy" />` : `<div class="poster-fallback" style="height:100%;font-size:0.7rem;">${esc(s.title)}</div>`}
                   ${r > 0 ? `<div class="cin-rate-pill">★ ${r.toFixed(1)}</div>` : ""}
                 </div>
                 <div class="cin-card-title" title="${esc(s.title)}">${esc(s.title)}</div>
@@ -6717,7 +6750,7 @@ self.addEventListener("fetch", (e) => {
         : (r > 0 ? `★ ${r.toFixed(1)}` : (s.platform || ""));
       return `<div class="mapp-card" data-cwopen="${esc(s.id)}">
         <div class="mapp-card-poster">
-          ${s.cover ? `<img src="${esc(s.cover)}" alt="${esc(s.title)}" loading="lazy" />` : `<div class="poster-fallback" style="height:100%;font-size:0.62rem;">${esc(s.title)}</div>`}
+          ${s.cover ? `<img decoding="async" src="${esc(s.cover)}" alt="${esc(s.title)}" loading="lazy" />` : `<div class="poster-fallback" style="height:100%;font-size:0.62rem;">${esc(s.title)}</div>`}
           ${opts.rank != null ? `<div class="mapp-rank-pill">${opts.rank + 1}</div>` : ""}
           ${s.status === "watching" ? `<button type="button" class="mapp-plus-btn" data-mapp-plus="${esc(s.id)}" aria-label="إضافة حلقة">+1</button>` : ""}
         </div>
@@ -7298,7 +7331,7 @@ self.addEventListener("fetch", (e) => {
       const ddBg = document.getElementById("ddBg");
       if (ddBg) ddBg.style.backgroundImage = bg ? `url("${bg}")` : "none";
       const ddPoster = document.getElementById("ddPoster");
-      if (ddPoster) ddPoster.innerHTML = poster ? `<img src="${esc(poster)}" alt="${esc(primary)}" />` : `<div class="poster-fallback">${esc(primary)}</div>`;
+      if (ddPoster) ddPoster.innerHTML = poster ? `<img decoding="async" loading="lazy" src="${esc(poster)}" alt="${esc(primary)}" />` : `<div class="poster-fallback">${esc(primary)}</div>`;
       const ddTitle = document.getElementById("ddTitle");
       if (ddTitle) {
         ddTitle.innerHTML = orig
@@ -7447,7 +7480,7 @@ self.addEventListener("fetch", (e) => {
           castStrip.innerHTML = cast.map((c) => {
             const p = c.profile_path ? `https://image.tmdb.org/t/p/w185${c.profile_path}` : "";
             return `<div class="dd-cast-card" title="${esc(c.name || "")}">
-              ${p ? `<img class="dd-cast-img" src="${esc(p)}" alt="${esc(c.name || "")}" loading="lazy" />` : `<div class="dd-cast-img" style="display:grid;place-items:center;font-size:0.68rem;">${esc((c.name || "?").slice(0, 1))}</div>`}
+              ${p ? `<img decoding="async" class="dd-cast-img" src="${esc(p)}" alt="${esc(c.name || "")}" loading="lazy" />` : `<div class="dd-cast-img" style="display:grid;place-items:center;font-size:0.68rem;">${esc((c.name || "?").slice(0, 1))}</div>`}
               <div class="dd-cast-name">${esc(c.name || "")}</div>
               <div class="dd-cast-char">${esc(c.character || "")}</div>
             </div>`;
@@ -7464,7 +7497,7 @@ self.addEventListener("fetch", (e) => {
           gGrid.innerHTML = bds.map((img) => {
             const thumb = `https://image.tmdb.org/t/p/w500${img.file_path}`;
             const full = `https://image.tmdb.org/t/p/original${img.file_path}`;
-            return `<div class="dd-gallery-item" data-lightbox-src="${esc(full)}" data-lightbox-cap="${esc(enTitle)}"><img src="${esc(thumb)}" alt="${esc(enTitle)}" loading="lazy" /></div>`;
+            return `<div class="dd-gallery-item" data-lightbox-src="${esc(full)}" data-lightbox-cap="${esc(enTitle)}"><img decoding="async" src="${esc(thumb)}" alt="${esc(enTitle)}" loading="lazy" /></div>`;
           }).join("");
           gs.style.display = "flex";
         }
@@ -7477,7 +7510,7 @@ self.addEventListener("fetch", (e) => {
             const sp = sim.poster_path ? `https://image.tmdb.org/t/p/w185${sim.poster_path}` : "";
             const st = tmdbTitlePair(sim).primary;
             return `<div class="dd-sim-card" data-tmdb-sim="${sim.id}">
-              ${sp ? `<img src="${esc(sp)}" alt="${esc(st)}" loading="lazy" />` : `<div class="poster-fallback" style="aspect-ratio:2/3;font-size:0.62rem;">${esc(st)}</div>`}
+              ${sp ? `<img decoding="async" src="${esc(sp)}" alt="${esc(st)}" loading="lazy" />` : `<div class="poster-fallback" style="aspect-ratio:2/3;font-size:0.62rem;">${esc(st)}</div>`}
               <div class="dd-sim-body">
                 <div class="dd-sim-title" dir="auto">${esc(st)}</div>
               </div>
@@ -7626,12 +7659,352 @@ self.addEventListener("fetch", (e) => {
       return { text: months === 1 ? "خلال شهر" : `خلال ${months} أشهر`, cls: "" };
     }
 
+    const UP_VIEW_KEY = "shashati_up_view_v1";
+    const _upViewExtra = {
+      mode: (() => {
+        try {
+          const v = localStorage.getItem(UP_VIEW_KEY);
+          return ["timeline", "spotlight", "calendar", "rows"].includes(v) ? v : "timeline";
+        } catch (e) { return "timeline"; }
+      })(),
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth(),
+      calSelectedDate: new Date().toISOString().slice(0, 10),
+      countdownTimer: null
+    };
+
+    function getUpPlatColor(name) {
+      if (typeof TMDB_PLATFORMS !== "undefined") {
+        const found = TMDB_PLATFORMS.find((p) => p.key === name || p.name === name);
+        if (found && found.color) return found.color;
+      }
+      const n = String(name || "").toLowerCase();
+      if (n.includes("netflix")) return "#e50914";
+      if (n.includes("apple")) return "#f5f5f7";
+      if (n.includes("hbo") || n.includes("max")) return "#7b2cbf";
+      if (n.includes("prime")) return "#00a8e1";
+      if (n.includes("disney")) return "#1e66f5";
+      if (n.includes("hulu")) return "#1ce783";
+      if (n.includes("paramount")) return "#0064ff";
+      if (n.includes("peacock")) return "#f5c518";
+      if (n.includes("crunchy")) return "#f47521";
+      return "var(--accent)";
+    }
+
+    function fmtArabicDateShort(dateStr) {
+      if (!dateStr) return "قريبا";
+      const d = new Date(dateStr + "T12:00:00");
+      if (isNaN(d.getTime())) return dateStr;
+      try {
+        const numExt = getNumeralSystem() === "eastern" ? "arab" : "latn"; return d.toLocaleDateString(`ar-SA-u-nu-${numExt}`, { weekday: "short", day: "numeric", month: "short" });
+      } catch (e) {
+        return dateStr;
+      }
+    }
+
+    function upBadgeLabel(days) {
+      if (days <= 0) return "اليوم!";
+      if (days === 1) return "غدا";
+      if (days === 2) return "بعد يومين";
+      if (days <= 10) return `خلال ${days} أيام`;
+      return `خلال ${days} يوما`;
+    }
+
+    function upKindBadge(it) {
+      if (it.isNewSeries) return `<span class="up-kind-pill is-new">عمل جديد</span>`;
+      if (it.epLabel) return `<span class="up-kind-pill is-ep">${esc(it.epLabel)}</span>`;
+      return `<span class="up-kind-pill is-ep">حلقة / موسم قادم</span>`;
+    }
+
+    function upPosterHtml(it, cls = "up-poster-img") {
+      if (it.poster) {
+        return `<img class="${cls}" src="${esc(it.poster)}" alt="${esc(it.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`;
+      }
+      return `<div class="up-poster-fallback">${esc(String(it.title || "?").slice(0, 26))}</div>`;
+    }
+
+    function startUpSpotlightCountdown(targetDateStr) {
+      if (_upViewExtra.countdownTimer) {
+        clearInterval(_upViewExtra.countdownTimer);
+        _upViewExtra.countdownTimer = null;
+      }
+      const el = document.getElementById("upSpotCountdown");
+      if (!el || !targetDateStr) return;
+      const isUpActive = () => document.body.classList.contains("view-upcoming") && document.getElementById("upSpotCountdown");
+      const update = () => {
+        if (!isUpActive() && _upViewExtra.countdownTimer) {
+          clearInterval(_upViewExtra.countdownTimer);
+          _upViewExtra.countdownTimer = null;
+          return;
+        }
+        const now = Date.now();
+        const target = new Date(targetDateStr + "T20:00:00").getTime();
+        const diff = Math.max(0, target - now);
+        const days = Math.floor(diff / 86400000);
+        const hrs = Math.floor((diff % 86400000) / 3600000);
+        const mins = Math.floor((diff % 3600000) / 60000);
+        const pad = (n) => String(n).padStart(2, "0");
+        el.textContent = days > 0
+          ? `${pad(days)} يوم : ${pad(hrs)} ساعة : ${pad(mins)} دقيقة`
+          : (diff > 0 ? `${pad(hrs)} ساعة : ${pad(mins)} دقيقة` : "يُعرض اليوم!");
+      };
+      update();
+      _upViewExtra.countdownTimer = setInterval(update, 30000);
+    }
+
+    function renderUpTimelineView(filtered, reminders) {
+      const groups = [
+        { title: "اليوم وغدا", items: filtered.filter((x) => x.days >= 0 && x.days <= 1) },
+        { title: "هذا الأسبوع", items: filtered.filter((x) => x.days >= 2 && x.days <= 7) },
+        { title: "هذا الشهر", items: filtered.filter((x) => x.days >= 8 && x.days <= 30) },
+        { title: "الشهر القادم ولاحقا", items: filtered.filter((x) => x.days > 30) }
+      ].filter((g) => g.items.length > 0);
+
+      if (!groups.length) {
+        return `<div class="up-empty-state">لا توجد إصدارات قادمة تطابق التصفية الحالية.</div>`;
+      }
+
+      return `<div class="up-timeline-wrap">` + groups.map((g) => `
+        <div class="up-tl-group">
+          <div class="up-tl-head">
+            <span class="up-tl-dot" aria-hidden="true"></span>
+            <h4>${esc(g.title)}</h4>
+            <span class="up-tl-count">${g.items.length}</span>
+          </div>
+          <div class="up-tl-list">
+            ${g.items.map((it) => {
+              const isRem = reminders.has(String(it.uid));
+              const pColor = getUpPlatColor(it.platform);
+              return `
+                <article class="up-tl-card" data-up-open="${esc(it.uid)}">
+                  <div class="up-tl-poster">${upPosterHtml(it)}</div>
+                  <div class="up-tl-info">
+                    <div class="up-tl-title-row">
+                      <h5 dir="auto">${esc(it.title)}</h5>
+                      ${it.origTitle ? `<span class="up-tl-orig" dir="auto">${esc(it.origTitle)}</span>` : ""}
+                    </div>
+                    <div class="up-tl-meta">
+                      <span class="up-plat-badge"><i style="background:${pColor};"></i>${esc(it.platform)}</span>
+                      ${upKindBadge(it)}
+                      <span class="up-date-txt">${esc(fmtArabicDateShort(it.date))}</span>
+                      <span class="up-cd-pill ${it.days <= 1 ? "urgent" : ""}">${esc(upBadgeLabel(it.days))}</span>
+                      ${it.rating > 0 ? `<span class="up-rate-pill">★ ${it.rating.toFixed(1)}</span>` : ""}
+                    </div>
+                  </div>
+                  <div class="up-tl-actions">
+                    <button type="button" class="up-rem-btn ${isRem ? "active" : ""}" data-up-bell="${esc(it.uid)}">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="${isRem ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                      <span>${isRem ? "تم التذكير" : "ذكرني"}</span>
+                    </button>
+                  </div>
+                </article>`;
+            }).join("")}
+          </div>
+        </div>`).join("") + `</div>`;
+    }
+
+    function renderUpSpotlightView(filtered, reminders) {
+      if (!filtered.length) {
+        return `<div class="up-empty-state">لا توجد إصدارات قادمة تطابق التصفية الحالية.</div>`;
+      }
+      const spot = [...filtered].sort((a, b) => (b.popularity - a.popularity) || (a.days - b.days))[0];
+      const spotRem = reminders.has(String(spot.uid));
+      const pColor = getUpPlatColor(spot.platform);
+      const rest = filtered.filter((x) => x.uid !== spot.uid).slice(0, 40);
+
+      setTimeout(() => startUpSpotlightCountdown(spot.date), 20);
+
+      return `
+        <div class="up-spot-wrap">
+          <div class="up-spot-hero" data-up-open="${esc(spot.uid)}">
+            ${spot.poster ? `<div class="up-spot-bg" style="background-image:url('${esc(spot.backdrop || spot.poster)}');"></div>` : ""}
+            <div class="up-spot-vignette"></div>
+            <div class="up-spot-inner">
+              <div class="up-spot-content">
+                <div class="up-spot-kicker">الأكثر ترقبا • <i style="background:${pColor};"></i> ${esc(spot.platform)}</div>
+                <h4 dir="auto">${esc(spot.title)}</h4>
+                <div class="up-spot-meta">
+                  ${upKindBadge(spot)}
+                  <span>${esc(fmtArabicDateShort(spot.date))}</span>
+                  ${spot.rating > 0 ? `<span class="up-rate-pill">★ ${spot.rating.toFixed(1)}</span>` : ""}
+                </div>
+                <div class="up-spot-timer" id="upSpotCountdown">جاري الحساب...</div>
+                <div class="up-spot-actions">
+                  <button type="button" class="btn btn-primary btn-sm" data-up-bell="${esc(spot.uid)}">${spotRem ? "✓ التذكير مفعل" : "فعّل التذكير"}</button>
+                  <button type="button" class="btn btn-sm" data-up-add="${esc(spot.uid)}">+ لقائمة الانتظار</button>
+                </div>
+              </div>
+              <div class="up-spot-poster">${upPosterHtml(spot)}</div>
+            </div>
+          </div>
+          <div class="up-spot-grid">
+            ${rest.map((it) => {
+              const isRem = reminders.has(String(it.uid));
+              const c = getUpPlatColor(it.platform);
+              return `
+                <article class="up-grid-card" data-up-open="${esc(it.uid)}">
+                  <div class="up-grid-poster">
+                    ${upPosterHtml(it)}
+                    <button type="button" class="up-corner-bell ${isRem ? "active" : ""}" data-up-bell="${esc(it.uid)}" title="${isRem ? "إلغاء التذكير" : "تفعيل التذكير"}" aria-label="تذكير">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="${isRem ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                    </button>
+                    <span class="up-grid-cd ${it.days <= 1 ? "urgent" : ""}">${esc(upBadgeLabel(it.days))}</span>
+                  </div>
+                  <div class="up-grid-meta">
+                    <h5 dir="auto">${esc(it.title)}</h5>
+                    <div class="up-grid-sub">
+                      <span><i class="up-mini-dot" style="background:${c};"></i>${esc(it.platform)}</span>
+                      <span>${esc(fmtArabicDateShort(it.date))}</span>
+                    </div>
+                  </div>
+                </article>`;
+            }).join("")}
+          </div>
+        </div>`;
+    }
+
+    function renderUpCalendarView(filtered, reminders) {
+      const y = _upViewExtra.calYear;
+      const m = _upViewExtra.calMonth;
+      const firstDay = new Date(y, m, 1);
+      const lastDate = new Date(y, m + 1, 0).getDate();
+      const startDow = firstDay.getDay(); // 0=Sun..6=Sat
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      const byDate = {};
+      filtered.forEach((it) => {
+        if (!it.date) return;
+        const k = String(it.date).slice(0, 10);
+        if (!byDate[k]) byDate[k] = [];
+        byDate[k].push(it);
+      });
+
+      const monthName = (() => {
+        try { return firstDay.toLocaleDateString("ar-SA", { month: "long", year: "numeric" }); }
+        catch (e) { return `${y}-${String(m + 1).padStart(2, "0")}`; }
+      })();
+
+      if (!byDate[_upViewExtra.calSelectedDate]) {
+        const prefix = `${y}-${String(m + 1).padStart(2, "0")}-`;
+        const firstInMonth = Object.keys(byDate).sort().find((k) => k.startsWith(prefix));
+        if (firstInMonth) _upViewExtra.calSelectedDate = firstInMonth;
+      }
+
+      const dayNames = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+      let cells = "";
+      for (let i = 0; i < startDow; i++) cells += `<div class="up-cal-cell empty"></div>`;
+      for (let d = 1; d <= lastDate; d++) {
+        const key = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const list = byDate[key] || [];
+        const isToday = key === todayStr;
+        const isSel = key === _upViewExtra.calSelectedDate;
+        const dots = list.slice(0, 3).map((x) => `<span class="up-cal-thumb" style="${x.poster ? `background-image:url('${esc(x.poster)}');` : ""}"></span>`).join("");
+        cells += `
+          <button type="button" class="up-cal-cell ${isToday ? "today" : ""} ${isSel ? "selected" : ""} ${list.length ? "has-items" : ""}" data-up-cal-day="${key}">
+            <span class="up-cal-num">${d}</span>
+            ${list.length ? `<span class="up-cal-count">${list.length}</span>` : ""}
+            ${dots ? `<span class="up-cal-thumbs">${dots}</span>` : ""}
+          </button>`;
+      }
+
+      const selList = byDate[_upViewExtra.calSelectedDate] || [];
+      return `
+        <div class="up-cal-layout">
+          <div class="up-cal-board">
+            <div class="up-cal-nav">
+              <button type="button" class="btn btn-sm" id="upCalPrevBtn" aria-label="الشهر السابق">‹</button>
+              <h4>${esc(monthName)}</h4>
+              <button type="button" class="btn btn-sm" id="upCalNextBtn" aria-label="الشهر التالي">›</button>
+            </div>
+            <div class="up-cal-weekdays">${dayNames.map((n) => `<span>${n}</span>`).join("")}</div>
+            <div class="up-cal-grid">${cells}</div>
+          </div>
+          <aside class="up-cal-side">
+            <div class="up-cal-side-head">
+              <h4>إصدارات ${esc(fmtArabicDateShort(_upViewExtra.calSelectedDate))}</h4>
+              <span>${selList.length} ${selList.length === 1 ? "عمل" : "أعمال"}</span>
+            </div>
+            <div class="up-cal-side-list">
+              ${selList.length ? selList.map((it) => {
+                const isRem = reminders.has(String(it.uid));
+                const c = getUpPlatColor(it.platform);
+                return `
+                  <article class="up-cal-item" data-up-open="${esc(it.uid)}">
+                    <div class="up-cal-item-poster">${upPosterHtml(it)}</div>
+                    <div class="up-cal-item-info">
+                      <h5 dir="auto">${esc(it.title)}</h5>
+                      <div class="up-cal-item-meta">
+                        <span class="up-plat-badge"><i style="background:${c};"></i>${esc(it.platform)}</span>
+                        ${upKindBadge(it)}
+                      </div>
+                      <button type="button" class="up-rem-btn sm ${isRem ? "active" : ""}" data-up-bell="${esc(it.uid)}">
+                        ${isRem ? "تم التذكير" : "تذكير"}
+                      </button>
+                    </div>
+                  </article>`;
+              }).join("") : `<div class="up-empty-state sm">لا توجد إصدارات مسجلة في هذا اليوم. اختر يوما مميزا في التقويم.</div>`}
+            </div>
+          </aside>
+        </div>`;
+    }
+
+    function renderUpRowsView(filtered, reminders) {
+      if (!filtered.length) {
+        return `<div class="up-empty-state">لا توجد إصدارات قادمة تطابق التصفية الحالية.</div>`;
+      }
+      const popular = [...filtered].sort((a, b) => (b.popularity - a.popularity) || (b.rating - a.rating)).slice(0, 14);
+      const thisWeek = filtered.filter((x) => x.days >= 0 && x.days <= 7).slice(0, 16);
+      const brandNew = filtered.filter((x) => x.isNewSeries).slice(0, 16);
+
+      const renderRow = (title, items) => {
+        if (!items.length) return "";
+        return `
+          <div class="up-row-section">
+            <h4 class="up-row-title">${esc(title)}</h4>
+            <div class="up-row-track">
+              ${items.map((it) => {
+                const isRem = reminders.has(String(it.uid));
+                const c = getUpPlatColor(it.platform);
+                const img = it.backdrop || it.poster || "";
+                return `
+                  <article class="up-wide-card" data-up-open="${esc(it.uid)}">
+                    ${img ? `<img class="up-wide-img" src="${esc(img)}" alt="${esc(it.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />` : `<div class="up-wide-fallback"></div>`}
+                    <div class="up-wide-grad"></div>
+                    <button type="button" class="up-wide-bell ${isRem ? "active" : ""}" data-up-bell="${esc(it.uid)}">
+                      ${isRem ? "✓ تم" : "تذكير"}
+                    </button>
+                    <span class="up-wide-date">${esc(fmtArabicDateShort(it.date))}</span>
+                    <div class="up-wide-info">
+                      <h5 dir="auto">${esc(it.title)}</h5>
+                      <div class="up-wide-meta">
+                        <span><i class="up-mini-dot" style="background:${c};"></i>${esc(it.platform)}</span>
+                        ${it.isNewSeries ? `<span>• عمل جديد</span>` : (it.epLabel ? `<span>• ${esc(it.epLabel)}</span>` : "")}
+                      </div>
+                    </div>
+                  </article>`;
+              }).join("")}
+            </div>
+          </div>`;
+      };
+
+      return `<div class="up-rows-wrap">`
+        + renderRow("الأكثر ترقبا ورواجا", popular)
+        + renderRow("تصدر هذا الأسبوع", thisWeek)
+        + renderRow("أعمال جديدة كليا قريبا", brandNew)
+        + `</div>`;
+    }
+
     function renderUpRadar() {
-      const grid = document.getElementById("upRadarGrid");
+      const host = document.getElementById("upRadarGrid");
       const subEl = document.getElementById("upRadarSub");
       const chipsEl = document.getElementById("upTimeChips");
       const dockEl = document.getElementById("upPlatDock");
-      if (!grid) return;
+      if (!host) return;
+
+      // Sync view switcher buttons
+      document.querySelectorAll("#upViewSwitcher [data-up-view]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.upView === _upViewExtra.mode);
+      });
 
       const reminders = getUpReminders();
       const baseItems = _upRadarState.items.filter((it) => {
@@ -7640,20 +8013,18 @@ self.addEventListener("fetch", (e) => {
       });
       const counts = {
         all: baseItems.length,
+        newOnly: baseItems.filter((x) => x.isNewSeries).length,
         week: baseItems.filter((x) => x.days >= 0 && x.days <= 7).length,
         month: baseItems.filter((x) => x.days >= 0 && x.days <= 30).length,
-        quarter: baseItems.filter((x) => x.days >= 0 && x.days <= 90).length,
-        later: baseItems.filter((x) => x.days > 90).length,
         reminded: baseItems.filter((x) => reminders.has(String(x.uid))).length
       };
 
       if (chipsEl) {
         const defs = [
           ["all", "الكل", counts.all],
+          ["newOnly", "أعمال جديدة", counts.newOnly],
           ["week", "هذا الأسبوع", counts.week],
           ["month", "هذا الشهر", counts.month],
-          ["quarter", "خلال 3 أشهر", counts.quarter],
-          ["later", "لاحقا", counts.later],
           ["reminded", "تذكيراتي", counts.reminded]
         ];
         chipsEl.innerHTML = defs.map(([k, lbl, n]) =>
@@ -7671,120 +8042,126 @@ self.addEventListener("fetch", (e) => {
       }
 
       let filtered = baseItems.filter((it) => {
+        if (_upRadarState.bucket === "newOnly") return Boolean(it.isNewSeries);
         if (_upRadarState.bucket === "week") return it.days >= 0 && it.days <= 7;
         if (_upRadarState.bucket === "month") return it.days >= 0 && it.days <= 30;
-        if (_upRadarState.bucket === "quarter") return it.days >= 0 && it.days <= 90;
-        if (_upRadarState.bucket === "later") return it.days > 90;
         if (_upRadarState.bucket === "reminded") return reminders.has(String(it.uid));
         return true;
       });
 
-      if (_upRadarState.sort === "soonest") filtered.sort((a, b) => a.days - b.days);
-      else if (_upRadarState.sort === "rating") filtered.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-      else filtered.sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+      if (_upRadarState.sort === "soonest") filtered.sort((a, b) => (a.days - b.days) || (b.popularity - a.popularity));
+      else if (_upRadarState.sort === "popularity") filtered.sort((a, b) => (b.popularity - a.popularity) || (a.days - b.days));
+      else if (_upRadarState.sort === "rating") filtered.sort((a, b) => (b.rating - a.rating) || (a.days - b.days));
 
       if (subEl) {
         subEl.textContent = _upRadarState.loading
-          ? "جاري تحديث جدول الإصدارات القادمة..."
-          : `${filtered.length} عملا قادما • المصدر: ${_upRadarState.source || "TMDB / TVmaze"}`;
+          ? "جاري جلب أحدث الإصدارات القادمة..."
+          : `${filtered.length} عملا قادما • المصدر: ${_upRadarState.source || "—"}`;
       }
 
-      if (!filtered.length) {
-        grid.innerHTML = _upRadarState.loading
-          ? Array.from({ length: 8 }).map(() => `<div class="d-card"><div class="d-poster shimmer-block" style="aspect-ratio:2/3;"></div></div>`).join("")
-          : `<div class="empty-state-nice" style="grid-column:1/-1;">لا توجد إصدارات قادمة مطابقة لهذا التصنيف حاليا.</div>`;
+      if (_upRadarState.loading) {
+        host.innerHTML = `<div class="up-spot-grid">${Array.from({ length: 10 }).map(() => `<div class="d-skeleton" aria-hidden="true"></div>`).join("")}</div>`;
         return;
       }
 
-      grid.innerHTML = filtered.map((it) => {
-        const cd = upCountdownLabel(it.days);
-        const rem = reminders.has(String(it.uid));
-        const inLib = state.series.some((s) => (s.title || "").toLowerCase().trim() === (it.title || "").toLowerCase().trim());
-        return `<article class="d-card" data-up-open="${esc(it.uid)}" style="cursor:pointer;">
-          <div class="d-poster">
-            ${it.poster ? `<img src="${esc(it.poster)}" alt="${esc(it.title)}" loading="lazy" decoding="async" />` : `<div class="poster-fallback">${esc(it.title)}</div>`}
-            <div class="up-countdown-badge ${cd.cls}">${esc(cd.text)}</div>
-            <button type="button" class="up-bell-btn ${rem ? "active" : ""}" data-up-bell="${esc(it.uid)}" title="${rem ? "إلغاء التذكير" : "تذكيري عند العرض"}">${rem ? "مذكر به" : "تذكير"}</button>
-            ${inLib ? `<div class="tmdb-inlib-badge" style="right:auto;left:8px;top:8px;bottom:auto;">✓ في مكتبتك</div>` : `<button type="button" class="d-quick-add" data-up-add="${esc(it.uid)}" title="إضافة لقائمة الانتظار" aria-label="إضافة لقائمة الانتظار" style="top:auto;bottom:8px;right:8px;left:auto;">+</button>`}
-          </div>
-          <div class="d-body">
-            <h4 class="d-title" dir="auto">${esc(it.title)}</h4>
-            ${it.origTitle ? `<div class="tmdb-orig-sub" dir="auto">${esc(it.origTitle)}</div>` : ""}
-            <div class="up-date-line">${esc(it.date || "")}</div>
-            <div class="d-meta">
-              ${it.rating > 0 ? `<span class="badge" style="font-size:0.64rem;">★ ${it.rating.toFixed(1)}</span>` : ""}
-              <span class="badge" style="font-size:0.64rem;">${esc(it.platform || "قريبا")}</span>
-            </div>
-          </div>
-        </article>`;
-      }).join("");
+      if (_upViewExtra.countdownTimer && _upViewExtra.mode !== "spotlight") {
+        clearInterval(_upViewExtra.countdownTimer);
+        _upViewExtra.countdownTimer = null;
+      }
+
+      if (_upViewExtra.mode === "spotlight") host.innerHTML = renderUpSpotlightView(filtered, reminders);
+      else if (_upViewExtra.mode === "calendar") host.innerHTML = renderUpCalendarView(filtered, reminders);
+      else if (_upViewExtra.mode === "rows") host.innerHTML = renderUpRowsView(filtered, reminders);
+      else host.innerHTML = renderUpTimelineView(filtered, reminders);
     }
 
     async function loadUpcomingRadar(force = false) {
+      if (_upRadarState.loading) return;
       if (_upRadarState.loaded && !force) { renderUpRadar(); return; }
       _upRadarState.loading = true;
       renderUpRadar();
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const endDate = new Date(Date.now() + 180 * 86400000).toISOString().slice(0, 10);
-      const key = (prefs.tmdbKey || "").trim();
+
+      const key = typeof getTmdbKey === "function" ? getTmdbKey() : "";
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const todayStr = today.toISOString().slice(0, 10);
+      const end = new Date(today.getTime() + 180 * 86400000);
+      const endDate = end.toISOString().slice(0, 10);
       const results = [];
+      const seen = new Set();
 
       if (key) {
         try {
           const plats = [
-            ["Netflix", "213"], ["HBO Max", "49|3186"], ["Apple TV+", "2552"],
-            ["Prime Video", "1024"], ["Disney+", "2739"], ["Hulu", "453"],
-            ["Paramount+", "4330"], ["Peacock", "3353"], ["AMC+", "174"], ["Crunchyroll", "1112"]
+            ["Netflix", "213"],
+            ["HBO / Max", "49|3186"],
+            ["Apple TV+", "2552"],
+            ["Prime Video", "1024"],
+            ["Disney+", "2739"],
+            ["Hulu", "453"],
+            ["Paramount+", "4330"],
+            ["Peacock", "3353"],
+            ["Crunchyroll", "1112"]
           ];
-          const urlAll = `https://api.themoviedb.org/3/discover/tv?api_key=${encodeURIComponent(key)}&language=en-US&sort_by=popularity.desc&first_air_date.gte=${todayStr}&first_air_date.lte=${endDate}&include_adult=false&page=1`;
-          const res1 = await fetch(urlAll);
-          const res2 = await fetch(urlAll.replace("&page=1", "&page=2"));
-          const merged = [];
-          if (res1.ok) merged.push(...((await res1.json()).results || []));
-          if (res2.ok) merged.push(...((await res2.json()).results || []));
-          const seen = new Set();
-          merged.forEach((raw) => {
-            if (!raw || seen.has(raw.id)) return;
-            seen.add(raw.id);
-            const title = (raw.name || raw.original_name || "Untitled").trim();
-            const origTitle = (raw.original_name && raw.original_name.toLowerCase() !== title.toLowerCase()) ? raw.original_name : "";
-            const dStr = raw.first_air_date || "";
-            results.push({
-              uid: "tmdb_" + raw.id,
-              isTmdb: true,
-              raw,
-              title,
-              origTitle,
-              date: dStr,
-              days: upDaysUntil(dStr),
-              rating: Number(raw.vote_average || 0),
-              popularity: Number(raw.popularity || 0),
-              poster: raw.poster_path ? `https://image.tmdb.org/t/p/w342${raw.poster_path}` : "",
-              platform: "TMDB"
-            });
-          });
-          // Also fetch top upcoming for major platforms specifically so platform filter is rich
-          const platReqs = plats.slice(0, 5).map(async ([name, ids]) => {
-            const u = `https://api.themoviedb.org/3/discover/tv?api_key=${encodeURIComponent(key)}&language=en-US&with_networks=${encodeURIComponent(ids)}&sort_by=first_air_date.asc&first_air_date.gte=${todayStr}&first_air_date.lte=${endDate}&page=1`;
-            const r = await fetch(u);
-            if (!r.ok) return;
-            ((await r.json()).results || []).slice(0, 10).forEach((raw) => {
-              const existing = results.find((x) => x.uid === "tmdb_" + raw.id);
-              if (existing) { existing.platform = name; return; }
+          const url1 = `https://api.themoviedb.org/3/discover/tv?api_key=${encodeURIComponent(key)}&language=en-US&sort_by=popularity.desc&first_air_date.gte=${todayStr}&first_air_date.lte=${endDate}&page=1`;
+          const r1 = await fetch(url1);
+          if (r1.ok) {
+            const j1 = await r1.json();
+            (j1.results || []).forEach((raw) => {
+              const uid = "tmdb_" + raw.id;
+              if (seen.has(uid)) return;
+              const dStr = raw.first_air_date || "";
+              const days = upDaysUntil(dStr);
+              if (!dStr || days < 0) return;
+              seen.add(uid);
               const title = (raw.name || raw.original_name || "Untitled").trim();
               const origTitle = (raw.original_name && raw.original_name.toLowerCase() !== title.toLowerCase()) ? raw.original_name : "";
-              const dStr = raw.first_air_date || "";
               results.push({
-                uid: "tmdb_" + raw.id,
+                uid,
                 isTmdb: true,
+                isNewSeries: true,
+                epLabel: "",
                 raw,
                 title,
                 origTitle,
                 date: dStr,
-                days: upDaysUntil(dStr),
+                days,
                 rating: Number(raw.vote_average || 0),
                 popularity: Number(raw.popularity || 0),
                 poster: raw.poster_path ? `https://image.tmdb.org/t/p/w342${raw.poster_path}` : "",
+                backdrop: raw.backdrop_path ? `https://image.tmdb.org/t/p/w780${raw.backdrop_path}` : "",
+                platform: "TMDB"
+              });
+            });
+          }
+          const platReqs = plats.slice(0, 6).map(async ([name, ids]) => {
+            const u = `https://api.themoviedb.org/3/discover/tv?api_key=${encodeURIComponent(key)}&language=en-US&with_networks=${encodeURIComponent(ids)}&sort_by=first_air_date.asc&first_air_date.gte=${todayStr}&first_air_date.lte=${endDate}&page=1`;
+            const r = await fetch(u);
+            if (!r.ok) return;
+            ((await r.json()).results || []).slice(0, 12).forEach((raw) => {
+              const uid = "tmdb_" + raw.id;
+              const existing = results.find((x) => x.uid === uid);
+              if (existing) { existing.platform = name; return; }
+              const dStr = raw.first_air_date || "";
+              const days = upDaysUntil(dStr);
+              if (!dStr || days < 0) return;
+              seen.add(uid);
+              const title = (raw.name || raw.original_name || "Untitled").trim();
+              const origTitle = (raw.original_name && raw.original_name.toLowerCase() !== title.toLowerCase()) ? raw.original_name : "";
+              results.push({
+                uid,
+                isTmdb: true,
+                isNewSeries: true,
+                epLabel: "",
+                raw,
+                title,
+                origTitle,
+                date: dStr,
+                days,
+                rating: Number(raw.vote_average || 0),
+                popularity: Number(raw.popularity || 0),
+                poster: raw.poster_path ? `https://image.tmdb.org/t/p/w342${raw.poster_path}` : "",
+                backdrop: raw.backdrop_path ? `https://image.tmdb.org/t/p/w780${raw.backdrop_path}` : "",
                 platform: name
               });
             });
@@ -7794,25 +8171,86 @@ self.addEventListener("fetch", (e) => {
         } catch (e) {}
       }
 
+      // Live TVmaze upcoming web-schedule fallback (REAL posters + REAL future air dates!)
+      if (!results.length) {
+        try {
+          const offsets = [0, 1, 2, 3, 5, 7, 10, 14, 21, 30];
+          const fetches = offsets.map(async (off) => {
+            const dt = new Date(today.getTime() + off * 86400000).toISOString().slice(0, 10);
+            const r = await fetch(`https://api.tvmaze.com/schedule/web?date=${dt}`);
+            if (!r.ok) return [];
+            return await r.json();
+          });
+          const batches = await Promise.all(fetches);
+          batches.flat().forEach((ep) => {
+            const show = ep && ep._embedded && ep._embedded.show ? ep._embedded.show : (ep && ep.show);
+            if (!show || !show.id || !show.name) return;
+            const airdate = (ep && ep.airdate) || "";
+            const days = upDaysUntil(airdate);
+            if (!airdate || days < 0) return;
+            const img = (show.image && (show.image.medium || show.image.original)) || "";
+            const backdrop = (show.image && (show.image.original || show.image.medium)) || "";
+            if (!img) return; // skip posterless filler entries
+            const uid = "tvm_" + show.id;
+            if (seen.has(uid)) return;
+            seen.add(uid);
+            const rawNet = (show.webChannel && show.webChannel.name) || (show.network && show.network.name) || "";
+            const mappedPlat = (typeof mapNetworkToPlatform === "function" ? mapNetworkToPlatform(rawNet) : "") || rawNet || "Other";
+            const isNewSeries = Boolean(show.premiered && upDaysUntil(show.premiered) >= -3) || (ep.season === 1 && ep.number === 1);
+            const epLabel = ep.season && ep.number ? `م${ep.season} ح${ep.number}` : "";
+            results.push({
+              uid,
+              isTmdb: false,
+              tvmazeId: show.id,
+              isNewSeries,
+              epLabel,
+              raw: { tvmazeId: show.id, title: show.name, platform: mappedPlat, cover: img, coverFull: backdrop, premiered: show.premiered || "", airdate, summary: show.summary ? String(show.summary).replace(/<[^>]+>/g, "").trim() : "", rating: Number((show.rating && show.rating.average) || 0), year: show.premiered ? String(show.premiered).slice(0, 4) : "" },
+              title: show.name,
+              origTitle: "",
+              date: airdate,
+              days,
+              rating: Number((show.rating && show.rating.average) || 0),
+              popularity: Number(show.weight || ((show.rating && show.rating.average) || 0) * 10 || 10),
+              poster: img,
+              backdrop,
+              platform: mappedPlat
+            });
+          });
+          _upRadarState.source = "TVmaze المباشر (إصدارات قادمة)";
+        } catch (e) {}
+      }
+
+      // Final safety fallback using discoverState.items (ONLY with valid poster + valid future airdate!)
       if (!results.length && typeof discoverState !== "undefined" && Array.isArray(discoverState.items)) {
-        discoverState.items.filter((x) => x.isUpcoming || (x.premiered && upDaysUntil(x.premiered) >= 0)).forEach((it) => {
-          const dStr = it.nextAirDate || it.premiered || "";
+        discoverState.items.forEach((it) => {
+          const dStr = it.airdate || "";
+          const days = upDaysUntil(dStr);
+          const poster = it.cover || it.coverFull || it.poster || "";
+          if (!dStr || days < 0 || !poster) return;
+          const id = it.tvmazeId || it.id;
+          const uid = "tvm_" + id;
+          if (seen.has(uid)) return;
+          seen.add(uid);
+          const isNewSeries = Boolean(it.premiered && upDaysUntil(it.premiered) >= -7);
           results.push({
-            uid: "tvm_" + it.id,
+            uid,
             isTmdb: false,
-            tvmazeId: it.id,
+            tvmazeId: id,
+            isNewSeries,
+            epLabel: "",
             raw: it,
             title: it.title || "Untitled",
             origTitle: "",
             date: dStr,
-            days: upDaysUntil(dStr),
+            days,
             rating: Number(it.rating || 0),
             popularity: Number(it.weight || it.rating || 0),
-            poster: it.poster || "",
+            poster,
+            backdrop: it.coverFull || poster,
             platform: it.platform || "Other"
           });
         });
-        _upRadarState.source = "TVmaze (احتياطي)";
+        _upRadarState.source = "TVmaze (ذاكرة محلية)";
       }
 
       _upRadarState.items = results;
@@ -7833,6 +8271,31 @@ self.addEventListener("fetch", (e) => {
         loadUpcomingRadar(true);
       });
       document.addEventListener("click", (e) => {
+        const vw = e.target.closest("[data-up-view]");
+        if (vw) {
+          _upViewExtra.mode = vw.dataset.upView;
+          try { localStorage.setItem(UP_VIEW_KEY, _upViewExtra.mode); } catch (err) {}
+          renderUpRadar();
+          return;
+        }
+        const calDay = e.target.closest("[data-up-cal-day]");
+        if (calDay) {
+          _upViewExtra.calSelectedDate = calDay.dataset.upCalDay;
+          renderUpRadar();
+          return;
+        }
+        if (e.target.closest("#upCalPrevBtn")) {
+          _upViewExtra.calMonth--;
+          if (_upViewExtra.calMonth < 0) { _upViewExtra.calMonth = 11; _upViewExtra.calYear--; }
+          renderUpRadar();
+          return;
+        }
+        if (e.target.closest("#upCalNextBtn")) {
+          _upViewExtra.calMonth++;
+          if (_upViewExtra.calMonth > 11) { _upViewExtra.calMonth = 0; _upViewExtra.calYear++; }
+          renderUpRadar();
+          return;
+        }
         const bc = e.target.closest("[data-up-bucket]");
         if (bc) {
           _upRadarState.bucket = bc.dataset.upBucket;
@@ -7996,7 +8459,7 @@ self.addEventListener("fetch", (e) => {
       listEl.innerHTML = items.map((x) => {
         const cd = typeof upCountdownLabel === "function" ? upCountdownLabel(x.days) : { text: x.airDate, cls: "" };
         return `<div class="ae-row" data-cwopen="${esc(x.id)}">
-          ${x.cover ? `<img class="ae-thumb" src="${esc(x.cover)}" alt="${esc(x.title)}" loading="lazy" />` : `<div class="ae-thumb"></div>`}
+          ${x.cover ? `<img decoding="async" class="ae-thumb" src="${esc(x.cover)}" alt="${esc(x.title)}" loading="lazy" />` : `<div class="ae-thumb"></div>`}
           <div class="ae-info">
             <div class="ae-title" dir="auto">${esc(x.title)}</div>
             <div class="ae-meta">موسم ${x.season} • حلقة ${x.episode}${x.epName ? " — " + esc(x.epName) : ""} (${esc(x.airDate)})</div>
@@ -8044,7 +8507,7 @@ self.addEventListener("fetch", (e) => {
       }
       list.innerHTML = alerts.map((a) => {
         const cd = typeof upCountdownLabel === "function" ? upCountdownLabel(a.days) : { text: "", cls: "" };
-        return `<div class="ae-row" ${a.isLib ? `data-cwopen="${esc(a.id)}"` : ""}>
+        return `<div class="ae-row" ${a.isLib ? `data-cwopen="${esc(a.id)}"` : `data-notif-rem="${esc(a.uid)}"`}>
           <div class="ae-info">
             <div class="ae-title" dir="auto">${esc(a.title)}</div>
             <div class="ae-meta">${esc(a.desc)}</div>
@@ -8113,7 +8576,7 @@ self.addEventListener("fetch", (e) => {
       const item = getCurrentEditingItem();
       if (!item) return;
       item.rewatchCount = (Number(item.rewatchCount) || 0) + 1;
-      document.getElementById("rwCountLabel").textContent = String(item.rewatchCount);
+      const _rwl = document.getElementById("rwCountLabel"); if (_rwl) _rwl.textContent = String(item.rewatchCount);
       saveState();
       showToast(`إعادة المشاهدة: ${item.rewatchCount}`);
     });
@@ -8121,7 +8584,7 @@ self.addEventListener("fetch", (e) => {
       const item = getCurrentEditingItem();
       if (!item) return;
       item.rewatchCount = Math.max(0, (Number(item.rewatchCount) || 0) - 1);
-      document.getElementById("rwCountLabel").textContent = String(item.rewatchCount);
+      const _rwl = document.getElementById("rwCountLabel"); if (_rwl) _rwl.textContent = String(item.rewatchCount);
       saveState();
     });
     if (typeof openEditModal === "function") {
@@ -8152,7 +8615,7 @@ self.addEventListener("fetch", (e) => {
         if (d.poster_path && document.getElementById("fCover")) document.getElementById("fCover").value = `https://image.tmdb.org/t/p/w500${d.poster_path}`;
         if (d.first_air_date && document.getElementById("fYear")) document.getElementById("fYear").value = d.first_air_date.slice(0, 4);
         if (d.vote_average && document.getElementById("fRating")) document.getElementById("fRating").value = Number(d.vote_average).toFixed(1);
-        if (d.external_ids && d.external_ids.imdb_id && document.getElementById("fImdb")) document.getElementById("fImdb").value = `https://www.imdb.com/title/${d.external_ids.imdb_id}/`;
+        if (d.external_ids && d.external_ids.imdb_id && document.getElementById("fImdb")) document.getElementById("fImdb").value = d.external_ids.imdb_id;
         if (item) {
           item.tmdbId = d.id;
           if (d.number_of_seasons) item.totalSeasons = d.number_of_seasons;
@@ -8179,7 +8642,7 @@ self.addEventListener("fetch", (e) => {
     });
 
     // (6) Shashati Wrapped Modal + PNG Export
-    async function renderWrappedModal() {
+    async function renderWrappedCardModal() {
       const grid = document.getElementById("wrappedStatsGrid");
       const canvas = document.getElementById("wrappedCanvas");
       if (!grid || !canvas) return;
@@ -8279,7 +8742,7 @@ self.addEventListener("fetch", (e) => {
 
     document.getElementById("openWrappedCardBtn")?.addEventListener("click", () => {
       openModal("wrappedCardModal");
-      renderWrappedModal();
+      renderWrappedCardModal();
     });
     document.getElementById("downloadWrappedPngBtn")?.addEventListener("click", () => {
       const c = document.getElementById("wrappedCanvas");
@@ -8292,15 +8755,20 @@ self.addEventListener("fetch", (e) => {
     });
 
     // (7) Wire Lite & Mobile inline search/sort
-    document.getElementById("liteSearchInput")?.addEventListener("input", () => { if (typeof renderLiteAppLayout === "function") renderLiteAppLayout(); });
+    let _liteSearchT = null;
+    document.getElementById("liteSearchInput")?.addEventListener("input", () => { clearTimeout(_liteSearchT); _liteSearchT = setTimeout(() => { if (typeof renderLiteAppLayout === "function") renderLiteAppLayout(); }, 160); });
     document.getElementById("liteSortSelect")?.addEventListener("change", () => { if (typeof renderLiteAppLayout === "function") renderLiteAppLayout(); });
+    let _mappSearchT = null;
     document.getElementById("mappSearchInput")?.addEventListener("input", (e) => {
       const q = e.target.value.trim().toLowerCase();
-      const shelves = document.getElementById("mappShelves");
-      if (!shelves || typeof mappCardHtml !== "function") return;
-      if (!q) { if (typeof renderMobileAppLayout === "function") renderMobileAppLayout(); return; }
-      const hits = state.series.filter((s) => `${s.title || ""} ${s.platform || ""} ${(s.genres || []).join(" ")}`.toLowerCase().includes(q));
-      shelves.innerHTML = `<div><div class="mapp-shelf-head"><span class="mapp-shelf-title-wrap">نتائج البحث <span class="mapp-shelf-count">${hits.length}</span></span></div>${hits.length ? `<div class="mapp-mini-grid">${hits.map((s) => mappCardHtml(s)).join("")}</div>` : `<div class="mapp-empty">لا توجد نتائج مطابقة.</div>`}</div>`;
+      clearTimeout(_mappSearchT);
+      _mappSearchT = setTimeout(() => {
+        const shelves = document.getElementById("mappShelves");
+        if (!shelves || typeof mappCardHtml !== "function") return;
+        if (!q) { if (typeof renderMobileAppLayout === "function") renderMobileAppLayout(); return; }
+        const hits = state.series.filter((s) => `${s.title || ""} ${s.platform || ""} ${(s.genres || []).join(" ")}`.toLowerCase().includes(q));
+        shelves.innerHTML = `<div><div class="mapp-shelf-head"><span class="mapp-shelf-title-wrap">نتائج البحث <span class="mapp-shelf-count">${hits.length}</span></span></div>${hits.length ? `<div class="mapp-mini-grid">${hits.map((s) => mappCardHtml(s)).join("")}</div>` : `<div class="mapp-empty">لا توجد نتائج مطابقة.</div>`}</div>`;
+      }, 160);
     });
     document.getElementById("mappSortSelect")?.addEventListener("change", (e) => {
       const v = e.target.value;
@@ -8335,7 +8803,49 @@ self.addEventListener("fetch", (e) => {
       if (typeof fetchTmdbCatalog === "function") fetchTmdbCatalog(false);
     });
 
+    document.addEventListener("click", (e) => {
+      const nr = e.target.closest("[data-notif-rem]");
+      if (!nr) return;
+      closeModal("notifCenterModal");
+      if (typeof _upRadarState !== "undefined") _upRadarState.bucket = "reminded";
+      document.getElementById("openDiscoverBtn")?.click();
+      setTimeout(() => {
+        document.querySelector('.d-tab[data-dmode="upcoming"]')?.click();
+      }, 80);
+    });
     setTimeout(updateNotifBell, 800);
+    function syncTopbarSegmented(activeKey) {
+      const libBtn = document.getElementById("navLibBtn");
+      const discBtn = document.getElementById("openDiscoverBtn");
+      const upBtn = document.getElementById("navUpcomingBtn");
+      if (libBtn) libBtn.classList.toggle("active", activeKey === "library");
+      if (discBtn) discBtn.classList.toggle("active", activeKey === "discover");
+      if (upBtn) upBtn.classList.toggle("active", activeKey === "upcoming");
+      document.body.classList.toggle("view-upcoming", activeKey === "upcoming");
+    }
+    document.getElementById("navLibBtn")?.addEventListener("click", () => {
+      if (document.body.classList.contains("view-discover")) closeModal("discoverModal");
+      else window.scrollTo({ top: 0, behavior: "smooth" });
+      syncTopbarSegmented("library");
+    });
+    document.getElementById("navUpcomingBtn")?.addEventListener("click", () => {
+      if (!document.body.classList.contains("view-discover")) {
+        openModal("discoverModal");
+        fetchDiscoverShows(false);
+      }
+      setTimeout(() => {
+        const upTab = document.querySelector('.d-tab[data-dmode="upcoming"]');
+        if (upTab) upTab.click();
+        syncTopbarSegmented("upcoming");
+      }, 60);
+    });
+    document.addEventListener("click", (ev) => {
+      const dTab = ev.target.closest(".d-tab[data-dmode]");
+      if (!dTab) return;
+      if (document.body.classList.contains("view-discover")) {
+        syncTopbarSegmented(dTab.dataset.dmode === "upcoming" ? "upcoming" : "discover");
+      }
+    });
     // Init
     loadPrefs();
     setTimeout(() => { if (typeof renderMobileAppLayout === "function") renderMobileAppLayout(); }, 160);
@@ -8350,3 +8860,95 @@ self.addEventListener("fetch", (e) => {
     setTimeout(() => positionTabSlider(), 80);
     setTimeout(() => { if (state.series.some((s) => !s.cover || !s.imdbId)) runBatchSync(); }, 700);
     checkAppVersionBanner();
+  
+    /* === v1.15.0: Numeral System Engine (Eastern ٠-٩ / Ghubari-Western 0-9) === */
+    const NUM_SYS_KEY = "shashati_numeral_sys_v1";
+    const _EASTERN_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+    const _NUM_SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "INPUT", "TEXTAREA", "SELECT", "OPTION", "CODE", "PRE"]);
+    let _numObsTimer = null;
+    let _numApplying = false;
+
+    function getNumeralSystem() {
+      try {
+        return localStorage.getItem(NUM_SYS_KEY) === "eastern" ? "eastern" : "western";
+      } catch (e) {
+        return "western";
+      }
+    }
+
+    function convertDigitsText(str, sys) {
+      if (!str) return str;
+      if (sys === "eastern") {
+        // Convert standalone digits (skip tokens attached to Latin letters like tt123456, v1.15.0, S1E2, URLs)
+        return str.replace(/https?:\/\/\S+|[A-Za-z_]+[0-9._-]+|[0-9]+[A-Za-z_]+[0-9A-Za-z_]*|[0-9]+/g, (tok) => {
+          if (tok.startsWith("http") || /[A-Za-z_]/.test(tok)) return tok;
+          return tok.replace(/[0-9]/g, (d) => _EASTERN_DIGITS[d.charCodeAt(0) - 48]);
+        });
+      }
+      return str.replace(/[٠-٩]/g, (ch) => String(_EASTERN_DIGITS.indexOf(ch)));
+    }
+
+    function shouldSkipNumNode(node) {
+      let el = node && node.parentElement;
+      while (el) {
+        if (_NUM_SKIP_TAGS.has(el.tagName)) return true;
+        if (el.hasAttribute && (el.hasAttribute("data-no-num-conv") || el.isContentEditable)) return true;
+        el = el.parentElement;
+      }
+      return false;
+    }
+
+    function applyNumeralSystemToDOM(root = document.body) {
+      if (!root || _numApplying) return;
+      _numApplying = true;
+      const sys = getNumeralSystem();
+      document.documentElement.dataset.numsys = sys;
+      document.querySelectorAll("#numeralSysToggle [data-numsys]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.numsys === sys);
+      });
+      try {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        let node;
+        while ((node = walker.nextNode())) {
+          const val = node.nodeValue;
+          if (!val) continue;
+          if (sys === "eastern" ? !/[0-9]/.test(val) : !/[٠-٩]/.test(val)) continue;
+          if (shouldSkipNumNode(node)) continue;
+          const next = convertDigitsText(val, sys);
+          if (next !== val) node.nodeValue = next;
+        }
+      } finally {
+        _numApplying = false;
+      }
+    }
+
+    function setNumeralSystem(sys) {
+      const clean = sys === "eastern" ? "eastern" : "western";
+      try { localStorage.setItem(NUM_SYS_KEY, clean); } catch (e) {}
+      applyNumeralSystemToDOM(document.body);
+      if (typeof renderUpRadar === "function" && document.getElementById("upcomingRadarPanel")?.style.display !== "none") {
+        renderUpRadar();
+      }
+      if (typeof showToast === "function") {
+        showToast(clean === "eastern" ? "تم التبديل إلى الأرقام العربية المشرقية (٠-٩)" : "تم التبديل إلى الأرقام العربية الغبارية (0-9)");
+      }
+    }
+
+    document.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("#numeralSysToggle [data-numsys]");
+      if (!btn) return;
+      setNumeralSystem(btn.dataset.numsys);
+    });
+
+    (function initNumeralObserver() {
+      applyNumeralSystemToDOM(document.body);
+      try {
+        const obs = new MutationObserver(() => {
+          if (_numApplying) return;
+          if (getNumeralSystem() !== "eastern") return;
+          if (_numObsTimer) clearTimeout(_numObsTimer);
+          _numObsTimer = setTimeout(() => applyNumeralSystemToDOM(document.body), 60);
+        });
+        obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+      } catch (e) {}
+    })();
