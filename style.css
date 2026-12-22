@@ -6319,3 +6319,124 @@
       border: 1px dashed var(--border);
       background: var(--bg-card);
     }
+
+
+    /* === v1.12.0: TMDB Originals Catalog inside Discover === */
+    .tmdb-orig-tab {
+      border-color: color-mix(in srgb, var(--accent) 42%, transparent) !important;
+      color: var(--accent) !important;
+    }
+    .tmdb-orig-tab.active {
+      background: var(--accent) !important;
+      color: #16110e !important;
+    }
+    .tmdb-cat-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 6px 0 28px;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    .tmdb-no-key-card {
+      text-align: center;
+      padding: 36px 20px;
+      border-radius: 18px;
+      background: var(--bg-card);
+      border: 1px dashed color-mix(in srgb, var(--accent) 40%, var(--ui-hairline));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .tmdb-no-key-card h3 { margin: 0; font-size: 1.05rem; color: var(--text-main); }
+    .tmdb-no-key-card p { margin: 0; max-width: 480px; font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
+    .tmdb-plat-dock {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px 6px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    @media (min-width: 769px) {
+      .tmdb-plat-dock { flex-wrap: wrap; overflow-x: visible; }
+    }
+    .tmdb-plat-dock::-webkit-scrollbar { display: none; }
+    .tmdb-plat-chip {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: color-mix(in srgb, var(--bg-card) 86%, transparent);
+      border: 1px solid var(--ui-hairline);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .tmdb-plat-chip:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--ui-hairline)); color: var(--text-main); }
+    .tmdb-plat-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #16110e;
+    }
+    .tmdb-plat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .tmdb-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 12px;
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--bg-card) 72%, transparent);
+      border: 1px solid var(--ui-hairline);
+    }
+    .tmdb-cat-search {
+      flex: 1 1 180px;
+      min-width: 150px;
+      height: 36px;
+      border-radius: 10px;
+      padding: 0 12px;
+    }
+    .tmdb-cat-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+    .tmdb-cat-more-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 18px 0 8px;
+    }
+    .tmdb-inlib-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      background: rgba(20, 48, 34, 0.9);
+      color: #8ce0b3;
+      border: 1px solid rgba(140, 224, 179, 0.45);
+    }
+    .tmdb-card-year {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }

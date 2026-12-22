@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Readex+Pro:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.11.0" />
+  <link rel="stylesheet" href="style.css?v=1.12.0" />
   <meta name="theme-color" content="#181513" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -811,6 +811,7 @@
           <button type="button" class="d-tab" data-dmode="upcoming">قادمة قريبا</button>
           <button type="button" class="d-tab" data-dmode="broadcast">تلفزيون أمريكا</button>
           <button type="button" class="d-tab" data-dmode="all">الكل معا</button>
+          <button type="button" class="d-tab tmdb-orig-tab" data-dmode="tmdb_originals">مكتبة المنصات (TMDB)</button>
         </div>
         <div class="discover-controls">
           <span class="discover-search-wrap"><input type="search" id="discoverSearchInput" class="discover-search" placeholder="ابحث في القائمة أو أرشيف TVmaze..." autocomplete="off" /><button type="button" class="search-clear-btn" id="discoverSearchClearBtn" title="مسح البحث" aria-label="مسح البحث">&times;</button></span>
@@ -898,6 +899,73 @@
       <div class="discover-grid" id="discoverGrid"></div>
       <div class="discover-rows-wrap" id="discoverRowsWrap" style="display:none;"></div>
       <div class="discover-loadmore-wrap" id="discoverLoadMoreWrap" style="display:none;"></div>
+      <section class="tmdb-cat-panel" id="tmdbCatalogPanel" style="display:none;" aria-label="مكتبة المنصات الأصلية عبر TMDB">
+        <div class="tmdb-no-key-card" id="tmdbNoKeyCard" style="display:none;">
+          <h3>أضف مفتاح TMDB لعرض مكتبة المنصات الكاملة</h3>
+          <p>لتصفح آلاف الأعمال الأصلية من Netflix وHBO وApple TV+ وPrime Video مرتبة حسب الأحدث والأقدم والرواج، أدخل مفتاح TMDB API (v3) في الإعدادات.</p>
+          <button type="button" class="btn btn-primary" id="tmdbGoSettingsBtn">فتح الإعدادات لإضافة المفتاح</button>
+        </div>
+
+        <div id="tmdbCatBody">
+          <div class="tmdb-plat-dock" id="tmdbPlatDock" role="tablist" aria-label="اختر المنصة"></div>
+          <div class="tmdb-controls-bar">
+            <select id="tmdbCatSort" class="sort-select" title="الترتيب">
+              <option value="popularity.desc">الأكثر رواجا</option>
+              <option value="first_air_date.desc">الأحدث إصدارا</option>
+              <option value="first_air_date.asc">الأقدم أولا (الكلاسيكيات)</option>
+              <option value="vote_average.desc">الأعلى تقييما (50+ صوت)</option>
+              <option value="vote_count.desc">الأكثر تصويتا</option>
+              <option value="name.asc">الاسم (A-Z)</option>
+            </select>
+            <select id="tmdbCatGenre" class="sort-select" title="التصنيف">
+              <option value="">كل التصنيفات</option>
+              <option value="18">دراما</option>
+              <option value="10765">خيال علمي وفانتازيا</option>
+              <option value="35">كوميديا</option>
+              <option value="80">جريمة</option>
+              <option value="10759">أكشن ومغامرة</option>
+              <option value="9648">غموض</option>
+              <option value="16">أنيميشن / أنمي</option>
+              <option value="99">وثائقي</option>
+              <option value="10751">عائلي</option>
+              <option value="10768">حرب وسياسة</option>
+            </select>
+            <select id="tmdbCatStatus" class="sort-select" title="الحالة">
+              <option value="">كل الحالات</option>
+              <option value="0">مستمر</option>
+              <option value="2">قيد الإنتاج</option>
+              <option value="3">منتهي</option>
+              <option value="4">ملغي</option>
+            </select>
+            <select id="tmdbCatLang" class="sort-select" title="اللغة الأصلية">
+              <option value="">كل اللغات</option>
+              <option value="en">الإنكليزية</option>
+              <option value="ja">اليابانية</option>
+              <option value="ko">الكورية</option>
+              <option value="es">الإسبانية</option>
+              <option value="ar">العربية</option>
+              <option value="fr">الفرنسية</option>
+            </select>
+            <select id="tmdbCatEra" class="sort-select" title="الفترة الزمنية">
+              <option value="">جميع السنوات</option>
+              <option value="2024-2026">2024 – 2026</option>
+              <option value="2020-2023">2020 – 2023</option>
+              <option value="2010-2019">2010 – 2019</option>
+              <option value="2000-2009">2000 – 2009</option>
+              <option value="pre2000">قبل 2000</option>
+            </select>
+            <input type="search" id="tmdbCatSearch" class="discover-search tmdb-cat-search" placeholder="ابحث داخل TMDB..." autocomplete="off" />
+          </div>
+          <div class="tmdb-cat-meta-bar">
+            <span id="tmdbCatStatusText">اختر منصة لاستعراض أعمالها الأصلية...</span>
+            <button type="button" class="btn btn-sm" id="tmdbCatResetBtn" style="display:none;">إعادة تعيين</button>
+          </div>
+          <div class="discover-grid tmdb-cat-grid" id="tmdbCatGrid"></div>
+          <div class="tmdb-cat-more-wrap" id="tmdbCatMoreWrap" style="display:none;">
+            <button type="button" class="btn btn-primary" id="tmdbCatLoadMoreBtn">تحميل الصفحة التالية</button>
+          </div>
+        </div>
+      </section>
     </div>
     <button type="button" class="discover-back-top" id="discoverBackTopBtn" title="العودة للأعلى" aria-label="العودة للأعلى"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg></button>
   </div>
@@ -1572,6 +1640,6 @@
     </button>
   </nav>
 
-  <script src="app.js?v=1.11.0" defer></script>
+  <script src="app.js?v=1.12.0" defer></script>
 </body>
 </html>
