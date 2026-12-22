@@ -653,7 +653,6 @@
         <div class="discover-tabs" id="discoverTabs">
           <button type="button" class="d-tab active" data-dmode="streaming">منصات البث الآن</button>
           <button type="button" class="d-tab" data-dmode="upcoming">قادمة قريبا</button>
-          <button type="button" class="d-tab" data-dmode="crunchyroll"><span class="cr-dot" aria-hidden="true"></span>Crunchyroll أنمي</button>
           <button type="button" class="d-tab" data-dmode="broadcast">تلفزيون أمريكا</button>
           <button type="button" class="d-tab" data-dmode="all">الكل معا</button>
         </div>
@@ -698,6 +697,23 @@
               <option value="2020-2023">2020 – 2023</option>
               <option value="older">أقدم من 2020</option>
             </select>
+            <select id="discoverStatusSelect" class="sort-select" title="تصفية حسب حالة العرض">
+              <option value="ALL">كل الحالات</option>
+              <option value="Running">مستمر</option>
+              <option value="Ended">منتهي</option>
+              <option value="In Development">قيد الإنتاج</option>
+              <option value="To Be Determined">غير محدد</option>
+            </select>
+            <select id="discoverLangSelect" class="sort-select" title="تصفية حسب اللغة">
+              <option value="ALL">كل اللغات</option>
+              <option value="English">الإنكليزية</option>
+              <option value="Japanese">اليابانية</option>
+              <option value="Korean">الكورية</option>
+              <option value="Spanish">الإسبانية</option>
+              <option value="French">الفرنسية</option>
+              <option value="German">الألمانية</option>
+              <option value="OTHER">لغات أخرى</option>
+            </select>
           </div>
           <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
             <label class="d-toggle-pill">
@@ -715,11 +731,16 @@
           <div id="discoverActiveFilters" class="d-active-chips"></div>
         </div>
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <div class="d-view-toggle" id="discoverViewToggle" role="group" aria-label="طريقة عرض المستكشف">
+            <button type="button" class="d-view-btn active" data-dview="grid" title="عرض الشبكة">شبكة</button>
+            <button type="button" class="d-view-btn" data-dview="rows" title="صفوف السينما الأفقية">صفوف السينما</button>
+          </div>
           <button type="button" class="btn btn-sm" id="discoverShuffleBtn" title="اختيار مسلسل عشوائي من النتائج الظاهرة">عشوائي من النتائج</button>
           <button type="button" class="btn btn-sm" id="discoverResetFiltersBtn" style="display:none;">إعادة تعيين الفلاتر</button>
         </div>
       </div>
       <div class="discover-grid" id="discoverGrid"></div>
+      <div class="discover-rows-wrap" id="discoverRowsWrap" style="display:none;"></div>
       <div class="discover-loadmore-wrap" id="discoverLoadMoreWrap" style="display:none;"></div>
     </div>
     <button type="button" class="discover-back-top" id="discoverBackTopBtn" title="العودة للأعلى" aria-label="العودة للأعلى">↑</button>
@@ -1198,6 +1219,6 @@
 
   <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
-  <script src="./app.js" defer></script>
+  <script src="./app.js"></script>
 </body>
 </html>

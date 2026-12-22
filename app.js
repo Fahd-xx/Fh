@@ -1452,6 +1452,9 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       sort: "rating",
       minRating: 0,
       yearFilter: "ALL",
+      statusFilter: "ALL",
+      langFilter: "ALL",
+      viewMode: "grid",
       hideInLib: false,
       query: "",
       items: [],
@@ -1663,13 +1666,56 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       }
     }
 
+    function matchesLanguageFilter(lang, filter) {
+      if (!filter || filter === "ALL") return true;
+      const val = String(lang || "").trim();
+      if (filter === "OTHER") {
+        return val && !["English", "Japanese", "Korean", "Spanish", "French", "German"].includes(val);
+      }
+      return val.toLowerCase() === filter.toLowerCase();
+    }
+
+    function getDiscoverPoolForCounts() {
+      const dismissed = getDismissedSet();
+      const baseList = discoverState.isRemoteMode ? discoverState.remoteItems : discoverState.items;
+      return baseList.filter((item) => {
+        if (dismissed.has(item.tvmazeId)) return false;
+        if (!discoverState.isRemoteMode) {
+          if (discoverState.mode === "streaming" && !item.isWeb) return false;
+          if (discoverState.mode === "broadcast" && item.isWeb) return false;
+          if (discoverState.mode === "upcoming" && !item.isUpcoming) return false;
+        }
+        return true;
+      });
+    }
+
     function renderDiscoverFilterChips() {
+      const pool = getDiscoverPoolForCounts();
+      const platCounts = { ALL: pool.length };
+      const genreCounts = { ALL: pool.length };
+      for (const item of pool) {
+        const p = item.platform;
+        if (p) platCounts[p] = (platCounts[p] || 0) + 1;
+        if (Array.isArray(item.extraPlatforms)) {
+          for (const ep of item.extraPlatforms) {
+            if (ep && ep !== p) platCounts[ep] = (platCounts[ep] || 0) + 1;
+          }
+        }
+        for (const g of DISCOVER_GENRES) {
+          if (g !== "ALL" && typeof discoverGenreMatches === "function" && discoverGenreMatches(item, g)) {
+            genreCounts[g] = (genreCounts[g] || 0) + 1;
+          }
+        }
+      }
+
       const pWrap = document.getElementById("discoverPlatforms");
       if (pWrap) {
         pWrap.innerHTML = DISCOVER_PLATFORMS.map((p) => {
           const label = p === "ALL" ? "جميع المنصات" : p;
           const active = discoverState.platform === p ? "active" : "";
-          return `<button type="button" class="d-plat-chip ${active}" data-dplat="${esc(p)}" dir="${p === 'ALL' ? 'rtl' : 'ltr'}">${esc(label)}</button>`;
+          const cnt = platCounts[p] || 0;
+          const cntHtml = (cnt > 0 || p === "ALL") ? `<span class="d-chip-cnt">(${cnt})</span>` : "";
+          return `<button type="button" class="d-plat-chip ${active}" data-dplat="${esc(p)}" dir="${p === 'ALL' ? 'rtl' : 'ltr'}">${esc(label)}${cntHtml}</button>`;
         }).join("");
       }
       const gWrap = document.getElementById("discoverGenres");
@@ -1677,7 +1723,9 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         gWrap.innerHTML = DISCOVER_GENRES.map((g) => {
           const label = g === "ALL" ? "الكل" : g;
           const active = discoverState.genre === g ? "active" : "";
-          return `<button type="button" class="d-genre-chip ${active}" data-dgenre="${esc(g)}" dir="${g === 'ALL' ? 'rtl' : 'ltr'}">${esc(label)}</button>`;
+          const cnt = genreCounts[g] || 0;
+          const cntHtml = (cnt > 0 || g === "ALL") ? `<span class="d-chip-cnt">(${cnt})</span>` : "";
+          return `<button type="button" class="d-genre-chip ${active}" data-dgenre="${esc(g)}" dir="${g === 'ALL' ? 'rtl' : 'ltr'}">${esc(label)}${cntHtml}</button>`;
         }).join("");
       }
       const dismissedCount = getDismissedSet().size;
@@ -1766,6 +1814,8 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         }
         if (discoverState.platform !== "ALL" && item.platform !== discoverState.platform && !(Array.isArray(item.extraPlatforms) && item.extraPlatforms.includes(discoverState.platform))) return false;
         if (discoverState.genre !== "ALL" && !discoverGenreMatches(item, discoverState.genre)) return false;
+        if (discoverState.statusFilter && discoverState.statusFilter !== "ALL" && item.status !== discoverState.statusFilter) return false;
+        if (discoverState.langFilter && discoverState.langFilter !== "ALL" && !matchesLanguageFilter(item.language, discoverState.langFilter)) return false;
         if (discoverState.minRating > 0 && (item.rating || 0) < discoverState.minRating) return false;
         if (!matchesYearFilter(item.year, discoverState.yearFilter)) return false;
         if (discoverState.hideInLib && isSeriesInLibrary(item.title)) return false;
@@ -1829,9 +1879,15 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
           ? `<div class="d-in-lib">في مكتبتك ✓</div>`
           : `<button type="button" class="btn btn-primary btn-sm d-add-btn" data-dadd="${item.tvmazeId}" data-dstatus="planned">+ إضافة</button>`;
 
+        const stObj = (typeof translateShowStatus === "function" && item.status) ? translateShowStatus(item.status) : null;
+        const stPillHtml = stObj ? `<span class="d-status-mini ${stObj.cls}">${esc(stObj.text)}</span>` : "";
+        const quickAddHtml = inLib
+          ? `<button type="button" class="d-quick-add-btn in-lib" data-dquickadd="${item.tvmazeId}" title="موجود في مكتبتك" disabled>✓</button>`
+          : `<button type="button" class="d-quick-add-btn" data-dquickadd="${item.tvmazeId}" data-dstatus="planned" title="إضافة سريعة إلى خطتي">+</button>`;
         return `<article class="d-card" data-dspot="${item.tvmazeId}">
           <div class="d-poster">
             ${posterHtml}
+            ${quickAddHtml}
             ${cdHtml}
             ${ratingHtml}
             ${platHtml}
@@ -1842,6 +1898,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
             <div class="d-meta">
               ${item.year ? `<span>${esc(item.year)}</span>` : ""}
               ${item.genres.length ? `<span>• ${esc(item.genres[0])}</span>` : ""}
+              ${stPillHtml}
             </div>
             ${item.airdate ? `<div class="d-airdate">عرض: ${esc(item.airdate)}</div>` : ""}
             <div class="d-actions">
@@ -2910,7 +2967,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.3.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.4.0";
 const CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS).catch(() => {})));
@@ -4130,6 +4187,10 @@ self.addEventListener("fetch", (e) => {
       }
       const crPlat = e.target.closest('.d-plat-chip[data-dplat="Crunchyroll"]');
       if (crPlat) {
+        if (discoverState.mode === "broadcast" || discoverState.mode === "upcoming") {
+          discoverState.mode = "all";
+          document.querySelectorAll(".d-tab").forEach((t) => t.classList.toggle("active", t.dataset.dmode === "all"));
+        }
         discoverState.platform = "Crunchyroll";
         loadCrunchyrollShows(false);
       }
@@ -4137,14 +4198,16 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.3.0";
-    const APP_RELEASE_DATE = "2026-12-21";
+    const APP_VERSION = "1.4.0";
+    const APP_RELEASE_DATE = "2026-12-22";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "تخزين كاش أرشيف المستكشف في IndexedDB لمدة 24 ساعة ليفتح فورًا دون إعادة التحميل في كل مرة.",
-      "إضافة خيار «مزامنة المظهر والخطوط بين الأجهزة» في الإعدادات لإتاحة مظهر مستقل لكل جهاز (مثل OLED للهاتف وكاكاو للحاسوب).",
-      "جلب تلقائي للملخص العربي من TMDB داخل نافذة تفاصيل المستكشف عند إدخال مفتاح TMDB.",
-      "توفير حزمة مقسّمة اختيارية (index.html وstyle.css وapp.js) جاهزة للرفع على GitHub Pages."
+      "نقل Crunchyroll ليكون حصرا ضمن صف خدمات البث لتبسيط شريط التبويبات العلوي مع تحميل تلقائي فوري لقائمة الأنمي عند اختياره.",
+      "إضافة زر (+) عائم على زاوية كل بطاقة في المستكشف للإضافة السريعة بنقرة واحدة إلى قائمة «خطتي» ويتحول فورا إلى ✓.",
+      "إظهار عدادات النتائج الحية بجانب كل منصة وكل تصنيف (مثل Netflix (24) وSci-Fi (42)).",
+      "إضافة قائمتي تصفية للحالة (مستمر / منتهي / قيد الإنتاج) واللغة (الإنكليزية، اليابانية، الكورية، وغيرها) مع شارة حالة مدمجة داخل البطاقة.",
+      "إضافة تبديل بين عرض الشبكة ووضع صفوف السينما الأفقية (أعمال بتقييم عال، أحدث الإصدارات، خيال علمي، أنمي Crunchyroll، وثائقيات، كوميديا وأكشن).",
+      "توسيع التحميل الأولي لأرشيف TVmaze إلى 3 صفحات متوازية (~750 مسلسلا حقيقيا) محفوظة في كاش IndexedDB لمدة 24 ساعة."
     ];
 
     function populateChangelogModal() {
@@ -4851,7 +4914,7 @@ self.addEventListener("fetch", (e) => {
       await _origFetchDiscoverV120(force);
       // Warm up TVmaze pages 0 & 1 (~500 real shows) right after schedule loads
       if (discoverState.nextArchivePage === 0) {
-        loadTVmazeArchivePages([0, 1], true);
+        loadTVmazeArchivePages([0, 1, 2], true);
       }
     };
 
@@ -4887,7 +4950,7 @@ self.addEventListener("fetch", (e) => {
         else if (p === "new") { discoverState.yearFilter = "ALL"; discoverState.sort = "latest"; }
         else if (p === "scifi") { discoverState.genre = "Sci-Fi"; if (typeof loadGenreCatalog === "function") loadGenreCatalog("Sci-Fi"); }
         else if (p === "docs") { discoverState.genre = "Documentary"; if (typeof loadGenreCatalog === "function") loadGenreCatalog("Documentary"); }
-        else if (p === "anime") { discoverState.mode = "crunchyroll"; discoverState.platform = "Crunchyroll"; if (typeof loadCrunchyrollShows === "function") loadCrunchyrollShows(false); }
+        else if (p === "anime") { discoverState.mode = "all"; discoverState.platform = "Crunchyroll"; if (typeof loadCrunchyrollShows === "function") loadCrunchyrollShows(false); }
         else if (p === "comedy") { discoverState.genre = "Comedy"; if (typeof loadGenreCatalog === "function") loadGenreCatalog("Comedy"); }
         else if (p === "action") { discoverState.genre = "Action"; if (typeof loadGenreCatalog === "function") loadGenreCatalog("Action"); }
 
@@ -5023,6 +5086,183 @@ self.addEventListener("fetch", (e) => {
         if (item && prefs.tmdbKey) tryAutoArabicDiscoverSynopsis(item.title);
       };
     }
+
+
+    // === Release v1.4.0: Cinema Rows View, Quick-Add, Status/Language Filters ===
+    function buildDiscoverCardMarkup(item) {
+      const inLib = isSeriesInLibrary(item.title);
+      const imdbUrl = item.imdbId
+        ? `https://www.imdb.com/title/${item.imdbId}/`
+        : `https://www.imdb.com/find/?q=${encodeURIComponent(item.title)}&s=tt&ttype=tv`;
+      const posterHtml = item.coverFull
+        ? `<img src="${esc(item.coverFull)}" alt="${esc(item.title)}" loading="lazy" decoding="async" />`
+        : `<div class="poster-fallback" style="height:100%;"><div class="poster-fallback-title">${esc(item.title)}</div></div>`;
+      const ratingHtml = item.rating > 0 ? `<div class="d-rating-pill">★ ${item.rating.toFixed(1)}</div>` : "";
+      const cdText = item.isUpcoming ? formatDaysUntil(item.airdate) : "";
+      const cdHtml = cdText ? `<div class="d-countdown-pill">${esc(cdText)}</div>` : "";
+      const platHtml = item.platform && item.platform !== "Other" ? `<div class="d-plat-pill">${esc(item.platform)}</div>` : "";
+      const stObj = (typeof translateShowStatus === "function" && item.status) ? translateShowStatus(item.status) : null;
+      const stPillHtml = stObj ? `<span class="d-status-mini ${stObj.cls}">${esc(stObj.text)}</span>` : "";
+      const quickAddHtml = inLib
+        ? `<button type="button" class="d-quick-add-btn in-lib" data-dquickadd="${item.tvmazeId}" title="موجود في مكتبتك" disabled>✓</button>`
+        : `<button type="button" class="d-quick-add-btn" data-dquickadd="${item.tvmazeId}" data-dstatus="planned" title="إضافة سريعة إلى خطتي">+</button>`;
+      const btnHtml = inLib
+        ? `<div class="d-in-lib">في مكتبتك ✓</div>`
+        : `<button type="button" class="btn btn-primary btn-sm d-add-btn" data-dadd="${item.tvmazeId}" data-dstatus="planned">+ إضافة</button>`;
+      return `<article class="d-card" data-dspot="${item.tvmazeId}">
+        <div class="d-poster">
+          ${posterHtml}
+          ${quickAddHtml}
+          ${cdHtml}
+          ${ratingHtml}
+          ${platHtml}
+          <button type="button" class="d-dismiss-mini" data-ddismiss="${item.tvmazeId}" title="لا يهمني (إخفاء)">&times;</button>
+        </div>
+        <div class="d-body">
+          <div class="d-title" title="${esc(item.title)}">${esc(item.title)}</div>
+          <div class="d-meta">
+            ${item.year ? `<span>${esc(item.year)}</span>` : ""}
+            ${item.genres.length ? `<span>• ${esc(item.genres[0])}</span>` : ""}
+            ${stPillHtml}
+          </div>
+          ${item.airdate ? `<div class="d-airdate">عرض: ${esc(item.airdate)}</div>` : ""}
+          <div class="d-actions">
+            ${btnHtml}
+            <a class="imdb-link" href="${imdbUrl}" target="_blank" rel="noopener noreferrer" style="padding:6px 9px; font-size:0.68rem;">IMDb</a>
+          </div>
+        </div>
+      </article>`;
+    }
+
+    function renderDiscoverCinemaRows() {
+      const wrap = document.getElementById("discoverRowsWrap");
+      const grid = document.getElementById("discoverGrid");
+      const loadMore = document.getElementById("discoverLoadMoreWrap");
+      if (!wrap || !grid) return;
+
+      if (discoverState.viewMode !== "rows" || discoverState.loading || discoverState.lastError) {
+        wrap.style.display = "none";
+        grid.style.display = "";
+        return;
+      }
+
+      const pool = (discoverState.filtered && discoverState.filtered.length) ? discoverState.filtered : [];
+      if (!pool.length) {
+        wrap.style.display = "none";
+        grid.style.display = "";
+        return;
+      }
+
+      grid.style.display = "none";
+      if (loadMore) loadMore.style.display = "none";
+      wrap.style.display = "flex";
+
+      const byRating = [...pool].sort((a, b) => (b.rating || 0) - (a.rating || 0) || (b.premiered || "").localeCompare(a.premiered || ""));
+      const byNewest = [...pool].sort((a, b) => (b.premiered || "").localeCompare(a.premiered || "") || (b.rating || 0) - (a.rating || 0));
+      const allPool = discoverState.items.filter((x) => !getDismissedSet().has(x.tvmazeId));
+
+      const sections = [
+        { id: "top", title: "الأعلى تقييما", items: byRating.slice(0, 20) },
+        { id: "newest", title: "أحدث الإصدارات", items: byNewest.slice(0, 20) },
+        { id: "scifi", title: "خيال علمي وإثارة (Sci-Fi)", items: pool.filter((x) => discoverGenreMatches(x, "Sci-Fi")).slice(0, 20) },
+        { id: "anime", title: "أنمي Crunchyroll", items: allPool.filter((x) => x.platform === "Crunchyroll" || x.isCrunchyroll).sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 20) },
+        { id: "docs", title: "وثائقيات مميزة", items: pool.filter((x) => discoverGenreMatches(x, "Documentary")).sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 20) },
+        { id: "comedy", title: "كوميديا", items: pool.filter((x) => discoverGenreMatches(x, "Comedy")).sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 20) },
+        { id: "action", title: "أكشن ومغامرة", items: pool.filter((x) => discoverGenreMatches(x, "Action")).sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 20) }
+      ].filter((s) => s.items.length >= 2);
+
+      if (!sections.length) {
+        sections.push({ id: "all", title: "نتائج التصفية الحالية", items: pool.slice(0, 30) });
+      }
+
+      wrap.innerHTML = sections.map((sec) => `
+        <section class="d-cinema-row">
+          <div class="d-cinema-row-head">
+            <div class="d-cinema-row-title">${esc(sec.title)} <span class="d-cinema-row-count">(${sec.items.length})</span></div>
+            <div class="d-cinema-row-nav">
+              <button type="button" class="d-row-arrow" data-rowscroll="dtrack-${sec.id}" data-dir="right" aria-label="السابق">›</button>
+              <button type="button" class="d-row-arrow" data-rowscroll="dtrack-${sec.id}" data-dir="left" aria-label="التالي">‹</button>
+            </div>
+          </div>
+          <div class="d-cinema-track" id="dtrack-${sec.id}">
+            ${sec.items.map(buildDiscoverCardMarkup).join("")}
+          </div>
+        </section>
+      `).join("");
+    }
+
+    // Hook renderDiscover to support Cinema Rows & sync view toggle state
+    const _origRenderDiscoverV140 = renderDiscover;
+    renderDiscover = function() {
+      _origRenderDiscoverV140();
+      renderDiscoverCinemaRows();
+      document.querySelectorAll(".d-view-btn[data-dview]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.dview === discoverState.viewMode);
+      });
+    };
+
+    // Bind Status & Language filter dropdowns
+    document.getElementById("discoverStatusSelect")?.addEventListener("change", (e) => {
+      discoverState.statusFilter = e.target.value;
+      discoverState.visibleCount = 48;
+      renderDiscover();
+    });
+    document.getElementById("discoverLangSelect")?.addEventListener("change", (e) => {
+      discoverState.langFilter = e.target.value;
+      discoverState.visibleCount = 48;
+      renderDiscover();
+    });
+
+    // Bind Reset Filters to clear status & language too
+    if (typeof resetAllDiscoverFilters === "function") {
+      const _origResetV140 = resetAllDiscoverFilters;
+      resetAllDiscoverFilters = function() {
+        discoverState.statusFilter = "ALL";
+        discoverState.langFilter = "ALL";
+        const stEl = document.getElementById("discoverStatusSelect");
+        if (stEl) stEl.value = "ALL";
+        const lgEl = document.getElementById("discoverLangSelect");
+        if (lgEl) lgEl.value = "ALL";
+        _origResetV140();
+      };
+    }
+
+    // Delegated clicks for quick-add (+), view toggle, and cinema row scroll arrows
+    document.addEventListener("click", (e) => {
+      const qa = e.target.closest("[data-dquickadd]");
+      if (qa) {
+        e.stopPropagation();
+        e.preventDefault();
+        if (qa.disabled) return;
+        const id = Number(qa.dataset.dquickadd);
+        if (id && typeof addDiscoverShow === "function") {
+          addDiscoverShow(id, "planned");
+          qa.classList.add("in-lib");
+          qa.textContent = "✓";
+          qa.disabled = true;
+          qa.title = "موجود في مكتبتك";
+        }
+        return;
+      }
+      const vb = e.target.closest(".d-view-btn[data-dview]");
+      if (vb) {
+        discoverState.viewMode = vb.dataset.dview === "rows" ? "rows" : "grid";
+        if (discoverState.viewMode === "rows" && typeof loadCrunchyrollShows === "function") {
+          loadCrunchyrollShows(true);
+        }
+        renderDiscover();
+        return;
+      }
+      const arr = e.target.closest(".d-row-arrow[data-rowscroll]");
+      if (arr) {
+        const track = document.getElementById(arr.dataset.rowscroll);
+        if (track) {
+          const delta = arr.dataset.dir === "left" ? -520 : 520;
+          track.scrollBy({ left: delta, behavior: "smooth" });
+        }
+        return;
+      }
+    }, true);
 
     // Init
     loadPrefs();
