@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link id="shBaseFonts" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.28.0" />
+  <link rel="stylesheet" href="style.css?v=1.29.0" />
   <meta name="theme-color" content="#181513" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -560,6 +560,7 @@
               <option value="2020-2023">2020–2023</option>
               <option value="older">قبل 2020</option>
             </select>
+            <button type="button" class="btn btn-sm sh-reset-filters-btn" id="shResetMvFiltersBtn" style="display:none;">مسح الفلاتر</button>
             <input type="search" id="mvExploreSearch" class="mv-search" placeholder="ابحث عن أي فيلم..." autocomplete="off" />
             <button type="button" class="btn btn-sm" id="mvExploreSearchBtn">بحث</button>
           </div>
@@ -814,6 +815,10 @@
               </span>
               <input type="checkbox" id="dataSaverToggle" class="sh-switch-input" />
             </label>
+            <div class="sh-backup-health" id="shBackupHealth">
+              <span class="sh-bh-dot" aria-hidden="true"></span>
+              <span class="sh-bh-text" id="shBackupHealthText">حالة النسخ الاحتياطي: لم يتم تسجيل نسخة بعد</span>
+            </div>
           </div>
 
           <!-- Fonts & Reading Panel -->
@@ -1148,6 +1153,7 @@
           <button type="button" class="btn btn-sm" id="discoverRemoteSearchBtn">بحث في TVmaze</button>
           <button type="button" class="btn btn-sm" id="discoverAdvToggleBtn">تصفية متقدمة ▾</button>
           <button type="button" class="btn btn-sm" id="discoverRefreshBtn">تحديث</button>
+          <button type="button" class="btn btn-sm sh-reset-filters-btn" id="shResetDiscoverFiltersBtn" style="display:none;">مسح الفلاتر</button>
         </div>
       </div>
 
@@ -2104,7 +2110,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=1.28.0"></script>
+  <script src="app.js?v=1.29.0"></script>
   <div class="sh-update-banner" id="shUpdateBanner" role="status" aria-live="polite">
     <span class="sh-update-dot" aria-hidden="true"></span>
     <span class="sh-update-text" id="shUpdateText">يتوفر تحديث جديد لشاشتي</span>

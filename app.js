@@ -1023,7 +1023,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         const action = actEl.dataset.action, id = actEl.dataset.id;
         const item = state.series.find((s) => s.id === id); if (!item) return;
         if (action === "spotlight") { state.heroId = id; renderHero(); return; }
-        if (action === "inc") { e.stopPropagation(); item.episode = (Number(item.episode)||0)+1; const moved = (item.status === "planned" || item.status === "paused"); if (moved) { item.status = "watching"; if (typeof pushHistory === "function") pushHistory(item, "نقل تلقائي إلى أتابعه حاليا"); } item.sourceOrder = Date.now(); saveState(); renderAll(); showToast(moved ? `نُقل «${item.title}» إلى أتابعه حاليا — ${formatSE(item)}` : `${item.title} — ${formatSE(item)}`); return; }
+        if (action === "inc") { e.stopPropagation(); const _prevEp = Number(item.episode)||0; const _prevSt = item.status; const _prevOrd = item.sourceOrder; item.episode = _prevEp + 1; const moved = (item.status === "planned" || item.status === "paused"); if (moved) { item.status = "watching"; if (typeof pushHistory === "function") pushHistory(item, "نقل تلقائي إلى أتابعه حاليا"); } item.sourceOrder = Date.now(); saveState(); renderAll(); showToast(moved ? `نُقل «${item.title}» إلى أتابعه حاليا — ${formatSE(item)}` : `${item.title} — ${formatSE(item)}`, "تراجع", () => { item.episode = _prevEp; item.status = _prevSt; item.sourceOrder = _prevOrd; saveState(); renderAll(); showToast(`تم التراجع عن تعديل «${item.title}»`); }); return; }
         if (action === "dec") { e.stopPropagation(); item.episode = Math.max(0,(Number(item.episode)||0)-1); saveState(); renderCountsAndStats(); renderHero(); renderGrid(); return; }
         if (action === "complete") { e.stopPropagation(); item.status = "completed"; saveState(); renderAll(); showToast(`تم تحديد ${item.title} كمكتمل`); return; }
         if (action === "edit") { openEditModal(id); return; }
@@ -1051,21 +1051,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       const payload = {
         title: document.getElementById("fTitle").value.trim(), query: document.getElementById("fTitle").value.trim(),
         season: Number(document.getElementById("fSeason").value)||1,         episode: Number(document.getElementById("fEpisode").value)||0,
-        status: (() => {
-          const stVal = document.getElementById("fStatus").value;
-          const nextEp = Number(document.getElementById("fEpisode").value)||0;
-          const nextSe = Number(document.getElementById("fSeason").value)||1;
-          const editingId = document.getElementById("fId")?.value;
-          const prevItem = editingId ? state.series.find((x) => x.id === editingId) : null;
-          if ((stVal === "planned" || stVal === "paused") && prevItem) {
-            const prevEp = Number(prevItem.episode)||0;
-            const prevSe = Number(prevItem.season)||1;
-            if (nextEp > prevEp || nextSe > prevSe) return "watching";
-          } else if ((stVal === "planned" || stVal === "paused") && !prevItem && nextEp > 0) {
-            return "watching";
-          }
-          return stVal;
-        })(), platform: document.getElementById("fPlatform").value,
+        status: document.getElementById("fStatus").value, platform: document.getElementById("fPlatform").value,
         rating: Number(document.getElementById("fRating").value)||0, year: document.getElementById("fYear").value.trim(),
         quality: document.getElementById("fQuality").value, imdbId: document.getElementById("fImdb").value.trim(),
         cover: document.getElementById("fCover").value.trim(), notes: document.getElementById("fNotes").value.trim(), tags: parseTagsInput(document.getElementById("fTags")?.value || ""), sourceOrder: Date.now()
@@ -3197,7 +3183,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.28.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.29.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -4574,12 +4560,16 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.28.0";
+    const APP_VERSION = "1.29.0";
     const APP_RELEASE_DATE = "2026-12-23";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "إعادة تصميم نمط «الاستوديو الجانبي» وفق التصميم التحريري الهادئ (Editorial Minimal) على الحواسيب: شريط جانبي أنحف (228px) مسطح دون ظلال، ومؤشر جانبي رفيع للعنصر النشط، وزوايا هادئة للبطاقات (8px) والبطاقة الرئيسية (10px).",
-      "إصلاح جذري لمشكلة قائمة الانتظار عند تأشير حلقة من داخل نافذة المسلسل: تتم الآن مزامنة حقل الحالة (#fStatus) والموسم والحلقة (#fSeason / #fEpisode) ومؤشر التقدم (syncHybridMeter) فورا إلى «أتابعه حاليا» حتى لا يعيد زر الحفظ المسلسل إلى قائمة الانتظار، مع تحديث القائمة بالخلفية عبر renderAll()."
+      "إصلاح عودة المسلسل تلقائيا من «قائمة الانتظار» إلى «أتابعه حاليا» عند إرجاعه يدويا وحفظ التعديل: يعتمد نموذج الحفظ الآن على اختيارك الصريح في #fStatus مع بقاء النقل التلقائي فعالا عند تأشير حلقة مشاهدة أو الضغط على +1.",
+      "إضافة زر «تراجع» فوري داخل إشعار زيادة الحلقة (+1) لاستعادة رقم الحلقة والحالة السابقة والترتيب بنقرة واحدة.",
+      "إضافة شريط تقدم مرئي رفيع (.sh-prog-bar) أسفل ملصق المسلسلات قيد المتابعة في الوضعين الكلاسيكي والاستوديو.",
+      "إضافة زر «مسح الفلاتر» مع عداد الفلاتر النشطة في قسمي المسلسلات والأفلام لإعادة تعيين جميع الفلاتر دفعة واحدة.",
+      "إضافة مؤشر صحة النسخ الاحتياطي (#shBackupHealth) داخل الإعدادات لتتبع آخر تصدير أو مزامنة Gist مع تنبيه هادئ بعد 14 يوما، وإضافة إشعارات حالة الاتصال (متصل / غير متصل) ودالة حالات الفراغ الموحدة.",
+      "جولة صقل بصري عامة لتحسين حدود وظلال النوافذ المنبثقة واستجابة ضغط الأزرار وحالة التركيز في البحث مع الحفاظ على خفة وضع lite."
     ];
 
     function populateChangelogModal() {
@@ -11964,4 +11954,180 @@ self.addEventListener("fetch", (e) => {
           return;
         }
       }, true);
+    })();
+
+
+    /* === v1.29.0: Card Progress Bar, Backup Health, Reset Filters & Offline Helper === */
+    (function initV129Features() {
+      const BK_KEY = "shashati_last_backup_ts";
+
+      // Unified Empty / Offline State helper
+      window.shRenderEmptyState = function shRenderEmptyState(opts = {}) {
+        const icon = opts.icon || "📭";
+        const title = opts.title || "لا توجد نتائج";
+        const desc = opts.desc || "";
+        const btnText = opts.btnText || "";
+        const btnId = opts.btnId || "";
+        return `<div class="sh-state-card">
+          <span style="font-size:1.8rem;" aria-hidden="true">${icon}</span>
+          <strong>${title}</strong>
+          ${desc ? `<p>${desc}</p>` : ""}
+          ${btnText ? `<button type="button" class="btn btn-sm btn-primary"${btnId ? ` id="${btnId}"` : ""}>${btnText}</button>` : ""}
+        </div>`;
+      };
+
+      // Online / Offline instant status feedback
+      window.addEventListener("offline", () => {
+        if (typeof showToast === "function") showToast("انقطع الاتصال بالإنترنت — ستعمل مكتبتك والبيانات المخزنة محليا");
+      });
+      window.addEventListener("online", () => {
+        if (typeof showToast === "function") showToast("عاد الاتصال بالإنترنت");
+      });
+
+      // Backup Health Tracker
+      window.shRecordBackupNow = function shRecordBackupNow() {
+        try {
+          const setter = window.shSafeStorage ? window.shSafeStorage.set.bind(window.shSafeStorage) : localStorage.setItem.bind(localStorage);
+          setter(BK_KEY, String(Date.now()));
+          updateBackupHealth();
+        } catch (e) {}
+      };
+      const updateBackupHealth = () => {
+        const box = document.getElementById("shBackupHealth");
+        const txt = document.getElementById("shBackupHealthText");
+        if (!box || !txt) return;
+        let ts = 0;
+        try {
+          const getter = window.shSafeStorage ? window.shSafeStorage.get.bind(window.shSafeStorage) : localStorage.getItem.bind(localStorage);
+          ts = Number(getter(BK_KEY) || 0);
+        } catch (e) {}
+        box.classList.remove("is-ok", "is-warn");
+        if (!ts) {
+          box.classList.add("is-warn");
+          txt.textContent = "لم يتم أخذ نسخة احتياطية بعد — يُنصح بتصدير مكتبتك لحمايتها";
+          return;
+        }
+        const days = Math.floor((Date.now() - ts) / 86400000);
+        if (days <= 0) {
+          box.classList.add("is-ok");
+          txt.textContent = "آخر نسخة احتياطية: اليوم — مكتبتك آمنة";
+        } else if (days <= 14) {
+          box.classList.add("is-ok");
+          txt.textContent = `آخر نسخة احتياطية: قبل ${days} ${days === 1 ? "يوم" : "أيام"}`;
+        } else {
+          box.classList.add("is-warn");
+          txt.textContent = `آخر نسخة احتياطية: قبل ${days} يوما — يُنصح بالتحديث`;
+        }
+      };
+      document.addEventListener("click", (e) => {
+        if (e.target.closest("#exportBtn, #mvExportJsonBtn, #mvExportCsvBtn, #gistPushBtn")) {
+          window.shRecordBackupNow();
+        }
+        if (e.target.closest("#openSettingsBtn")) updateBackupHealth();
+      });
+      updateBackupHealth();
+
+      // Active filter counters + one-click Reset Filters
+      const syncDiscoverResetBtn = () => {
+        const btn = document.getElementById("shResetDiscoverFiltersBtn");
+        if (!btn) return;
+        let cnt = 0;
+        const q = (document.getElementById("discoverSearchInput")?.value || "").trim();
+        const yr = document.getElementById("discoverYearSelect")?.value || "ALL";
+        const mr = Number(document.getElementById("discoverMinRatingSelect")?.value || 0);
+        const st = document.getElementById("discoverStatusSelect")?.value || "ALL";
+        if (q) cnt++;
+        if (yr !== "ALL") cnt++;
+        if (mr > 0) cnt++;
+        if (st !== "ALL") cnt++;
+        btn.style.display = cnt > 0 ? "inline-flex" : "none";
+        btn.textContent = `مسح الفلاتر (${cnt})`;
+      };
+      document.getElementById("shResetDiscoverFiltersBtn")?.addEventListener("click", () => {
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el) { el.value = v; el.dispatchEvent(new Event("change", { bubbles: true })); } };
+        const qEl = document.getElementById("discoverSearchInput");
+        if (qEl) { qEl.value = ""; qEl.dispatchEvent(new Event("input", { bubbles: true })); }
+        setVal("discoverYearSelect", "ALL");
+        setVal("discoverMinRatingSelect", "0");
+        setVal("discoverStatusSelect", "ALL");
+        syncDiscoverResetBtn();
+      });
+      ["discoverSearchInput", "discoverYearSelect", "discoverMinRatingSelect", "discoverStatusSelect"].forEach((id) => {
+        document.getElementById(id)?.addEventListener("input", syncDiscoverResetBtn);
+        document.getElementById(id)?.addEventListener("change", syncDiscoverResetBtn);
+      });
+      syncDiscoverResetBtn();
+
+      const syncMvResetBtn = () => {
+        const btn = document.getElementById("shResetMvFiltersBtn");
+        if (!btn) return;
+        let cnt = 0;
+        const yr = document.getElementById("mvExploreYear")?.value || "ALL";
+        const mr = Number(document.getElementById("mvExploreMinRating")?.value || 0);
+        const lg = document.getElementById("mvExploreLang")?.value || "ALL";
+        const q = (document.getElementById("mvExploreSearch")?.value || "").trim();
+        if (yr !== "ALL") cnt++;
+        if (mr > 0) cnt++;
+        if (lg !== "ALL") cnt++;
+        if (q) cnt++;
+        btn.style.display = cnt > 0 ? "inline-flex" : "none";
+        btn.textContent = `مسح الفلاتر (${cnt})`;
+      };
+      document.getElementById("shResetMvFiltersBtn")?.addEventListener("click", () => {
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el) { el.value = v; el.dispatchEvent(new Event("change", { bubbles: true })); } };
+        const qEl = document.getElementById("mvExploreSearch");
+        if (qEl) qEl.value = "";
+        setVal("mvExploreYear", "ALL");
+        setVal("mvExploreMinRating", "0");
+        setVal("mvExploreLang", "ALL");
+        syncMvResetBtn();
+      });
+      ["mvExploreSearch", "mvExploreYear", "mvExploreMinRating", "mvExploreLang"].forEach((id) => {
+        document.getElementById(id)?.addEventListener("input", syncMvResetBtn);
+        document.getElementById(id)?.addEventListener("change", syncMvResetBtn);
+      });
+      syncMvResetBtn();
+
+      // Subtle card progress bar on watching series cards
+      const applyProgressBars = () => {
+        if (typeof state === "undefined" || !Array.isArray(state.series)) return;
+        const byId = new Map(state.series.map((s) => [String(s.id), s]));
+        document.querySelectorAll(".series-card [data-action='edit'][data-id], .series-card[data-bulk-id]").forEach((el) => {
+          const card = el.closest(".series-card");
+          if (!card) return;
+          const id = el.getAttribute("data-id") || card.getAttribute("data-bulk-id");
+          const item = id ? byId.get(String(id)) : null;
+          const poster = card.querySelector(".card-poster, .series-poster, .poster-wrap");
+          if (!poster || !item) return;
+          let bar = poster.querySelector(".sh-prog-bar");
+          if (item.status !== "watching") {
+            if (bar) bar.remove();
+            return;
+          }
+          const checked = item.watchedEpisodes && typeof item.watchedEpisodes === "object"
+            ? Object.keys(item.watchedEpisodes).length
+            : 0;
+          const ep = Math.max(checked, Number(item.episode) || 0);
+          if (ep <= 0) { if (bar) bar.remove(); return; }
+          const pct = Math.min(96, Math.max(12, Math.round((ep / Math.max(ep + 2, 10)) * 100)));
+          if (!bar) {
+            bar = document.createElement("div");
+            bar.className = "sh-prog-bar";
+            bar.innerHTML = '<div class="sh-prog-fill"></div>';
+            poster.style.position = poster.style.position || "relative";
+            poster.appendChild(bar);
+          }
+          const fill = bar.querySelector(".sh-prog-fill");
+          if (fill) fill.style.width = pct + "%";
+        });
+      };
+      const gridEl = document.getElementById("seriesGrid");
+      if (gridEl) {
+        let pTimer = null;
+        new MutationObserver(() => {
+          clearTimeout(pTimer);
+          pTimer = setTimeout(applyProgressBars, 60);
+        }).observe(gridEl, { childList: true });
+        setTimeout(applyProgressBars, 120);
+      }
     })();
