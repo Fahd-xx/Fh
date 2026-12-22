@@ -2988,7 +2988,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.6.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.6.1";
 const CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS).catch(() => {})));
@@ -4219,16 +4219,13 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.6.0";
+    const APP_VERSION = "1.6.1";
     const APP_RELEASE_DATE = "2026-12-22";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "إعادة تصميم فاخرة لشريط المنصات الرئيسي إلى صف زجاجي أفقي واحد متدرج الحواف بنقاط ألوان متوهجة وشارات عداد دائرية.",
-      "إعادة تصميم لوحة تصفية المستكشف كبطاقة تحكم زجاجية بأشرطة تمرير أفقية أنيقة وسهم ذهبي مخصص ومفتاح تبديل عصري لإخفاء الموجود في مكتبتك.",
-      "توحيد نظام الأيقونات (stroke-width 1.85) واستبدال الرموز النصية بأيقونات SVG، وتوحيد زوايا الحواف والأسطح الزجاجية التكيفية (color-mix) لجميع الثيمات.",
-      "حركات دخول سلسة للبطاقات وصفوف السينما والجدول مع احترام إعداد تقليل الحركة في النظام.",
-      "إضافة زر مسح سريع (×) داخل حقول البحث في المكتبة والمستكشف مع اختصار (/) للتركيز الفوري على البحث.",
-      "إضافة نافذة اختصارات لوحة المفاتيح (?) وشريط تقدم التمرير العلوي وزر «نسخة احتياطية سريعة» JSON داخل قائمة الأدوات."
+      "تطبيق تصميم الإعدادات #1 (الاستوديو الزجاجي الجانبي بنمط macOS / Linear) مع شريط بحث فوري داخل الإعدادات.",
+      "إصلاح جذري لمشكلة قص المحتوى أسفل لوحة الإعدادات عبر تخطيط flex كامل الارتفاع مع تذييل ثابت وهامش تمرير مريح.",
+      "توسيع بطاقات لوحات الألوان إلى عمودين مريحين بخط عربي أوضح وأكبر وشرائح ألوان أنيقة دون نصوص مكدسة أو صغيرة."
     ];
 
     function populateChangelogModal() {
@@ -6268,6 +6265,54 @@ self.addEventListener("fetch", (e) => {
         showToast("تم تحميل النسخة الاحتياطية بنجاح");
       }
     });
+
+
+    // === Release v1.6.1: Live Search Filter inside Settings ===
+    document.getElementById("settingsQuickSearch")?.addEventListener("input", (e) => {
+      const q = (e.target.value || "").trim().toLowerCase();
+      document.querySelectorAll("#settingsModal .theme-card, #settingsModal .layout-card, #settingsModal .font-card").forEach((card) => {
+        if (!q) { card.style.display = ""; return; }
+        card.style.display = card.textContent.toLowerCase().includes(q) ? "" : "none";
+      });
+    });
+
+
+    // === Auto-enhance numeric inputs with sleek luxury (− / +) glass steppers ===
+    (function enhanceNumberInputs() {
+      const targetIds = ["fPersonalRating", "hSeasonToolSelect", "hSeasonEpCount", "fRating", "annualGoalInput"];
+      targetIds.forEach((id) => {
+        const inp = document.getElementById(id);
+        if (!inp || inp.parentElement?.classList.contains("num-stepper")) return;
+        const wrap = document.createElement("span");
+        wrap.className = "num-stepper";
+        const minus = document.createElement("button");
+        minus.type = "button";
+        minus.setAttribute("aria-label", "إنقاص");
+        minus.textContent = "−";
+        const plus = document.createElement("button");
+        plus.type = "button";
+        plus.setAttribute("aria-label", "زيادة");
+        plus.textContent = "+";
+        inp.parentNode.insertBefore(wrap, inp);
+        wrap.appendChild(minus);
+        wrap.appendChild(inp);
+        wrap.appendChild(plus);
+
+        function stepBy(dir) {
+          const step = parseFloat(inp.step) || 1;
+          const min = inp.min !== "" ? parseFloat(inp.min) : -Infinity;
+          const max = inp.max !== "" ? parseFloat(inp.max) : Infinity;
+          let cur = parseFloat(inp.value);
+          if (isNaN(cur)) cur = min !== -Infinity ? min : 0;
+          const next = Math.min(max, Math.max(min, Math.round((cur + dir * step) * 100) / 100));
+          inp.value = String(next);
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+          inp.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        minus.addEventListener("click", () => stepBy(-1));
+        plus.addEventListener("click", () => stepBy(1));
+      });
+    })();
 
     // Init
     loadPrefs();

@@ -4922,3 +4922,272 @@
     }
     .lib-search-clear.show { display: grid; }
     .lib-search-clear:hover { background: var(--accent); color: #16110e; }
+
+
+    /* === Release v1.6.1: Settings Design #1 (macOS / Linear Glass Studio) & Clip Fix === */
+    .modal-settings {
+      width: min(980px, calc(100vw - 24px)) !important;
+      max-width: 980px !important;
+      height: min(86vh, 760px) !important;
+      max-height: 88vh !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+      border-radius: 24px !important;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.035), rgba(0, 0, 0, 0.16)), var(--bg-card) !important;
+      border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--ui-hairline)) !important;
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+    }
+    .modal-settings > .modal-head {
+      flex: 0 0 auto !important;
+      padding: 18px 24px !important;
+      background: color-mix(in srgb, var(--bg-deep) 35%, transparent);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--ui-hairline) !important;
+    }
+    .settings-split {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      height: auto !important;
+      display: grid !important;
+      grid-template-columns: 246px minmax(0, 1fr) !important;
+      overflow: hidden !important;
+    }
+    .settings-nav {
+      background: color-mix(in srgb, var(--bg-deep) 68%, transparent) !important;
+      border-left: 1px solid var(--ui-hairline) !important;
+      padding: 16px 14px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 6px !important;
+      overflow-y: auto !important;
+      min-height: 0 !important;
+      overscroll-behavior: contain;
+    }
+    .settings-search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      height: 36px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      background: var(--ui-surface-soft);
+      border: 1px solid var(--ui-hairline);
+      color: var(--text-muted);
+    }
+    .settings-search-box input {
+      border: none !important;
+      background: transparent !important;
+      color: var(--text-main) !important;
+      font-family: inherit;
+      font-size: 0.78rem;
+      width: 100%;
+      outline: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+    }
+    .s-tab {
+      border-radius: 14px !important;
+      padding: 10px 14px !important;
+      font-size: 0.84rem !important;
+      font-weight: 600 !important;
+      border: 1px solid transparent !important;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    .s-tab:hover {
+      background: var(--ui-surface-soft) !important;
+      color: var(--text-main) !important;
+    }
+    .s-tab.active {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--accent) 10%, transparent)) !important;
+      border-color: color-mix(in srgb, var(--accent) 48%, transparent) !important;
+      color: var(--text-main) !important;
+      box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 18%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    }
+    .s-tab.active svg { color: var(--accent) !important; }
+
+    .settings-content {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain !important;
+      -webkit-overflow-scrolling: touch;
+      padding: 22px 26px 40px !important;
+      gap: 18px !important;
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--accent) 45%, transparent) transparent;
+    }
+    .settings-content::-webkit-scrollbar { width: 7px; }
+    .settings-content::-webkit-scrollbar-track { background: transparent; }
+    .settings-content::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, var(--accent) 38%, transparent);
+      border-radius: 999px;
+    }
+
+    /* Spacious, Crisp, Zero-Cramping 2-Column Theme Cards */
+    .theme-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 12px !important;
+    }
+    .theme-card {
+      padding: 15px 16px !important;
+      border-radius: 16px !important;
+      border: 1.5px solid var(--ui-hairline) !important;
+      background: var(--ui-surface-soft) !important;
+      gap: 10px !important;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease !important;
+    }
+    .theme-card:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--accent) 55%, transparent) !important;
+      background: var(--ui-surface-hover) !important;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+    }
+    .theme-card.active {
+      border-color: var(--accent) !important;
+      background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 16%, transparent), var(--ui-surface-soft)) !important;
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent), 0 10px 26px color-mix(in srgb, var(--accent) 16%, transparent) !important;
+    }
+    .theme-swatches, .theme-dots {
+      display: flex !important;
+      align-items: center !important;
+      gap: 7px !important;
+    }
+    .theme-swatch, .theme-dot {
+      width: 24px !important;
+      height: 12px !important;
+      border-radius: 999px !important;
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    }
+    .theme-name {
+      font-size: 0.94rem !important;
+      font-weight: 800 !important;
+      line-height: 1.35 !important;
+      color: var(--text-main) !important;
+      letter-spacing: 0;
+    }
+    .theme-desc, .theme-sub {
+      font-size: 0.78rem !important;
+      line-height: 1.45 !important;
+      color: var(--text-muted) !important;
+      opacity: 0.92;
+    }
+
+    /* Sticky Frosted Footer prevents ANY bottom clipping */
+    .settings-footer {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 24px;
+      border-top: 1px solid var(--ui-hairline);
+      background: color-mix(in srgb, var(--bg-deep) 68%, transparent);
+      backdrop-filter: blur(16px);
+    }
+    .settings-footer-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .settings-footer-note strong { color: var(--accent); }
+
+    @media (max-width: 780px) {
+      .modal-settings {
+        height: 92vh !important;
+        max-height: 94vh !important;
+        width: calc(100vw - 12px) !important;
+        border-radius: 20px !important;
+      }
+      .settings-split {
+        grid-template-columns: 1fr !important;
+        grid-template-rows: auto minmax(0, 1fr) !important;
+      }
+      .settings-nav {
+        border-left: none !important;
+        border-bottom: 1px solid var(--ui-hairline) !important;
+        flex-direction: row !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        padding: 10px 12px !important;
+      }
+      .settings-search-box { display: none; }
+      .s-tab { flex: 0 0 auto; padding: 8px 12px !important; }
+      .theme-grid { grid-template-columns: 1fr !important; }
+      .settings-content { padding: 16px 16px 32px !important; }
+    }
+
+
+    /* === Kill Ugly Native White Number Spinners & Luxury Glass Steppers === */
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none !important;
+      appearance: none !important;
+      margin: 0 !important;
+      display: none !important;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield !important;
+      appearance: textfield !important;
+      font-variant-numeric: tabular-nums;
+    }
+    .num-stepper {
+      display: inline-flex;
+      align-items: center;
+      height: 34px;
+      border-radius: 12px;
+      border: 1px solid var(--ui-hairline);
+      background: var(--ui-surface-soft);
+      overflow: hidden;
+      direction: ltr;
+      vertical-align: middle;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .num-stepper:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+    }
+    .num-stepper button {
+      width: 30px;
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .num-stepper button:hover {
+      background: color-mix(in srgb, var(--accent) 20%, transparent);
+      color: var(--accent);
+    }
+    .num-stepper button:active {
+      background: color-mix(in srgb, var(--accent) 32%, transparent);
+    }
+    .num-stepper input[type="number"] {
+      width: 46px !important;
+      height: 100% !important;
+      border: none !important;
+      border-left: 1px solid var(--ui-hairline) !important;
+      border-right: 1px solid var(--ui-hairline) !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      color: var(--text-main) !important;
+      text-align: center !important;
+      font-weight: 700 !important;
+      font-size: 0.84rem !important;
+      padding: 0 4px !important;
+      margin: 0 !important;
+      outline: none !important;
+      box-shadow: none !important;
+      min-height: 0 !important;
+    }
