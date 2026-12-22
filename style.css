@@ -8307,8 +8307,25 @@
       margin-bottom: 8px;
     }
     .mv-list-mgr-row input { flex: 1; min-width: 140px; }
-    .up-card-poster img, .up-banner-poster img, .up-row-card img, .up-tl-poster img, .up-cal-item img,
-    #upcomingRadarPanel img { cursor: zoom-in; }
+    #upcomingRadarPanel img { cursor: pointer; }
+
+    /* === v1.22.0: Unified Stats Dashboard === */
+    .us-kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px; margin-bottom: 14px;
+    }
+    .us-kpi {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .us-kpi-val { display: block; font-size: 1.35rem; font-weight: 800; color: var(--accent); }
+    .us-kpi-lbl { display: block; font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+    .us-compare-bar {
+      display: flex; height: 18px; border-radius: 999px; overflow: hidden;
+      gap: 2px; margin: 10px 0 8px; background: rgba(255,255,255,0.06);
+    }
+    .us-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
 
     .sh-update-banner {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
@@ -8340,7 +8357,6 @@
     #imageLightbox { z-index: 10060 !important; }
     #imageLightbox.open { display: flex !important; }
     [data-lightbox-src],
-    .up-card-poster img, .up-banner-poster img, .up-row-card img, .up-tl-poster img, .up-cal-item img,
     .mv-spot-poster img, #mvDetailMainPoster,
     .discover-detail-poster img, .dd-poster img, .d-detail-poster img,
     .series-detail-poster img {

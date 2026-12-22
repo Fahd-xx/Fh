@@ -3149,7 +3149,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.21.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.22.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -4435,19 +4435,16 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.21.0";
+    const APP_VERSION = "1.22.0";
     const APP_RELEASE_DATE = "2026-12-22";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "تنظيم وإزالة التكرار والتضارب بين صفي التصنيف والترتيب في «استكشف الأفلام» مع جعل قائمة الترتيب المرجع الوحيد وتعطيل الفلاتر مؤقتا عند القوائم الثابتة.",
-      "إضافة الأفلام (shashati_movies_v1) إلى مزامنة Gist التلقائية (scheduleGistPush) وجميع حمولات التصدير والاستيراد مع سجل حذف (deletedMovies) لمنع عودة الأفلام المحذوفة بين الأجهزة.",
-      "فتح نافذة التفاصيل السينمائية الغنية عند النقر على أي فيلم داخل «أفلامي»، وحفظ تفضيلات الأفلام محليا (دولة منصات البث، فلتر المدة، القائمة، الحد الأدنى للتقييم، ولغة TMDB).",
-      "إضافة 6 تصنيفات جديدة (أكشن، مغامرات، كوميديا، رعب، رومانسي، وثائقي)، فلتر الحد الأدنى للتقييم (+6/+7/+8)، خيار لغة بيانات TMDB (EN/AR مع رجوع تلقائي للإنكليزية)، وزر «تحديث البيانات الناقصة».",
-      "ربط الأفلام المنتظرة بجرس ومركز الإشعارات مع إصلاح فتح تفاصيل الفيلم عند النقر على التنبيه، وإدماجها أيضا داخل تبويب «قادمة قريبا» العلوي.",
-      "تعميم أزرار الحالة السريعة (4 حالات) والحذف عبر جميع طرق العرض (شبكة، بطاقات، صفوف، عريضة)، وتحسين بطاقة المشاركة لتضمين البوستر ومقتطف النبذة/الملاحظات.",
-      "إضافة إحصاءات بصرية للأفلام (توزيع التقييمات، أكثر السنوات مشاهدة، وشريط حالات المكتبة)، وإدارة القوائم المخصصة جماعيا (إعادة تسمية وحذف)، والتحديد المتعدد (Batch Edit)، وتصدير/استيراد الأفلام وحدها (CSV/JSON).",
-      "إصلاح جذري لمستعرض الصور الرئيسي (#imageLightbox) ليقبل الروابط المباشرة ويرقيها للدقة الأصلية ويعمل فوق جميع النوافذ في «قادمة قريبا» و«استكشاف» و«مكتبتي» و«الأفلام».",
-      "إضافة نظام اكتشاف التحديثات التلقائي مع شريط «تحديث الآن» وفحص دوري لـ sw.js وindex.html بدون كاش ودعم SKIP_WAITING."
+      "تغيير اسم قسم «استكشاف» إلى «المسلسلات» في الشريط العلوي، والقائمة الجانبية لوضع الاستوديو، وشريط التنقل السفلي للجوال، وعنوان القسم.",
+      "إيقاف فتح مستعرض الصور عند النقر على صور المسلسلات في قسم «قادمة قريبا» ليعود النقر لفتح تفاصيل المسلسل بشكل طبيعي، مع بقاء المستعرض فعالا داخل معارض الصور ونوافذ التفاصيل.",
+      "إضافة لوحة «الإحصاءات الشاملة» الموحدة (مسلسلات + أفلام معا) داخل قائمة الأدوات والجانب الأيمن للاستوديو مع مقارنة الساعات والتقييمات والهدف السنوي وسلسلة الأيام المتتالية.",
+      "إضافة بطاقة «ملخص السنة الشاملة» (Unified Wrapped PNG) بدقة 1080×1350 تجمع إحصاءات المسلسلات والأفلام معا، مع إتاحة تنزيلها من الإحصاءات الشاملة ومن نافذة ملخص السنة.",
+      "إضافة استيراد ذكي لملفات CSV للأفلام يدعم قوالب IMDb وLetterboxd (مع تحويل تقييم 0–5 تلقائيا إلى 0–10) وقالب شاشتي مع منع التكرار والمزامنة التلقائية.",
+      "إضافة اختصارات لوحة المفاتيح الموحدة للتنقل السريع بين الأقسام: 1 (مكتبتي)، 2 (الأفلام)، 3 (المسلسلات)، 4 (قادمة قريبا)."
     ];
 
     function populateChangelogModal() {
@@ -10482,7 +10479,7 @@ self.addEventListener("fetch", (e) => {
       if (!rawSrc || rawSrc.startsWith("data:image/svg")) return;
       // Already handled by explicit data-lb-idx or data-lightbox-src or movie gallery
       if (img.closest("[data-lb-idx], [data-lightbox-src], [data-mv-gal-idx], #mvDetailMainPoster")) return;
-      const isUpcomingImg = Boolean(img.closest("#upcomingRadarPanel, #upcomingViewSection, .up-tl-item, .up-grid-card, .up-row-card, .up-cal-item, .up-card, .up-banner-card, .up-hero"));
+      const isUpcomingImg = false; // Keep card click opening show details in Upcoming Releases
       const isDiscoverDetailImg = Boolean(img.closest("#discoverDetailModal, .dd-hero, .d-detail-hero, .d-spot-poster"));
       const isMoviesSpotImg = Boolean(img.closest(".mv-spot-poster"));
       const isSeriesDetailPoster = Boolean(img.closest(".detail-hero-poster, .detail-cover, .modal-cover, .series-detail-poster, .hero-cover"));
@@ -10915,3 +10912,266 @@ self.addEventListener("fetch", (e) => {
       setTimeout(() => { if (typeof renderUpcomingMoviesIntoRadar === "function") renderUpcomingMoviesIntoRadar(); }, 60);
     });
     setTimeout(() => { if (typeof renderUpcomingMoviesIntoRadar === "function") renderUpcomingMoviesIntoRadar(); }, 400);
+
+  
+    /* === v1.22.0: Unified Stats, Unified Wrapped PNG, IMDb/Letterboxd CSV Import & Shortcuts 1-4 === */
+    function computeUnifiedStats() {
+      const series = (typeof state !== "undefined" && Array.isArray(state.series)) ? state.series : [];
+      const movies = (typeof _mvState !== "undefined" && Array.isArray(_mvState.movies)) ? _mvState.movies : [];
+      const sDone = series.filter((s) => s.status === "completed");
+      const mDone = movies.filter((m) => m.status === "completed");
+
+      const sEps = series.reduce((sum, s) => sum + Math.max(0, Number(s.episode || 0)), 0);
+      const sHours = Math.round((sEps * 42) / 60);
+      const mMins = mDone.reduce((sum, m) => sum + Math.max(20, Number(m.runtime || 110)) * (1 + Math.max(0, Number(m.rewatchCount || 0))), 0);
+      const mHours = Math.round(mMins / 60);
+      const totalHours = sHours + mHours;
+
+      const sRated = series.filter((s) => Number(s.myRating || s.rating || 0) > 0);
+      const sAvg = sRated.length ? (sRated.reduce((a, x) => a + Number(x.myRating || x.rating || 0), 0) / sRated.length) : 0;
+      const mRated = movies.filter((m) => Number(m.myRating || 0) > 0);
+      const mAvg = mRated.length ? (mRated.reduce((a, x) => a + Number(x.myRating || 0), 0) / mRated.length) : 0;
+
+      const topSeries = [...series].sort((a, b) => Number(b.myRating || b.rating || 0) - Number(a.myRating || a.rating || 0))[0] || null;
+      const topMovie = [...movies].sort((a, b) => Number(b.myRating || b.rating || 0) - Number(a.myRating || a.rating || 0))[0] || null;
+
+      const dirMap = {};
+      mDone.forEach((m) => { const d = String(m.director || "").trim(); if (d) dirMap[d] = (dirMap[d] || 0) + 1; });
+      const topDir = Object.entries(dirMap).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+
+      let streak = 0;
+      try { const sk = JSON.parse(localStorage.getItem("shashati_streak_v1") || "{}") || {}; streak = Number(sk.count || 0); } catch (e) {}
+      const annualGoal = Number((typeof prefs !== "undefined" && prefs.annualGoal) || 24);
+      const goalPct = Math.min(100, Math.round(((sDone.length + mDone.length) / Math.max(1, annualGoal)) * 100));
+
+      return { series, movies, sDone, mDone, sEps, sHours, mHours, totalHours, sAvg, mAvg, topSeries, topMovie, topDir, streak, annualGoal, goalPct };
+    }
+
+    function renderUnifiedStatsModal() {
+      const body = document.getElementById("unifiedStatsBody");
+      if (!body) return;
+      const st = computeUnifiedStats();
+      const sPct = st.totalHours ? Math.round((st.sHours / st.totalHours) * 100) : 50;
+      const mPct = 100 - sPct;
+      body.innerHTML = `
+        <div class="us-kpi-grid">
+          <div class="us-kpi"><span class="us-kpi-val">${st.series.length + st.movies.length}</span><span class="us-kpi-lbl">إجمالي الأعمال</span></div>
+          <div class="us-kpi"><span class="us-kpi-val">${st.totalHours} س</span><span class="us-kpi-lbl">مجموع ساعات المشاهدة</span></div>
+          <div class="us-kpi"><span class="us-kpi-val">${st.sDone.length} / ${st.mDone.length}</span><span class="us-kpi-lbl">مكتمل (مسلسلات / أفلام)</span></div>
+          <div class="us-kpi"><span class="us-kpi-val">${st.sAvg ? st.sAvg.toFixed(1) : "—"}</span><span class="us-kpi-lbl">متوسط تقييم المسلسلات</span></div>
+          <div class="us-kpi"><span class="us-kpi-val">${st.mAvg ? st.mAvg.toFixed(1) : "—"}</span><span class="us-kpi-lbl">متوسط تقييم الأفلام</span></div>
+          <div class="us-kpi"><span class="us-kpi-val">${st.streak} يوم</span><span class="us-kpi-lbl">سلسلة المشاهدة</span></div>
+        </div>
+        <div class="mv-insight-card" style="margin-bottom:12px;">
+          <h4>توزيع ساعات المشاهدة: المسلسلات (${st.sHours} س • ${sPct}%) مقابل الأفلام (${st.mHours} س • ${mPct}%)</h4>
+          <div class="us-compare-bar">
+            <div style="width:${sPct}%;background:#91a8ff;" title="مسلسلات: ${st.sHours} س"></div>
+            <div style="width:${mPct}%;background:#4ade80;" title="أفلام: ${st.mHours} س"></div>
+          </div>
+          <div class="mv-stack-legend">
+            <span>● المسلسلات (${st.sEps} حلقة تقديرا)</span>
+            <span>● الأفلام (${st.mDone.length} فيلم مكتمل مع مرات الإعادة)</span>
+          </div>
+        </div>
+        <div class="mv-insights-grid">
+          <div class="mv-insight-card"><h4>أبرز مسلسل</h4><div style="font-weight:700;" dir="auto">${st.topSeries ? esc(st.topSeries.title) : "—"}</div></div>
+          <div class="mv-insight-card"><h4>أبرز فيلم</h4><div style="font-weight:700;" dir="auto">${st.topMovie ? esc(st.topMovie.title) : "—"}</div></div>
+          <div class="mv-insight-card"><h4>التقدم نحو الهدف السنوي (${st.goalPct}%)</h4><div class="mv-bar-track" style="height:10px;"><div class="mv-bar-fill" style="width:${st.goalPct}%;background:#facc15;"></div></div><div style="font-size:0.76rem;color:var(--muted);margin-top:5px;">${st.sDone.length + st.mDone.length} من ${st.annualGoal} عملا مكتملا</div></div>
+        </div>
+        ${st.topDir ? `<div style="font-size:0.84rem;color:var(--muted);margin-top:6px;">أكثر مخرج مشاهدة في مكتبة أفلامك: <strong style="color:var(--text);">${esc(st.topDir)}</strong></div>` : ""}
+        <div class="us-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="usDownloadWrappedBtn">تنزيل بطاقة الملخص الشاملة (PNG)</button>
+        </div>`;
+      document.getElementById("usDownloadWrappedBtn")?.addEventListener("click", downloadUnifiedWrappedPng);
+    }
+
+    function downloadUnifiedWrappedPng() {
+      try {
+        const st = computeUnifiedStats();
+        const yr = new Date().getFullYear();
+        const W = 1080, H = 1350;
+        const c = document.createElement("canvas");
+        c.width = W; c.height = H;
+        const ctx = c.getContext("2d");
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, "#0f1224"); g.addColorStop(0.5, "#1b2447"); g.addColorStop(1, "#0b1322");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = "rgba(145,168,255,0.4)"; ctx.lineWidth = 5;
+        ctx.strokeRect(46, 46, W - 92, H - 92);
+        ctx.direction = "rtl"; ctx.textAlign = "center";
+
+        ctx.fillStyle = "#91a8ff"; ctx.font = "bold 40px system-ui, sans-serif";
+        ctx.fillText(`ملخص شاشتي الشامل • ${yr}`, W / 2, 145);
+        ctx.fillStyle = "#ffffff"; ctx.font = "bold 116px system-ui, sans-serif";
+        ctx.fillText(`${st.totalHours} ساعة`, W / 2, 315);
+        ctx.fillStyle = "rgba(255,255,255,0.72)"; ctx.font = "36px system-ui, sans-serif";
+        ctx.fillText(`مسلسلات: ${st.sHours} س  •  أفلام: ${st.mHours} س`, W / 2, 385);
+
+        const boxes = [
+          ["الأعمال المكتملة", `${st.sDone.length + st.mDone.length}`],
+          ["المسلسلات / الأفلام", `${st.series.length} / ${st.movies.length}`],
+          ["متوسط تقييم الأفلام", st.mAvg ? st.mAvg.toFixed(1) : "—"],
+          ["سلسلة الأيام", `${st.streak} يوم`]
+        ];
+        boxes.forEach(([l, v], idx) => {
+          const col = idx % 2;
+          const row = Math.floor(idx / 2);
+          const bx = col === 0 ? 570 : 120;
+          const by = 460 + row * 190;
+          ctx.fillStyle = "rgba(255,255,255,0.06)";
+          ctx.fillRect(bx, by, 390, 150);
+          ctx.fillStyle = "#91a8ff"; ctx.font = "bold 54px system-ui, sans-serif";
+          ctx.fillText(v, bx + 195, by + 76);
+          ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.font = "28px system-ui, sans-serif";
+          ctx.fillText(l, bx + 195, by + 122);
+        });
+
+        ctx.fillStyle = "#ffffff"; ctx.font = "bold 36px system-ui, sans-serif";
+        if (st.topSeries) ctx.fillText(`أبرز مسلسل: ${String(st.topSeries.title).slice(0, 32)}`, W / 2, 930);
+        if (st.topMovie) ctx.fillText(`أبرز فيلم: ${String(st.topMovie.title).slice(0, 32)}`, W / 2, 1005);
+        if (st.topDir) {
+          ctx.fillStyle = "#4ade80"; ctx.font = "34px system-ui, sans-serif";
+          ctx.fillText(`أكثر مخرج مشاهدة: ${st.topDir}`, W / 2, 1085);
+        }
+        ctx.fillStyle = "rgba(255,255,255,0.45)"; ctx.font = "28px system-ui, sans-serif";
+        ctx.fillText(`شاشتي • الإصدار v${APP_VERSION}`, W / 2, H - 90);
+
+        const a = document.createElement("a");
+        a.download = `shashati-unified-wrapped-${yr}.png`;
+        a.href = c.toDataURL("image/png");
+        a.click();
+        showToast("تم تنزيل بطاقة الملخص الشاملة");
+      } catch (e) { showToast("تعذر إنشاء بطاقة الملخص"); }
+    }
+
+    document.getElementById("openUnifiedStatsBtn")?.addEventListener("click", () => {
+      renderUnifiedStatsModal();
+      openModal("unifiedStatsModal");
+    });
+    document.getElementById("wrappedUnifiedPngBtn")?.addEventListener("click", downloadUnifiedWrappedPng);
+
+    // IMDb / Letterboxd / Shashati CSV Importer for Movies
+    function parseCsvLines(text) {
+      const clean = String(text || "").replace(/^﻿/, "");
+      const rows = [];
+      let row = [], cur = "", inQ = false;
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        const nxt = clean[i + 1];
+        if (inQ) {
+          if (ch === '"' && nxt === '"') { cur += '"'; i++; }
+          else if (ch === '"') inQ = false;
+          else cur += ch;
+        } else {
+          if (ch === '"') inQ = true;
+          else if (ch === ",") { row.push(cur); cur = ""; }
+          else if (ch === "\r" && nxt === "\n") { row.push(cur); rows.push(row); row = []; cur = ""; i++; }
+          else if (ch === "\n" || ch === "\r") { row.push(cur); rows.push(row); row = []; cur = ""; }
+          else cur += ch;
+        }
+      }
+      if (cur.length || row.length) { row.push(cur); rows.push(row); }
+      return rows.filter((r) => r.some((cell) => String(cell).trim() !== ""));
+    }
+
+    document.getElementById("mvImportCsvBtn")?.addEventListener("click", () => {
+      document.getElementById("mvImportCsvInput")?.click();
+    });
+    document.getElementById("mvImportCsvInput")?.addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const rows = parseCsvLines(String(reader.result || ""));
+          if (rows.length < 2) { showToast("ملف CSV فارغ أو غير صالح"); return; }
+          const headers = rows[0].map((h) => String(h || "").trim().toLowerCase());
+          const idx = (names) => headers.findIndex((h) => names.includes(h));
+          const iTitle = idx(["title", "name"]);
+          if (iTitle === -1) { showToast("لم يُعثر على عمود Title أو Name"); return; }
+          const iYear = idx(["year"]);
+          const iMyR = idx(["your rating", "myrating", "rating"]);
+          const iImdbR = idx(["imdb rating", "tmdbrating"]);
+          const iConst = idx(["const", "imdb", "imdbid"]);
+          const iRun = idx(["runtime (mins)", "runtime"]);
+          const iDir = idx(["directors", "director"]);
+          const iWatch = idx(["date rated", "watched date", "watcheddate", "date"]);
+          const iList = idx(["customlist", "list", "tags"]);
+          const iStatus = idx(["status"]);
+          const isLetterboxd = headers.includes("letterboxd uri") || (headers.includes("name") && headers.includes("rating") && !headers.includes("your rating"));
+
+          const byKey = new Map();
+          _mvState.movies.forEach((m) => {
+            if (m.imdbId) byKey.set(String(m.imdbId).toLowerCase(), m);
+            byKey.set(String(m.title || "").toLowerCase() + "|" + String(m.year || ""), m);
+          });
+
+          let added = 0;
+          rows.slice(1).forEach((r, ri) => {
+            const title = String(r[iTitle] || "").trim();
+            if (!title) return;
+            const year = iYear >= 0 ? String(r[iYear] || "").trim() : "";
+            const imdbId = iConst >= 0 ? String(r[iConst] || "").trim() : "";
+            const k1 = imdbId ? imdbId.toLowerCase() : "";
+            const k2 = title.toLowerCase() + "|" + year;
+            if ((k1 && byKey.has(k1)) || byKey.has(k2)) return;
+
+            let myRating = iMyR >= 0 ? String(r[iMyR] || "").trim() : "";
+            if (isLetterboxd && myRating && Number(myRating) > 0 && Number(myRating) <= 5) {
+              myRating = String(Number(myRating) * 2);
+            }
+            const watchedDate = iWatch >= 0 ? String(r[iWatch] || "").trim().slice(0, 10) : "";
+            const rawStatus = iStatus >= 0 ? String(r[iStatus] || "").trim().toLowerCase() : "";
+            const status = ["planned", "watching", "completed", "dropped"].includes(rawStatus)
+              ? rawStatus
+              : ((myRating || watchedDate) ? "completed" : "planned");
+            const id = "mv_" + Date.now() + "_" + ri;
+            const obj = {
+              id,
+              tmdbId: "",
+              title,
+              originalTitle: "",
+              year,
+              runtime: iRun >= 0 ? String(r[iRun] || "").trim() : "",
+              status,
+              myRating,
+              rating: iImdbR >= 0 ? String(r[iImdbR] || "").trim() : "",
+              imdbId,
+              director: iDir >= 0 ? String(r[iDir] || "").trim() : "",
+              customList: iList >= 0 ? String(r[iList] || "").trim() : (isLetterboxd ? "Letterboxd" : ""),
+              watchedDate,
+              rewatchCount: 0,
+              releaseDate: "",
+              poster: "",
+              backdrop: "",
+              overview: "",
+              createdAt: Date.now(),
+              updatedAt: Date.now()
+            };
+            clearMvDeleted(id);
+            _mvState.movies.unshift(obj);
+            if (k1) byKey.set(k1, obj);
+            byKey.set(k2, obj);
+            added++;
+          });
+          saveMoviesStore();
+          renderMoviesLibrary();
+          if (typeof updateNotifBell === "function") updateNotifBell();
+          showToast(added ? `تم استيراد ${added} فيلم من CSV` : "لم توجد أفلام جديدة للاستيراد");
+        } catch (err) { showToast("تعذر قراءة ملف CSV"); }
+        e.target.value = "";
+      };
+      reader.readAsText(f);
+    });
+
+    // Unified Keyboard Shortcuts: 1=مكتبتي, 2=الأفلام, 3=المسلسلات, 4=قادمة قريبا
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+      if (tag === "input" || tag === "textarea" || tag === "select" || (e.target && e.target.isContentEditable)) return;
+      if (document.querySelector(".modal-backdrop.open, #mvImgLightbox.open, #imageLightbox.open")) return;
+      if (e.key === "1") { e.preventDefault(); document.getElementById("navLibBtn")?.click(); }
+      else if (e.key === "2") { e.preventDefault(); document.getElementById("navMoviesBtn")?.click(); }
+      else if (e.key === "3") { e.preventDefault(); document.getElementById("openDiscoverBtn")?.click(); }
+      else if (e.key === "4") { e.preventDefault(); document.getElementById("navUpcomingBtn")?.click(); }
+    });
