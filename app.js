@@ -2254,7 +2254,12 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       airEl.style.display = item.airdate ? "block" : "none";
 
       const synEl = document.getElementById("ddSynopsis");
-      synEl.textContent = item.summary || "لا تتوفر نبذة حاليا لهذا المسلسل.";
+      const _synTxt = item.summary || "لا تتوفر نبذة حاليا لهذا المسلسل.";
+      synEl.textContent = _synTxt;
+      const _isArSyn = /[\u0600-\u06FF]/.test(_synTxt);
+      synEl.setAttribute("dir", _isArSyn ? "rtl" : "ltr");
+      synEl.style.direction = _isArSyn ? "rtl" : "ltr";
+      synEl.style.textAlign = _isArSyn ? "right" : "left";
 
       const inLib = isSeriesInLibrary(item.title);
       const imdbUrl = item.imdbId
@@ -2988,7 +2993,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.6.1";
+      const swCode = `const CACHE_NAME = "shashati-v1.7.0";
 const CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS).catch(() => {})));
@@ -4219,13 +4224,14 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.6.1";
+    const APP_VERSION = "1.7.0";
     const APP_RELEASE_DATE = "2026-12-22";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "تطبيق تصميم الإعدادات #1 (الاستوديو الزجاجي الجانبي بنمط macOS / Linear) مع شريط بحث فوري داخل الإعدادات.",
-      "إصلاح جذري لمشكلة قص المحتوى أسفل لوحة الإعدادات عبر تخطيط flex كامل الارتفاع مع تذييل ثابت وهامش تمرير مريح.",
-      "توسيع بطاقات لوحات الألوان إلى عمودين مريحين بخط عربي أوضح وأكبر وشرائح ألوان أنيقة دون نصوص مكدسة أو صغيرة."
+      "إضافة شريط تنقل سفلي عائم بزجاج ضبابي للهاتف (المكتبة، المستكشف، أوامر، الإعدادات).",
+      "ترقية ميزة «ماذا أشاهد الليلة؟» لترجيح الأعمال الحديثة (2023+ و2020+) مع خيار السحب من أحدث أعمال المستكشف أو قائمة الانتظار.",
+      "ضغط شارات التفاصيل داخل نافذة المسلسل في سطر وصفي أنيق مع صف أزرار متوازن الارتفاع.",
+      "إضافة هياكل تحميل متوهجة (Shimmer) أثناء جلب طاقم العمل، وحالات فارغة مصممة بأيقونات SVG، وإضاءة محيطية ناعمة خلف الشريط العلوي."
     ];
 
     function populateChangelogModal() {
@@ -5079,7 +5085,13 @@ self.addEventListener("fetch", (e) => {
       if (!synEl) return;
       if (tmdbArCache.has(title)) {
         const cachedOverview = tmdbArCache.get(title);
-        if (cachedOverview) synEl.textContent = cachedOverview;
+        if (cachedOverview) {
+          synEl.textContent = cachedOverview;
+          const _isArC = /[\u0600-\u06FF]/.test(cachedOverview);
+          synEl.setAttribute("dir", _isArC ? "rtl" : "ltr");
+          synEl.style.direction = _isArC ? "rtl" : "ltr";
+          synEl.style.textAlign = _isArC ? "right" : "left";
+        }
         return;
       }
       try {
@@ -5090,6 +5102,10 @@ self.addEventListener("fetch", (e) => {
           const curTitle = (document.getElementById("ddTitle")?.textContent || "").trim();
           if (curTitle.toLowerCase() === String(title).trim().toLowerCase()) {
             synEl.textContent = hit.overview;
+            const _isArL = /[\u0600-\u06FF]/.test(hit.overview);
+            synEl.setAttribute("dir", _isArL ? "rtl" : "ltr");
+            synEl.style.direction = _isArL ? "rtl" : "ltr";
+            synEl.style.textAlign = _isArL ? "right" : "left";
           }
         }
       } catch (e) {}
@@ -5470,7 +5486,7 @@ self.addEventListener("fetch", (e) => {
       const wrap = document.getElementById("collectionsManagerList");
       if (!wrap) return;
       if (!prefs.collections.length) {
-        wrap.innerHTML = `<div style="color:var(--text-muted);font-size:0.84rem;text-align:center;padding:18px;">لا توجد قوائم مخصصة بعد. أنشئ أول قائمة بالأعلى.</div>`;
+        wrap.innerHTML = `<div class="empty-state-nice"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg><div>لا توجد قوائم مخصصة بعد. أنشئ أول قائمة بالأعلى.</div></div>`;
         return;
       }
       wrap.innerHTML = prefs.collections.map((c) => {
@@ -5740,6 +5756,7 @@ self.addEventListener("fetch", (e) => {
         tb.className = "btn btn-sm";
         tb.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="margin-inline-end:4px;vertical-align:-2px;"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>الإعلان الرسمي';
         tb.onclick = () => openTrailerModal(item.title);
+        acts.querySelectorAll("a").forEach((a) => { if (a.textContent.includes("YouTube") || a.textContent.includes("الإعلان")) a.style.display = "none"; });
         acts.appendChild(tb);
       }
       // Similar shows
@@ -5770,6 +5787,8 @@ self.addEventListener("fetch", (e) => {
       if (castSec && castStrip) {
         let cast = _castCache.get(item.tvmazeId);
         if (!cast) {
+          castSec.style.display = "block";
+          castStrip.innerHTML = Array.from({length: 6}).map(() => `<div style="flex:0 0 92px;text-align:center;"><div class="shimmer-block" style="width:72px;height:72px;border-radius:50%;margin:0 auto 6px;"></div><div class="shimmer-block" style="height:10px;width:70%;margin:0 auto;"></div></div>`).join("");
           try {
             const r = await fetch(`https://api.tvmaze.com/shows/${item.tvmazeId}/cast`);
             if (r.ok) {
@@ -6313,6 +6332,109 @@ self.addEventListener("fetch", (e) => {
         plus.addEventListener("click", () => stepBy(1));
       });
     })();
+
+
+    // === Release v1.7.0: Mobile Bottom Nav + Modern "What Should I Watch Tonight?" ===
+    document.getElementById("mbnLibBtn")?.addEventListener("click", () => {
+      document.querySelectorAll(".modal-backdrop.open, .discover-backdrop.open").forEach((el) => el.classList.remove("open"));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+    document.getElementById("mbnDiscoverBtn")?.addEventListener("click", () => document.getElementById("openDiscoverBtn")?.click());
+    document.getElementById("mbnCmdBtn")?.addEventListener("click", () => {
+      if (typeof renderCmdK === "function") renderCmdK("");
+      openModal("cmdKModal");
+      setTimeout(() => document.getElementById("cmdKInput")?.focus(), 80);
+    });
+    document.getElementById("mbnSettingsBtn")?.addEventListener("click", () => document.getElementById("openSettingsBtn")?.click());
+
+    // Upgrade spinWatchlistPicker to prioritize modern recent shows (2023+ / 2020+) & Discover archive
+    const _origSpinV170 = typeof spinWatchlistPicker === "function" ? spinWatchlistPicker : null;
+    if (_origSpinV170) {
+      spinWatchlistPicker = function() {
+        const wrap = document.getElementById("pickerResultWrap");
+        if (!wrap) return;
+        const source = document.getElementById("pickerSourceSelect")?.value || "planned";
+        const era = document.getElementById("pickerEraSelect")?.value || "2023";
+        const minYear = era === "ALL" ? 0 : Number(era);
+        const plat = document.getElementById("pickerPlatSelect")?.value || "ALL";
+        const minR = Number(document.getElementById("pickerMinRating")?.value) || 0;
+
+        if (source === "discover") {
+          const pool = (discoverState.items || []).filter((x) => {
+            if (getDismissedSet().has(x.tvmazeId)) return false;
+            const y = parseInt(x.year, 10) || 0;
+            if (minYear && y < minYear) return false;
+            if (plat !== "ALL" && x.platform !== plat) return false;
+            if (minR > 0 && (x.rating || 0) < minR) return false;
+            return true;
+          }).sort((a, b) => ((parseInt(b.year,10)||0)*0.35 + (b.rating||0)*10) - ((parseInt(a.year,10)||0)*0.35 + (a.rating||0)*10));
+          const topPool = pool.slice(0, Math.max(12, Math.floor(pool.length * 0.45)));
+          if (!topPool.length) {
+            wrap.innerHTML = `<div class="empty-state-nice" style="margin-top:12px;">لا توجد أعمال حديثة مطابقة — جرّب فتح المستكشف أو تغيير الفلتر.</div>`;
+            return;
+          }
+          const pick = topPool[Math.floor(Math.random() * topPool.length)];
+          wrap.innerHTML = `<div class="picker-result-card" style="margin-top:12px;">
+            <div class="picker-poster">${pick.coverFull ? `<img src="${esc(pick.coverFull)}" alt="${esc(pick.title)}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" />` : ""}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:1rem;font-weight:800;margin-bottom:4px;">${esc(pick.title)}</div>
+              <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:10px;">${esc(pick.year || "")} • ${esc(pick.platform || "")} ${pick.rating ? `• ★ ${pick.rating.toFixed(1)}` : ""}</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" data-dquickadd="${pick.tvmazeId}">+ إضافة إلى خطتي</button>
+                <button type="button" class="btn btn-sm" onclick="closeModal('pickerModal'); openDiscoverDetail(${pick.tvmazeId});">التفاصيل</button>
+              </div>
+            </div>
+          </div>`;
+          return;
+        }
+
+        // Library mode: strongly prefer modern shows if era filter is active
+        const modernPool = state.series.filter((s) => {
+          if (s.status !== "planned") return false;
+          const y = parseInt(s.year, 10) || 0;
+          if (minYear && y > 0 && y < minYear) return false;
+          if (plat !== "ALL" && s.platform !== plat) return false;
+          if (minR > 0 && (Number(s.rating) || 0) < minR) return false;
+          return true;
+        });
+        if (!modernPool.length) {
+          _origSpinV170();
+          return;
+        }
+        const pick = modernPool[Math.floor(Math.random() * modernPool.length)];
+        wrap.innerHTML = `<div class="picker-result-card" style="margin-top:12px;">
+          <div class="picker-poster">${posterHtml(pick, false, true)}</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:1rem;font-weight:800;margin-bottom:4px;">${esc(pick.title)}</div>
+            <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:10px;">${esc(pick.year || "حديث")} • ${esc(pick.platform || "")} ${pick.rating ? `• ★ ${Number(pick.rating).toFixed(1)}` : ""}</div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('pickerModal'); openEditModal('${esc(pick.id)}');">ابدأ المشاهدة</button>
+          </div>
+        </div>`;
+      };
+    }
+
+    // Override #discoverRandomBtn ("ماذا أشاهد الليلة؟") inside Discover to strongly prefer recent 2022+ high-rated shows
+    document.getElementById("discoverRandomBtn")?.addEventListener("click", (e) => {
+      e.stopImmediatePropagation();
+      const base = (discoverState.items || []).filter((x) => !getDismissedSet().has(x.tvmazeId) && !isSeriesInLibrary(x.title));
+      let modern = base.filter((x) => (parseInt(x.year, 10) || 0) >= 2022 && (x.rating || 0) >= 7.0);
+      if (modern.length < 5) modern = base.filter((x) => (parseInt(x.year, 10) || 0) >= 2020);
+      const pool = modern.length ? modern : base;
+      if (!pool.length) { showToast("افتح المستكشف وانتظر تحميل الأعمال أولا."); return; }
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      if (typeof openDiscoverDetail === "function") openDiscoverDetail(pick.tvmazeId);
+      showToast(`مقترح حديث لليلة: ${pick.title} (${pick.year || "جديد"})`);
+    }, true);
+
+    document.getElementById("pickerSourceSelect")?.addEventListener("change", () => {
+      if (document.getElementById("pickerSourceSelect").value === "discover" && !discoverState.loaded && typeof fetchDiscoverShows === "function") {
+        fetchDiscoverShows(false);
+      }
+      if (typeof spinWatchlistPicker === "function") spinWatchlistPicker();
+    });
+    document.getElementById("pickerEraSelect")?.addEventListener("change", () => {
+      if (typeof spinWatchlistPicker === "function") spinWatchlistPicker();
+    });
 
     // Init
     loadPrefs();

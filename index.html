@@ -824,7 +824,7 @@
           <div class="dd-badges" id="ddBadges"></div>
           <div class="dd-genres" id="ddGenres"></div>
           <div class="dd-air" id="ddAir"></div>
-          <div class="dd-synopsis" id="ddSynopsis"></div>
+          <div class="dd-synopsis" id="ddSynopsis" dir="auto"></div>
           <div class="dd-actions" id="ddActions"></div>
         </div>
         <div class="dd-extra-section" id="ddCastSection" style="display:none;">
@@ -1276,6 +1276,15 @@
         <button class="modal-close" type="button" data-close="pickerModal" aria-label="إغلاق">&times;</button>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <select id="pickerSourceSelect" class="sort-select" title="مصدر الاقتراح">
+          <option value="planned">قائمة الانتظار</option>
+          <option value="discover">أحدث أعمال المستكشف</option>
+        </select>
+        <select id="pickerEraSelect" class="sort-select" title="حداثة العمل">
+          <option value="2023">حديثة جدا (2023+)</option>
+          <option value="2020">حديثة (2020+)</option>
+          <option value="ALL">أي سنة</option>
+        </select>
         <select id="pickerPlatSelect" class="sort-select"><option value="ALL">كل المنصات</option></select>
         <select id="pickerMinRating" class="sort-select">
           <option value="0">أي تقييم</option>
@@ -1445,6 +1454,27 @@
       </div>
     </div>
   </div>
+
+
+  <!-- v1.7.0: Mobile Floating Bottom Tab Bar -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="التنقل السريع">
+    <button type="button" class="mbn-btn active" id="mbnLibBtn">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+      <span>المكتبة</span>
+    </button>
+    <button type="button" class="mbn-btn" id="mbnDiscoverBtn">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
+      <span>المستكشف</span>
+    </button>
+    <button type="button" class="mbn-btn" id="mbnCmdBtn">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <span>أوامر</span>
+    </button>
+    <button type="button" class="mbn-btn" id="mbnSettingsBtn">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      <span>الإعدادات</span>
+    </button>
+  </nav>
 
   <script src="./app.js"></script>
 </body>

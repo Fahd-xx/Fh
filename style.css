@@ -2033,9 +2033,9 @@
       border: 1px solid rgba(255, 255, 255, 0.1);
     }
     .dd-synopsis {
-      font-size: 0.9rem; line-height: 1.65; color: rgba(245, 237, 228, 0.86);
-      direction: ltr; text-align: left; max-height: 185px; overflow-y: auto;
-      padding-right: 4px;
+      font-size: 0.9rem; line-height: 1.72; color: rgba(245, 237, 228, 0.88);
+      text-align: start; unicode-bidi: plaintext; max-height: 200px; overflow-y: auto;
+      padding-inline-end: 8px;
     }
     .dd-air { font-size: 0.78rem; color: var(--text-muted); }
     .dd-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
@@ -5190,4 +5190,147 @@
       outline: none !important;
       box-shadow: none !important;
       min-height: 0 !important;
+    }
+
+
+    /* === Release v1.7.0: Mobile Bottom Nav, Ambient Glow, Shimmer, Tidy Detail Bar === */
+    body::before {
+      content: "";
+      position: fixed;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(1100px, 120vw);
+      height: 360px;
+      background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 13%, transparent) 0%, transparent 68%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Compact single-line metadata strip inside Discover Detail */
+    .dd-badges {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      gap: 6px !important;
+      padding: 6px 12px !important;
+      border-radius: 12px !important;
+      background: var(--ui-surface-soft) !important;
+      border: 1px solid var(--ui-hairline) !important;
+      width: fit-content;
+      max-width: 100%;
+    }
+    .dd-badges .badge, .dd-badges > span {
+      background: transparent !important;
+      border: none !important;
+      padding: 0 4px !important;
+      font-size: 0.78rem !important;
+      font-weight: 700 !important;
+      color: var(--text-main) !important;
+    }
+    .dd-badges > *:not(:last-child)::after {
+      content: "•";
+      margin-inline-start: 8px;
+      opacity: 0.4;
+      color: var(--accent);
+    }
+
+    /* Tidy Discover Detail action row */
+    .dd-actions {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      gap: 8px !important;
+      margin-top: 10px !important;
+    }
+    .dd-actions .btn,
+    .dd-actions .imdb-link,
+    .dd-actions select {
+      height: 36px !important;
+      min-height: 36px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      border-radius: 12px !important;
+      padding-inline: 14px !important;
+      font-size: 0.8rem !important;
+      font-weight: 700 !important;
+      margin: 0 !important;
+    }
+
+    /* Shimmer loading skeletons */
+    @keyframes shashatiShimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .shimmer-block {
+      border-radius: 12px;
+      background: linear-gradient(90deg, var(--ui-surface-soft) 25%, var(--ui-surface-hover) 50%, var(--ui-surface-soft) 75%);
+      background-size: 200% 100%;
+      animation: shashatiShimmer 1.3s ease-in-out infinite;
+    }
+
+    /* Designed empty state */
+    .empty-state-nice {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--text-muted);
+      border: 1px dashed var(--ui-hairline);
+      border-radius: 16px;
+      background: var(--ui-surface-soft);
+      font-size: 0.84rem;
+    }
+    .empty-state-nice svg { color: var(--accent); opacity: 0.72; }
+
+    /* Mobile Floating Bottom Tab Bar */
+    .mobile-bottom-nav {
+      display: none;
+    }
+    @media (max-width: 768px) {
+      body { padding-bottom: 86px !important; }
+      .mobile-bottom-nav {
+        position: fixed;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        left: 14px;
+        right: 14px;
+        height: 62px;
+        z-index: 65;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        align-items: center;
+        padding: 4px 6px;
+        border-radius: 22px;
+        background: color-mix(in srgb, var(--bg-card) 84%, transparent);
+        border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--ui-hairline));
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      }
+      .mbn-btn {
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        font-family: inherit;
+        font-size: 0.66rem;
+        font-weight: 700;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        height: 50px;
+        border-radius: 16px;
+        cursor: pointer;
+        transition: color 0.18s ease, background 0.18s ease;
+      }
+      .mbn-btn.active,
+      .mbn-btn:active {
+        color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 14%, transparent);
+      }
     }
