@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Readex+Pro:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.19.0" />
+  <link rel="stylesheet" href="style.css?v=1.20.0" />
   <meta name="theme-color" content="#181513" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -100,6 +100,7 @@
         </svg>
         <input id="searchInput" type="search" placeholder="ابحث عن مسلسل، ممثل، أو سنة..." autocomplete="off" />
         <button type="button" class="lib-search-clear" id="libSearchClearBtn" title="مسح البحث" aria-label="مسح البحث">&times;</button>
+        <div class="top-mv-drop" id="topMovieSearchDrop" role="listbox" aria-label="نتائج الأفلام"></div>
       </div>
 
       <div class="top-actions">
@@ -451,6 +452,7 @@
             <button type="button" class="mv-view-btn active" data-mv-view="grid" title="شبكة البوسترات">شبكة</button>
             <button type="button" class="mv-view-btn" data-mv-view="cards" title="بطاقات تفصيلية">بطاقات</button>
             <button type="button" class="mv-view-btn" data-mv-view="rows" title="صفوف السينما">صفوف</button>
+            <button type="button" class="mv-view-btn" data-mv-view="wide" title="بطاقات خلفية عريضة 16:9">عريضة</button>
           </div>
           <button type="button" class="btn btn-sm" id="mvPickBtn" title="اقترح فيلما عشوائيا للمشاهدة الليلة">اقترح فيلما</button>
           <button type="button" class="btn btn-primary btn-sm" id="mvAddBtn">+ إضافة فيلم</button>
@@ -460,6 +462,7 @@
       <!-- Library Tab -->
       <div class="mv-pane" id="mvLibraryPane" style="display:none;">
         <div class="mv-stats-strip" id="mvStatsStrip"></div>
+        <div class="mv-upcoming-strip" id="mvUpcomingStrip" style="display:none;"></div>
         <div class="mv-toolbar">
           <div class="mv-status-chips" id="mvStatusChips">
             <button type="button" class="mv-chip active" data-mv-status="all">الكل</button>
@@ -470,6 +473,15 @@
           </div>
           <div class="mv-controls">
             <input type="search" id="mvSearchInput" class="mv-search" placeholder="ابحث في أفلامك..." autocomplete="off" />
+            <select id="mvRuntimeFilter" class="sort-select" title="تصفية حسب مدة الفيلم">
+              <option value="all">كل المدد</option>
+              <option value="short">قصير (&lt; 90 د)</option>
+              <option value="medium">متوسط (90–140 د)</option>
+              <option value="long">طويل (&gt; 140 د)</option>
+            </select>
+            <select id="mvListFilter" class="sort-select" title="تصفية حسب القائمة المخصصة">
+              <option value="all">كل القوائم</option>
+            </select>
             <select id="mvSortSelect" class="sort-select" title="ترتيب الأفلام">
               <option value="recent">الأحدث إضافة</option>
               <option value="rating">الأعلى تقييما</option>
@@ -484,6 +496,7 @@
       <!-- Explore Movies Tab (TMDB + key-free iTunes Movies fallback) -->
       <div class="mv-pane" id="mvExplorePane">
         <div class="mv-spotlight-host" id="mvSpotlightHost"></div>
+        <div id="mvPersonBanner" class="mv-person-banner" style="display:none;"></div>
         <div class="mv-toolbar">
           <div class="mv-status-chips" id="mvExploreCats">
             <button type="button" class="mv-chip active" data-mv-cat="latest">الأحدث إصدارا</button>
@@ -576,6 +589,27 @@
             <div class="field">
               <label for="mvDirectorInput">المخرج (اختياري)</label>
               <input id="mvDirectorInput" type="text" placeholder="Christopher Nolan" />
+            </div>
+            <div class="field">
+              <label for="mvWatchedDateInput">تاريخ المشاهدة (اختياري)</label>
+              <input id="mvWatchedDateInput" type="date" />
+            </div>
+            <div class="field">
+              <label for="mvRewatchInput">مرات إعادة المشاهدة</label>
+              <input id="mvRewatchInput" type="number" min="0" max="99" placeholder="0" />
+            </div>
+            <div class="field">
+              <label for="mvReleaseDateInput">تاريخ الإصدار (للعد التنازلي)</label>
+              <input id="mvReleaseDateInput" type="date" />
+            </div>
+            <div class="field">
+              <label for="mvCustomListInput">القائمة المخصصة (اختياري)</label>
+              <input id="mvCustomListInput" type="text" list="mvCustomListOpts" placeholder="مثال: لسهرة نهاية الأسبوع" />
+              <datalist id="mvCustomListOpts">
+                <option value="لسهرة نهاية الأسبوع"></option>
+                <option value="كلاسيكيات مفضلة"></option>
+                <option value="أفلام تستحق الإعادة"></option>
+              </datalist>
             </div>
             <div class="field full">
               <label for="mvPosterInput">رابط البوستر (اختياري)</label>
@@ -1999,6 +2033,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=1.19.0"></script>
+  <script src="app.js?v=1.20.0"></script>
 </body>
 </html>

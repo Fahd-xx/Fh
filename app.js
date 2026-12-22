@@ -2691,7 +2691,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       if (!detail) {
         try {
           const r = await fetchWithTimeout(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(item.query || item.title)}&embed[]=seasons&embed[]=episodes&embed[]=images`, 10000);
-          if (r.ok) {
+          if (r && r.ok) {
             detail = await r.json();
             libDetailCache.set(item.id, detail);
           }
@@ -3103,7 +3103,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.19.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.20.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -4385,14 +4385,16 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.19.0";
+    const APP_VERSION = "1.20.0";
     const APP_RELEASE_DATE = "2026-12-22";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "إضافة «مستعرض صور الفيلم» داخل نافذة تفاصيل الفيلم في قسم الأفلام (خلفيات وبوسترات عالية الدقة من TMDB في نفس الطلب)، مع عارض بملء الشاشة وأسهم تنقل لوحة المفاتيح وعداد الصور.",
-      "إضافة زر «فتح الدقة الأصلية» وزر «اعتماد كبوستر» من داخل مستعرض الصور مباشرة للفيلم المحفوظ في قائمتك.",
-      "إضافة فلتر اللغة (الإنكليزية، العربية، اليابانية، الكورية، الفرنسية، الإسبانية) داخل استكشاف الأفلام، وزر «نسخ العنوان والرابط» في نافذة التفاصيل.",
-      "إصلاح إيقاف صوت إعلان YouTube تلقائيا عند إغلاق نافذة تفاصيل الفيلم، وإضافة بديل صور (onerror) لبطاقات الأفلام المشابهة، ومنع التمرير الأفقي داخل نافذة التفاصيل على الهواتف."
+      "إصلاح جذري لمستعرض صور الفيلم (#mvImgLightbox) ليفتح بملء الشاشة عند الضغط على أي صورة أو على البوستر الرئيسي بدلا من بقائه مخفيا بسبب قاعدة إخفاء العناصر في وضع الأفلام، مع دعم إغلاقه بالنقر على الخلفية.",
+      "إضافة «السلاسل والأجزاء» (Collections) من TMDB داخل تفاصيل الفيلم مع شريط تقدم يوضح الأجزاء المحفوظة في مكتبتك، وإضافة «منصات البث المتاحة» (Watch Providers) مع تبديل سريع للدولة (السعودية، الإمارات، مصر، أمريكا).",
+      "تفعيل النقر على المخرج وأعضاء طاقم التمثيل لعرض أشهر أفلامهم داخل وضع استكشاف الأفلام مع شريط تصفية قابل للإلغاء.",
+      "دعم التبديل بين عدة إعلانات ومقاطع فيديو (Trailers / Teasers / Clips) مع زر إخفاء الفيديو، وإضافة بانر خلفية عريضة مع الشعار الرسمي للفيلم (Logo) داخل نافذة التفاصيل.",
+      "توسيع مكتبة الأفلام بإضافة تاريخ المشاهدة، عداد إعادة المشاهدة (محتسب ضمن ساعات المشاهدة)، القوائم المخصصة، فلتر المدة الزمنية، عد تنازلي للأفلام المنتظرة، وأكثر سنة/مخرج مشاهدة.",
+      "إضافة طريقة عرض رابعة «عريضة (16:9)» بالخلفيات السينمائية، وتحديث المنتقي العشوائي ليحترم الفلتر الحالي، وإضافة زر «بطاقة مشاركة» لتحميل صورة أنيقة للفيلم، ودمج نتائج الأفلام في شريط البحث العلوي الموحد."
     ];
 
     function populateChangelogModal() {
@@ -8986,16 +8988,21 @@ self.addEventListener("fetch", (e) => {
       viewMode: (() => {
         try {
           const v = localStorage.getItem(MV_VIEW_KEY);
-          return ["grid", "cards", "rows"].includes(v) ? v : "grid";
+          return ["grid", "cards", "rows", "wide"].includes(v) ? v : "grid";
         } catch (e) { return "grid"; }
       })(),
       statusFilter: "all",
+      runtimeFilter: "all",
+      listFilter: "all",
       sort: "recent",
       search: "",
       cat: "latest",
       exploreSort: "primary_release_date.desc",
       exploreYear: "ALL",
       exploreLang: "ALL",
+      personId: "",
+      personName: "",
+      watchRegion: "SA",
       explorePage: 1,
       exploreTotalPages: 1,
       exploreQuery: "",
@@ -9075,8 +9082,30 @@ self.addEventListener("fetch", (e) => {
           </div>
         </article>`;
     }
+    function mvWideCardHtml(m, isExplore, savedSet) {
+      const id = isExplore ? m.uid : m.id;
+      const inLib = isExplore ? savedSet.has(String(m.keyId)) : (m.status === "completed");
+      const rate = Number(m.myRating || m.rating || 0);
+      const img = m.backdrop || m.poster || "";
+      const openAttr = isExplore ? `data-mv-ex-open="${esc(id)}"` : `data-mv-open="${esc(id)}"`;
+      const btnAttr = isExplore ? `data-mv-ex-add="${esc(id)}"` : `data-mv-toggle-done="${esc(id)}"`;
+      return `
+        <article class="mv-wide-card" ${openAttr}>
+          <div class="mv-wide-img-wrap">
+            ${img ? `<img src="${esc(img)}" alt="${esc(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.style.opacity='0.2';" />` : ""}
+            ${rate > 0 ? `<span class="mv-rate-badge">★ ${rate.toFixed(1)}</span>` : ""}
+            <button type="button" class="mv-quick-btn ${inLib ? "done" : ""}" ${btnAttr} title="${isExplore ? (inLib ? "مضاف" : "إضافة سريعة") : (inLib ? "مكتمل" : "تحديد كمكتمل")}">${inLib ? "✓" : (isExplore ? "+" : "○")}</button>
+          </div>
+          <div class="mv-wide-body">
+            <h4 class="mv-wide-title" dir="auto">${esc(m.title)}</h4>
+            <div class="mv-wide-meta"><span>${esc(m.year || "—")}${m.runtime ? " • " + esc(m.runtime) + " د" : ""}</span><span>${esc(isExplore ? (m.genre || m.sourceLabel || "") : mvStatusLabel(m.status))}</span></div>
+          </div>
+        </article>`;
+    }
     function renderMoviesListInto(host, list, isExplore, savedSet) {
-      if (_mvState.viewMode === "cards") {
+      if (_mvState.viewMode === "wide") {
+        host.innerHTML = `<div class="mv-wide-grid">${list.map((m) => mvWideCardHtml(m, isExplore, savedSet)).join("")}</div>`;
+      } else if (_mvState.viewMode === "cards") {
         host.innerHTML = `<div class="mv-cards-list">${list.map((m) => mvHCardHtml(m, isExplore, savedSet)).join("")}</div>`;
       } else if (_mvState.viewMode === "rows") {
         const groups = isExplore
@@ -9102,35 +9131,82 @@ self.addEventListener("fetch", (e) => {
       }
     }
 
+    function renderMoviesUpcomingStrip() {
+      const host = document.getElementById("mvUpcomingStrip");
+      if (!host) return;
+      const today = new Date().toISOString().slice(0, 10);
+      const nowMs = new Date(today + "T00:00:00").getTime();
+      const up = _mvState.movies
+        .filter((m) => m.releaseDate && m.releaseDate >= today && m.status !== "completed")
+        .sort((a, b) => a.releaseDate.localeCompare(b.releaseDate))
+        .slice(0, 8);
+      if (!up.length) { host.style.display = "none"; host.innerHTML = ""; return; }
+      host.style.display = "block";
+      host.innerHTML = `<h4>العد التنازلي لأفلامك المنتظرة (${up.length})</h4><div class="mv-up-track">${up.map((m) => {
+        const days = Math.max(0, Math.ceil((new Date(m.releaseDate + "T00:00:00").getTime() - nowMs) / 86400000));
+        return `<div class="mv-up-card" data-mv-open="${esc(m.id)}">
+          ${m.poster ? `<img src="${esc(m.poster)}" alt="" referrerpolicy="no-referrer" />` : ""}
+          <div style="min-width:0;">
+            <div style="font-size:0.84rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" dir="auto">${esc(m.title)}</div>
+            <div style="font-size:0.74rem;color:var(--muted);">${esc(m.releaseDate)}</div>
+            <div class="mv-up-days">${days === 0 ? "يصدر اليوم" : `متبقي ${days} يوم`}</div>
+          </div>
+        </div>`;
+      }).join("")}</div>`;
+    }
+    function syncMvCustomListFilter() {
+      const sel = document.getElementById("mvListFilter");
+      if (!sel) return;
+      const cur = _mvState.listFilter || "all";
+      const lists = [...new Set(_mvState.movies.map((m) => (m.customList || "").trim()).filter(Boolean))].sort();
+      sel.innerHTML = `<option value="all">كل القوائم</option>` + lists.map((l) => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
+      sel.value = lists.includes(cur) ? cur : "all";
+    }
     function renderMoviesStats() {
       const el = document.getElementById("mvStatsStrip");
       if (!el) return;
       const all = _mvState.movies;
       const completed = all.filter((m) => m.status === "completed");
       const planned = all.filter((m) => m.status === "planned");
-      const watching = all.filter((m) => m.status === "watching");
       const rated = all.filter((m) => Number(m.myRating || 0) > 0);
       const avg = rated.length ? (rated.reduce((s, m) => s + Number(m.myRating), 0) / rated.length).toFixed(1) : "—";
-      const mins = completed.reduce((s, m) => s + Number(m.runtime || 110), 0);
+      const mins = completed.reduce((s, m) => s + Number(m.runtime || 110) * (1 + Math.max(0, Number(m.rewatchCount || 0))), 0);
+      const dirMap = {};
+      completed.forEach((m) => { const d = (m.director || "").trim(); if (d) dirMap[d] = (dirMap[d] || 0) + 1; });
+      const topDir = Object.entries(dirMap).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+      const yrMap = {};
+      completed.forEach((m) => { const y = (m.year || "").trim(); if (y) yrMap[y] = (yrMap[y] || 0) + 1; });
+      const topYr = Object.entries(yrMap).sort((a, b) => b[1] - a[1])[0]?.[0] || "—";
       el.innerHTML = [
         ["إجمالي الأفلام", all.length],
         ["تمت المشاهدة", completed.length],
         ["أرغب بمشاهدته", planned.length],
-        ["أشاهده الآن", watching.length],
         ["متوسط تقييمي", avg],
-        ["ساعات المشاهدة", Math.round(mins / 60) + " س"]
+        ["ساعات المشاهدة", Math.round(mins / 60) + " س"],
+        [topDir ? "أكثر مخرج" : "أكثر سنة", topDir || topYr]
       ].map(([l, v]) => `<div class="mv-stat-card"><span class="mv-stat-val">${esc(String(v))}</span><span class="mv-stat-lbl">${esc(l)}</span></div>`).join("");
     }
 
     function renderMoviesLibrary() {
       syncMvViewButtons();
       renderMoviesStats();
+      renderMoviesUpcomingStrip();
+      syncMvCustomListFilter();
       const host = document.getElementById("mvLibraryGrid");
       if (!host) return;
       const q = _mvState.search.trim().toLowerCase();
+      const rf = _mvState.runtimeFilter || "all";
+      const lf = _mvState.listFilter || "all";
       let list = _mvState.movies.filter((m) => {
         if (_mvState.statusFilter !== "all" && m.status !== _mvState.statusFilter) return false;
-        if (q && !String(m.title || "").toLowerCase().includes(q) && !String(m.originalTitle || "").toLowerCase().includes(q) && !String(m.director || "").toLowerCase().includes(q)) return false;
+        if (lf !== "all" && String(m.customList || "").trim() !== lf) return false;
+        if (rf !== "all") {
+          const rt = Number(m.runtime || 0);
+          if (rf === "short" && !(rt > 0 && rt < 90)) return false;
+          if (rf === "medium" && !(rt >= 90 && rt <= 140)) return false;
+          if (rf === "long" && !(rt > 140)) return false;
+        }
+        if (q && !String(m.title || "").toLowerCase().includes(q) && !String(m.originalTitle || "").toLowerCase().includes(q) && !String(m.director || "").toLowerCase().includes(q) && !String(m.customList || "").toLowerCase().includes(q)) return false;
         return true;
       });
       if (_mvState.sort === "rating") list.sort((a, b) => (Number(b.myRating || b.rating || 0) - Number(a.myRating || a.rating || 0)));
@@ -9196,6 +9272,15 @@ self.addEventListener("fetch", (e) => {
         renderMoviesSpotlight([], new Set());
         return;
       }
+      const pb = document.getElementById("mvPersonBanner");
+      if (pb) {
+        if (_mvState.personId && _mvState.personName) {
+          pb.style.display = "flex";
+          pb.innerHTML = `<span>أعمال: ${esc(_mvState.personName)}</span><button type="button" class="btn btn-sm" id="mvClearPersonBtn">إلغاء التصفية</button>`;
+        } else {
+          pb.style.display = "none"; pb.innerHTML = "";
+        }
+      }
       const savedSet = new Set(_mvState.movies.map((m) => String(m.tmdbId || m.title || "")));
       renderMoviesSpotlight(_mvState.exploreItems, savedSet);
       renderMoviesListInto(host, _mvState.exploreItems, true, savedSet);
@@ -9242,7 +9327,31 @@ self.addEventListener("fetch", (e) => {
       if (key) {
         try {
           let url = "";
-          if (q) {
+          if (_mvState.personId) {
+            const pr = await fetch(`https://api.themoviedb.org/3/person/${encodeURIComponent(_mvState.personId)}/movie_credits?api_key=${encodeURIComponent(key)}&language=en-US`);
+            if (pr.ok) {
+              const pj = await pr.json();
+              const combined = [...(pj.cast || []), ...(pj.crew || []).filter((c) => c.job === "Director")];
+              const seenP = new Set();
+              items = combined.filter((x) => {
+                if (!x || !x.id || !x.title || seenP.has(x.id)) return false;
+                seenP.add(x.id); return true;
+              }).sort((a, b) => Number(b.popularity || 0) - Number(a.popularity || 0)).slice(0, 40).map((raw) => ({
+                uid: "tm_" + raw.id, keyId: String(raw.id), isTmdb: true, tmdbId: raw.id,
+                title: raw.title || raw.original_title,
+                originalTitle: (raw.original_title && raw.original_title.toLowerCase() !== raw.title.toLowerCase()) ? raw.original_title : "",
+                year: raw.release_date ? String(raw.release_date).slice(0, 4) : "",
+                releaseDate: raw.release_date || "",
+                runtime: "", genre: "", director: "",
+                rating: Number(raw.vote_average || 0),
+                poster: raw.poster_path ? `https://image.tmdb.org/t/p/w500${raw.poster_path}` : "",
+                backdrop: raw.backdrop_path ? `https://image.tmdb.org/t/p/w780${raw.backdrop_path}` : "",
+                overview: raw.overview || "", sourceLabel: "TMDB", raw
+              }));
+              _mvState.exploreSource = `أعمال ${_mvState.personName}`;
+              totalPages = 1;
+            }
+          } else if (q) {
             url = `https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(key)}&language=en-US&query=${encodeURIComponent(q)}&page=${page}`;
           } else if (["now_playing", "upcoming"].includes(cat)) {
             url = `https://api.themoviedb.org/3/movie/${cat}?api_key=${encodeURIComponent(key)}&language=en-US&page=${page}`;
@@ -9272,7 +9381,7 @@ self.addEventListener("fetch", (e) => {
             }
             url = `https://api.themoviedb.org/3/discover/movie?${p.toString()}`;
           }
-          const r = await fetch(url);
+          const r = url ? await fetch(url) : null;
           if (r.ok) {
             const j = await r.json();
             totalPages = Math.min(Number(j.total_pages || 1), 20);
@@ -9375,6 +9484,10 @@ self.addEventListener("fetch", (e) => {
       document.getElementById("mvMyRatingInput").value = movie && movie.myRating ? movie.myRating : "";
       document.getElementById("mvImdbInput").value = movie ? (movie.imdbId || "") : "";
       document.getElementById("mvDirectorInput").value = movie ? (movie.director || "") : "";
+      document.getElementById("mvWatchedDateInput").value = movie ? (movie.watchedDate || "") : "";
+      document.getElementById("mvRewatchInput").value = movie && movie.rewatchCount ? movie.rewatchCount : "";
+      document.getElementById("mvReleaseDateInput").value = movie ? (movie.releaseDate || "") : "";
+      document.getElementById("mvCustomListInput").value = movie ? (movie.customList || "") : "";
       document.getElementById("mvPosterInput").value = movie ? (movie.poster || "") : "";
       document.getElementById("mvOverviewInput").value = movie ? (movie.overview || "") : "";
       document.getElementById("mvAutoQuery").value = "";
@@ -9439,21 +9552,47 @@ self.addEventListener("fetch", (e) => {
       const already = _mvState.movies.find((m) => (item.tmdbId && String(m.tmdbId) === String(item.tmdbId)) || String(m.title).toLowerCase() === String(item.title).toLowerCase());
       const renderDetail = (info) => {
         const gUrl = `https://www.google.com/search?q=${encodeURIComponent((info.title || "") + " " + (info.year || "") + " movie")}`;
-        const castHtml = (Array.isArray(info.cast) && info.cast.length)
-          ? `<div class="mv-detail-section"><h4>طاقم التمثيل</h4><div class="mv-cast-strip">${info.cast.slice(0, 10).map((c) => `<div class="mv-cast-item"><div class="mv-cast-name" dir="auto">${esc(c.name)}</div><div class="mv-cast-role" dir="auto">${esc(c.character || "")}</div></div>`).join("")}</div></div>`
-          : "";
-        const simHtml = (Array.isArray(info.similar) && info.similar.length)
-          ? `<div class="mv-detail-section"><h4>أفلام مشابهة</h4><div class="mv-sim-strip">${info.similar.slice(0, 10).map((s) => `<div class="mv-sim-card" data-mv-sim-id="${s.id}">${s.poster ? `<img src="${esc(s.poster)}" alt="${esc(s.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.style.display='none';" />` : ""}<div dir="auto">${esc(s.title)}</div></div>`).join("")}</div></div>`
-          : "";
         const galBackdrops = Array.isArray(info.backdrops) ? info.backdrops : [];
         const galPosters = Array.isArray(info.posters) ? info.posters : [];
         const galAll = [...galBackdrops, ...galPosters];
+        const fallbackPosterItem = info.poster ? [{ kind: "poster", thumb: info.poster, full: String(info.poster).replace("/w500/", "/original/").replace("/w342/", "/original/"), w500: info.poster }] : [];
+        const lbPool = galAll.length ? galAll : fallbackPosterItem;
+        const heroHtml = info.backdrop
+          ? `<div class="mv-hero-banner" style="background-image:url('${esc(info.backdrop)}');"><div class="mv-hero-banner-vignette"></div>${info.logoUrl ? `<img class="mv-hero-logo" src="${esc(info.logoUrl)}" alt="" referrerpolicy="no-referrer" />` : ""}</div>`
+          : "";
+        const castHtml = (Array.isArray(info.cast) && info.cast.length)
+          ? `<div class="mv-detail-section"><h4>طاقم التمثيل (اضغط لعرض أعمالهم)</h4><div class="mv-cast-strip">${info.cast.slice(0, 12).map((c) => `<div class="mv-cast-item ${c.id ? "is-clickable" : ""}" ${c.id ? `data-mv-person-id="${c.id}" data-mv-person-name="${esc(c.name)}"` : ""}><div class="mv-cast-name" dir="auto">${esc(c.name)}</div><div class="mv-cast-role" dir="auto">${esc(c.character || "")}</div></div>`).join("")}</div></div>`
+          : "";
+        const colHtml = (info.collection && Array.isArray(info.collection.parts) && info.collection.parts.length > 1)
+          ? (() => {
+              const savedIds = new Set(_mvState.movies.map((m) => String(m.tmdbId || "")));
+              const doneCount = info.collection.parts.filter((p) => savedIds.has(String(p.id))).length;
+              return `<div class="mv-detail-section"><h4>سلسلة: ${esc(info.collection.name)} (${doneCount}/${info.collection.parts.length} في مكتبتك)</h4><div class="mv-col-strip">${info.collection.parts.map((p) => `<div class="mv-col-card" data-mv-col-id="${p.id}">${savedIds.has(String(p.id)) ? `<span class="mv-col-saved">✓</span>` : ""}${p.poster ? `<img src="${esc(p.poster)}" alt="${esc(p.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.style.opacity='0.2';" />` : ""}<div class="mv-col-title" dir="auto">${esc(p.title)} ${p.year ? `(${esc(p.year)})` : ""}</div></div>`).join("")}</div></div>`;
+            })()
+          : "";
+        const provHtml = (() => {
+          const allP = info.watchProviders || null;
+          if (!allP) return "";
+          const reg = _mvState.watchRegion || "SA";
+          const data = allP[reg] || null;
+          const regs = [["SA","السعودية"],["AE","الإمارات"],["EG","مصر"],["US","أمريكا"]];
+          const grp = (lbl, arr) => (Array.isArray(arr) && arr.length) ? `<div class="mv-prov-group"><div class="mv-prov-lbl">${lbl}</div><div class="mv-prov-strip">${arr.slice(0,8).map((x)=>`<span class="mv-prov-chip" title="${esc(x.provider_name)}">${x.logo_path ? `<img src="https://image.tmdb.org/t/p/w45${esc(x.logo_path)}" alt="" referrerpolicy="no-referrer" />` : ""}${esc(x.provider_name)}</span>`).join("")}</div></div>` : "";
+          const inner = data ? (grp("بث مباشر", data.flatrate) + grp("استئجار", data.rent) + grp("شراء", data.buy)) : "";
+          return `<div class="mv-detail-section"><div class="mv-prov-head"><h4 style="margin:0;">أين يُعرض الفيلم</h4><div style="display:flex;gap:4px;">${regs.map(([c,l])=>`<button type="button" class="mv-reg-btn ${reg===c?"active":""}" data-mv-reg="${c}">${l}</button>`).join("")}</div></div>${inner || `<div style="font-size:0.8rem;color:var(--muted);">لا تتوفر منصات مسجلة في هذه الدولة حاليا.</div>`}</div>`;
+        })();
+        const simHtml = (Array.isArray(info.similar) && info.similar.length)
+          ? `<div class="mv-detail-section"><h4>أفلام مشابهة</h4><div class="mv-sim-strip">${info.similar.slice(0, 10).map((s) => `<div class="mv-sim-card" data-mv-sim-id="${s.id}">${s.poster ? `<img src="${esc(s.poster)}" alt="${esc(s.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.style.display='none';" />` : ""}<div dir="auto">${esc(s.title)}</div></div>`).join("")}</div></div>`
+          : "";
         const galHtml = galAll.length
           ? `<div class="mv-detail-section"><h4>معرض صور الفيلم (${galAll.length})</h4><div class="mv-gal-strip">${galAll.slice(0, 18).map((g, gi) => `<div class="mv-gal-thumb ${g.kind === "poster" ? "is-poster" : "is-backdrop"}" data-mv-gal-idx="${gi}" title="اضغط للتكبير"><img src="${esc(g.thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>`).join("")}</div></div>`
           : "";
-        body.innerHTML = `
+        const vids = Array.isArray(info.videosList) && info.videosList.length ? info.videosList : (info.yt ? [{ key: info.yt, name: "الإعلان الرسمي", type: "Trailer" }] : []);
+        const vidChipsHtml = vids.length > 1
+          ? `<div class="mv-vid-chips">${vids.map((v, vi) => `<button type="button" class="mv-vid-chip" data-mv-vid-key="${esc(v.key)}" data-mv-vid-idx="${vi}">▶ ${esc(v.type === "Teaser" ? "تشويقي" : (v.type === "Trailer" ? "إعلان" : v.type))}${vi > 0 ? " " + (vi + 1) : ""}</button>`).join("")}</div>`
+          : "";
+        body.innerHTML = `${heroHtml}
           <div class="mv-detail-layout">
-            <div class="mv-detail-poster">${info.poster ? `<img src="${esc(info.poster)}" alt="${esc(info.title)}" referrerpolicy="no-referrer" />` : ""}</div>
+            <div class="mv-detail-poster">${info.poster ? `<img id="mvDetailMainPoster" src="${esc(info.poster)}" alt="${esc(info.title)}" title="اضغط للتكبير" referrerpolicy="no-referrer" />` : ""}</div>
             <div class="mv-detail-info">
               <h3 dir="auto">${esc(info.title || "")}</h3>
               ${info.tagline ? `<div class="mv-tagline" dir="auto">${esc(info.tagline)}</div>` : ""}
@@ -9462,31 +9601,46 @@ self.addEventListener("fetch", (e) => {
                 ${info.runtime ? `<span>${esc(info.runtime)} دقيقة</span>` : ""}
                 ${info.genre ? `<span>${esc(info.genre)}</span>` : ""}
                 ${info.rating > 0 ? `<span style="color:#f5c518;">★ ${Number(info.rating).toFixed(1)}</span>` : ""}
-                ${info.director ? `<span>المخرج: ${esc(info.director)}</span>` : ""}
+                ${info.director ? `<span class="${info.directorId ? "mv-dir-pill" : ""}" ${info.directorId ? `data-mv-person-id="${info.directorId}" data-mv-person-name="${esc(info.director)}" title="اضغط لعرض أفلام المخرج"` : ""}>المخرج: ${esc(info.director)}</span>` : ""}
               </div>
               <p class="mv-detail-overview" dir="auto">${esc(info.overview || "لا تتوفر نبذة حاليا.")}</p>
               <div class="mv-detail-actions">
                 <button type="button" class="btn btn-primary btn-sm" id="mvDetailAddBtn">${already ? "تعديل في قائمتي" : "+ إضافة لقائمة أفلامي"}</button>
-                ${info.yt ? `<button type="button" class="btn btn-sm" id="mvPlayTrailerBtn">▶ شاهد الإعلان هنا</button>` : ""}
-                ${info.imdb ? `<a class="btn btn-sm" href="https://www.imdb.com/title/${encodeURIComponent(info.imdb)}/" target="_blank" rel="noopener">IMDb الرسمي ↗</a>` : ""}
+                ${vids.length ? `<button type="button" class="btn btn-sm" id="mvPlayTrailerBtn">▶ شاهد الإعلان</button>` : ""}
+                <button type="button" class="btn btn-sm" id="mvShareCardBtn">بطاقة مشاركة</button>
+                ${info.imdb ? `<a class="btn btn-sm" href="https://www.imdb.com/title/${encodeURIComponent(info.imdb)}/" target="_blank" rel="noopener">IMDb ↗</a>` : ""}
                 <a class="btn btn-sm" href="${gUrl}" target="_blank" rel="noopener">بحث غوغل ↗</a>
                 <button type="button" class="btn btn-sm" id="mvCopyLinkBtn">نسخ الرابط</button>
                 ${info.storeUrl ? `<a class="btn btn-sm" href="${esc(info.storeUrl)}" target="_blank" rel="noopener">صفحة الفيلم ↗</a>` : ""}
               </div>
+              ${vidChipsHtml}
               <div id="mvTrailerSlot"></div>
             </div>
-          </div>${galHtml}${castHtml}${simHtml}`;
+          </div>${provHtml}${colHtml}${galHtml}${castHtml}${simHtml}`;
+
+        const playYtKey = (ytKey) => {
+          const slot = document.getElementById("mvTrailerSlot");
+          if (!slot || !ytKey) return;
+          slot.innerHTML = `<div style="display:flex;justify-content:flex-end;margin:6px 0 4px;"><button type="button" class="btn btn-sm" id="mvHideTrailerBtn">إخفاء الفيديو ×</button></div><div class="mv-trailer-box"><iframe src="https://www.youtube.com/embed/${encodeURIComponent(ytKey)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>`;
+          document.getElementById("mvHideTrailerBtn")?.addEventListener("click", () => { slot.innerHTML = ""; });
+        };
 
         document.getElementById("mvDetailAddBtn")?.addEventListener("click", () => {
           closeModal("movieDetailModal");
           if (already) openMovieEditModal(already);
           else addExploreMovieToLibrary(info);
         });
-        document.getElementById("mvPlayTrailerBtn")?.addEventListener("click", () => {
-          const slot = document.getElementById("mvTrailerSlot");
-          if (!slot || !info.yt) return;
-          slot.innerHTML = `<div class="mv-trailer-box"><iframe src="https://www.youtube.com/embed/${encodeURIComponent(info.yt)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>`;
+        document.getElementById("mvPlayTrailerBtn")?.addEventListener("click", () => playYtKey(vids[0]?.key));
+        body.querySelectorAll("[data-mv-vid-key]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            body.querySelectorAll("[data-mv-vid-key]").forEach((b) => b.classList.toggle("active", b === btn));
+            playYtKey(btn.dataset.mvVidKey);
+          });
         });
+        document.getElementById("mvDetailMainPoster")?.addEventListener("click", () => {
+          if (lbPool.length) openMvImgLightbox(lbPool, 0, already ? already.id : null);
+        });
+        document.getElementById("mvShareCardBtn")?.addEventListener("click", () => downloadMovieShareCard(info, already));
         document.getElementById("mvCopyLinkBtn")?.addEventListener("click", () => {
           const lnk = info.imdb ? `https://www.imdb.com/title/${info.imdb}/` : (info.storeUrl || gUrl);
           const txt = `${info.title || ""}${info.year ? " (" + info.year + ")" : ""} — ${lnk}`;
@@ -9496,7 +9650,26 @@ self.addEventListener("fetch", (e) => {
         });
         body.querySelectorAll("[data-mv-gal-idx]").forEach((el) => {
           el.addEventListener("click", () => {
-            openMvImgLightbox(galAll, Number(el.dataset.mvGalIdx) || 0, already ? already.id : null);
+            openMvImgLightbox(lbPool, Number(el.dataset.mvGalIdx) || 0, already ? already.id : null);
+          });
+        });
+        body.querySelectorAll("[data-mv-reg]").forEach((btn) => {
+          btn.addEventListener("click", () => { _mvState.watchRegion = btn.dataset.mvReg; renderDetail(info); });
+        });
+        body.querySelectorAll("[data-mv-person-id]").forEach((el) => {
+          el.addEventListener("click", () => {
+            _mvState.personId = el.dataset.mvPersonId;
+            _mvState.personName = el.dataset.mvPersonName || "";
+            _mvState.exploreQuery = "";
+            closeModal("movieDetailModal");
+            switchMoviesTab("explore");
+            loadMoviesExplore(true, false);
+          });
+        });
+        body.querySelectorAll("[data-mv-col-id]").forEach((el) => {
+          el.addEventListener("click", () => {
+            const p = (info.collection?.parts || []).find((x) => String(x.id) === String(el.dataset.mvColId));
+            if (p) openExploreMovieDetail(p);
           });
         });
         body.querySelectorAll("[data-mv-sim-id]").forEach((el) => {
@@ -9513,11 +9686,16 @@ self.addEventListener("fetch", (e) => {
         const key = typeof getTmdbKey === "function" ? getTmdbKey() : "";
         if (!key) return;
         try {
-          const r = await fetch(`https://api.themoviedb.org/3/movie/${item.tmdbId}?api_key=${encodeURIComponent(key)}&language=en-US&append_to_response=credits,external_ids,videos,similar,images&include_image_language=en,null,ar`);
+          const r = await fetch(`https://api.themoviedb.org/3/movie/${item.tmdbId}?api_key=${encodeURIComponent(key)}&language=en-US&append_to_response=credits,external_ids,videos,similar,images,watch/providers&include_image_language=en,null,ar`);
           if (r.ok) {
             const d = await r.json();
-            const dir = (d.credits && Array.isArray(d.credits.crew)) ? (d.credits.crew.find((c) => c.job === "Director")?.name || "") : "";
-            const yt = (d.videos && Array.isArray(d.videos.results)) ? (d.videos.results.find((v) => v.site === "YouTube" && v.type === "Trailer") || d.videos.results.find((v) => v.site === "YouTube"))?.key || "" : "";
+            const dirObj = (d.credits && Array.isArray(d.credits.crew)) ? d.credits.crew.find((c) => c.job === "Director") : null;
+            const dir = dirObj ? dirObj.name : "";
+            const dirId = dirObj ? dirObj.id : "";
+            const ytList = (d.videos && Array.isArray(d.videos.results))
+              ? d.videos.results.filter((v) => v.site === "YouTube").sort((a, b) => (a.type === "Trailer" ? -1 : 1) - (b.type === "Trailer" ? -1 : 1)).slice(0, 6)
+              : [];
+            const yt = ytList[0]?.key || "";
             const cast = (d.credits && Array.isArray(d.credits.cast)) ? d.credits.cast : [];
             const similar = (d.similar && Array.isArray(d.similar.results)) ? d.similar.results.map((s) => ({
               id: s.id, tmdbId: s.id, isTmdb: true, uid: "tm_" + s.id, keyId: String(s.id),
@@ -9525,15 +9703,39 @@ self.addEventListener("fetch", (e) => {
               releaseDate: s.release_date || "", rating: Number(s.vote_average || 0),
               poster: s.poster_path ? `https://image.tmdb.org/t/p/w342${s.poster_path}` : "", overview: s.overview || ""
             })) : [];
+            const logos = (d.images && Array.isArray(d.images.logos)) ? d.images.logos : [];
+            const bestLogo = logos.find((l) => l.iso_639_1 === "en") || logos[0];
+            let collection = null;
+            if (d.belongs_to_collection && d.belongs_to_collection.id) {
+              try {
+                const cr = await fetch(`https://api.themoviedb.org/3/collection/${d.belongs_to_collection.id}?api_key=${encodeURIComponent(key)}&language=en-US`);
+                if (cr.ok) {
+                  const cj = await cr.json();
+                  collection = {
+                    id: cj.id, name: cj.name || d.belongs_to_collection.name,
+                    parts: (cj.parts || []).sort((a, b) => String(a.release_date || "").localeCompare(String(b.release_date || ""))).map((p) => ({
+                      id: p.id, tmdbId: p.id, isTmdb: true, uid: "tm_" + p.id, keyId: String(p.id),
+                      title: p.title || p.original_title, year: p.release_date ? String(p.release_date).slice(0, 4) : "",
+                      releaseDate: p.release_date || "", rating: Number(p.vote_average || 0),
+                      poster: p.poster_path ? `https://image.tmdb.org/t/p/w342${p.poster_path}` : "", overview: p.overview || ""
+                    }))
+                  };
+                }
+              } catch (ce) {}
+            }
             renderDetail({
               ...item,
               tagline: d.tagline || "",
               releaseDate: d.release_date || item.releaseDate || "",
               runtime: d.runtime || "",
               director: dir,
+              directorId: dirId,
               genre: (d.genres && d.genres.map((g) => g.name).slice(0, 2).join(" • ")) || "",
               imdb: (d.external_ids && d.external_ids.imdb_id) || d.imdb_id || "",
-              yt, cast, similar,
+              yt, videosList: ytList, cast, similar, collection,
+              logoUrl: bestLogo ? `https://image.tmdb.org/t/p/w500${bestLogo.file_path}` : "",
+              backdrop: d.backdrop_path ? `https://image.tmdb.org/t/p/w780${d.backdrop_path}` : (item.backdrop || ""),
+              watchProviders: (d["watch/providers"] && d["watch/providers"].results) || null,
               backdrops: ((d.images && Array.isArray(d.images.backdrops)) ? d.images.backdrops.slice(0, 12).map((im) => ({ kind: "backdrop", thumb: `https://image.tmdb.org/t/p/w500${im.file_path}`, full: `https://image.tmdb.org/t/p/original${im.file_path}` })) : []),
               posters: ((d.images && Array.isArray(d.images.posters)) ? d.images.posters.slice(0, 10).map((im) => ({ kind: "poster", thumb: `https://image.tmdb.org/t/p/w342${im.file_path}`, full: `https://image.tmdb.org/t/p/original${im.file_path}`, w500: `https://image.tmdb.org/t/p/w500${im.file_path}` })) : []),
               overview: d.overview || item.overview
@@ -9559,6 +9761,11 @@ self.addEventListener("fetch", (e) => {
         myRating: "",
         status: "planned",
         poster: item.poster || "",
+        backdrop: item.backdrop || "",
+        releaseDate: item.releaseDate || "",
+        watchedDate: "",
+        rewatchCount: 0,
+        customList: "",
         imdbId: item.imdb || item.imdbId || "",
         overview: item.overview || "",
         createdAt: Date.now(),
@@ -9620,7 +9827,19 @@ self.addEventListener("fetch", (e) => {
       loadMoviesExplore(false, true);
     });
     document.getElementById("mvPickBtn")?.addEventListener("click", () => {
-      const planned = _mvState.movies.filter((m) => m.status === "planned");
+      const rf = _mvState.runtimeFilter || "all";
+      const lf = _mvState.listFilter || "all";
+      const planned = _mvState.movies.filter((m) => {
+        if (m.status !== "planned") return false;
+        if (lf !== "all" && String(m.customList || "").trim() !== lf) return false;
+        if (rf !== "all") {
+          const rt = Number(m.runtime || 0);
+          if (rf === "short" && !(rt > 0 && rt < 90)) return false;
+          if (rf === "medium" && !(rt >= 90 && rt <= 140)) return false;
+          if (rf === "long" && !(rt > 140)) return false;
+        }
+        return true;
+      });
       if (planned.length) {
         const pick = planned[Math.floor(Math.random() * planned.length)];
         showToast(`اقتراح الليلة: ${pick.title}`);
@@ -9661,6 +9880,10 @@ self.addEventListener("fetch", (e) => {
         rating: document.getElementById("mvGlobalRating").value.trim(),
         imdbId: document.getElementById("mvImdbInput").value.trim(),
         director: document.getElementById("mvDirectorInput").value.trim(),
+        watchedDate: document.getElementById("mvWatchedDateInput").value || ((document.getElementById("mvStatusInput").value === "completed") ? new Date().toISOString().slice(0, 10) : ""),
+        rewatchCount: Math.max(0, Number(document.getElementById("mvRewatchInput").value || 0)),
+        releaseDate: document.getElementById("mvReleaseDateInput").value || "",
+        customList: document.getElementById("mvCustomListInput").value.trim(),
         poster: document.getElementById("mvPosterInput").value.trim(),
         overview: document.getElementById("mvOverviewInput").value.trim(),
         updatedAt: Date.now()
@@ -9724,6 +9947,7 @@ self.addEventListener("fetch", (e) => {
         const m = _mvState.movies.find((x) => x.id === td.dataset.mvToggleDone);
         if (m) {
           m.status = m.status === "completed" ? "planned" : "completed";
+          if (m.status === "completed" && !m.watchedDate) m.watchedDate = new Date().toISOString().slice(0, 10);
           m.updatedAt = Date.now();
           saveMoviesStore();
           renderMoviesLibrary();
@@ -9772,13 +9996,16 @@ self.addEventListener("fetch", (e) => {
       _mvLbState.idx = Math.max(0, Math.min(idx, items.length - 1));
       _mvLbState.libMovieId = libMovieId;
       const lb = document.getElementById("mvImgLightbox");
-      if (lb) lb.style.display = "flex";
+      if (lb) { lb.classList.add("open"); lb.style.display = "flex"; }
       renderMvImgLightbox();
     }
     function closeMvImgLightbox() {
       const lb = document.getElementById("mvImgLightbox");
-      if (lb) lb.style.display = "none";
+      if (lb) { lb.classList.remove("open"); lb.style.display = "none"; }
     }
+    document.getElementById("mvImgLightbox")?.addEventListener("click", (e) => {
+      if (e.target.id === "mvImgLightbox" || e.target.classList.contains("mv-img-lb-stage")) closeMvImgLightbox();
+    });
     document.getElementById("mvLbCloseBtn")?.addEventListener("click", closeMvImgLightbox);
     document.getElementById("mvLbPrevBtn")?.addEventListener("click", () => {
       if (!_mvLbState.items.length) return;
@@ -9813,3 +10040,103 @@ self.addEventListener("fetch", (e) => {
       _mvState.exploreQuery = "";
       loadMoviesExplore(false, false);
     });
+
+  
+    /* === v1.20.0: Filters, Person Clear, Share Card & Unified Top Search === */
+    document.getElementById("mvRuntimeFilter")?.addEventListener("change", (e) => {
+      _mvState.runtimeFilter = e.target.value;
+      renderMoviesLibrary();
+    });
+    document.getElementById("mvListFilter")?.addEventListener("change", (e) => {
+      _mvState.listFilter = e.target.value;
+      renderMoviesLibrary();
+    });
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("#mvClearPersonBtn")) {
+        _mvState.personId = ""; _mvState.personName = "";
+        loadMoviesExplore(false, false);
+      }
+    });
+    function downloadMovieShareCard(info, libMovie) {
+      try {
+        const W = 1080, H = 1350;
+        const c = document.createElement("canvas");
+        c.width = W; c.height = H;
+        const ctx = c.getContext("2d");
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, "#121526"); g.addColorStop(0.55, "#1f2542"); g.addColorStop(1, "#0d0f1a");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = "rgba(145,168,255,0.35)"; ctx.lineWidth = 4;
+        ctx.strokeRect(48, 48, W - 96, H - 96);
+        ctx.direction = "rtl"; ctx.textAlign = "center";
+        ctx.fillStyle = "#91a8ff"; ctx.font = "bold 36px system-ui, sans-serif";
+        ctx.fillText("بطاقة فيلم • شاشتي", W / 2, 140);
+        ctx.fillStyle = "#ffffff"; ctx.font = "bold 64px system-ui, sans-serif";
+        const t = String(info.title || "").slice(0, 34);
+        ctx.fillText(t, W / 2, 420);
+        if (info.tagline) {
+          ctx.fillStyle = "rgba(255,255,255,0.72)"; ctx.font = "italic 32px system-ui, sans-serif";
+          ctx.fillText(String(info.tagline).slice(0, 58), W / 2, 495);
+        }
+        const meta = [info.year, info.runtime ? info.runtime + " دقيقة" : "", info.genre].filter(Boolean).join("  •  ");
+        ctx.fillStyle = "#c9d4ff"; ctx.font = "36px system-ui, sans-serif";
+        ctx.fillText(meta, W / 2, 600);
+        const rVal = (libMovie && Number(libMovie.myRating) > 0) ? `تقييمي: ★ ${libMovie.myRating} / 10` : (Number(info.rating) > 0 ? `تقييم TMDB: ★ ${Number(info.rating).toFixed(1)}` : "");
+        if (rVal) {
+          ctx.fillStyle = "#f5c518"; ctx.font = "bold 52px system-ui, sans-serif";
+          ctx.fillText(rVal, W / 2, 730);
+        }
+        if (info.director) {
+          ctx.fillStyle = "rgba(255,255,255,0.8)"; ctx.font = "34px system-ui, sans-serif";
+          ctx.fillText(`المخرج: ${info.director}`, W / 2, 840);
+        }
+        if (libMovie && libMovie.status) {
+          ctx.fillStyle = "#91a8ff"; ctx.font = "bold 34px system-ui, sans-serif";
+          ctx.fillText(`الحالة: ${mvStatusLabel(libMovie.status)}`, W / 2, 920);
+        }
+        ctx.fillStyle = "rgba(255,255,255,0.45)"; ctx.font = "28px system-ui, sans-serif";
+        ctx.fillText(`شاشتي • الإصدار v${APP_VERSION}`, W / 2, H - 92);
+        const a = document.createElement("a");
+        a.download = `shashati-movie-${(info.title || "card").replace(/[^a-zA-Z0-9؀-ۿ]+/g, "-").slice(0, 32)}.png`;
+        a.href = c.toDataURL("image/png");
+        a.click();
+        showToast("تم تنزيل بطاقة الفيلم بنجاح");
+      } catch (e) { showToast("تعذر إنشاء بطاقة المشاركة"); }
+    }
+    const _topSi = document.getElementById("searchInput");
+    const _topMvDrop = document.getElementById("topMovieSearchDrop");
+    if (_topSi && _topMvDrop) {
+      _topSi.addEventListener("input", () => {
+        const q = _topSi.value.trim().toLowerCase();
+        if (!q || q.length < 2) { _topMvDrop.classList.remove("open"); _topMvDrop.innerHTML = ""; return; }
+        const matches = _mvState.movies.filter((m) => String(m.title || "").toLowerCase().includes(q) || String(m.originalTitle || "").toLowerCase().includes(q)).slice(0, 4);
+        let html = matches.length ? `<div class="top-mv-drop-lbl">من مكتبة أفلامك</div>` + matches.map((m) => `<button type="button" class="top-mv-drop-item" data-top-mv-id="${esc(m.id)}">${m.poster ? `<img src="${esc(m.poster)}" alt="" referrerpolicy="no-referrer" />` : ""}<span dir="auto">${esc(m.title)} ${m.year ? `(${esc(m.year)})` : ""}</span></button>`).join("") : "";
+        html += `<button type="button" class="top-mv-drop-item" data-top-mv-explore="${esc(_topSi.value.trim())}">بحث «${esc(_topSi.value.trim())}» في استكشاف الأفلام ↗</button>`;
+        _topMvDrop.innerHTML = html;
+        _topMvDrop.classList.add("open");
+      });
+      _topMvDrop.addEventListener("click", (e) => {
+        const openLib = e.target.closest("[data-top-mv-id]");
+        if (openLib) {
+          const m = _mvState.movies.find((x) => x.id === openLib.dataset.topMvId);
+          _topMvDrop.classList.remove("open");
+          if (m) openMovieEditModal(m);
+          return;
+        }
+        const goEx = e.target.closest("[data-top-mv-explore]");
+        if (goEx) {
+          const query = goEx.dataset.topMvExplore || "";
+          _topMvDrop.classList.remove("open");
+          syncTopbarSegmented("movies");
+          _mvState.personId = ""; _mvState.personName = "";
+          _mvState.exploreQuery = query;
+          const es = document.getElementById("mvExploreSearch");
+          if (es) es.value = query;
+          switchMoviesTab("explore");
+          loadMoviesExplore(true, false);
+        }
+      });
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".search-box")) _topMvDrop.classList.remove("open");
+      });
+    }
