@@ -2,22 +2,16 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     const PREFS_KEY = "cocoa_series_prefs_v1";
 
     const THEMES = [
-      { id: "cocoa", name: "الغسق الكاكاوي", desc: "ليلي دافئ وذهبي", swatches: ["#181513", "#2b2622", "#cfa36a"] },
-      { id: "slate", name: "الأردواز الضبابي", desc: "كحلي رمادي هادئ", swatches: ["#161c26", "#263041", "#d4aa70"] },
-      { id: "emerald", name: "الزمرد الليلي", desc: "أخضر داكن ونحاسي", swatches: ["#101815", "#202e29", "#c9ae7a"] },
-      { id: "plum", name: "البرقوق المخملي", desc: "بنفسجي مطفأ ووردي", swatches: ["#19141d", "#2d2535", "#d49ea8"] },
-      { id: "linen", name: "الورق الكتاني", desc: "نهاري دافئ وزيتوني", swatches: ["#efe8dc", "#f7f3eb", "#68785c"] },
-      { id: "sage", name: "الضباب المريمي", desc: "نهاري هادئ وفيروزي", swatches: ["#e2e8e5", "#f0f4f2", "#44746c"] },
-      { id: "oled_gold", name: "أسود OLED ذهبي", desc: "أسود حقيقي وتوفير بطارية", swatches: ["#000000", "#0a0a0a", "#e2b870"] },
-      { id: "oled_cyan", name: "أسود OLED سماوي", desc: "أسود حقيقي وسماوي حاد", swatches: ["#000000", "#090c10", "#56cfe1"] },
-      { id: "velvet_rose", name: "الوردي المخملي", desc: "أنثوي ليلي ناعم", swatches: ["#1d1419", "#281c23", "#e8a2b0"] },
-      { id: "blush_petal", name: "بتلات الورد", desc: "أنثوي نهاري كريمي وردي", swatches: ["#fcf4f6", "#ffffff", "#c86d88"] },
-      { id: "peach_silk", name: "حرير الخوخ", desc: "أنثوي نهاري دافئ", swatches: ["#fdf5ee", "#fffbf7", "#d97e62"] },
-      { id: "crimson_noir", name: "نوار القرمزي", desc: "سينمائي داكن وياقوتي", swatches: ["#130f11", "#1d1619", "#c94c5f"] },
-      { id: "midnight_indigo", name: "منتصف الليل النيلي", desc: "كحلي عميق وفضي مزرق", swatches: ["#0e1222", "#171d33", "#8aa4f5"] },
-      { id: "amber_coffee", name: "قهوة العنبر", desc: "إسبريسو دافئ وكراميل", swatches: ["#140e0a", "#211711", "#e08e45"] },
-      { id: "lavender_mist", name: "ضباب اللافندر", desc: "أنثوي نهاري بنفسجي", swatches: ["#f5f2fa", "#ffffff", "#7c5eb0"] },
-      { id: "nordic_snow", name: "ثلج الشمال", desc: "نهاري نقي وأزرق رمادي", swatches: ["#f3f6fa", "#ffffff", "#3b6ea5"] }
+      { id: "obsidian_amber", name: "الكهرمان الليلي", desc: "أسود فحمي أنيق مع عنبري سينمائي دافئ", swatches: ["#0a0b0d", "#181a20", "#e5a95c"] },
+      { id: "nordic_ice", name: "الجليد الشمالي", desc: "كحلي داكن نقي مع أزرق سماوي هادئ", swatches: ["#0a1018", "#172233", "#60a5fa"] },
+      { id: "graphite_mint", name: "الغرافيت والنعناع", desc: "رمادي محايد فاخر مع أخضر نعناعي منعش", swatches: ["#0d0f0f", "#1c2020", "#34d399"] },
+      { id: "midnight_rose", name: "الورد الليلي", desc: "باذنجاني فحمي عميق مع وردي نحاسي راق", swatches: ["#0f0c10", "#201a22", "#f472b6"] },
+      { id: "desert_sand", name: "رمال الصحراء", desc: "بني إسبريسو دافئ مع رملي ذهبي مريح للعين", swatches: ["#120f0c", "#231d18", "#d9a066"] },
+      { id: "velvet_indigo", name: "النيلي المخملي", desc: "أزرق ليلي سينمائي مع بنفسجي هادئ", swatches: ["#0b0d16", "#191d2d", "#a78bfa"] },
+      { id: "crimson_noir", name: "القرمزي النوار", desc: "فحمي داكن كلاسيكي مع قرمزي سينمائي جريء", swatches: ["#0b0a0a", "#1b1718", "#f43f5e"] },
+      { id: "oled_pure_teal", name: "أسود OLED فيروزي", desc: "أسود حقيقي 100% مع فيروزي نقي وموفر للبطارية", swatches: ["#000000", "#0d1112", "#2dd4bf"] },
+      { id: "paper_cream", name: "الورق الكريمي", desc: "نهاري دافئ مريح للقراءة مع زيتوني داكن", swatches: ["#ebe4d8", "#fcfaf5", "#4d6b53"] },
+      { id: "alabaster_slate", name: "المرمر الأزرق", desc: "نهاري عصري نقي مع أزرق فولاذي حاد", swatches: ["#e6edf5", "#ffffff", "#2563eb"] }
     ];
 
     const FONTS = [
@@ -3183,7 +3177,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.29.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.30.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -4560,16 +4554,12 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.29.0";
+    const APP_VERSION = "1.30.0";
     const APP_RELEASE_DATE = "2026-12-23";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "إصلاح عودة المسلسل تلقائيا من «قائمة الانتظار» إلى «أتابعه حاليا» عند إرجاعه يدويا وحفظ التعديل: يعتمد نموذج الحفظ الآن على اختيارك الصريح في #fStatus مع بقاء النقل التلقائي فعالا عند تأشير حلقة مشاهدة أو الضغط على +1.",
-      "إضافة زر «تراجع» فوري داخل إشعار زيادة الحلقة (+1) لاستعادة رقم الحلقة والحالة السابقة والترتيب بنقرة واحدة.",
-      "إضافة شريط تقدم مرئي رفيع (.sh-prog-bar) أسفل ملصق المسلسلات قيد المتابعة في الوضعين الكلاسيكي والاستوديو.",
-      "إضافة زر «مسح الفلاتر» مع عداد الفلاتر النشطة في قسمي المسلسلات والأفلام لإعادة تعيين جميع الفلاتر دفعة واحدة.",
-      "إضافة مؤشر صحة النسخ الاحتياطي (#shBackupHealth) داخل الإعدادات لتتبع آخر تصدير أو مزامنة Gist مع تنبيه هادئ بعد 14 يوما، وإضافة إشعارات حالة الاتصال (متصل / غير متصل) ودالة حالات الفراغ الموحدة.",
-      "جولة صقل بصري عامة لتحسين حدود وظلال النوافذ المنبثقة واستجابة ضغط الأزرار وحالة التركيز في البحث مع الحفاظ على خفة وضع lite."
+      "إعادة تصميم لوحة الألوان بالكامل واستبدال الثيمات السابقة بـ 10 ثيمات جديدة ومصقولة (8 داكنة/OLED + 2 نهارية): الكهرمان الليلي (الافتراضي)، الجليد الشمالي، الغرافيت والنعناع، الورد الليلي، رمال الصحراء، النيلي المخملي، القرمزي النوار، أسود OLED فيروزي، الورق الكريمي، والمرمر الأزرق.",
+      "إضافة ترحيل تلقائي آمن يحول أي ثيم قديم محفوظ إلى «الكهرمان الليلي» دون أي فقدان للإعدادات أو البيانات."
     ];
 
     function populateChangelogModal() {
@@ -12129,5 +12119,25 @@ self.addEventListener("fetch", (e) => {
           pTimer = setTimeout(applyProgressBars, 60);
         }).observe(gridEl, { childList: true });
         setTimeout(applyProgressBars, 120);
+      }
+    })();
+
+
+    /* === v1.30.0: Migrate old saved theme IDs cleanly to obsidian_amber === */
+    (function migrateThemeIds() {
+      const valid = new Set(["obsidian_amber","nordic_ice","graphite_mint","midnight_rose","desert_sand","velvet_indigo","crimson_noir","oled_pure_teal","paper_cream","alabaster_slate"]);
+      const cur = document.documentElement.getAttribute("data-theme") || "";
+      if (!valid.has(cur)) {
+        document.documentElement.setAttribute("data-theme", "obsidian_amber");
+        try {
+          const raw = localStorage.getItem("cocoa_series_prefs_v1");
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && !valid.has(p.theme)) {
+              p.theme = "obsidian_amber";
+              localStorage.setItem("cocoa_series_prefs_v1", JSON.stringify(p));
+            }
+          }
+        } catch (e) {}
       }
     })();
