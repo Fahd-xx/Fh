@@ -89,7 +89,7 @@
         <div class="topbar-more-wrap" id="topbarMoreWrap">
           <button type="button" class="btn btn-sm" id="topbarMoreBtn" aria-haspopup="true" aria-expanded="false">أدوات ▾</button>
           <div class="topbar-more-menu" id="topbarMoreMenu" role="menu">
-            <button id="openCalendarBtn" class="btn btn-sm" type="button" title="حلقات هذا الأسبوع (اختصار: C)">
+            <button id="openCalendarBtn" class="btn btn-sm" type="button" style="display:none;" title="حلقات هذا الأسبوع (اختصار: C)">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
               <span>حلقات هذا الأسبوع</span>
             </button>
@@ -1361,6 +1361,7 @@
         </div>
         <button type="button" class="btn btn-primary btn-sm" id="runCsvImportBtn">بدء الاستيراد والدمج الذكي</button>
         <div id="csvImportResult" style="margin-top:12px; font-size:0.82rem;"></div>
+        <button type="button" class="btn btn-sm" id="csvFetchCoversBtn" style="margin-top:10px; display:none;">جلب أغلفة المسلسلات الجديدة من TVmaze</button>
       </div>
     </div>
   </div>
@@ -1374,6 +1375,10 @@
       </div>
       <div class="modal-body" style="padding:16px 20px;">
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="shareCardMode" class="sort-select">
+            <option value="top5">أفضل 5 مسلسلات</option>
+            <option value="latest">أحدث 5 إضافات</option>
+          </select>
           <select id="shareCardFormat" class="sort-select">
             <option value="square">مربع (1080×1080)</option>
             <option value="story">ستوري (1080×1920)</option>

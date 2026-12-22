@@ -178,7 +178,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       try { const h = JSON.parse(localStorage.getItem("shashati_history_v1") || "[]"); if (Array.isArray(h)) historyArr = h.slice(0, 250); } catch (e) {}
       let deletedMap = {};
       try { deletedMap = JSON.parse(localStorage.getItem("shashati_deleted_v1") || "{}") || {}; } catch (e) {}
-      return { app: "Shashati Series Tracker", version: 2, exportedAt: new Date().toISOString(), prefs: safePrefs, series: state.series, history: historyArr, deleted: deletedMap };
+      return { app: "Shashati Series Tracker", version: 2, exportedAt: new Date().toISOString(), prefs: safePrefs, series: state.series, history: historyArr, deleted: deletedMap, collections: Array.isArray(prefs.collections) ? prefs.collections : [], annualGoal: Number(prefs.annualGoal) || 24 };
     }
 
     async function writeToLinkedFile(silent = true) {
@@ -362,10 +362,12 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     function renderPlatforms() {
       document.getElementById("platformStrip").innerHTML = PLATFORMS.map((p) => {
         const count = p.id === "ALL" ? state.series.length : state.series.filter((s) => s.platform === p.id).length;
-        return `<button type="button" class="platform-chip ${state.platformFilter === p.id ? "active" : ""}" data-platform="${esc(p.id)}">
-          <span class="plat-dot" style="background:${p.color};"></span>
-          <span dir="ltr">${esc(p.label)}</span>
-          <span style="opacity:0.55; font-size:0.7rem;">${count}</span>
+        const active = state.platformFilter === p.id ? "active" : "";
+        const emptyCls = count === 0 && p.id !== "ALL" ? "is-empty" : "";
+        return `<button type="button" class="platform-chip ${active} ${emptyCls}" data-platform="${esc(p.id)}" style="--pcolor:${p.color};">
+          <span class="plat-dot" style="background:${p.color}; box-shadow:0 0 8px ${p.color};"></span>
+          <span class="plat-name" dir="ltr">${esc(p.label)}</span>
+          <span class="plat-count">${count}</span>
         </button>`;
       }).join("");
     }
@@ -1315,6 +1317,25 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
           });
         } catch (e) {}
         window.__lastGistMergeStats = { local: localBeforeMerge, remote: remoteList.length, merged: state.series.length };
+        if (Array.isArray(parsed.collections) && parsed.collections.length) {
+          const localCols = Array.isArray(prefs.collections) ? prefs.collections : [];
+          const colMap = new Map(localCols.map((c) => [c.id, { ...c, ids: [...(c.ids || [])] }]));
+          for (const rc of parsed.collections) {
+            if (!rc || !rc.id || !rc.name) continue;
+            if (colMap.has(rc.id)) {
+              const mergedIds = Array.from(new Set([...colMap.get(rc.id).ids, ...(rc.ids || [])]));
+              colMap.set(rc.id, { ...colMap.get(rc.id), ids: mergedIds });
+            } else {
+              colMap.set(rc.id, { id: rc.id, name: rc.name, ids: [...(rc.ids || [])] });
+            }
+          }
+          prefs.collections = Array.from(colMap.values());
+          savePrefs(false);
+        }
+        if (parsed.annualGoal && Number(parsed.annualGoal) > 0 && !prefs.annualGoal) {
+          prefs.annualGoal = Number(parsed.annualGoal);
+          savePrefs(false);
+        }
         if (Array.isArray(parsed.history)) {
           try {
             const localH = JSON.parse(localStorage.getItem("shashati_history_v1") || "[]");
@@ -1714,7 +1735,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
           const label = p === "ALL" ? "جميع المنصات" : p;
           const active = discoverState.platform === p ? "active" : "";
           const cnt = platCounts[p] || 0;
-          const cntHtml = (cnt > 0 || p === "ALL") ? `<span class="d-chip-cnt">(${cnt})</span>` : "";
+          const cntHtml = (cnt > 0 || p === "ALL") ? `<span class="d-chip-cnt">${cnt}</span>` : "";
           return `<button type="button" class="d-plat-chip ${active}" data-dplat="${esc(p)}" dir="${p === 'ALL' ? 'rtl' : 'ltr'}">${esc(label)}${cntHtml}</button>`;
         }).join("");
       }
@@ -1724,7 +1745,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
           const label = g === "ALL" ? "الكل" : g;
           const active = discoverState.genre === g ? "active" : "";
           const cnt = genreCounts[g] || 0;
-          const cntHtml = (cnt > 0 || g === "ALL") ? `<span class="d-chip-cnt">(${cnt})</span>` : "";
+          const cntHtml = (cnt > 0 || g === "ALL") ? `<span class="d-chip-cnt">${cnt}</span>` : "";
           return `<button type="button" class="d-genre-chip ${active}" data-dgenre="${esc(g)}" dir="${g === 'ALL' ? 'rtl' : 'ltr'}">${esc(label)}${cntHtml}</button>`;
         }).join("");
       }
@@ -2967,7 +2988,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.5.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.5.1";
 const CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS).catch(() => {})));
@@ -4198,17 +4219,17 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.5.0";
+    const APP_VERSION = "1.5.1";
     const APP_RELEASE_DATE = "2026-12-22";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "إصلاح جذري لمشكلة تمرير الصفحة الرئيسية أثناء التمرير داخل الإعدادات أو أي نافذة منبثقة عبر قفل تمرير الخلفية وoverscroll-behavior.",
-      "شريط «تابع المشاهدة» أعلى المكتبة مع زر (+1 حلقة) وتراجع فوري (Undo)، وإضافة عرض الجدول التفصيلي بجانب الشبكة والقائمة.",
-      "تقويم الحلقات الأسبوعي والشهري لمسلسلات مكتبتك مع رادار فحص المواسم الجديدة.",
-      "القوائم والمجلدات المخصصة (مثل رمضان 2027 أو للمشاهدة مع العائلة) مع شريط تصفية مباشر.",
-      "حاسبة الساعات والأيام الفعلية للمشاهدة مع هدف سنوي وشريط تقدم.",
-      "محرك توصيات «لك خصيصا» بنسبة توافق رقمية في المستكشف، وقسم المسلسلات المشابهة وطاقم العمل ومشغل الإعلان الرسمي داخل تفاصيل المسلسل.",
-      "لوحة الأوامر السريعة (Ctrl+K)، واستيراد شامل CSV من IMDb وTrakt، ومولد بطاقات مشاركة PNG، وحفظ بوسترات المكتبة للعمل بدون إنترنت."
+      "ربط مخزن بوسترات العمل بدون إنترنت (shashati-posters-v1) فعليا داخل sw.js بنمط Cache-First.",
+      "إضافة إعادة التسمية وحذف مسلسل مفرد من داخل القوائم المخصصة، ومزامنتها مع الهدف السنوي داخل ملف Gist دائما.",
+      "ربط زر (+1 حلقة) في شريط «تابع المشاهدة» بسجل المشاهدة الزمني (H) والمزامنة التلقائية.",
+      "توحيد زري التقويم داخل قائمة «أدوات ▾» لتبسيط الواجهة.",
+      "إضافة التنقل الكامل بالأسهم (↑ ↓) وEnter داخل لوحة الأوامر السريعة (Ctrl+K)، وترتيب إغلاق النوافذ العليا بزر Esc.",
+      "إصلاح موضع شارة «توافق %» داخل صف «لك خصيصا»، وإتاحة اختيار الحالة عند الإضافة من تفاصيل المستكشف.",
+      "انتظار تحميل الخطوط العربية قبل توليد بطاقة المشاركة وإضافة وضع «أحدث 5 إضافات»، وزر جلب الأغلفة بعد استيراد CSV."
     ];
 
     function populateChangelogModal() {
@@ -5338,8 +5359,16 @@ self.addEventListener("fetch", (e) => {
         const prevEp = Number(s.episode) || 0;
         s.episode = prevEp + 1;
         s.updatedAt = Date.now();
+        try {
+          const h = JSON.parse(localStorage.getItem("shashati_history_v1") || "[]");
+          if (Array.isArray(h)) {
+            h.unshift({ id: "h_" + Date.now(), seriesId: s.id, title: s.title, action: `حلقة ${s.episode} (موسم ${Number(s.season)||1})`, at: new Date().toISOString() });
+            localStorage.setItem("shashati_history_v1", JSON.stringify(h.slice(0, 250)));
+          }
+        } catch (err) {}
         saveState();
         renderAll();
+        if (typeof scheduleGistPush === "function") scheduleGistPush();
         showUndoToast(`تم تسجيل الحلقة ${s.episode} من ${s.title}`, () => {
           s.episode = prevEp;
           saveState();
@@ -5448,17 +5477,29 @@ self.addEventListener("fetch", (e) => {
         wrap.innerHTML = `<div style="color:var(--text-muted);font-size:0.84rem;text-align:center;padding:18px;">لا توجد قوائم مخصصة بعد. أنشئ أول قائمة بالأعلى.</div>`;
         return;
       }
-      wrap.innerHTML = prefs.collections.map((c) => `
-        <div style="border:1px solid var(--border);border-radius:12px;padding:12px;background:rgba(255,255,255,0.02);">
+      wrap.innerHTML = prefs.collections.map((c) => {
+        const itemsHtml = c.ids.length
+          ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">` + c.ids.map((id) => {
+              const s = state.series.find((x) => String(x.id) === String(id));
+              if (!s) return "";
+              return `<span style="display:inline-flex;align-items:center;gap:5px;font-size:0.72rem;padding:3px 8px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,0.04);">${esc(s.title)}<button type="button" data-colremove="${esc(c.id)}|${esc(id)}" style="border:none;background:transparent;color:#fca5a5;cursor:pointer;padding:0;font-weight:800;line-height:1;" title="إزالة من القائمة">&times;</button></span>`;
+            }).join("") + `</div>`
+          : "";
+        return `<div style="border:1px solid var(--border);border-radius:12px;padding:12px;background:rgba(255,255,255,0.02);">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
             <strong>${esc(c.name)} (${c.ids.length} مسلسل)</strong>
-            <button type="button" class="btn btn-sm" data-coldel="${esc(c.id)}" style="color:#fca5a5;">حذف</button>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-sm" data-colrename="${esc(c.id)}">تعديل الاسم</button>
+              <button type="button" class="btn btn-sm" data-coldel="${esc(c.id)}" style="color:#fca5a5;">حذف</button>
+            </div>
           </div>
           <select class="sort-select" style="width:100%;" data-coladd="${esc(c.id)}">
             <option value="">+ إضافة مسلسل إلى هذه القائمة...</option>
             ${state.series.map((s) => `<option value="${esc(s.id)}">${esc(s.title)}</option>`).join("")}
           </select>
-        </div>`).join("");
+          ${itemsHtml}
+        </div>`;
+      }).join("");
     }
     document.getElementById("openCollectionsBtn")?.addEventListener("click", () => {
       document.getElementById("topbarMoreMenu")?.classList.remove("open");
@@ -5682,7 +5723,7 @@ self.addEventListener("fetch", (e) => {
             <div class="d-cinema-track" id="dtrack-foryou">
               ${candidates.map((item) => {
                 const html = buildDiscoverCardMarkup(item);
-                return html.replace('<div class="d-body">', `<div class="d-match-pill">توافق ${item._match}%</div></div><div class="d-body">`).replace('</div></div><div class="d-body">', '</div><div class="d-body">');
+                return html.replace('<button type="button" class="d-dismiss-mini"', `<div class="d-match-pill">توافق ${item._match}%</div><button type="button" class="d-dismiss-mini"`);
               }).join("")}
             </div>`;
           wrap.prepend(sec);
@@ -5910,7 +5951,9 @@ self.addEventListener("fetch", (e) => {
     });
 
     // 10. Shareable Card Generator (Canvas PNG)
-    function generateShareCard() {
+    async function generateShareCard() {
+      try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+      const mode = document.getElementById("shareCardMode")?.value || "top5";
       const fmt = document.getElementById("shareCardFormat")?.value || "square";
       const W = 1080, H = fmt === "story" ? 1920 : 1080;
       const canvas = document.getElementById("shareCardCanvas");
@@ -5924,12 +5967,14 @@ self.addEventListener("fetch", (e) => {
       ctx.textAlign = "right";
       ctx.fillStyle = "#d4af7a";
       ctx.font = "bold 62px 'IBM Plex Sans Arabic', sans-serif";
-      ctx.fillText("أفضل مسلسلاتي في شاشتي", W - 96, fmt === "story" ? 210 : 150);
+      ctx.fillText(mode === "latest" ? "أحدث إضافاتي في شاشتي" : "أفضل مسلسلاتي في شاشتي", W - 96, fmt === "story" ? 210 : 150);
       ctx.fillStyle = "rgba(255,255,255,0.65)";
       ctx.font = "34px 'IBM Plex Sans Arabic', sans-serif";
       ctx.fillText(`إجمالي مكتبتي: ${state.series.length} مسلسلا`, W - 96, fmt === "story" ? 275 : 208);
 
-      const top5 = [...state.series].sort((a, b) => (Number(b.personalRating || b.rating) || 0) - (Number(a.personalRating || a.rating) || 0)).slice(0, 5);
+      const top5 = mode === "latest"
+        ? [...state.series].sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0)).slice(0, 5)
+        : [...state.series].sort((a, b) => (Number(b.personalRating || b.rating) || 0) - (Number(a.personalRating || a.rating) || 0)).slice(0, 5);
       const startY = fmt === "story" ? 440 : 320;
       const gapY = fmt === "story" ? 220 : 132;
       top5.forEach((s, idx) => {
@@ -5999,6 +6044,145 @@ self.addEventListener("fetch", (e) => {
       renderCollectionsBar();
       renderTableViewIfActive();
     };
+
+
+    // === Release v1.5.1: Polish Handlers ===
+    // Collections: remove single item & rename
+    document.addEventListener("click", (e) => {
+      const rem = e.target.closest("[data-colremove]");
+      if (rem) {
+        const [colId, sId] = rem.dataset.colremove.split("|");
+        const col = (prefs.collections || []).find((c) => c.id === colId);
+        if (col) {
+          col.ids = col.ids.filter((x) => String(x) !== String(sId));
+          savePrefs(false);
+          renderCollectionsManager();
+          renderCollectionsBar();
+          if (typeof scheduleGistPush === "function") scheduleGistPush();
+        }
+        return;
+      }
+      const ren = e.target.closest("[data-colrename]");
+      if (ren) {
+        const col = (prefs.collections || []).find((c) => c.id === ren.dataset.colrename);
+        if (!col) return;
+        const card = ren.closest("div[style*='border-radius:12px']");
+        if (!card || card.querySelector(".col-rename-row")) return;
+        const row = document.createElement("div");
+        row.className = "col-rename-row";
+        row.style.cssText = "display:flex;gap:6px;margin-bottom:8px;";
+        row.innerHTML = `<input type="text" class="discover-search" style="flex:1;padding:5px 10px;font-size:0.8rem;" value="${esc(col.name)}" />
+          <button type="button" class="btn btn-primary btn-sm" data-colsave>حفظ</button>`;
+        card.prepend(row);
+        const inp = row.querySelector("input");
+        inp.focus();
+        row.querySelector("[data-colsave]").onclick = () => {
+          const v = inp.value.trim();
+          if (v) {
+            col.name = v;
+            savePrefs(false);
+            renderCollectionsManager();
+            renderCollectionsBar();
+            if (typeof scheduleGistPush === "function") scheduleGistPush();
+          } else {
+            row.remove();
+          }
+        };
+        return;
+      }
+    });
+
+    // Discover Detail Modal: status selector before adding
+    if (typeof loadDiscoverCastAndExtras === "function") {
+      const _origExtrasV151 = loadDiscoverCastAndExtras;
+      loadDiscoverCastAndExtras = async function(item) {
+        await _origExtrasV151(item);
+        const acts = document.getElementById("ddActions");
+        if (acts && item && !isSeriesInLibrary(item.title) && !acts.querySelector("#ddStatusPickerWrap")) {
+          const w = document.createElement("span");
+          w.id = "ddStatusPickerWrap";
+          w.style.cssText = "display:inline-flex;gap:6px;align-items:center;";
+          w.innerHTML = `<select id="ddStatusSelect" class="sort-select" style="padding:5px 8px;font-size:0.75rem;">
+              <option value="planned">في خطتي</option>
+              <option value="watching">أشاهده الآن</option>
+              <option value="completed">مكتمل</option>
+            </select>
+            <button type="button" class="btn btn-primary btn-sm" id="ddAddWithStatusBtn">إضافة بالحالة</button>`;
+          acts.prepend(w);
+          w.querySelector("#ddAddWithStatusBtn").onclick = () => {
+            const st = w.querySelector("#ddStatusSelect").value || "planned";
+            if (typeof addDiscoverShow === "function") {
+              addDiscoverShow(item.tvmazeId, st);
+              w.remove();
+            }
+          };
+        }
+      };
+    }
+
+    // CSV: show auto-fetch covers button after import
+    document.getElementById("runCsvImportBtn")?.addEventListener("click", () => {
+      setTimeout(() => {
+        const b = document.getElementById("csvFetchCoversBtn");
+        if (b) b.style.display = "inline-flex";
+      }, 600);
+    });
+    document.getElementById("csvFetchCoversBtn")?.addEventListener("click", () => {
+      closeModal("csvImportModal");
+      if (typeof runBatchSync === "function") {
+        showToast("جاري جلب الأغلفة من TVmaze للمسلسلات المستوردة...");
+        runBatchSync();
+      }
+    });
+
+    // Command Palette: ArrowUp / ArrowDown / Enter keyboard navigation
+    let _cmdKActiveIdx = -1;
+    function syncCmdKActive() {
+      const items = document.querySelectorAll("#cmdKList .cmdk-item");
+      items.forEach((el, i) => {
+        const on = i === _cmdKActiveIdx;
+        el.classList.toggle("active", on);
+        if (on) el.scrollIntoView({ block: "nearest" });
+      });
+    }
+    document.getElementById("cmdKInput")?.addEventListener("keydown", (e) => {
+      const items = document.querySelectorAll("#cmdKList .cmdk-item");
+      if (!items.length) return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        _cmdKActiveIdx = (_cmdKActiveIdx + 1) % items.length;
+        syncCmdKActive();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        _cmdKActiveIdx = (_cmdKActiveIdx - 1 + items.length) % items.length;
+        syncCmdKActive();
+      } else if (e.key === "Enter" && _cmdKActiveIdx >= 0 && window._cmdKItems?.[_cmdKActiveIdx]) {
+        e.preventDefault();
+        const chosen = window._cmdKItems[_cmdKActiveIdx];
+        closeModal("cmdKModal");
+        _cmdKActiveIdx = -1;
+        chosen.run();
+      }
+    });
+    document.getElementById("cmdKInput")?.addEventListener("input", () => { _cmdKActiveIdx = 0; syncCmdKActive(); });
+
+    // Clean LIFO Escape key handler for v1.5.x modals
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      const order = ["trailerModal", "cmdKModal", "shareCardModal", "csvImportModal", "goalsModal", "collectionsModal", "releaseCalModal"];
+      for (const id of order) {
+        const el = document.getElementById(id);
+        if (el && el.classList.contains("open")) {
+          e.stopPropagation();
+          closeModal(id);
+          if (id === "trailerModal") {
+            const fc = document.getElementById("trailerFrameContainer");
+            if (fc) fc.innerHTML = "";
+          }
+          return;
+        }
+      }
+    }, true);
 
     // Init
     loadPrefs();

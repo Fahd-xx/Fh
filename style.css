@@ -4328,3 +4328,316 @@
       border: 1px solid rgba(239,68,68,0.4);
     }
     body.is-offline .offline-pill { display: inline-flex; }
+
+
+    /* === Luxury Filter & Platform Dock Redesign (no version bump) === */
+    .platforms-shell {
+      position: relative;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.045), rgba(0, 0, 0, 0.22)), var(--bg-card) !important;
+      border: 1px solid rgba(212, 175, 122, 0.16) !important;
+      border-radius: 20px !important;
+      padding: 10px 12px !important;
+      margin-bottom: 24px !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+      backdrop-filter: blur(18px);
+      overflow: hidden;
+    }
+    .platforms-shell::before,
+    .platforms-shell::after {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0; width: 28px;
+      pointer-events: none; z-index: 2;
+    }
+    .platforms-shell::before {
+      right: 0;
+      background: linear-gradient(to left, var(--bg-card) 15%, transparent);
+    }
+    .platforms-shell::after {
+      left: 0;
+      background: linear-gradient(to right, var(--bg-card) 15%, transparent);
+    }
+    .platforms-strip {
+      display: flex !important;
+      align-items: center !important;
+      flex-wrap: nowrap !important;
+      gap: 8px !important;
+      overflow-x: auto !important;
+      padding: 2px 6px 4px !important;
+      scrollbar-width: none !important;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+    }
+    .platforms-strip::-webkit-scrollbar { display: none; }
+    .platform-chip {
+      position: relative;
+      flex: 0 0 auto;
+      scroll-snap-align: start;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 7px !important;
+      padding: 7px 12px !important;
+      border-radius: 14px !important;
+      background: rgba(255, 255, 255, 0.035) !important;
+      border: 1px solid rgba(255, 255, 255, 0.075) !important;
+      color: var(--text-muted) !important;
+      font-size: 0.77rem !important;
+      font-weight: 600 !important;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, color 0.22s ease !important;
+    }
+    .platform-chip.is-empty { opacity: 0.56; }
+    .platform-chip.is-empty:hover { opacity: 1; }
+    .platform-chip .plat-dot {
+      width: 9px !important;
+      height: 9px !important;
+      border-radius: 50% !important;
+      flex-shrink: 0;
+      transition: transform 0.22s ease;
+    }
+    .platform-chip .plat-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 19px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-muted);
+      font-size: 0.67rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      transition: all 0.22s ease;
+    }
+    .platform-chip:hover {
+      transform: translateY(-2px) !important;
+      color: var(--text-main) !important;
+      border-color: color-mix(in srgb, var(--pcolor, var(--accent)) 55%, transparent) !important;
+      background: color-mix(in srgb, var(--pcolor, var(--accent)) 12%, rgba(255, 255, 255, 0.04)) !important;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+    }
+    .platform-chip:hover .plat-dot { transform: scale(1.25); }
+    .platform-chip.active {
+      color: #fff !important;
+      border-color: color-mix(in srgb, var(--pcolor, var(--accent)) 75%, #fff 15%) !important;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--pcolor, var(--accent)) 32%, transparent), color-mix(in srgb, var(--pcolor, var(--accent)) 14%, rgba(255, 255, 255, 0.04))) !important;
+      box-shadow: 0 6px 22px color-mix(in srgb, var(--pcolor, var(--accent)) 28%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+    }
+    .platform-chip.active .plat-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    /* === Discover Filter Control Studio Redesign === */
+    .discover-filters-stack {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.24)), var(--bg-card) !important;
+      border: 1px solid rgba(212, 175, 122, 0.16) !important;
+      border-radius: 22px !important;
+      padding: 14px 16px !important;
+      gap: 0 !important;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+      backdrop-filter: blur(20px);
+    }
+    .discover-filter-row {
+      display: flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      padding: 10px 0 !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      flex-wrap: nowrap !important;
+    }
+    .discover-filter-row:first-child { padding-top: 2px !important; }
+    .discover-filter-row:last-child {
+      padding-bottom: 2px !important;
+      border-bottom: none;
+      flex-wrap: wrap !important;
+      row-gap: 10px !important;
+    }
+    .discover-filter-label {
+      flex: 0 0 64px;
+      font-size: 0.72rem !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.02em;
+      color: var(--accent) !important;
+      opacity: 0.9;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    #discoverGenres,
+    .discover-platforms {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      gap: 7px !important;
+      overflow-x: auto !important;
+      scrollbar-width: none !important;
+      padding: 2px 2px 4px;
+      flex: 1;
+      min-width: 0;
+      -webkit-overflow-scrolling: touch;
+    }
+    #discoverGenres::-webkit-scrollbar,
+    .discover-platforms::-webkit-scrollbar { display: none; }
+
+    .d-genre-chip,
+    .d-plat-chip {
+      flex: 0 0 auto;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      padding: 6px 12px !important;
+      border-radius: 12px !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      background: rgba(255, 255, 255, 0.035) !important;
+      color: var(--text-muted) !important;
+      font-size: 0.76rem !important;
+      font-weight: 600 !important;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease !important;
+    }
+    .d-genre-chip:hover,
+    .d-plat-chip:hover {
+      transform: translateY(-1.5px);
+      color: var(--text-main) !important;
+      border-color: rgba(212, 175, 122, 0.45) !important;
+      background: rgba(255, 255, 255, 0.075) !important;
+    }
+    .d-genre-chip.active,
+    .d-plat-chip.active {
+      color: #16110e !important;
+      background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 78%, #fff)) !important;
+      border-color: transparent !important;
+      font-weight: 800 !important;
+      box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 32%, transparent) !important;
+    }
+    .d-chip-cnt {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.65rem !important;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      color: inherit;
+      opacity: 0.85 !important;
+      margin-inline-start: 2px !important;
+    }
+    .d-genre-chip.active .d-chip-cnt,
+    .d-plat-chip.active .d-chip-cnt {
+      background: rgba(0, 0, 0, 0.18);
+      color: #16110e;
+      opacity: 1 !important;
+    }
+
+    /* Brand colored micro-dots on Discover platform chips */
+    .d-plat-chip[data-dplat]:not([data-dplat="ALL"])::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--dp-dot, var(--accent));
+      box-shadow: 0 0 7px var(--dp-dot, var(--accent));
+      flex-shrink: 0;
+    }
+    .d-plat-chip[data-dplat="Netflix"] { --dp-dot: #e50914; }
+    .d-plat-chip[data-dplat="Apple TV+"] { --dp-dot: #f5f5f7; }
+    .d-plat-chip[data-dplat="Prime Video"] { --dp-dot: #00a8e1; }
+    .d-plat-chip[data-dplat="HBO Max"] { --dp-dot: #a855f7; }
+    .d-plat-chip[data-dplat="Disney+"] { --dp-dot: #2563eb; }
+    .d-plat-chip[data-dplat="Hulu"] { --dp-dot: #1ce783; }
+    .d-plat-chip[data-dplat="Paramount+"] { --dp-dot: #0064ff; }
+    .d-plat-chip[data-dplat="Peacock"] { --dp-dot: #facc15; }
+    .d-plat-chip[data-dplat="AMC+"] { --dp-dot: #94a3b8; }
+    .d-plat-chip[data-dplat="Crunchyroll"] { --dp-dot: #f47521; }
+
+    /* Sleek uniform pill dropdowns */
+    .discover-filters-stack .sort-select {
+      appearance: none;
+      -webkit-appearance: none;
+      height: 36px;
+      padding: 0 14px 0 32px !important;
+      border-radius: 12px !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      background-color: rgba(255, 255, 255, 0.045) !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23d4af7a' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: left 11px center;
+      color: var(--text-main) !important;
+      font-size: 0.77rem !important;
+      font-weight: 600 !important;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease !important;
+    }
+    .discover-filters-stack .sort-select:hover {
+      border-color: rgba(212, 175, 122, 0.5) !important;
+      background-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    .discover-filters-stack .sort-select:focus {
+      outline: none;
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 3px rgba(212, 175, 122, 0.18);
+    }
+
+    /* Modern iOS-style switch replacing raw white checkbox */
+    .d-toggle-pill {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 9px !important;
+      height: 36px;
+      padding: 0 13px !important;
+      border-radius: 12px !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      background: rgba(255, 255, 255, 0.045) !important;
+      color: var(--text-main) !important;
+      font-size: 0.76rem !important;
+      font-weight: 600 !important;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .d-toggle-pill:hover {
+      border-color: rgba(212, 175, 122, 0.5) !important;
+    }
+    .d-toggle-pill input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      position: relative;
+      width: 34px;
+      height: 19px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      transition: background 0.22s ease, border-color 0.22s ease;
+      flex-shrink: 0;
+      margin: 0;
+    }
+    .d-toggle-pill input[type="checkbox"]::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .d-toggle-pill input[type="checkbox"]:checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .d-toggle-pill input[type="checkbox"]:checked::after {
+      transform: translateX(-15px);
+      background: #16110e;
+    }
+
+    @media (max-width: 640px) {
+      .discover-filter-label { flex: 0 0 auto; font-size: 0.68rem !important; }
+      .discover-filters-stack { padding: 12px 12px !important; border-radius: 18px !important; }
+      .platform-chip { padding: 6px 10px !important; font-size: 0.72rem !important; }
+    }
