@@ -5548,3 +5548,179 @@
       .cinema-hero-content { padding: 20px; }
       .cin-poster-card { flex: 0 0 138px; }
     }
+
+
+    /* === Release v1.9.0: Layout #4 (Apple TV Mobile) + Fixes === */
+    [data-layout="cinema"] .layout-pick-grid,
+    .layout-pick-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+    }
+    @media (max-width: 640px) {
+      .layout-pick-grid { grid-template-columns: 1fr !important; }
+    }
+
+    /* Fix: Never let floating bottom nav cover open fullscreen modals */
+    body.modal-open .mobile-bottom-nav {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateY(20px);
+    }
+    .mobile-bottom-nav {
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .mobile-app-view { display: none; }
+    [data-layout="mobile"] .mobile-app-view {
+      display: block;
+      max-width: 560px;
+      margin: 0 auto 92px;
+      padding: 4px 2px 0;
+    }
+    [data-layout="mobile"] .hero-section,
+    [data-layout="mobile"] .continue-shelf,
+    [data-layout="mobile"] .favorites-shelf { display: none !important; }
+    [data-layout="mobile"] .mobile-bottom-nav {
+      display: grid !important;
+      position: fixed;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(520px, calc(100vw - 24px));
+      height: 62px;
+      z-index: 65;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      padding: 4px 6px;
+      border-radius: 22px;
+      background: color-mix(in srgb, var(--bg-card) 86%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--ui-hairline));
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+    [data-layout="mobile"] body.modal-open .mobile-bottom-nav {
+      transform: translateX(-50%) translateY(24px);
+    }
+
+    .mapp-greet {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 8px 4px 14px;
+    }
+    .mapp-greet-title { font-size: 1.35rem; font-weight: 800; color: var(--text-main); }
+    .mapp-greet-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .mapp-streak-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 36%, transparent);
+    }
+
+    .mapp-hero {
+      position: relative;
+      height: 360px;
+      border-radius: 24px;
+      overflow: hidden;
+      margin-bottom: 22px;
+      border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--ui-hairline));
+      background: var(--bg-deep);
+      display: flex;
+      align-items: flex-end;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+    }
+    .mapp-hero-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center 18%;
+      transition: background-image 0.35s ease;
+    }
+    .mapp-hero-shade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(12, 9, 7, 0.96) 0%, rgba(12, 9, 7, 0.56) 50%, rgba(12, 9, 7, 0.08) 100%);
+    }
+    .mapp-hero-body {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .mapp-hero-kicker {
+      display: inline-flex;
+      width: fit-content;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    }
+    .mapp-hero-title { margin: 0; font-size: 1.55rem; font-weight: 800; color: #fff; line-height: 1.2; }
+    .mapp-hero-meta { font-size: 0.78rem; color: rgba(255, 255, 255, 0.82); font-weight: 600; }
+    .mapp-hero-bar {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+      margin: 2px 0 6px;
+    }
+    .mapp-hero-bar > div { height: 100%; background: var(--accent); border-radius: 999px; }
+    .mapp-hero-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .mapp-shelves { display: flex; flex-direction: column; gap: 20px; }
+    .mapp-shelf-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 8px; font-weight: 800; font-size: 0.98rem; }
+    .mapp-track {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 2px 4px 8px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+    }
+    .mapp-track::-webkit-scrollbar { display: none; }
+    .mapp-card {
+      flex: 0 0 128px;
+      scroll-snap-align: start;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .mapp-card-poster {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--ui-hairline);
+      background: var(--bg-deep);
+    }
+    .mapp-card-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .mapp-rank-pill {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #16110e;
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+    .mapp-card-title { font-size: 0.75rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mapp-card-bar { height: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+    .mapp-card-bar > div { height: 100%; background: var(--accent); }

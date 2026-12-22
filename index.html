@@ -214,6 +214,34 @@
 
   <main class="container">
 
+    <!-- v1.9.0: Layout #4 — Apple TV Mobile Native Style -->
+    <section class="mobile-app-view" id="mobileAppView" aria-label="وضع تطبيق الهاتف السينمائي">
+      <div class="mapp-greet">
+        <div>
+          <div class="mapp-greet-title">شاشتي</div>
+          <div class="mapp-greet-sub" id="mappGreetSub">جاهز لحلقة الليلة</div>
+        </div>
+        <div class="mapp-streak-pill" id="mappStreakPill" title="سلسلة المشاهدة اليومية">0 يوم</div>
+      </div>
+      <div class="mapp-hero" id="mappHero">
+        <div class="mapp-hero-bg" id="mappHeroBg"></div>
+        <div class="mapp-hero-shade"></div>
+        <div class="mapp-hero-body">
+          <div class="mapp-hero-kicker">أبرز ما تتابعه</div>
+          <h2 class="mapp-hero-title" id="mappHeroTitle">—</h2>
+          <div class="mapp-hero-meta" id="mappHeroMeta"></div>
+          <div class="mapp-hero-bar"><div id="mappHeroBarFill" style="width:0%"></div></div>
+          <div class="mapp-hero-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="mappHeroPlusBtn">+1 حلقة</button>
+            <button type="button" class="btn btn-sm" id="mappHeroOpenBtn">التفاصيل</button>
+            <button type="button" class="btn btn-sm" id="mappHeroNextBtn">التالي</button>
+          </div>
+        </div>
+      </div>
+      <div class="mapp-shelves" id="mappShelves"></div>
+    </section>
+
+
     <!-- v1.8.0: Experimental Layout #3 — Editorial Cinema (Apple TV+) -->
     <section class="cinema-layout-view" id="cinemaLayoutView" aria-label="عرض المجلة السينمائية">
       <div class="cinema-hero" id="cinemaHero">
@@ -415,6 +443,10 @@
               <button type="button" class="layout-pick-card" data-layout-pick="cinema">
                 <div class="layout-pick-top"><span>المجلة السينمائية</span><span class="badge" style="font-size:0.65rem; color:var(--accent);">جديد • تجريبي</span></div>
                 <p>غلاف سينمائي عريض أعلى الصفحة مع صفوف أفقية للبوسترات بأسلوب Apple TV+.</p>
+              </button>
+              <button type="button" class="layout-pick-card" data-layout-pick="mobile">
+                <div class="layout-pick-top"><span>تطبيق الهاتف السينمائي</span><span class="badge" style="font-size:0.65rem; color:var(--accent);">جديد • للهاتف</span></div>
+                <p>واجهة تشبه تطبيق Apple TV الأصلي: بطاقة بطل رئيسية وصفوف أفقية وشريط تنقل سفلي عائم.</p>
               </button>
             </div>
             <div style="font-size:0.82rem; font-weight:700; margin-bottom:7px; color:var(--text-main);">لوحات الألوان</div>
