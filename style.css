@@ -7832,12 +7832,7 @@
       display: block !important;
       padding: 14px 0 96px;
     }
-    @media (min-width: 960px) {
-      [data-layout="studio"] body.view-movies #moviesViewSection,
-      [data-layout="studio"].view-movies #moviesViewSection {
-        margin-right: 244px !important;
-      }
-    }
+    /* Studio mode already applies margin-right: 244px on main.container — do NOT double-offset! */
     .movies-head {
       display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
       padding: 14px 18px; border-radius: 18px; margin-bottom: 14px;
@@ -7966,4 +7961,114 @@
       .mv-detail-poster { width: 130px; min-width: 130px; }
       .mv-controls { width: 100%; }
       .mv-search { flex: 1; min-width: 0; }
+    }
+
+  
+    /* === Movies Section Upgrade: 3 View Modes + Spotlight + Studio Fix (frozen 1.17.0) === */
+    .mv-view-switcher {
+      display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px;
+      background: color-mix(in srgb, var(--bg-deep) 60%, transparent);
+      border: 1px solid var(--ui-hairline, var(--border));
+    }
+    .mv-view-btn {
+      border: none; background: transparent; color: var(--text-muted); font-family: inherit;
+      font-size: 0.76rem; font-weight: 700; padding: 5px 11px; border-radius: 999px; cursor: pointer;
+      white-space: nowrap; transition: background-color 0.16s ease, color 0.16s ease;
+    }
+    .mv-view-btn:hover { color: var(--text-main); }
+    .mv-view-btn.active { background: color-mix(in srgb, var(--accent) 88%, #000); color: #fff; }
+    .mv-host { display: block; width: 100%; }
+
+    /* Spotlight Hero */
+    .mv-spotlight-host { margin-bottom: 16px; }
+    .mv-spot-hero {
+      position: relative; border-radius: 20px; overflow: hidden; min-height: 230px;
+      border: 1px solid var(--ui-hairline, var(--border)); background: #140a0f; cursor: pointer;
+    }
+    .mv-spot-bg {
+      position: absolute; inset: 0; background-size: cover; background-position: center;
+      filter: blur(20px) brightness(0.42); transform: scale(1.1);
+    }
+    .mv-spot-vignette {
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, rgba(16,8,12,0.48) 0%, rgba(16,8,12,0.9) 72%);
+    }
+    .mv-spot-inner {
+      position: relative; z-index: 2; display: flex; align-items: center;
+      justify-content: space-between; gap: 22px; padding: 22px 26px;
+    }
+    .mv-spot-content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 9px; }
+    .mv-spot-kicker { font-size: 0.76rem; font-weight: 700; color: #ff8ea5; }
+    .mv-spot-content h3 { margin: 0; font-size: 1.55rem; font-weight: 800; color: #fff; }
+    .mv-spot-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 0.8rem; color: rgba(255,255,255,0.82); }
+    .mv-spot-meta span { padding: 2px 9px; border-radius: 999px; background: rgba(255,255,255,0.09); }
+    .mv-spot-desc {
+      margin: 0; font-size: 0.88rem; line-height: 1.6; color: rgba(255,255,255,0.82);
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; max-width: 680px;
+    }
+    .mv-spot-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    .mv-spot-poster {
+      width: 132px; min-width: 132px; aspect-ratio: 2 / 3; border-radius: 14px;
+      overflow: hidden; background: #140b10; box-shadow: 0 12px 28px rgba(0,0,0,0.48);
+    }
+    .mv-spot-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* Mode 2: Detailed Horizontal Cards */
+    .mv-cards-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+    .mv-hcard {
+      display: flex; gap: 14px; padding: 12px; border-radius: 16px; cursor: pointer;
+      background: color-mix(in srgb, var(--bg-card) 86%, transparent);
+      border: 1px solid var(--ui-hairline, var(--border));
+      content-visibility: auto; contain-intrinsic-size: 148px; contain: layout style;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+    .mv-hcard:hover { border-color: color-mix(in srgb, var(--accent) 48%, var(--border)); }
+    .mv-hcard-poster { width: 84px; min-width: 84px; aspect-ratio: 2 / 3; border-radius: 10px; overflow: hidden; background: #140b10; }
+    .mv-hcard-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .mv-hcard-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+    .mv-hcard-info h4 { margin: 0; font-size: 0.96rem; font-weight: 800; line-height: 1.3; }
+    .mv-hcard-meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 0.74rem; color: var(--text-muted); align-items: center; }
+    .mv-hcard-desc {
+      margin: 0; font-size: 0.79rem; line-height: 1.5; color: var(--text-muted);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .mv-hcard-actions { margin-top: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    /* Mode 3: Cinema Horizontal Rows */
+    .mv-rows-wrap { display: flex; flex-direction: column; gap: 22px; }
+    .mv-row-title { margin: 0 0 10px; font-size: 1.02rem; font-weight: 800; }
+    .mv-row-track {
+      display: flex; gap: 14px; overflow-x: auto; padding-bottom: 8px;
+      scroll-snap-type: x proximity; scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--accent) 40%, transparent) transparent;
+    }
+    .mv-row-track .mv-card { flex: 0 0 172px; scroll-snap-align: start; }
+
+    /* Lite mode & Mobile polish */
+    [data-layout="lite"] .mv-spot-bg { filter: none !important; transform: none !important; opacity: 0.22 !important; }
+    [data-layout="lite"] .mv-spot-poster,
+    [data-layout="lite"] .mv-hcard { box-shadow: none !important; transform: none !important; }
+    @media (max-width: 720px) {
+      .mv-spot-inner { flex-direction: column-reverse; align-items: flex-start; padding: 16px; }
+      .mv-spot-poster { width: 102px; min-width: 102px; }
+      .mv-cards-list { grid-template-columns: 1fr; }
+      .mv-row-track .mv-card { flex: 0 0 144px; }
+      .movies-head-actions { width: 100%; justify-content: space-between; }
+    }
+
+  
+    /* === v1.17.1: Movies Accessibility & Polish === */
+    .mv-chip:focus-visible,
+    .mv-subtab:focus-visible,
+    .mv-view-btn:focus-visible,
+    .mv-quick-btn:focus-visible,
+    .mv-card:focus-visible,
+    .mv-hcard:focus-visible {
+      outline: 2px solid color-mix(in srgb, var(--accent) 85%, #fff);
+      outline-offset: 2px;
+    }
+    .mv-poster-empty {
+      font-weight: 700;
+      line-height: 1.4;
+      word-break: break-word;
     }
