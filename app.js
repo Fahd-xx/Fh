@@ -3197,7 +3197,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.27.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.28.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -4254,12 +4254,27 @@ self.addEventListener("fetch", (e) => {
       if (next) {
         item.watchedEpisodes[key] = true;
         pushHistory(item, `مشاهدة الحلقة ${key}`);
+        const _km = /^S(\d+)E(\d+)$/.exec(key);
+        if (_km) {
+          const _s = Number(_km[1]), _e = Number(_km[2]);
+          if (_s > (Number(item.season) || 1) || (_s === (Number(item.season) || 1) && _e > (Number(item.episode) || 0))) {
+            item.season = _s;
+            item.episode = _e;
+            const fsEl = document.getElementById("fSeason");
+            const feEl = document.getElementById("fEpisode");
+            if (fsEl) fsEl.value = _s;
+            if (feEl) feEl.value = _e;
+          }
+        }
         if (item.status === "planned" || item.status === "paused") {
           item.status = "watching";
           autoMovedToWatching = true;
           item.sourceOrder = Date.now();
+          const stEl = document.getElementById("fStatus");
+          if (stEl) stEl.value = "watching";
           pushHistory(item, "نقل تلقائي إلى أتابعه حاليا");
         }
+        if (typeof syncHybridMeter === "function") syncHybridMeter();
       } else {
         delete item.watchedEpisodes[key];
       }
@@ -4278,12 +4293,23 @@ self.addEventListener("fetch", (e) => {
       item.watchedEpisodes = item.watchedEpisodes && typeof item.watchedEpisodes === "object" ? item.watchedEpisodes : {};
       for (let i = 1; i <= epCount; i++) item.watchedEpisodes[`S${sNum}E${i}`] = true;
       let movedAll = false;
+      if (sNum > (Number(item.season) || 1) || (sNum === (Number(item.season) || 1) && epCount > (Number(item.episode) || 0))) {
+        item.season = sNum;
+        item.episode = epCount;
+        const fsEl = document.getElementById("fSeason");
+        const feEl = document.getElementById("fEpisode");
+        if (fsEl) fsEl.value = sNum;
+        if (feEl) feEl.value = epCount;
+      }
       if (item.status === "planned" || item.status === "paused") {
         item.status = "watching";
         movedAll = true;
         item.sourceOrder = Date.now();
+        const stEl = document.getElementById("fStatus");
+        if (stEl) stEl.value = "watching";
         pushHistory(item, "نقل تلقائي إلى أتابعه حاليا");
       }
+      if (typeof syncHybridMeter === "function") syncHybridMeter();
       pushHistory(item, `تحديد الموسم ${sNum} كاملا`);
       saveState(false); renderSeasonChecklist(item);
       if (movedAll) { renderAll(); }
@@ -4548,13 +4574,12 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.27.0";
+    const APP_VERSION = "1.28.0";
     const APP_RELEASE_DATE = "2026-12-23";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "إزالة نمط «المجلة السينمائية» من خيارات التخطيط والواجهة لتبسيط الأوضاع، مع تحويل أي مستخدم كان يستخدمه تلقائيا إلى النمط الكلاسيكي دون فقدان بياناته.",
-      "إغلاق جميع المسارات المتبقية لمشكلة بقاء المسلسل في «قائمة الانتظار» أو «متوقف مؤقتا» عند زيادة الحلقات: إصلاح أزرار +1 في التقويم (data-cal-inc) وشريط المتابعة (data-cwplus)، وتحديث حالة المسلسل تلقائيا في نموذج التعديل عند رفع رقم الحلقة أو الموسم.",
-      "ترقية أزرار زيادة الحلقة (+1) وقائمة تأشير حلقات الموسم وتحديد الموسم كاملا لاستدعاء renderAll() بدلا من إعادة رسم الوضع الكلاسيكي فقط، ليظهر انتقال المسلسل فورا في جميع الأنماط الأربعة."
+      "إعادة تصميم نمط «الاستوديو الجانبي» وفق التصميم التحريري الهادئ (Editorial Minimal) على الحواسيب: شريط جانبي أنحف (228px) مسطح دون ظلال، ومؤشر جانبي رفيع للعنصر النشط، وزوايا هادئة للبطاقات (8px) والبطاقة الرئيسية (10px).",
+      "إصلاح جذري لمشكلة قائمة الانتظار عند تأشير حلقة من داخل نافذة المسلسل: تتم الآن مزامنة حقل الحالة (#fStatus) والموسم والحلقة (#fSeason / #fEpisode) ومؤشر التقدم (syncHybridMeter) فورا إلى «أتابعه حاليا» حتى لا يعيد زر الحفظ المسلسل إلى قائمة الانتظار، مع تحديث القائمة بالخلفية عبر renderAll()."
     ];
 
     function populateChangelogModal() {

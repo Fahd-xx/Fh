@@ -9405,3 +9405,74 @@
       gap: 8px;
       margin-top: 8px;
     }
+
+  
+    /* === Studio Sidebar Design 2: Editorial Minimal (التحريري الهادئ) === */
+    @media (min-width: 960px) {
+      [data-layout="studio"] .studio-sidebar {
+        width: 228px !important;
+        padding: 20px 14px 18px !important;
+        gap: 10px !important;
+        background: var(--bg-deep, #141414) !important;
+        border-left: 1px solid rgba(255, 255, 255, 0.08) !important;
+        box-shadow: none !important;
+      }
+      [data-layout="studio"] header.topbar,
+      [data-layout="studio"] .sync-banner,
+      [data-layout="studio"] main.container {
+        margin-right: 228px !important;
+      }
+      [data-layout="studio"] .studio-sidebar .brand-icon,
+      [data-layout="studio"] .studio-brand-mark {
+        border-radius: 8px !important;
+        box-shadow: none !important;
+      }
+      [data-layout="studio"] .studio-nav-btn,
+      [data-layout="studio"] .studio-status-btn,
+      [data-layout="studio"] .studio-sidebar button {
+        border-radius: 6px !important;
+        box-shadow: none !important;
+        transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease !important;
+      }
+      [data-layout="studio"] .studio-nav-btn.active,
+      [data-layout="studio"] .studio-status-btn.active,
+      [data-layout="studio"] .studio-sidebar .active {
+        background: rgba(255, 255, 255, 0.04) !important;
+        border-color: transparent !important;
+        border-right: 2px solid var(--accent, #f5efe6) !important;
+        border-radius: 0 6px 6px 0 !important;
+        padding-right: 12px !important;
+        box-shadow: none !important;
+      }
+      [data-layout="studio"] .studio-section-title,
+      [data-layout="studio"] .studio-label {
+        font-size: 0.68rem !important;
+        letter-spacing: 0.02em;
+        opacity: 0.68;
+      }
+      [data-layout="studio"] .hero-section,
+      [data-layout="studio"] .hero-card {
+        border-radius: 10px !important;
+        box-shadow: none !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      }
+      [data-layout="studio"] .series-card,
+      [data-layout="studio"] .mv-card,
+      [data-layout="studio"] .d-card {
+        border-radius: 8px !important;
+        box-shadow: none !important;
+        border: 1px solid rgba(255, 255, 255, 0.07) !important;
+      }
+      [data-layout="studio"] .series-card:hover,
+      [data-layout="studio"] .mv-card:hover,
+      [data-layout="studio"] .d-card:hover {
+        border-color: rgba(255, 255, 255, 0.22) !important;
+        box-shadow: none !important;
+        transform: translateY(-2px);
+      }
+      [data-layout="studio"] .platform-chip,
+      [data-layout="studio"] .studio-plat-btn {
+        border-radius: 6px !important;
+        box-shadow: none !important;
+      }
+    }
