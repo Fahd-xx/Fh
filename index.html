@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Readex+Pro:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.20.0" />
+  <link rel="stylesheet" href="style.css?v=1.21.0" />
   <meta name="theme-color" content="#181513" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -462,6 +462,21 @@
       <!-- Library Tab -->
       <div class="mv-pane" id="mvLibraryPane" style="display:none;">
         <div class="mv-stats-strip" id="mvStatsStrip"></div>
+        <div class="mv-insights-host" id="mvInsightsHost"></div>
+        <div class="mv-batch-bar" id="mvBatchBar" style="display:none;">
+          <span id="mvBatchCount">0 محدد</span>
+          <select id="mvBatchStatus" class="sort-select" aria-label="تغيير حالة المحدد">
+            <option value="">تغيير الحالة...</option>
+            <option value="planned">أرغب بمشاهدته</option>
+            <option value="watching">أشاهده</option>
+            <option value="completed">مكتمل</option>
+            <option value="dropped">متوقف</option>
+          </select>
+          <input type="text" id="mvBatchListInput" class="mv-search" style="max-width:170px;" placeholder="نقل لقائمة..." list="mvCustomListOpts" />
+          <button type="button" class="btn btn-sm" id="mvBatchMoveListBtn">نقل</button>
+          <button type="button" class="btn btn-sm mv-inline-del" id="mvBatchDeleteBtn">حذف المحدد</button>
+          <button type="button" class="btn btn-sm" id="mvBatchCancelBtn">إلغاء</button>
+        </div>
         <div class="mv-upcoming-strip" id="mvUpcomingStrip" style="display:none;"></div>
         <div class="mv-toolbar">
           <div class="mv-status-chips" id="mvStatusChips">
@@ -472,6 +487,13 @@
             <button type="button" class="mv-chip" data-mv-status="dropped">متوقف</button>
           </div>
           <div class="mv-controls">
+            <button type="button" class="btn btn-sm" id="mvBatchToggleBtn" title="تحديد عدة أفلام للتعديل أو الحذف دفعة واحدة">تحديد متعدد</button>
+            <button type="button" class="btn btn-sm" id="mvManageListsBtn" title="إعادة تسمية أو حذف القوائم المخصصة">إدارة القوائم</button>
+            <button type="button" class="btn btn-sm" id="mvExportCsvBtn" title="تصدير قائمة الأفلام فقط كملف CSV">CSV</button>
+            <button type="button" class="btn btn-sm" id="mvExportJsonBtn" title="تصدير قائمة الأفلام فقط كملف JSON">JSON</button>
+            <button type="button" class="btn btn-sm" id="mvImportJsonBtn" title="استيراد ملف JSON للأفلام">استيراد</button>
+            <input type="file" id="mvImportFileInput" accept=".json,application/json" style="display:none;" />
+            <button type="button" class="btn btn-sm" id="mvRefreshMetaBtn" title="استكمال الخلفيات وتواريخ الإصدار والمدة للأفلام القديمة من TMDB">تحديث البيانات الناقصة</button>
             <input type="search" id="mvSearchInput" class="mv-search" placeholder="ابحث في أفلامك..." autocomplete="off" />
             <select id="mvRuntimeFilter" class="sort-select" title="تصفية حسب مدة الفيلم">
               <option value="all">كل المدد</option>
@@ -499,14 +521,18 @@
         <div id="mvPersonBanner" class="mv-person-banner" style="display:none;"></div>
         <div class="mv-toolbar">
           <div class="mv-status-chips" id="mvExploreCats">
-            <button type="button" class="mv-chip active" data-mv-cat="latest">الأحدث إصدارا</button>
-            <button type="button" class="mv-chip" data-mv-cat="popular">رائجة الآن</button>
-            <button type="button" class="mv-chip" data-mv-cat="top_rated">الأعلى تقييما</button>
+            <button type="button" class="mv-chip active" data-mv-cat="all">الكل</button>
             <button type="button" class="mv-chip" data-mv-cat="now_playing">في السينما الآن</button>
             <button type="button" class="mv-chip" data-mv-cat="upcoming">تُعرض قريبا</button>
             <button type="button" class="mv-chip" data-mv-cat="scifi">خيال علمي</button>
             <button type="button" class="mv-chip" data-mv-cat="thriller">إثارة وغموض</button>
             <button type="button" class="mv-chip" data-mv-cat="drama">دراما</button>
+            <button type="button" class="mv-chip" data-mv-cat="action">أكشن</button>
+            <button type="button" class="mv-chip" data-mv-cat="adventure">مغامرات</button>
+            <button type="button" class="mv-chip" data-mv-cat="comedy">كوميديا</button>
+            <button type="button" class="mv-chip" data-mv-cat="horror">رعب</button>
+            <button type="button" class="mv-chip" data-mv-cat="romance">رومانسي</button>
+            <button type="button" class="mv-chip" data-mv-cat="documentary">وثائقي</button>
             <button type="button" class="mv-chip" data-mv-cat="animation">رسوم متحركة</button>
           </div>
           <div class="mv-controls">
@@ -524,6 +550,16 @@
               <option value="ko">الكورية</option>
               <option value="fr">الفرنسية</option>
               <option value="es">الإسبانية</option>
+            </select>
+            <select id="mvExploreMinRating" class="sort-select" title="الحد الأدنى لتقييم TMDB">
+              <option value="0">كل التقييمات</option>
+              <option value="6">تقييم +6</option>
+              <option value="7">تقييم +7</option>
+              <option value="8">تقييم +8</option>
+            </select>
+            <select id="mvDataLangSelect" class="sort-select" title="لغة عناوين ونبذ TMDB">
+              <option value="en-US">عرض: EN</option>
+              <option value="ar-SA">عرض: AR</option>
             </select>
             <select id="mvExploreYear" class="sort-select" title="تصفية حسب سنة الإصدار">
               <option value="ALL">كل السنوات</option>
@@ -643,6 +679,17 @@
           <button class="modal-close" type="button" data-close="movieDetailModal" aria-label="إغلاق">&times;</button>
         </div>
         <div class="modal-body" id="mvDetailBody"></div>
+      </div>
+    </div>
+
+    <!-- v1.21.0: Custom Lists Manager Modal -->
+    <div class="modal-backdrop" id="mvListsModal" role="dialog" aria-modal="true" aria-labelledby="mvListsTitle">
+      <div class="modal">
+        <div class="modal-head">
+          <div class="modal-title" id="mvListsTitle">إدارة القوائم المخصصة للأفلام</div>
+          <button class="modal-close" type="button" data-close="mvListsModal" aria-label="إغلاق">&times;</button>
+        </div>
+        <div class="modal-body" id="mvListsBody"></div>
       </div>
     </div>
 
@@ -1213,6 +1260,7 @@
         </div>
         <div class="up-time-chips" id="upTimeChips" role="tablist" aria-label="المدة الزمنية"></div>
         <div class="tmdb-plat-dock" id="upPlatDock" role="tablist" aria-label="المنصة"></div>
+        <div id="upMoviesHost" class="mv-upcoming-strip" style="display:none; margin-bottom:14px;"></div>
         <div class="up-radar-views-host" id="upRadarGrid"></div>
       </section>
       <section class="tmdb-cat-panel" id="tmdbCatalogPanel" style="display:none;" aria-label="مكتبة المنصات الأصلية عبر TMDB">
@@ -2033,6 +2081,12 @@
     </div>
   </div>
 
-  <script src="app.js?v=1.20.0"></script>
+  <script src="app.js?v=1.21.0"></script>
+  <div class="sh-update-banner" id="shUpdateBanner" role="status" aria-live="polite">
+    <span class="sh-update-dot" aria-hidden="true"></span>
+    <span class="sh-update-text" id="shUpdateText">يتوفر تحديث جديد لشاشتي</span>
+    <button type="button" class="btn btn-primary btn-sm" id="shUpdateNowBtn">تحديث الآن</button>
+    <button type="button" class="sh-update-dismiss" id="shUpdateDismissBtn" aria-label="إغلاق">&times;</button>
+  </div>
 </body>
 </html>

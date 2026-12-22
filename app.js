@@ -183,7 +183,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       try { const r = JSON.parse(localStorage.getItem("shashati_reminders_v1") || "[]"); if (Array.isArray(r)) remindersArr = r; } catch (e) {}
       let streakObj = {};
       try { streakObj = JSON.parse(localStorage.getItem("shashati_streak_v1") || "{}") || {}; } catch (e) {}
-      return { app: "Shashati Series Tracker", version: 2, exportedAt: new Date().toISOString(), prefs: safePrefs, series: state.series, history: historyArr, deleted: deletedMap, collections: Array.isArray(prefs.collections) ? prefs.collections : [], annualGoal: Number(prefs.annualGoal) || 24, reminders: remindersArr, streak: streakObj };
+      return { app: "Shashati Series Tracker", version: 2, exportedAt: new Date().toISOString(), prefs: safePrefs, series: state.series, history: historyArr, deleted: deletedMap, collections: Array.isArray(prefs.collections) ? prefs.collections : [], annualGoal: Number(prefs.annualGoal) || 24, reminders: remindersArr, streak: streakObj, movies: (typeof _mvState !== "undefined" && Array.isArray(_mvState.movies)) ? _mvState.movies : [], deletedMovies: (() => { try { return JSON.parse(localStorage.getItem("shashati_mv_deleted_v1") || "{}") || {}; } catch (e) { return {}; } })() };
     }
 
     async function writeToLinkedFile(silent = true) {
@@ -1374,6 +1374,37 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
           prefs.collections = Array.from(colMap.values());
           savePrefs(false);
         }
+        if (Array.isArray(parsed.movies)) {
+          try {
+            const locM = JSON.parse(localStorage.getItem("shashati_movies_v1") || "[]");
+            const mapM = new Map();
+            (Array.isArray(locM) ? locM : []).forEach((m) => { if (m && (m.id || m.title)) mapM.set(String(m.id || m.tmdbId || m.title), m); });
+            parsed.movies.forEach((m) => {
+              if (!m || (!m.id && !m.title)) return;
+              const k = String(m.id || m.tmdbId || m.title);
+              const ex = mapM.get(k);
+              if (!ex || Number(m.updatedAt || 0) >= Number(ex.updatedAt || 0)) mapM.set(k, m);
+            });
+            const delM = (() => { try { return JSON.parse(localStorage.getItem("shashati_mv_deleted_v1") || "{}") || {}; } catch (e) { return {}; } })();
+            if (parsed.deletedMovies && typeof parsed.deletedMovies === "object") {
+              Object.entries(parsed.deletedMovies).forEach(([dk, dt]) => {
+                if (Number(dt || 0) > Number(delM[dk] || 0)) delM[dk] = Number(dt);
+              });
+              localStorage.setItem("shashati_mv_deleted_v1", JSON.stringify(delM));
+            }
+            const mergedM = Array.from(mapM.values()).filter((m) => {
+              const delAt = Number(delM[String(m.id || "")] || 0);
+              return !(delAt > 0 && delAt >= Number(m.updatedAt || m.createdAt || 0));
+            });
+            localStorage.setItem("shashati_movies_v1", JSON.stringify(mergedM));
+            if (typeof _mvState !== "undefined") {
+              _mvState.movies = mergedM;
+              if (typeof renderMoviesLibrary === "function") renderMoviesLibrary();
+              if (typeof syncMvViewButtons === "function") syncMvViewButtons();
+              if (typeof updateNotifBell === "function") updateNotifBell();
+            }
+          } catch (e) {}
+        }
         if (Array.isArray(parsed.reminders)) {
           try {
             const locR = JSON.parse(localStorage.getItem("shashati_reminders_v1") || "[]");
@@ -2058,11 +2089,26 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       }
     }
 
-    function openLightbox(index = 0) {
+    function upgradeImgHiRes(u) {
+      if (!u || typeof u !== "string") return "";
+      if (u.includes("image.tmdb.org/t/p/")) return u.replace(/\/w\d+\//, "/original/");
+      if (u.includes("static.tvmaze.com") && u.includes("/medium_portrait/")) return u.replace("/medium_portrait/", "/original_untouched/");
+      return u;
+    }
+    function openLightbox(index = 0, caption = "") {
+      if (typeof index === "string" && index.trim()) {
+        const rawUrl = index.trim();
+        const hi = upgradeImgHiRes(rawUrl);
+        lightboxState.items = [{ url: hi || rawUrl, full: hi || rawUrl, src: hi || rawUrl, thumb: rawUrl, caption: String(caption || ""), title: String(caption || "") }];
+        lightboxState.index = 0;
+        renderLightbox();
+        document.getElementById("imageLightbox")?.classList.add("open");
+        return;
+      }
       if (!lightboxState.items.length) return;
-      lightboxState.index = Math.max(0, Math.min(index, lightboxState.items.length - 1));
+      lightboxState.index = Math.max(0, Math.min(Number(index) || 0, lightboxState.items.length - 1));
       renderLightbox();
-      document.getElementById("imageLightbox").classList.add("open");
+      document.getElementById("imageLightbox")?.classList.add("open");
     }
 
     function closeLightbox() {
@@ -3103,13 +3149,17 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.20.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.21.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS).catch(() => {})));
   self.skipWaiting();
+});
+
+self.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
 self.addEventListener("activate", (e) => {
@@ -3661,7 +3711,7 @@ self.addEventListener("fetch", (e) => {
         const iv = crypto.getRandomValues(new Uint8Array(12));
         const key = await deriveEncKey(pass, salt);
         const safePrefs = { ...prefs }; delete safePrefs.gistToken;
-        const payload = JSON.stringify({ app: "shashati", exportedAt: new Date().toISOString(), prefs: safePrefs, series: state.series });
+        const payload = JSON.stringify({ app: "shashati", exportedAt: new Date().toISOString(), prefs: safePrefs, series: state.series, movies: (typeof _mvState !== "undefined" && Array.isArray(_mvState.movies)) ? _mvState.movies : [] });
         const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(payload));
         const outObj = {
           encrypted: true,
@@ -4385,16 +4435,19 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.20.0";
+    const APP_VERSION = "1.21.0";
     const APP_RELEASE_DATE = "2026-12-22";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "إصلاح جذري لمستعرض صور الفيلم (#mvImgLightbox) ليفتح بملء الشاشة عند الضغط على أي صورة أو على البوستر الرئيسي بدلا من بقائه مخفيا بسبب قاعدة إخفاء العناصر في وضع الأفلام، مع دعم إغلاقه بالنقر على الخلفية.",
-      "إضافة «السلاسل والأجزاء» (Collections) من TMDB داخل تفاصيل الفيلم مع شريط تقدم يوضح الأجزاء المحفوظة في مكتبتك، وإضافة «منصات البث المتاحة» (Watch Providers) مع تبديل سريع للدولة (السعودية، الإمارات، مصر، أمريكا).",
-      "تفعيل النقر على المخرج وأعضاء طاقم التمثيل لعرض أشهر أفلامهم داخل وضع استكشاف الأفلام مع شريط تصفية قابل للإلغاء.",
-      "دعم التبديل بين عدة إعلانات ومقاطع فيديو (Trailers / Teasers / Clips) مع زر إخفاء الفيديو، وإضافة بانر خلفية عريضة مع الشعار الرسمي للفيلم (Logo) داخل نافذة التفاصيل.",
-      "توسيع مكتبة الأفلام بإضافة تاريخ المشاهدة، عداد إعادة المشاهدة (محتسب ضمن ساعات المشاهدة)، القوائم المخصصة، فلتر المدة الزمنية، عد تنازلي للأفلام المنتظرة، وأكثر سنة/مخرج مشاهدة.",
-      "إضافة طريقة عرض رابعة «عريضة (16:9)» بالخلفيات السينمائية، وتحديث المنتقي العشوائي ليحترم الفلتر الحالي، وإضافة زر «بطاقة مشاركة» لتحميل صورة أنيقة للفيلم، ودمج نتائج الأفلام في شريط البحث العلوي الموحد."
+      "تنظيم وإزالة التكرار والتضارب بين صفي التصنيف والترتيب في «استكشف الأفلام» مع جعل قائمة الترتيب المرجع الوحيد وتعطيل الفلاتر مؤقتا عند القوائم الثابتة.",
+      "إضافة الأفلام (shashati_movies_v1) إلى مزامنة Gist التلقائية (scheduleGistPush) وجميع حمولات التصدير والاستيراد مع سجل حذف (deletedMovies) لمنع عودة الأفلام المحذوفة بين الأجهزة.",
+      "فتح نافذة التفاصيل السينمائية الغنية عند النقر على أي فيلم داخل «أفلامي»، وحفظ تفضيلات الأفلام محليا (دولة منصات البث، فلتر المدة، القائمة، الحد الأدنى للتقييم، ولغة TMDB).",
+      "إضافة 6 تصنيفات جديدة (أكشن، مغامرات، كوميديا، رعب، رومانسي، وثائقي)، فلتر الحد الأدنى للتقييم (+6/+7/+8)، خيار لغة بيانات TMDB (EN/AR مع رجوع تلقائي للإنكليزية)، وزر «تحديث البيانات الناقصة».",
+      "ربط الأفلام المنتظرة بجرس ومركز الإشعارات مع إصلاح فتح تفاصيل الفيلم عند النقر على التنبيه، وإدماجها أيضا داخل تبويب «قادمة قريبا» العلوي.",
+      "تعميم أزرار الحالة السريعة (4 حالات) والحذف عبر جميع طرق العرض (شبكة، بطاقات، صفوف، عريضة)، وتحسين بطاقة المشاركة لتضمين البوستر ومقتطف النبذة/الملاحظات.",
+      "إضافة إحصاءات بصرية للأفلام (توزيع التقييمات، أكثر السنوات مشاهدة، وشريط حالات المكتبة)، وإدارة القوائم المخصصة جماعيا (إعادة تسمية وحذف)، والتحديد المتعدد (Batch Edit)، وتصدير/استيراد الأفلام وحدها (CSV/JSON).",
+      "إصلاح جذري لمستعرض الصور الرئيسي (#imageLightbox) ليقبل الروابط المباشرة ويرقيها للدقة الأصلية ويعمل فوق جميع النوافذ في «قادمة قريبا» و«استكشاف» و«مكتبتي» و«الأفلام».",
+      "إضافة نظام اكتشاف التحديثات التلقائي مع شريط «تحديث الآن» وفحص دوري لـ sw.js وindex.html بدون كاش ودعم SKIP_WAITING."
     ];
 
     function populateChangelogModal() {
@@ -6438,7 +6491,7 @@ self.addEventListener("fetch", (e) => {
         setTimeout(() => URL.revokeObjectURL(a.href), 1500);
         showToast("تم تحميل النسخة الاحتياطية بنجاح");
       } else {
-        const blob = new Blob([JSON.stringify({ app: "Shashati", version: APP_VERSION, exportedAt: new Date().toISOString(), prefs, series: state.series }, null, 2)], { type: "application/json" });
+        const blob = new Blob([JSON.stringify({ app: "Shashati", version: APP_VERSION, exportedAt: new Date().toISOString(), prefs, series: state.series, movies: (typeof _mvState !== "undefined" && Array.isArray(_mvState.movies)) ? _mvState.movies : [] }, null, 2)], { type: "application/json" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = `shashati-backup-${new Date().toISOString().slice(0, 10)}.json`;
@@ -7627,9 +7680,25 @@ self.addEventListener("fetch", (e) => {
       }
       const lb = e.target.closest("[data-lightbox-src]");
       if (lb) {
+        e.preventDefault();
+        e.stopPropagation();
         const srcUrl = lb.dataset.lightboxSrc;
-        if (typeof openLightbox === "function") openLightbox(srcUrl, lb.dataset.lightboxCap || "");
-        else window.open(srcUrl, "_blank", "noopener");
+        const scope = lb.closest(".modal-body, .discover-detail-body, #upcomingRadarPanel, #upcomingViewSection, #discoverModal, main") || document;
+        const siblings = Array.from(scope.querySelectorAll("[data-lightbox-src]")).filter((x) => x.dataset.lightboxSrc);
+        if (siblings.length > 1 && typeof lightboxState !== "undefined" && typeof renderLightbox === "function") {
+          lightboxState.items = siblings.map((x) => {
+            const u = x.dataset.lightboxSrc;
+            const hi = typeof upgradeImgHiRes === "function" ? upgradeImgHiRes(u) : u;
+            return { url: hi, full: hi, src: hi, thumb: u, caption: x.dataset.lightboxCap || x.getAttribute("alt") || "", title: x.dataset.lightboxCap || "" };
+          });
+          const idx = Math.max(0, siblings.indexOf(lb));
+          openLightbox(idx);
+        } else if (typeof openLightbox === "function") {
+          openLightbox(srcUrl, lb.dataset.lightboxCap || "");
+        } else {
+          window.open(srcUrl, "_blank", "noopener");
+        }
+        return;
       }
     });
     // === v1.14.0: Upcoming Releases Radar Engine ===
@@ -8508,6 +8577,17 @@ self.addEventListener("fetch", (e) => {
           alerts.push({ uid: x.uid, title: x.title, desc: `تذكير عرض قادم: ${x.date}`, days: x.days, isLib: false });
         });
       }
+      if (typeof _mvState !== "undefined" && Array.isArray(_mvState.movies)) {
+        const today = new Date().toISOString().slice(0, 10);
+        const nowMs = new Date(today + "T00:00:00").getTime();
+        _mvState.movies.forEach((m) => {
+          if (!m || m.status === "completed" || !m.releaseDate || m.releaseDate < today) return;
+          const days = Math.max(0, Math.ceil((new Date(m.releaseDate + "T00:00:00").getTime() - nowMs) / 86400000));
+          if (days <= 14) {
+            alerts.push({ id: m.id, mvId: m.id, title: m.title, desc: `فيلم منتظر: ${m.releaseDate}`, days, isLib: false, isMovie: true });
+          }
+        });
+      }
       return alerts.sort((a, b) => a.days - b.days);
     }
 
@@ -8529,7 +8609,7 @@ self.addEventListener("fetch", (e) => {
       }
       list.innerHTML = alerts.map((a) => {
         const cd = typeof upCountdownLabel === "function" ? upCountdownLabel(a.days) : { text: "", cls: "" };
-        return `<div class="ae-row" ${a.isLib ? `data-cwopen="${esc(a.id)}"` : `data-notif-rem="${esc(a.uid)}"`}>
+        return `<div class="ae-row" ${a.isMovie ? `data-notif-mv="${esc(a.mvId)}"` : (a.isLib ? `data-cwopen="${esc(a.id)}"` : `data-notif-rem="${esc(a.uid)}"`)}>
           <div class="ae-info">
             <div class="ae-title" dir="auto">${esc(a.title)}</div>
             <div class="ae-meta">${esc(a.desc)}</div>
@@ -8826,6 +8906,22 @@ self.addEventListener("fetch", (e) => {
     });
 
     document.addEventListener("click", (e) => {
+      const nmv = e.target.closest("[data-notif-mv]");
+      if (nmv && typeof _mvState !== "undefined") {
+        closeModal("notifCenterModal");
+        const m = _mvState.movies.find((x) => String(x.id) === String(nmv.dataset.notifMv));
+        if (m) {
+          syncTopbarSegmented("movies");
+          switchMoviesTab("library");
+          openExploreMovieDetail({
+            uid: m.id, keyId: String(m.tmdbId || m.title), isTmdb: Boolean(m.tmdbId), tmdbId: m.tmdbId || "",
+            title: m.title, originalTitle: m.originalTitle || "", year: m.year || "", releaseDate: m.releaseDate || "",
+            runtime: m.runtime || "", director: m.director || "", rating: Number(m.rating || m.myRating || 0),
+            poster: m.poster || "", backdrop: m.backdrop || "", imdb: m.imdbId || "", overview: m.overview || ""
+          });
+        }
+        return;
+      }
       const nr = e.target.closest("[data-notif-rem]");
       if (!nr) return;
       closeModal("notifCenterModal");
@@ -8983,6 +9079,28 @@ self.addEventListener("fetch", (e) => {
     /* === v1.17.0: Upgraded Movies Engine (3 Views + Spotlight + TMDB & Key-Free iTunes Fallback) === */
     const MOVIES_KEY = "shashati_movies_v1";
     const MV_VIEW_KEY = "shashati_mv_view_v1";
+    const MV_PREFS_KEY = "shashati_mv_prefs_v1";
+    function loadMvPrefs() {
+      try {
+        const p = JSON.parse(localStorage.getItem(MV_PREFS_KEY) || "{}") || {};
+        if (["SA","AE","EG","US"].includes(p.watchRegion)) _mvState.watchRegion = p.watchRegion;
+        if (["all","short","medium","long"].includes(p.runtimeFilter)) _mvState.runtimeFilter = p.runtimeFilter;
+        if (typeof p.listFilter === "string") _mvState.listFilter = p.listFilter;
+        if (["0","6","7","8"].includes(String(p.minRating))) _mvState.minRating = String(p.minRating);
+        if (["en-US","ar-SA"].includes(p.dataLang)) _mvState.dataLang = p.dataLang;
+      } catch (e) {}
+    }
+    function saveMvPrefs() {
+      try {
+        localStorage.setItem(MV_PREFS_KEY, JSON.stringify({
+          watchRegion: _mvState.watchRegion,
+          runtimeFilter: _mvState.runtimeFilter,
+          listFilter: _mvState.listFilter,
+          minRating: _mvState.minRating,
+          dataLang: _mvState.dataLang
+        }));
+      } catch (e) {}
+    }
     const _mvState = {
       tab: "explore",
       viewMode: (() => {
@@ -8996,19 +9114,23 @@ self.addEventListener("fetch", (e) => {
       listFilter: "all",
       sort: "recent",
       search: "",
-      cat: "latest",
+      cat: "all",
       exploreSort: "primary_release_date.desc",
       exploreYear: "ALL",
       exploreLang: "ALL",
       personId: "",
       personName: "",
       watchRegion: "SA",
+      minRating: "0",
+      dataLang: "en-US",
       explorePage: 1,
       exploreTotalPages: 1,
       exploreQuery: "",
       exploreItems: [],
       exploreSource: "",
       exploreLoading: false,
+      batchMode: false,
+      selectedIds: new Set(),
       movies: []
     };
 
@@ -9018,8 +9140,34 @@ self.addEventListener("fetch", (e) => {
         _mvState.movies = Array.isArray(arr) ? arr : [];
       } catch (e) { _mvState.movies = []; }
     }
-    function saveMoviesStore() {
+    const MV_DELETED_KEY = "shashati_mv_deleted_v1";
+    function loadMvDeletedMap() {
+      try { return JSON.parse(localStorage.getItem(MV_DELETED_KEY) || "{}") || {}; } catch (e) { return {}; }
+    }
+    function markMvDeleted(id) {
+      if (!id) return;
+      try {
+        const d = loadMvDeletedMap();
+        d[String(id)] = Date.now();
+        localStorage.setItem(MV_DELETED_KEY, JSON.stringify(d));
+      } catch (e) {}
+    }
+    function clearMvDeleted(id) {
+      if (!id) return;
+      try {
+        const d = loadMvDeletedMap();
+        if (d[String(id)]) { delete d[String(id)]; localStorage.setItem(MV_DELETED_KEY, JSON.stringify(d)); }
+      } catch (e) {}
+    }
+    function saveMoviesStore(markDirty = true) {
       try { localStorage.setItem(MOVIES_KEY, JSON.stringify(_mvState.movies)); } catch (e) {}
+      if (markDirty) {
+        try {
+          if (typeof prefs !== "undefined" && prefs.gistAutoSync && prefs.gistToken && typeof scheduleGistPush === "function") {
+            scheduleGistPush();
+          }
+        } catch (e) {}
+      }
     }
     function mvStatusLabel(st) {
       if (st === "completed") return "مكتمل";
@@ -9043,7 +9191,7 @@ self.addEventListener("fetch", (e) => {
       const btnAttr = isExplore ? `data-mv-ex-add="${esc(id)}"` : `data-mv-toggle-done="${esc(id)}"`;
       const btnTitle = isExplore ? (inLib ? "مضاف لقائمتك" : "إضافة لقائمة أفلامي") : (inLib ? "مكتمل" : "تحديد كمكتمل");
       return `
-        <article class="mv-card" ${openAttr}>
+        <article class="mv-card ${(!isExplore && _mvState.selectedIds && _mvState.selectedIds.has(String(id))) ? "is-selected" : ""}" ${openAttr}>
           <div class="mv-poster-wrap">
             ${poster ? `<img src="${esc(poster)}" alt="${esc(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;const d=document.createElement('div');d.className='mv-poster-empty';d.textContent=this.alt||'';this.replaceWith(d);" />` : `<div class="mv-poster-empty">${esc(m.title)}</div>`}
             ${rate > 0 ? `<span class="mv-rate-badge">★ ${rate.toFixed(1)}</span>` : ""}
@@ -9054,6 +9202,15 @@ self.addEventListener("fetch", (e) => {
             <h4 class="mv-card-title" dir="auto">${esc(m.title)}</h4>
             ${m.originalTitle ? `<div class="mv-card-orig" dir="auto">${esc(m.originalTitle)}</div>` : ""}
             <div class="mv-card-meta"><span>${esc(m.year || "—")}</span><span>${m.runtime ? esc(m.runtime + " د") : esc(isExplore ? (m.sourceLabel || "") : "")}</span></div>
+            ${!isExplore ? `<div class="mv-mini-actions" onclick="event.stopPropagation()">
+              <select class="mv-inline-status" data-mv-inline-status="${esc(id)}" aria-label="الحالة">
+                <option value="planned" ${m.status === "planned" ? "selected" : ""}>انتظار</option>
+                <option value="watching" ${m.status === "watching" ? "selected" : ""}>أشاهده</option>
+                <option value="completed" ${m.status === "completed" ? "selected" : ""}>مكتمل</option>
+                <option value="dropped" ${m.status === "dropped" ? "selected" : ""}>متوقف</option>
+              </select>
+              <button type="button" class="mv-inline-del" data-mv-inline-del="${esc(id)}" title="حذف الفيلم">&times;</button>
+            </div>` : ""}
           </div>
         </article>`;
     }
@@ -9064,7 +9221,7 @@ self.addEventListener("fetch", (e) => {
       const openAttr = isExplore ? `data-mv-ex-open="${esc(id)}"` : `data-mv-open="${esc(id)}"`;
       const btnAttr = isExplore ? `data-mv-ex-add="${esc(id)}"` : `data-mv-toggle-done="${esc(id)}"`;
       return `
-        <article class="mv-hcard" ${openAttr}>
+        <article class="mv-hcard ${(!isExplore && _mvState.selectedIds && _mvState.selectedIds.has(String(id))) ? "is-selected" : ""}" ${openAttr}>
           <div class="mv-hcard-poster">${m.poster ? `<img src="${esc(m.poster)}" alt="${esc(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;const d=document.createElement('div');d.className='mv-poster-empty';d.textContent=this.alt||'';this.replaceWith(d);" />` : `<div class="mv-poster-empty">${esc(m.title)}</div>`}</div>
           <div class="mv-hcard-info">
             <h4 dir="auto">${esc(m.title)}</h4>
@@ -9076,8 +9233,17 @@ self.addEventListener("fetch", (e) => {
               ${!isExplore ? `<span>• ${esc(mvStatusLabel(m.status))}</span>` : ""}
             </div>
             ${m.overview ? `<p class="mv-hcard-desc" dir="auto">${esc(m.overview)}</p>` : ""}
-            <div class="mv-hcard-actions">
-              <button type="button" class="btn btn-sm ${inLib ? "" : "btn-primary"}" ${btnAttr}>${inLib ? (isExplore ? "✓ مضاف" : "✓ مكتمل") : (isExplore ? "+ إضافة لقائمتي" : "تحديد كمكتمل")}</button>
+            <div class="mv-hcard-actions" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              ${isExplore
+                ? `<button type="button" class="btn btn-sm ${inLib ? "" : "btn-primary"}" ${btnAttr}>${inLib ? "✓ مضاف" : "+ إضافة لقائمتي"}</button>`
+                : `<select class="mv-inline-status" data-mv-inline-status="${esc(id)}" onclick="event.stopPropagation()" aria-label="تغيير حالة الفيلم">
+                    <option value="planned" ${m.status === "planned" ? "selected" : ""}>أرغب بمشاهدته</option>
+                    <option value="watching" ${m.status === "watching" ? "selected" : ""}>أشاهده</option>
+                    <option value="completed" ${m.status === "completed" ? "selected" : ""}>مكتمل</option>
+                    <option value="dropped" ${m.status === "dropped" ? "selected" : ""}>متوقف</option>
+                  </select>
+                  <button type="button" class="btn btn-sm" data-mv-edit-open="${esc(id)}" onclick="event.stopPropagation()">تعديل</button>
+                  <button type="button" class="mv-inline-del" data-mv-inline-del="${esc(id)}" onclick="event.stopPropagation()" title="حذف الفيلم">حذف</button>`}
             </div>
           </div>
         </article>`;
@@ -9090,7 +9256,7 @@ self.addEventListener("fetch", (e) => {
       const openAttr = isExplore ? `data-mv-ex-open="${esc(id)}"` : `data-mv-open="${esc(id)}"`;
       const btnAttr = isExplore ? `data-mv-ex-add="${esc(id)}"` : `data-mv-toggle-done="${esc(id)}"`;
       return `
-        <article class="mv-wide-card" ${openAttr}>
+        <article class="mv-wide-card ${(!isExplore && _mvState.selectedIds && _mvState.selectedIds.has(String(id))) ? "is-selected" : ""}" ${openAttr}>
           <div class="mv-wide-img-wrap">
             ${img ? `<img src="${esc(img)}" alt="${esc(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.style.opacity='0.2';" />` : ""}
             ${rate > 0 ? `<span class="mv-rate-badge">★ ${rate.toFixed(1)}</span>` : ""}
@@ -9099,6 +9265,15 @@ self.addEventListener("fetch", (e) => {
           <div class="mv-wide-body">
             <h4 class="mv-wide-title" dir="auto">${esc(m.title)}</h4>
             <div class="mv-wide-meta"><span>${esc(m.year || "—")}${m.runtime ? " • " + esc(m.runtime) + " د" : ""}</span><span>${esc(isExplore ? (m.genre || m.sourceLabel || "") : mvStatusLabel(m.status))}</span></div>
+            ${!isExplore ? `<div class="mv-mini-actions" onclick="event.stopPropagation()">
+              <select class="mv-inline-status" data-mv-inline-status="${esc(id)}" aria-label="الحالة">
+                <option value="planned" ${m.status === "planned" ? "selected" : ""}>انتظار</option>
+                <option value="watching" ${m.status === "watching" ? "selected" : ""}>أشاهده</option>
+                <option value="completed" ${m.status === "completed" ? "selected" : ""}>مكتمل</option>
+                <option value="dropped" ${m.status === "dropped" ? "selected" : ""}>متوقف</option>
+              </select>
+              <button type="button" class="mv-inline-del" data-mv-inline-del="${esc(id)}" title="حذف الفيلم">&times;</button>
+            </div>` : ""}
           </div>
         </article>`;
     }
@@ -9145,7 +9320,7 @@ self.addEventListener("fetch", (e) => {
       host.innerHTML = `<h4>العد التنازلي لأفلامك المنتظرة (${up.length})</h4><div class="mv-up-track">${up.map((m) => {
         const days = Math.max(0, Math.ceil((new Date(m.releaseDate + "T00:00:00").getTime() - nowMs) / 86400000));
         return `<div class="mv-up-card" data-mv-open="${esc(m.id)}">
-          ${m.poster ? `<img src="${esc(m.poster)}" alt="" referrerpolicy="no-referrer" />` : ""}
+          ${m.poster ? `<img src="${esc(m.poster)}" alt="" referrerpolicy="no-referrer" onerror="this.onerror=null;this.style.display='none';" />` : ""}
           <div style="min-width:0;">
             <div style="font-size:0.84rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" dir="auto">${esc(m.title)}</div>
             <div style="font-size:0.74rem;color:var(--muted);">${esc(m.releaseDate)}</div>
@@ -9190,7 +9365,9 @@ self.addEventListener("fetch", (e) => {
     function renderMoviesLibrary() {
       syncMvViewButtons();
       renderMoviesStats();
+      if (typeof renderMoviesInsights === "function") renderMoviesInsights();
       renderMoviesUpcomingStrip();
+      if (typeof renderUpcomingMoviesIntoRadar === "function") renderUpcomingMoviesIntoRadar();
       syncMvCustomListFilter();
       const host = document.getElementById("mvLibraryGrid");
       if (!host) return;
@@ -9254,7 +9431,7 @@ self.addEventListener("fetch", (e) => {
                 <button type="button" class="btn btn-sm" data-mv-ex-open="${esc(spot.uid)}">التفاصيل</button>
               </div>
             </div>
-            <div class="mv-spot-poster">${spot.poster ? `<img src="${esc(spot.poster)}" alt="${esc(spot.title)}" decoding="async" referrerpolicy="no-referrer" />` : ""}</div>
+            <div class="mv-spot-poster">${spot.poster ? `<img src="${esc(spot.poster)}" alt="${esc(spot.title)}" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.style.visibility='hidden';" />` : ""}</div>
           </div>
         </div>`;
     }
@@ -9272,6 +9449,7 @@ self.addEventListener("fetch", (e) => {
         renderMoviesSpotlight([], new Set());
         return;
       }
+      syncMvExploreFilterState();
       const pb = document.getElementById("mvPersonBanner");
       if (pb) {
         if (_mvState.personId && _mvState.personName) {
@@ -9287,6 +9465,21 @@ self.addEventListener("fetch", (e) => {
     }
 
     const _mvExploreCache = new Map();
+    function syncMvExploreFilterState() {
+      const fixed = ["now_playing", "upcoming"].includes(_mvState.cat) || Boolean(_mvState.personId);
+      const hint = _mvState.personId
+        ? "غير متاح أثناء عرض أعمال شخص محدد"
+        : (["now_playing", "upcoming"].includes(_mvState.cat) ? "غير متاح مع قائمة TMDB الثابتة (في السينما الآن / تُعرض قريبا)" : "");
+      ["mvExploreSort", "mvExploreLang", "mvExploreYear", "mvExploreMinRating"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.disabled = fixed;
+        if (fixed) el.title = hint;
+        else if (id === "mvExploreSort") el.title = "ترتيب أفلام TMDB";
+        else if (id === "mvExploreLang") el.title = "تصفية حسب لغة الفيلم";
+        else if (id === "mvExploreYear") el.title = "تصفية حسب سنة الإصدار";
+      });
+    }
     function updateMvLoadMoreUi() {
       const wrap = document.getElementById("mvLoadMoreWrap");
       if (!wrap) return;
@@ -9301,8 +9494,10 @@ self.addEventListener("fetch", (e) => {
       const sort = _mvState.exploreSort || "primary_release_date.desc";
       const yr = _mvState.exploreYear || "ALL";
       const lang = _mvState.exploreLang || "ALL";
+      const minR = Number(_mvState.minRating || 0);
+      const dataLang = _mvState.dataLang || "en-US";
       const page = append ? (_mvState.explorePage + 1) : 1;
-      const cacheKey = `${key ? "tmdb" : "it"}|${cat}|${sort}|${yr}|${lang}|${q.toLowerCase()}|p${page}`;
+      const cacheKey = `${key ? "tmdb" : "it"}|${dataLang}|${cat}|${sort}|${yr}|${lang}|r${minR}|${q.toLowerCase()}|p${page}`;
 
       if (!append && !forceSearch && _mvExploreCache.has(cacheKey)) {
         const hit = _mvExploreCache.get(cacheKey);
@@ -9315,6 +9510,7 @@ self.addEventListener("fetch", (e) => {
         return;
       }
 
+      syncMvExploreFilterState();
       _mvState.exploreLoading = true;
       if (!append) {
         host.innerHTML = `<div class="mv-grid">${Array.from({ length: 10 }).map(() => `<div class="d-skeleton" aria-hidden="true"></div>`).join("")}</div>`;
@@ -9352,24 +9548,25 @@ self.addEventListener("fetch", (e) => {
               totalPages = 1;
             }
           } else if (q) {
-            url = `https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(key)}&language=en-US&query=${encodeURIComponent(q)}&page=${page}`;
+            url = `https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(key)}&language=${encodeURIComponent(dataLang)}&query=${encodeURIComponent(q)}&page=${page}`;
           } else if (["now_playing", "upcoming"].includes(cat)) {
-            url = `https://api.themoviedb.org/3/movie/${cat}?api_key=${encodeURIComponent(key)}&language=en-US&page=${page}`;
+            url = `https://api.themoviedb.org/3/movie/${cat}?api_key=${encodeURIComponent(key)}&language=${encodeURIComponent(dataLang)}&page=${page}`;
           } else {
             const p = new URLSearchParams({
               api_key: key,
-              language: "en-US",
+              language: dataLang,
               page: String(page),
-              sort_by: cat === "top_rated" ? "vote_average.desc" : (cat === "popular" ? "popularity.desc" : sort)
+              sort_by: sort
             });
-            if (cat === "latest" || sort === "primary_release_date.desc") {
+            if (sort === "primary_release_date.desc") {
               p.set("primary_release_date.lte", todayStr);
               p.set("vote_count.gte", "5");
-            } else if (cat === "top_rated" || sort === "vote_average.desc") {
+            } else if (sort === "vote_average.desc") {
               p.set("vote_count.gte", "200");
             }
             if (lang && lang !== "ALL") p.set("with_original_language", lang);
-            const gMap = { scifi: "878", thriller: "53", drama: "18", animation: "16" };
+            if (minR > 0) { p.set("vote_average.gte", String(minR)); if (!p.has("vote_count.gte")) p.set("vote_count.gte", "50"); }
+            const gMap = { scifi: "878", thriller: "53", drama: "18", animation: "16", action: "28", adventure: "12", comedy: "35", horror: "27", romance: "10749", documentary: "99" };
             if (gMap[cat]) p.set("with_genres", gMap[cat]);
             if (yr === "2026" || yr === "2025" || yr === "2024") {
               p.set("primary_release_year", yr);
@@ -9413,6 +9610,7 @@ self.addEventListener("fetch", (e) => {
       if (!items.length && !append) {
         try {
           const termMap = {
+            all: "2026 movie",
             latest: "2026 movie",
             popular: "action movie",
             top_rated: "best drama movie",
@@ -9421,6 +9619,12 @@ self.addEventListener("fetch", (e) => {
             scifi: "sci-fi movie",
             thriller: "mystery thriller movie",
             drama: "award drama movie",
+            action: "action blockbuster movie",
+            adventure: "adventure movie",
+            comedy: "comedy movie",
+            horror: "horror movie",
+            romance: "romance movie",
+            documentary: "documentary movie",
             animation: "animated adventure movie"
           };
           const term = q || termMap[cat] || "movie";
@@ -9654,7 +9858,7 @@ self.addEventListener("fetch", (e) => {
           });
         });
         body.querySelectorAll("[data-mv-reg]").forEach((btn) => {
-          btn.addEventListener("click", () => { _mvState.watchRegion = btn.dataset.mvReg; renderDetail(info); });
+          btn.addEventListener("click", () => { _mvState.watchRegion = btn.dataset.mvReg; saveMvPrefs(); renderDetail(info); });
         });
         body.querySelectorAll("[data-mv-person-id]").forEach((el) => {
           el.addEventListener("click", () => {
@@ -9686,9 +9890,16 @@ self.addEventListener("fetch", (e) => {
         const key = typeof getTmdbKey === "function" ? getTmdbKey() : "";
         if (!key) return;
         try {
-          const r = await fetch(`https://api.themoviedb.org/3/movie/${item.tmdbId}?api_key=${encodeURIComponent(key)}&language=en-US&append_to_response=credits,external_ids,videos,similar,images,watch/providers&include_image_language=en,null,ar`);
+          const dl = _mvState.dataLang || "en-US";
+          const r = await fetch(`https://api.themoviedb.org/3/movie/${item.tmdbId}?api_key=${encodeURIComponent(key)}&language=${encodeURIComponent(dl)}&append_to_response=credits,external_ids,videos,similar,images,watch/providers&include_image_language=en,null,ar`);
           if (r.ok) {
             const d = await r.json();
+            if (dl === "ar-SA" && !String(d.overview || "").trim()) {
+              try {
+                const er = await fetch(`https://api.themoviedb.org/3/movie/${item.tmdbId}?api_key=${encodeURIComponent(key)}&language=en-US`);
+                if (er.ok) { const ed = await er.json(); if (ed.overview) d.overview = ed.overview; }
+              } catch (ee) {}
+            }
             const dirObj = (d.credits && Array.isArray(d.credits.crew)) ? d.credits.crew.find((c) => c.job === "Director") : null;
             const dir = dirObj ? dirObj.name : "";
             const dirId = dirObj ? dirObj.id : "";
@@ -9792,6 +10003,10 @@ self.addEventListener("fetch", (e) => {
 
     // Init Upgraded Movies Section Events
     loadMoviesStore();
+    loadMvPrefs();
+    const _rfEl = document.getElementById("mvRuntimeFilter"); if (_rfEl) _rfEl.value = _mvState.runtimeFilter;
+    const _mrEl = document.getElementById("mvExploreMinRating"); if (_mrEl) _mrEl.value = _mvState.minRating;
+    const _dlEl = document.getElementById("mvDataLangSelect"); if (_dlEl) _dlEl.value = _mvState.dataLang;
     document.getElementById("navMoviesBtn")?.addEventListener("click", () => {
       if (document.body.classList.contains("view-discover")) closeModal("discoverModal");
       syncTopbarSegmented("movies");
@@ -9888,6 +10103,7 @@ self.addEventListener("fetch", (e) => {
         overview: document.getElementById("mvOverviewInput").value.trim(),
         updatedAt: Date.now()
       };
+      clearMvDeleted(obj.id);
       if (editId) {
         const idx = _mvState.movies.findIndex((m) => m.id === editId);
         if (idx !== -1) _mvState.movies[idx] = { ..._mvState.movies[idx], ...obj };
@@ -9904,6 +10120,7 @@ self.addEventListener("fetch", (e) => {
     document.getElementById("mvDeleteBtn")?.addEventListener("click", () => {
       const id = document.getElementById("mvEditId").value;
       if (!id) return;
+      markMvDeleted(id);
       _mvState.movies = _mvState.movies.filter((m) => m.id !== id);
       saveMoviesStore();
       closeModal("movieEditModal");
@@ -9961,10 +10178,53 @@ self.addEventListener("fetch", (e) => {
         addExploreMovieToLibrary(item);
         return;
       }
+      const editMv = e.target.closest("[data-mv-edit-open]");
+      if (editMv) {
+        const m = _mvState.movies.find((x) => x.id === editMv.dataset.mvEditOpen);
+        if (m) openMovieEditModal(m);
+        return;
+      }
+      const delMv = e.target.closest("[data-mv-inline-del]");
+      if (delMv) {
+        const id = delMv.dataset.mvInlineDel;
+        markMvDeleted(id);
+        _mvState.movies = _mvState.movies.filter((x) => x.id !== id);
+        saveMoviesStore();
+        renderMoviesLibrary();
+        if (typeof updateNotifBell === "function") updateNotifBell();
+        showToast("تم حذف الفيلم");
+        return;
+      }
       const openMv = e.target.closest("[data-mv-open]");
       if (openMv) {
+        if (_mvState.batchMode) {
+          const sid = String(openMv.dataset.mvOpen);
+          if (_mvState.selectedIds.has(sid)) _mvState.selectedIds.delete(sid);
+          else _mvState.selectedIds.add(sid);
+          syncMvBatchBar();
+          renderMoviesLibrary();
+          return;
+        }
         const m = _mvState.movies.find((x) => x.id === openMv.dataset.mvOpen);
-        if (m) openMovieEditModal(m);
+        if (m) {
+          openExploreMovieDetail({
+            uid: m.id,
+            keyId: String(m.tmdbId || m.title),
+            isTmdb: Boolean(m.tmdbId),
+            tmdbId: m.tmdbId || "",
+            title: m.title,
+            originalTitle: m.originalTitle || "",
+            year: m.year || "",
+            releaseDate: m.releaseDate || "",
+            runtime: m.runtime || "",
+            director: m.director || "",
+            rating: Number(m.rating || m.myRating || 0),
+            poster: m.poster || "",
+            backdrop: m.backdrop || "",
+            imdb: m.imdbId || "",
+            overview: m.overview || ""
+          });
+        }
         return;
       }
       const openEx = e.target.closest("[data-mv-ex-open]");
@@ -10045,11 +10305,63 @@ self.addEventListener("fetch", (e) => {
     /* === v1.20.0: Filters, Person Clear, Share Card & Unified Top Search === */
     document.getElementById("mvRuntimeFilter")?.addEventListener("change", (e) => {
       _mvState.runtimeFilter = e.target.value;
+      saveMvPrefs();
       renderMoviesLibrary();
     });
     document.getElementById("mvListFilter")?.addEventListener("change", (e) => {
       _mvState.listFilter = e.target.value;
+      saveMvPrefs();
       renderMoviesLibrary();
+    });
+    document.getElementById("mvExploreMinRating")?.addEventListener("change", (e) => {
+      _mvState.minRating = e.target.value;
+      saveMvPrefs();
+      loadMoviesExplore(false, false);
+    });
+    document.getElementById("mvDataLangSelect")?.addEventListener("change", (e) => {
+      _mvState.dataLang = e.target.value;
+      saveMvPrefs();
+      loadMoviesExplore(true, false);
+    });
+    document.addEventListener("change", (e) => {
+      const sel = e.target.closest("[data-mv-inline-status]");
+      if (!sel) return;
+      const m = _mvState.movies.find((x) => x.id === sel.dataset.mvInlineStatus);
+      if (m) {
+        m.status = sel.value;
+        if (m.status === "completed" && !m.watchedDate) m.watchedDate = new Date().toISOString().slice(0, 10);
+        m.updatedAt = Date.now();
+        saveMoviesStore();
+        renderMoviesLibrary();
+        if (typeof updateNotifBell === "function") updateNotifBell();
+        showToast("تم تحديث حالة الفيلم");
+      }
+    });
+    document.getElementById("mvRefreshMetaBtn")?.addEventListener("click", async () => {
+      const key = typeof getTmdbKey === "function" ? getTmdbKey() : "";
+      if (!key) { showToast("أضف مفتاح TMDB في الإعدادات أولا"); return; }
+      const targets = _mvState.movies.filter((m) => m.tmdbId && (!m.backdrop || !m.releaseDate || !m.runtime)).slice(0, 15);
+      if (!targets.length) { showToast("بيانات جميع أفلامك مكتملة"); return; }
+      showToast(`جاري تحديث بيانات ${targets.length} فيلم...`);
+      let updated = 0;
+      for (const m of targets) {
+        try {
+          const r = await fetch(`https://api.themoviedb.org/3/movie/${encodeURIComponent(m.tmdbId)}?api_key=${encodeURIComponent(key)}&language=${encodeURIComponent(_mvState.dataLang || "en-US")}`);
+          if (r.ok) {
+            const d = await r.json();
+            if (!m.backdrop && d.backdrop_path) m.backdrop = `https://image.tmdb.org/t/p/w780${d.backdrop_path}`;
+            if (!m.releaseDate && d.release_date) m.releaseDate = d.release_date;
+            if (!m.runtime && d.runtime) m.runtime = String(d.runtime);
+            if (!m.overview && d.overview) m.overview = d.overview;
+            m.updatedAt = Date.now();
+            updated++;
+          }
+        } catch (e) {}
+      }
+      saveMoviesStore();
+      renderMoviesLibrary();
+      if (typeof updateNotifBell === "function") updateNotifBell();
+      showToast(`تم تحديث بيانات ${updated} فيلم`);
     });
     document.addEventListener("click", (e) => {
       if (e.target.closest("#mvClearPersonBtn")) {
@@ -10096,11 +10408,30 @@ self.addEventListener("fetch", (e) => {
         }
         ctx.fillStyle = "rgba(255,255,255,0.45)"; ctx.font = "28px system-ui, sans-serif";
         ctx.fillText(`شاشتي • الإصدار v${APP_VERSION}`, W / 2, H - 92);
-        const a = document.createElement("a");
-        a.download = `shashati-movie-${(info.title || "card").replace(/[^a-zA-Z0-9؀-ۿ]+/g, "-").slice(0, 32)}.png`;
-        a.href = c.toDataURL("image/png");
-        a.click();
-        showToast("تم تنزيل بطاقة الفيلم بنجاح");
+        const noteSrc = String((libMovie && libMovie.overview) || info.overview || "").trim().slice(0, 110);
+        if (noteSrc) {
+          ctx.fillStyle = "rgba(255,255,255,0.72)"; ctx.font = "28px system-ui, sans-serif";
+          ctx.fillText(noteSrc + (noteSrc.length >= 110 ? "..." : ""), W / 2, 1030);
+        }
+        const finalize = () => {
+          const a = document.createElement("a");
+          a.download = `shashati-movie-${(info.title || "card").replace(/[^a-zA-Z0-9؀-ۿ]+/g, "-").slice(0, 32)}.png`;
+          a.href = c.toDataURL("image/png");
+          a.click();
+          showToast("تم تنزيل بطاقة الفيلم بنجاح");
+        };
+        if (info.poster) {
+          const im = new Image();
+          im.crossOrigin = "anonymous";
+          im.onload = () => {
+            try { ctx.drawImage(im, W / 2 - 90, 175, 180, 270); } catch (ie) {}
+            finalize();
+          };
+          im.onerror = finalize;
+          im.src = info.poster;
+        } else {
+          finalize();
+        }
       } catch (e) { showToast("تعذر إنشاء بطاقة المشاركة"); }
     }
     const _topSi = document.getElementById("searchInput");
@@ -10140,3 +10471,447 @@ self.addEventListener("fetch", (e) => {
         if (!e.target.closest(".search-box")) _topMvDrop.classList.remove("open");
       });
     }
+
+  
+    /* === Universal Lightbox Support across Upcoming, Discover, Library & Movies === */
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("#imageLightbox, #mvImgLightbox, button, a, input, select")) return;
+      const img = e.target.closest("img");
+      if (!img) return;
+      const rawSrc = img.currentSrc || img.getAttribute("src") || "";
+      if (!rawSrc || rawSrc.startsWith("data:image/svg")) return;
+      // Already handled by explicit data-lb-idx or data-lightbox-src or movie gallery
+      if (img.closest("[data-lb-idx], [data-lightbox-src], [data-mv-gal-idx], #mvDetailMainPoster")) return;
+      const isUpcomingImg = Boolean(img.closest("#upcomingRadarPanel, #upcomingViewSection, .up-tl-item, .up-grid-card, .up-row-card, .up-cal-item, .up-card, .up-banner-card, .up-hero"));
+      const isDiscoverDetailImg = Boolean(img.closest("#discoverDetailModal, .dd-hero, .d-detail-hero, .d-spot-poster"));
+      const isMoviesSpotImg = Boolean(img.closest(".mv-spot-poster"));
+      const isSeriesDetailPoster = Boolean(img.closest(".detail-hero-poster, .detail-cover, .modal-cover, .series-detail-poster, .hero-cover"));
+      if (!isUpcomingImg && !isDiscoverDetailImg && !isMoviesSpotImg && !isSeriesDetailPoster) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const cap = img.getAttribute("alt") || img.getAttribute("title") || "";
+      const hi = typeof upgradeImgHiRes === "function" ? upgradeImgHiRes(rawSrc) : rawSrc;
+      if (isMoviesSpotImg && typeof openMvImgLightbox === "function") {
+        openMvImgLightbox([{ kind: "poster", thumb: rawSrc, full: hi, w500: rawSrc }], 0, null);
+      } else if (typeof openLightbox === "function") {
+        openLightbox(hi, cap);
+      }
+    }, true);
+
+  
+    /* === Auto Update Detector & One-Click Reload Banner === */
+    (function initAutoUpdateDetector() {
+      if (typeof window === "undefined" || !/^https?:/.test(location.protocol)) return;
+      const banner = document.getElementById("shUpdateBanner");
+      const textEl = document.getElementById("shUpdateText");
+      const nowBtn = document.getElementById("shUpdateNowBtn");
+      const dismissBtn = document.getElementById("shUpdateDismissBtn");
+      if (!banner || !nowBtn) return;
+
+      let waitingWorker = null;
+      let updateShown = false;
+      let dismissed = false;
+      let lastCheckAt = 0;
+      let initialSwSig = null;
+      let initialIdxSig = null;
+      let reloading = false;
+
+      function simpleHash(str) {
+        let h = 5381;
+        for (let i = 0; i < str.length; i++) h = ((h << 5) + h) ^ str.charCodeAt(i);
+        return (h >>> 0).toString(36) + ":" + str.length;
+      }
+
+      function showUpdateBanner(msg) {
+        if (dismissed) return;
+        if (msg && textEl) textEl.textContent = msg;
+        banner.classList.add("open");
+        updateShown = true;
+      }
+
+      async function applyUpdateAndReload() {
+        if (reloading) return;
+        reloading = true;
+        nowBtn.disabled = true;
+        nowBtn.textContent = "جاري التحديث...";
+        try {
+          if (waitingWorker) {
+            waitingWorker.postMessage({ type: "SKIP_WAITING" });
+          } else if (navigator.serviceWorker) {
+            const reg = await navigator.serviceWorker.getRegistration();
+            if (reg && reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
+          }
+        } catch (e) {}
+        try {
+          if ("caches" in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.filter((k) => k !== "shashati-posters-v1").map((k) => caches.delete(k)));
+          }
+        } catch (e) {}
+        setTimeout(() => { location.reload(); }, 180);
+      }
+
+      nowBtn.addEventListener("click", applyUpdateAndReload);
+      dismissBtn?.addEventListener("click", () => {
+        dismissed = true;
+        banner.classList.remove("open");
+      });
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (reloading) location.reload();
+        });
+        navigator.serviceWorker.register("./sw.js").then((reg) => {
+          if (reg.waiting && navigator.serviceWorker.controller) {
+            waitingWorker = reg.waiting;
+            showUpdateBanner("يتوفر تحديث جديد لشاشتي");
+          }
+          reg.addEventListener("updatefound", () => {
+            const nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener("statechange", () => {
+              if (nw.state === "installed" && navigator.serviceWorker.controller) {
+                waitingWorker = nw;
+                showUpdateBanner("يتوفر تحديث جديد لشاشتي");
+              }
+            });
+          });
+        }).catch(() => {});
+      }
+
+      async function checkRemoteSignature(isInitial = false) {
+        const now = Date.now();
+        if (!isInitial && now - lastCheckAt < 25000) return;
+        lastCheckAt = now;
+        try {
+          if ("serviceWorker" in navigator) {
+            const reg = await navigator.serviceWorker.getRegistration();
+            if (reg) reg.update().catch(() => {});
+          }
+        } catch (e) {}
+        try {
+          const rSw = await fetch("./sw.js?t=" + now, { cache: "no-store" });
+          if (rSw.ok) {
+            const swTxt = await rSw.text();
+            const m = swTxt.match(/CACHE_NAME\s*=\s*["']([^"']+)["']/);
+            const sig = (m ? m[1] : "") + "|" + simpleHash(swTxt);
+            if (isInitial || initialSwSig === null) initialSwSig = sig;
+            else if (sig !== initialSwSig) {
+              const verMatch = m && m[1] ? m[1].replace(/^shashati-/, "") : "";
+              showUpdateBanner(verMatch ? `يتوفر تحديث جديد (${verMatch})` : "يتوفر تحديث جديد لشاشتي");
+              return;
+            }
+          }
+        } catch (e) {}
+        try {
+          const rIdx = await fetch("./index.html?t=" + now, { cache: "no-store" });
+          if (rIdx.ok) {
+            const idxTxt = await rIdx.text();
+            const sig = simpleHash(idxTxt);
+            if (isInitial || initialIdxSig === null) initialIdxSig = sig;
+            else if (sig !== initialIdxSig) {
+              showUpdateBanner("يتوفر تحديث جديد للموقع");
+            }
+          }
+        } catch (e) {}
+      }
+
+      setTimeout(() => checkRemoteSignature(true), 2500);
+      setInterval(() => {
+        if (!updateShown && document.visibilityState === "visible") checkRemoteSignature(false);
+      }, 5 * 60 * 1000);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && !updateShown) checkRemoteSignature(false);
+      });
+      window.addEventListener("focus", () => {
+        if (!updateShown) checkRemoteSignature(false);
+      });
+    })();
+
+  
+    /* === v1.21.0: Movie Insights, Custom Lists Manager, Batch Edit, Standalone Export/Import & Upcoming Radar Strip === */
+    function renderMoviesInsights() {
+      const host = document.getElementById("mvInsightsHost");
+      if (!host) return;
+      const all = _mvState.movies;
+      if (!all.length) { host.innerHTML = ""; return; }
+
+      // 1. Personal Rating distribution
+      const rated = all.filter((m) => Number(m.myRating || 0) > 0);
+      const rBands = [
+        ["8.5–10", rated.filter((m) => Number(m.myRating) >= 8.5).length],
+        ["7–8", rated.filter((m) => Number(m.myRating) >= 7 && Number(m.myRating) < 8.5).length],
+        ["5–6.5", rated.filter((m) => Number(m.myRating) >= 5 && Number(m.myRating) < 7).length],
+        ["< 5", rated.filter((m) => Number(m.myRating) < 5).length]
+      ];
+      const maxR = Math.max(1, ...rBands.map((x) => x[1]));
+
+      // 2. Top release years
+      const yMap = {};
+      all.forEach((m) => { const y = String(m.year || "").trim(); if (y) yMap[y] = (yMap[y] || 0) + 1; });
+      const topYears = Object.entries(yMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const maxY = Math.max(1, ...topYears.map((x) => x[1]));
+
+      // 3. Status stacked bar
+      const st = {
+        completed: all.filter((m) => m.status === "completed").length,
+        watching: all.filter((m) => m.status === "watching").length,
+        planned: all.filter((m) => m.status === "planned").length,
+        dropped: all.filter((m) => m.status === "dropped").length
+      };
+      const pct = (n) => ((n / all.length) * 100).toFixed(1) + "%";
+
+      host.innerHTML = `<div class="mv-insights-grid">
+        <div class="mv-insight-card">
+          <h4>توزيع تقييماتك الشخصية (${rated.length})</h4>
+          ${rBands.map(([l, c]) => `<div class="mv-bar-row"><span class="lbl">${l}</span><div class="mv-bar-track"><div class="mv-bar-fill" style="width:${(c / maxR) * 100}%;"></div></div><span class="mv-bar-cnt">${c}</span></div>`).join("")}
+        </div>
+        <div class="mv-insight-card">
+          <h4>أكثر السنوات في مكتبتك</h4>
+          ${topYears.length ? topYears.map(([y, c]) => `<div class="mv-bar-row"><span class="lbl">${esc(y)}</span><div class="mv-bar-track"><div class="mv-bar-fill" style="width:${(c / maxY) * 100}%; background:#60a5fa;"></div></div><span class="mv-bar-cnt">${c}</span></div>`).join("") : `<div style="font-size:0.78rem;color:var(--muted);">أضف سنوات الإصدار لإظهار الرسم.</div>`}
+        </div>
+        <div class="mv-insight-card">
+          <h4>توزيع حالات مكتبة الأفلام</h4>
+          <div class="mv-stack-bar">
+            ${st.completed ? `<div style="width:${pct(st.completed)};background:#4ade80;" title="مكتمل: ${st.completed}"></div>` : ""}
+            ${st.watching ? `<div style="width:${pct(st.watching)};background:#60a5fa;" title="أشاهده: ${st.watching}"></div>` : ""}
+            ${st.planned ? `<div style="width:${pct(st.planned)};background:#facc15;" title="انتظار: ${st.planned}"></div>` : ""}
+            ${st.dropped ? `<div style="width:${pct(st.dropped)};background:#fb7185;" title="متوقف: ${st.dropped}"></div>` : ""}
+          </div>
+          <div class="mv-stack-legend">
+            <span>● مكتمل: ${st.completed}</span>
+            <span>● أشاهده: ${st.watching}</span>
+            <span>● انتظار: ${st.planned}</span>
+            <span>● متوقف: ${st.dropped}</span>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderUpcomingMoviesIntoRadar() {
+      const host = document.getElementById("upMoviesHost");
+      if (!host) return;
+      const today = new Date().toISOString().slice(0, 10);
+      const nowMs = new Date(today + "T00:00:00").getTime();
+      const up = _mvState.movies
+        .filter((m) => m && m.status !== "completed" && m.releaseDate && m.releaseDate >= today)
+        .sort((a, b) => a.releaseDate.localeCompare(b.releaseDate))
+        .slice(0, 10);
+      if (!up.length) { host.style.display = "none"; host.innerHTML = ""; return; }
+      host.style.display = "block";
+      host.innerHTML = `<h4>الأفلام المنتظرة من مكتبتك (${up.length})</h4><div class="mv-up-track">${up.map((m) => {
+        const days = Math.max(0, Math.ceil((new Date(m.releaseDate + "T00:00:00").getTime() - nowMs) / 86400000));
+        return `<div class="mv-up-card" data-up-mv-open="${esc(m.id)}">
+          ${m.poster ? `<img src="${esc(m.poster)}" alt="${esc(m.title)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.style.display='none';" />` : ""}
+          <div style="min-width:0;">
+            <div style="font-size:0.84rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" dir="auto">${esc(m.title)}</div>
+            <div style="font-size:0.74rem;color:var(--muted);">${esc(m.releaseDate)}</div>
+            <div class="mv-up-days">${days === 0 ? "يصدر اليوم" : `متبقي ${days} يوم`}</div>
+          </div>
+        </div>`;
+      }).join("")}</div>`;
+    }
+
+    function syncMvBatchBar() {
+      const bar = document.getElementById("mvBatchBar");
+      const cnt = document.getElementById("mvBatchCount");
+      const btn = document.getElementById("mvBatchToggleBtn");
+      if (btn) btn.classList.toggle("btn-primary", Boolean(_mvState.batchMode));
+      if (!bar) return;
+      if (!_mvState.batchMode) { bar.style.display = "none"; return; }
+      bar.style.display = "flex";
+      if (cnt) cnt.textContent = `${_mvState.selectedIds.size} محدد`;
+    }
+
+    function renderMvListsModal() {
+      const body = document.getElementById("mvListsBody");
+      if (!body) return;
+      const counts = {};
+      _mvState.movies.forEach((m) => {
+        const l = String(m.customList || "").trim();
+        if (l) counts[l] = (counts[l] || 0) + 1;
+      });
+      const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      if (!entries.length) {
+        body.innerHTML = `<div class="mv-empty" style="padding:18px;">لا توجد قوائم مخصصة حاليا. يمكنك إنشاء قائمة عبر حقل «القائمة المخصصة» داخل أي فيلم أو عبر التحديد المتعدد.</div>`;
+        return;
+      }
+      body.innerHTML = entries.map(([name, c]) => `<div class="mv-list-mgr-row">
+        <input type="text" class="mv-search" data-mv-lm-input="${esc(name)}" value="${esc(name)}" />
+        <span style="font-size:0.78rem;color:var(--muted);white-space:nowrap;">${c} فيلم</span>
+        <button type="button" class="btn btn-sm btn-primary" data-mv-lm-rename="${esc(name)}">إعادة تسمية</button>
+        <button type="button" class="btn btn-sm mv-inline-del" data-mv-lm-remove="${esc(name)}">حذف القائمة</button>
+      </div>`).join("");
+    }
+
+    document.getElementById("mvBatchToggleBtn")?.addEventListener("click", () => {
+      _mvState.batchMode = !_mvState.batchMode;
+      if (!_mvState.batchMode) _mvState.selectedIds.clear();
+      syncMvBatchBar();
+      renderMoviesLibrary();
+      if (_mvState.batchMode) showToast("اضغط على البطاقات لتحديدها");
+    });
+    document.getElementById("mvBatchCancelBtn")?.addEventListener("click", () => {
+      _mvState.batchMode = false;
+      _mvState.selectedIds.clear();
+      syncMvBatchBar();
+      renderMoviesLibrary();
+    });
+    document.getElementById("mvBatchStatus")?.addEventListener("change", (e) => {
+      const val = e.target.value;
+      if (!val || !_mvState.selectedIds.size) { e.target.value = ""; return; }
+      const today = new Date().toISOString().slice(0, 10);
+      _mvState.movies.forEach((m) => {
+        if (_mvState.selectedIds.has(String(m.id))) {
+          m.status = val;
+          if (val === "completed" && !m.watchedDate) m.watchedDate = today;
+          m.updatedAt = Date.now();
+        }
+      });
+      e.target.value = "";
+      saveMoviesStore();
+      renderMoviesLibrary();
+      if (typeof updateNotifBell === "function") updateNotifBell();
+      showToast("تم تحديث حالة الأفلام المحددة");
+    });
+    document.getElementById("mvBatchMoveListBtn")?.addEventListener("click", () => {
+      const listName = (document.getElementById("mvBatchListInput")?.value || "").trim();
+      if (!listName || !_mvState.selectedIds.size) { showToast("اختر أفلاما واكتب اسم القائمة أولا"); return; }
+      _mvState.movies.forEach((m) => {
+        if (_mvState.selectedIds.has(String(m.id))) {
+          m.customList = listName;
+          m.updatedAt = Date.now();
+        }
+      });
+      saveMoviesStore();
+      renderMoviesLibrary();
+      showToast(`نُقلت الأفلام المحددة إلى «${listName}»`);
+    });
+    document.getElementById("mvBatchDeleteBtn")?.addEventListener("click", () => {
+      if (!_mvState.selectedIds.size) return;
+      const n = _mvState.selectedIds.size;
+      _mvState.selectedIds.forEach((id) => markMvDeleted(id));
+      _mvState.movies = _mvState.movies.filter((m) => !_mvState.selectedIds.has(String(m.id)));
+      _mvState.selectedIds.clear();
+      _mvState.batchMode = false;
+      saveMoviesStore();
+      syncMvBatchBar();
+      renderMoviesLibrary();
+      if (typeof updateNotifBell === "function") updateNotifBell();
+      showToast(`تم حذف ${n} فيلم`);
+    });
+
+    document.getElementById("mvManageListsBtn")?.addEventListener("click", () => {
+      renderMvListsModal();
+      openModal("mvListsModal");
+    });
+    document.getElementById("mvListsBody")?.addEventListener("click", (e) => {
+      const ren = e.target.closest("[data-mv-lm-rename]");
+      if (ren) {
+        const oldName = ren.dataset.mvLmRename;
+        const row = ren.closest(".mv-list-mgr-row");
+        const newName = (row?.querySelector("[data-mv-lm-input]")?.value || "").trim();
+        if (!newName || newName === oldName) return;
+        _mvState.movies.forEach((m) => {
+          if (String(m.customList || "").trim() === oldName) {
+            m.customList = newName; m.updatedAt = Date.now();
+          }
+        });
+        if (_mvState.listFilter === oldName) _mvState.listFilter = newName;
+        saveMoviesStore();
+        renderMvListsModal();
+        renderMoviesLibrary();
+        showToast("تمت إعادة تسمية القائمة");
+        return;
+      }
+      const rem = e.target.closest("[data-mv-lm-remove]");
+      if (rem) {
+        const oldName = rem.dataset.mvLmRemove;
+        _mvState.movies.forEach((m) => {
+          if (String(m.customList || "").trim() === oldName) {
+            m.customList = ""; m.updatedAt = Date.now();
+          }
+        });
+        if (_mvState.listFilter === oldName) _mvState.listFilter = "all";
+        saveMoviesStore();
+        renderMvListsModal();
+        renderMoviesLibrary();
+        showToast("تم حذف القائمة (مع بقاء الأفلام في مكتبتك)");
+      }
+    });
+
+    // Standalone Movies Export (CSV & JSON) + Import JSON
+    document.getElementById("mvExportCsvBtn")?.addEventListener("click", () => {
+      if (!_mvState.movies.length) { showToast("قائمة أفلامك فارغة"); return; }
+      const headers = ["Title","OriginalTitle","Year","Runtime","Status","MyRating","TMDBRating","Director","CustomList","ReleaseDate","WatchedDate","RewatchCount","IMDb"];
+      const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const rows = _mvState.movies.map((m) => [m.title, m.originalTitle, m.year, m.runtime, m.status, m.myRating, m.rating, m.director, m.customList, m.releaseDate, m.watchedDate, m.rewatchCount || 0, m.imdbId].map(q).join(","));
+      const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `shashati-movies-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      showToast("تم تصدير الأفلام بصيغة CSV");
+    });
+    document.getElementById("mvExportJsonBtn")?.addEventListener("click", () => {
+      if (!_mvState.movies.length) { showToast("قائمة أفلامك فارغة"); return; }
+      const payload = JSON.stringify({ app: "Shashati Movies", exportedAt: new Date().toISOString(), movies: _mvState.movies }, null, 2);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([payload], { type: "application/json" }));
+      a.download = `shashati-movies-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast("تم تصدير الأفلام بصيغة JSON");
+    });
+    document.getElementById("mvImportJsonBtn")?.addEventListener("click", () => {
+      document.getElementById("mvImportFileInput")?.click();
+    });
+    document.getElementById("mvImportFileInput")?.addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.movies) ? parsed.movies : []);
+          if (!arr.length) { showToast("الملف لا يحتوي أفلاما صالحة"); return; }
+          const map = new Map(_mvState.movies.map((m) => [String(m.id || m.tmdbId || m.title), m]));
+          let added = 0;
+          arr.forEach((m) => {
+            if (!m || !m.title) return;
+            const id = m.id || ("mv_" + Date.now() + "_" + added);
+            const k = String(id || m.tmdbId || m.title);
+            clearMvDeleted(id);
+            map.set(k, { ...m, id, updatedAt: Number(m.updatedAt || Date.now()) });
+            added++;
+          });
+          _mvState.movies = Array.from(map.values());
+          saveMoviesStore();
+          renderMoviesLibrary();
+          if (typeof updateNotifBell === "function") updateNotifBell();
+          showToast(`تم استيراد ${added} فيلم`);
+        } catch (err) { showToast("تعذر قراءة ملف JSON"); }
+        e.target.value = "";
+      };
+      reader.readAsText(f);
+    });
+
+    // Click upcoming movie card inside top Upcoming tab
+    document.addEventListener("click", (e) => {
+      const u = e.target.closest("[data-up-mv-open]");
+      if (!u) return;
+      const m = _mvState.movies.find((x) => String(x.id) === String(u.dataset.upMvOpen));
+      if (m) {
+        syncTopbarSegmented("movies");
+        switchMoviesTab("library");
+        openExploreMovieDetail({
+          uid: m.id, keyId: String(m.tmdbId || m.title), isTmdb: Boolean(m.tmdbId), tmdbId: m.tmdbId || "",
+          title: m.title, originalTitle: m.originalTitle || "", year: m.year || "", releaseDate: m.releaseDate || "",
+          runtime: m.runtime || "", director: m.director || "", rating: Number(m.rating || m.myRating || 0),
+          poster: m.poster || "", backdrop: m.backdrop || "", imdb: m.imdbId || "", overview: m.overview || ""
+        });
+      }
+    });
+    document.getElementById("navUpcomingBtn")?.addEventListener("click", () => {
+      setTimeout(() => { if (typeof renderUpcomingMoviesIntoRadar === "function") renderUpcomingMoviesIntoRadar(); }, 60);
+    });
+    setTimeout(() => { if (typeof renderUpcomingMoviesIntoRadar === "function") renderUpcomingMoviesIntoRadar(); }, 400);
