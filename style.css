@@ -9377,3 +9377,31 @@
         transform: translateY(-105%) !important;
       }
     }
+
+  
+    /* === v1.26.0: Welcoming Empty Library Card === */
+    .sh-welcome-empty {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding: 40px 20px !important;
+      border-radius: var(--sh-radius-lg, 20px);
+      background: var(--card, rgba(255,255,255,0.03));
+      border: 1px dashed var(--border, rgba(255,255,255,0.16));
+      max-width: 640px;
+      margin: 24px auto;
+      width: 100%;
+    }
+    .sh-welcome-icon { font-size: 2.3rem; line-height: 1; }
+    .sh-welcome-empty h3 { margin: 0; font-size: 1.2rem; color: var(--text); }
+    .sh-welcome-empty p { margin: 0; max-width: 440px; font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; }
+    .sh-welcome-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
