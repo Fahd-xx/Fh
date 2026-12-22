@@ -650,6 +650,10 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     function closeModal(id) {
       const el = document.getElementById(id);
       if (el) el.classList.remove("open");
+      if (id === "movieDetailModal") {
+        const ts = document.getElementById("mvTrailerSlot");
+        if (ts) ts.innerHTML = "";
+      }
       if (id === "discoverModal") {
         document.body.classList.remove("view-discover");
         document.getElementById("mbnDiscoverBtn")?.classList.remove("active");
@@ -3099,7 +3103,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.18.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.19.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -4381,15 +4385,14 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.18.0";
+    const APP_VERSION = "1.19.0";
     const APP_RELEASE_DATE = "2026-12-22";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "إصلاح جوهري: تعريف الدالة العامة getTmdbKey() لقراءة المفتاح المحفوظ prefs.tmdbKey مباشرة، ما أعاد تفعيل TMDB في استكشاف الأفلام والتعبئة التلقائية والتفاصيل ورادار «قادمة قريبا».",
-      "إضافة تصنيف «الأحدث إصدارا» في قسم الأفلام عبر TMDB مع تصفية التواريخ المستقبلية غير الصادرة، بجانب قوائم الترتيب (الأكثر رواجا، الأحدث، الأعلى تقييما، الأكثر تصويتا) وفلتر السنة.",
-      "إضافة زر «عرض المزيد» لتحميل صفحات إضافية من أفلام TMDB مباشرة دون فقدان موقع التصفح.",
-      "ترقية نافذة تفاصيل الفيلم بمشغل إعلان YouTube مدمج داخل النافذة، وشريط طاقم التمثيل، وقسم أفلام مشابهة، وزر بحث غوغل السريع.",
-      "إضافة زر «اقترح فيلما الليلة» في رأس قسم الأفلام للاختيار الذكي من قائمة الانتظار أو نتائج الاستكشاف."
+      "إضافة «مستعرض صور الفيلم» داخل نافذة تفاصيل الفيلم في قسم الأفلام (خلفيات وبوسترات عالية الدقة من TMDB في نفس الطلب)، مع عارض بملء الشاشة وأسهم تنقل لوحة المفاتيح وعداد الصور.",
+      "إضافة زر «فتح الدقة الأصلية» وزر «اعتماد كبوستر» من داخل مستعرض الصور مباشرة للفيلم المحفوظ في قائمتك.",
+      "إضافة فلتر اللغة (الإنكليزية، العربية، اليابانية، الكورية، الفرنسية، الإسبانية) داخل استكشاف الأفلام، وزر «نسخ العنوان والرابط» في نافذة التفاصيل.",
+      "إصلاح إيقاف صوت إعلان YouTube تلقائيا عند إغلاق نافذة تفاصيل الفيلم، وإضافة بديل صور (onerror) لبطاقات الأفلام المشابهة، ومنع التمرير الأفقي داخل نافذة التفاصيل على الهواتف."
     ];
 
     function populateChangelogModal() {
@@ -8992,6 +8995,7 @@ self.addEventListener("fetch", (e) => {
       cat: "latest",
       exploreSort: "primary_release_date.desc",
       exploreYear: "ALL",
+      exploreLang: "ALL",
       explorePage: 1,
       exploreTotalPages: 1,
       exploreQuery: "",
@@ -9211,8 +9215,9 @@ self.addEventListener("fetch", (e) => {
       const cat = _mvState.cat;
       const sort = _mvState.exploreSort || "primary_release_date.desc";
       const yr = _mvState.exploreYear || "ALL";
+      const lang = _mvState.exploreLang || "ALL";
       const page = append ? (_mvState.explorePage + 1) : 1;
-      const cacheKey = `${key ? "tmdb" : "it"}|${cat}|${sort}|${yr}|${q.toLowerCase()}|p${page}`;
+      const cacheKey = `${key ? "tmdb" : "it"}|${cat}|${sort}|${yr}|${lang}|${q.toLowerCase()}|p${page}`;
 
       if (!append && !forceSearch && _mvExploreCache.has(cacheKey)) {
         const hit = _mvExploreCache.get(cacheKey);
@@ -9254,6 +9259,7 @@ self.addEventListener("fetch", (e) => {
             } else if (cat === "top_rated" || sort === "vote_average.desc") {
               p.set("vote_count.gte", "200");
             }
+            if (lang && lang !== "ALL") p.set("with_original_language", lang);
             const gMap = { scifi: "878", thriller: "53", drama: "18", animation: "16" };
             if (gMap[cat]) p.set("with_genres", gMap[cat]);
             if (yr === "2026" || yr === "2025" || yr === "2024") {
@@ -9437,7 +9443,13 @@ self.addEventListener("fetch", (e) => {
           ? `<div class="mv-detail-section"><h4>طاقم التمثيل</h4><div class="mv-cast-strip">${info.cast.slice(0, 10).map((c) => `<div class="mv-cast-item"><div class="mv-cast-name" dir="auto">${esc(c.name)}</div><div class="mv-cast-role" dir="auto">${esc(c.character || "")}</div></div>`).join("")}</div></div>`
           : "";
         const simHtml = (Array.isArray(info.similar) && info.similar.length)
-          ? `<div class="mv-detail-section"><h4>أفلام مشابهة</h4><div class="mv-sim-strip">${info.similar.slice(0, 10).map((s) => `<div class="mv-sim-card" data-mv-sim-id="${s.id}">${s.poster ? `<img src="${esc(s.poster)}" alt="${esc(s.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />` : ""}<div dir="auto">${esc(s.title)}</div></div>`).join("")}</div></div>`
+          ? `<div class="mv-detail-section"><h4>أفلام مشابهة</h4><div class="mv-sim-strip">${info.similar.slice(0, 10).map((s) => `<div class="mv-sim-card" data-mv-sim-id="${s.id}">${s.poster ? `<img src="${esc(s.poster)}" alt="${esc(s.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.style.display='none';" />` : ""}<div dir="auto">${esc(s.title)}</div></div>`).join("")}</div></div>`
+          : "";
+        const galBackdrops = Array.isArray(info.backdrops) ? info.backdrops : [];
+        const galPosters = Array.isArray(info.posters) ? info.posters : [];
+        const galAll = [...galBackdrops, ...galPosters];
+        const galHtml = galAll.length
+          ? `<div class="mv-detail-section"><h4>معرض صور الفيلم (${galAll.length})</h4><div class="mv-gal-strip">${galAll.slice(0, 18).map((g, gi) => `<div class="mv-gal-thumb ${g.kind === "poster" ? "is-poster" : "is-backdrop"}" data-mv-gal-idx="${gi}" title="اضغط للتكبير"><img src="${esc(g.thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>`).join("")}</div></div>`
           : "";
         body.innerHTML = `
           <div class="mv-detail-layout">
@@ -9458,11 +9470,12 @@ self.addEventListener("fetch", (e) => {
                 ${info.yt ? `<button type="button" class="btn btn-sm" id="mvPlayTrailerBtn">▶ شاهد الإعلان هنا</button>` : ""}
                 ${info.imdb ? `<a class="btn btn-sm" href="https://www.imdb.com/title/${encodeURIComponent(info.imdb)}/" target="_blank" rel="noopener">IMDb الرسمي ↗</a>` : ""}
                 <a class="btn btn-sm" href="${gUrl}" target="_blank" rel="noopener">بحث غوغل ↗</a>
+                <button type="button" class="btn btn-sm" id="mvCopyLinkBtn">نسخ الرابط</button>
                 ${info.storeUrl ? `<a class="btn btn-sm" href="${esc(info.storeUrl)}" target="_blank" rel="noopener">صفحة الفيلم ↗</a>` : ""}
               </div>
               <div id="mvTrailerSlot"></div>
             </div>
-          </div>${castHtml}${simHtml}`;
+          </div>${galHtml}${castHtml}${simHtml}`;
 
         document.getElementById("mvDetailAddBtn")?.addEventListener("click", () => {
           closeModal("movieDetailModal");
@@ -9473,6 +9486,18 @@ self.addEventListener("fetch", (e) => {
           const slot = document.getElementById("mvTrailerSlot");
           if (!slot || !info.yt) return;
           slot.innerHTML = `<div class="mv-trailer-box"><iframe src="https://www.youtube.com/embed/${encodeURIComponent(info.yt)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>`;
+        });
+        document.getElementById("mvCopyLinkBtn")?.addEventListener("click", () => {
+          const lnk = info.imdb ? `https://www.imdb.com/title/${info.imdb}/` : (info.storeUrl || gUrl);
+          const txt = `${info.title || ""}${info.year ? " (" + info.year + ")" : ""} — ${lnk}`;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(() => showToast("تم نسخ العنوان والرابط")).catch(() => showToast("تعذر النسخ"));
+          } else showToast("تم تجهيز الرابط");
+        });
+        body.querySelectorAll("[data-mv-gal-idx]").forEach((el) => {
+          el.addEventListener("click", () => {
+            openMvImgLightbox(galAll, Number(el.dataset.mvGalIdx) || 0, already ? already.id : null);
+          });
         });
         body.querySelectorAll("[data-mv-sim-id]").forEach((el) => {
           el.addEventListener("click", () => {
@@ -9488,7 +9513,7 @@ self.addEventListener("fetch", (e) => {
         const key = typeof getTmdbKey === "function" ? getTmdbKey() : "";
         if (!key) return;
         try {
-          const r = await fetch(`https://api.themoviedb.org/3/movie/${item.tmdbId}?api_key=${encodeURIComponent(key)}&language=en-US&append_to_response=credits,external_ids,videos,similar`);
+          const r = await fetch(`https://api.themoviedb.org/3/movie/${item.tmdbId}?api_key=${encodeURIComponent(key)}&language=en-US&append_to_response=credits,external_ids,videos,similar,images&include_image_language=en,null,ar`);
           if (r.ok) {
             const d = await r.json();
             const dir = (d.credits && Array.isArray(d.credits.crew)) ? (d.credits.crew.find((c) => c.job === "Director")?.name || "") : "";
@@ -9509,6 +9534,8 @@ self.addEventListener("fetch", (e) => {
               genre: (d.genres && d.genres.map((g) => g.name).slice(0, 2).join(" • ")) || "",
               imdb: (d.external_ids && d.external_ids.imdb_id) || d.imdb_id || "",
               yt, cast, similar,
+              backdrops: ((d.images && Array.isArray(d.images.backdrops)) ? d.images.backdrops.slice(0, 12).map((im) => ({ kind: "backdrop", thumb: `https://image.tmdb.org/t/p/w500${im.file_path}`, full: `https://image.tmdb.org/t/p/original${im.file_path}` })) : []),
+              posters: ((d.images && Array.isArray(d.images.posters)) ? d.images.posters.slice(0, 10).map((im) => ({ kind: "poster", thumb: `https://image.tmdb.org/t/p/w342${im.file_path}`, full: `https://image.tmdb.org/t/p/original${im.file_path}`, w500: `https://image.tmdb.org/t/p/w500${im.file_path}` })) : []),
               overview: d.overview || item.overview
             });
           }
@@ -9721,4 +9748,68 @@ self.addEventListener("fetch", (e) => {
         const item = _mvState.exploreItems.find((x) => x.uid === openEx.dataset.mvExOpen);
         openExploreMovieDetail(item);
       }
+    });
+
+  
+    /* === v1.19.0: Movie Image Lightbox & Language Filter === */
+    const _mvLbState = { items: [], idx: 0, libMovieId: null };
+    function renderMvImgLightbox() {
+      const lb = document.getElementById("mvImgLightbox");
+      const img = document.getElementById("mvLbImg");
+      const cnt = document.getElementById("mvLbCounter");
+      const orig = document.getElementById("mvLbOrigLink");
+      const setBtn = document.getElementById("mvLbSetPosterBtn");
+      if (!lb || !img || !_mvLbState.items.length) return;
+      const cur = _mvLbState.items[_mvLbState.idx];
+      img.src = cur.full || cur.thumb;
+      if (cnt) cnt.textContent = `${_mvLbState.idx + 1} / ${_mvLbState.items.length}`;
+      if (orig) orig.href = cur.full || cur.thumb;
+      if (setBtn) setBtn.style.display = (_mvLbState.libMovieId && cur.kind === "poster") ? "inline-flex" : "none";
+    }
+    function openMvImgLightbox(items, idx = 0, libMovieId = null) {
+      if (!Array.isArray(items) || !items.length) return;
+      _mvLbState.items = items;
+      _mvLbState.idx = Math.max(0, Math.min(idx, items.length - 1));
+      _mvLbState.libMovieId = libMovieId;
+      const lb = document.getElementById("mvImgLightbox");
+      if (lb) lb.style.display = "flex";
+      renderMvImgLightbox();
+    }
+    function closeMvImgLightbox() {
+      const lb = document.getElementById("mvImgLightbox");
+      if (lb) lb.style.display = "none";
+    }
+    document.getElementById("mvLbCloseBtn")?.addEventListener("click", closeMvImgLightbox);
+    document.getElementById("mvLbPrevBtn")?.addEventListener("click", () => {
+      if (!_mvLbState.items.length) return;
+      _mvLbState.idx = (_mvLbState.idx - 1 + _mvLbState.items.length) % _mvLbState.items.length;
+      renderMvImgLightbox();
+    });
+    document.getElementById("mvLbNextBtn")?.addEventListener("click", () => {
+      if (!_mvLbState.items.length) return;
+      _mvLbState.idx = (_mvLbState.idx + 1) % _mvLbState.items.length;
+      renderMvImgLightbox();
+    });
+    document.getElementById("mvLbSetPosterBtn")?.addEventListener("click", () => {
+      const cur = _mvLbState.items[_mvLbState.idx];
+      const mv = _mvState.movies.find((m) => m.id === _mvLbState.libMovieId);
+      if (cur && mv) {
+        mv.poster = cur.w500 || cur.thumb || cur.full;
+        mv.updatedAt = Date.now();
+        saveMoviesStore();
+        renderMoviesLibrary();
+        showToast("تم اعتماد الصورة كبوستر للفيلم");
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      const lb = document.getElementById("mvImgLightbox");
+      if (!lb || lb.style.display === "none") return;
+      if (e.key === "Escape") closeMvImgLightbox();
+      else if (e.key === "ArrowLeft") document.getElementById("mvLbNextBtn")?.click();
+      else if (e.key === "ArrowRight") document.getElementById("mvLbPrevBtn")?.click();
+    });
+    document.getElementById("mvExploreLang")?.addEventListener("change", (e) => {
+      _mvState.exploreLang = e.target.value;
+      _mvState.exploreQuery = "";
+      loadMoviesExplore(false, false);
     });
