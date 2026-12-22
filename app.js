@@ -57,6 +57,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     const INITIAL_SERIES = [{"id": "s001", "title": "Mental", "query": "Mental", "season": 1, "episode": 13, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 0}, {"id": "s002", "title": "Terminator The Sarah Connor Chronicles", "query": "Terminator The Sarah Connor Chronicles", "season": 2, "episode": 22, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 1}, {"id": "s003", "title": "Primeval", "query": "Primeval", "season": 5, "episode": 6, "platform": "Other", "quality": "SD", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 2}, {"id": "s004", "title": "True Blood", "query": "True Blood", "season": 5, "episode": 12, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 3}, {"id": "s005", "title": "Hung", "query": "Hung", "season": 3, "episode": 10, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 4}, {"id": "s006", "title": "Samantha Who?", "query": "Samantha Who?", "season": 2, "episode": 20, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 5}, {"id": "s007", "title": "Sanctuary", "query": "Sanctuary", "season": 1, "episode": 13, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 6}, {"id": "s008", "title": "Nurse Jackie", "query": "Nurse Jackie", "season": 3, "episode": 8, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 7}, {"id": "s009", "title": "Dollhouse", "query": "Dollhouse", "season": 2, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 8}, {"id": "s010", "title": "House", "query": "House", "season": 8, "episode": 22, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 9}, {"id": "s011", "title": "The Big Bang Theory", "query": "The Big Bang Theory", "season": 10, "episode": 1, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 10}, {"id": "s012", "title": "Fringe", "query": "Fringe", "season": 5, "episode": 13, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 11}, {"id": "s013", "title": "Accidentally on Purpose", "query": "Accidentally on Purpose", "season": 1, "episode": 18, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 12}, {"id": "s014", "title": "Heroes", "query": "Heroes", "season": 4, "episode": 18, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 13}, {"id": "s015", "title": "The Middle", "query": "The Middle", "season": 4, "episode": 8, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 14}, {"id": "s016", "title": "FlashForward", "query": "FlashForward", "season": 1, "episode": 22, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 15}, {"id": "s017", "title": "Defying Gravity", "query": "Defying Gravity", "season": 1, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 16}, {"id": "s018", "title": "Modern Family", "query": "Modern Family", "season": 5, "episode": 24, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 17}, {"id": "s019", "title": "Bored to Death", "query": "Bored to Death", "season": 3, "episode": 8, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 18}, {"id": "s020", "title": "V", "query": "V", "season": 2, "episode": 10, "platform": "Other", "quality": "720p", "year": "2009", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 19}, {"id": "s021", "title": "Gary Unmarried", "query": "Gary Unmarried", "season": 2, "episode": 2, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 20}, {"id": "s022", "title": "Worst Week", "query": "Worst Week", "season": 1, "episode": 16, "platform": "Other", "quality": "SD", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 21}, {"id": "s023", "title": "Californication", "query": "Californication", "season": 7, "episode": 12, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 22}, {"id": "s024", "title": "Better Off Ted", "query": "Better Off Ted", "season": 2, "episode": 11, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 23}, {"id": "s025", "title": "Survivors", "query": "Survivors", "season": 2, "episode": 6, "platform": "Other", "quality": "720p", "year": "2008", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 24}, {"id": "s026", "title": "Secret Diary Of A Call Girl", "query": "Secret Diary Of A Call Girl", "season": 4, "episode": 8, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 25}, {"id": "s027", "title": "The IT Crowd", "query": "The IT Crowd", "season": 4, "episode": 6, "platform": "Other", "quality": "SD", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 26}, {"id": "s028", "title": "Blue Mountain State", "query": "Blue Mountain State", "season": 1, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 27}, {"id": "s029", "title": "My Name Is Earl", "query": "My Name Is Earl", "season": 4, "episode": 27, "platform": "Other", "quality": "SD", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 33}, {"id": "s030", "title": "Sons of Tucson", "query": "Sons of Tucson", "season": 1, "episode": 13, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 29}, {"id": "s031", "title": "Happy Town", "query": "Happy Town", "season": 1, "episode": 8, "platform": "Other", "quality": "SD", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 30}, {"id": "s032", "title": "Romantically Challenged", "query": "Romantically Challenged", "season": 1, "episode": 4, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 31}, {"id": "s033", "title": "Community", "query": "Community", "season": 1, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 32}, {"id": "s034", "title": "Persons Unknown", "query": "Persons Unknown", "season": 1, "episode": 13, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 34}, {"id": "s035", "title": "The Good Guys", "query": "The Good Guys", "season": 1, "episode": 20, "platform": "Other", "quality": "720p", "year": "2010", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 35}, {"id": "s036", "title": "100 Questions", "query": "100 Questions", "season": 1, "episode": 6, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 36}, {"id": "s037", "title": "Scoundrels", "query": "Scoundrels", "season": 1, "episode": 8, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 37}, {"id": "s038", "title": "How I Met Your Mother", "query": "How I Met Your Mother", "season": 9, "episode": 24, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 38}, {"id": "s039", "title": "Memphis Beat", "query": "Memphis Beat", "season": 1, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 39}, {"id": "s040", "title": "The Big C", "query": "The Big C", "season": 4, "episode": 4, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 40}, {"id": "s041", "title": "Hot in Cleveland", "query": "Hot in Cleveland", "season": 2, "episode": 8, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 41}, {"id": "s042", "title": "Two and a Half Men", "query": "Two and a Half Men", "season": 12, "episode": 16, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 42}, {"id": "s043", "title": "Raising Hope", "query": "Raising Hope", "season": 4, "episode": 22, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 43}, {"id": "s044", "title": "Outsourced", "query": "Outsourced", "season": 1, "episode": 22, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 44}, {"id": "s045", "title": "No Ordinary Family", "query": "No Ordinary Family", "season": 1, "episode": 20, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 45}, {"id": "s046", "title": "The Walking Dead", "query": "The Walking Dead", "season": 2, "episode": 6, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 46}, {"id": "s047", "title": "Misfits", "query": "Misfits", "season": 4, "episode": 8, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 47}, {"id": "s048", "title": "Episodes", "query": "Episodes", "season": 4, "episode": 9, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 48}, {"id": "s049", "title": "Bob's Burgers", "query": "Bob's Burgers", "season": 1, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 49}, {"id": "s050", "title": "Shameless (US)", "query": "Shameless", "season": 5, "episode": 7, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 50}, {"id": "s051", "title": "Mr Sunshine", "query": "Mr Sunshine", "season": 1, "episode": 9, "platform": "Other", "quality": "720p", "year": "2011", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 51}, {"id": "s052", "title": "Mad Dogs", "query": "Mad Dogs", "season": 2, "episode": 4, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 52}, {"id": "s053", "title": "Little Britain USA", "query": "Little Britain USA", "season": 1, "episode": 6, "platform": "Other", "quality": "SD", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 53}, {"id": "s054", "title": "Eastbound & Down", "query": "Eastbound & Down", "season": 2, "episode": 7, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 54}, {"id": "s055", "title": "The Borgias", "query": "The Borgias", "season": 3, "episode": 10, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 55}, {"id": "s056", "title": "Working Class", "query": "Working Class", "season": 1, "episode": 8, "platform": "Other", "quality": "SD", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 56}, {"id": "s057", "title": "Boardwalk Empire", "query": "Boardwalk Empire", "season": 1, "episode": 12, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 57}, {"id": "s058", "title": "Falling Skies", "query": "Falling Skies", "season": 1, "episode": 10, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 58}, {"id": "s059", "title": "Wilfred (US)", "query": "Wilfred", "season": 3, "episode": 4, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 59}, {"id": "s060", "title": "Whitney", "query": "Whitney", "season": 2, "episode": 16, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 60}, {"id": "s061", "title": "Death Valley", "query": "Death Valley", "season": 1, "episode": 3, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 61}, {"id": "s062", "title": "2 Broke Girls", "query": "2 Broke Girls", "season": 6, "episode": 4, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 62}, {"id": "s063", "title": "Ringer", "query": "Ringer", "season": 1, "episode": 13, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 63}, {"id": "s064", "title": "Planet Dinosaur", "query": "Planet Dinosaur", "season": 1, "episode": 6, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 64}, {"id": "s065", "title": "New Girl", "query": "New Girl", "season": 3, "episode": 23, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 65}, {"id": "s066", "title": "Enlightened", "query": "Enlightened", "season": 2, "episode": 8, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 66}, {"id": "s067", "title": "American Horror Story", "query": "American Horror Story", "season": 2, "episode": 13, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 67}, {"id": "s068", "title": "Work It", "query": "Work It", "season": 1, "episode": 2, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 68}, {"id": "s069", "title": "House of Lies", "query": "House of Lies", "season": 3, "episode": 12, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 69}, {"id": "s070", "title": "Rob", "query": "Rob", "season": 1, "episode": 8, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 70}, {"id": "s071", "title": "The River", "query": "The River", "season": 1, "episode": 8, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 71}, {"id": "s072", "title": "Don't Trust the B---- in Apartment 23", "query": "Don't Trust the B---- in Apartment 23", "season": 2, "episode": 11, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 72}, {"id": "s073", "title": "Girls", "query": "Girls", "season": 4, "episode": 10, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 73}, {"id": "s074", "title": "Drop Dead Diva", "query": "Drop Dead Diva", "season": 1, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 74}, {"id": "s075", "title": "Anger Management", "query": "Anger Management", "season": 2, "episode": 90, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 75}, {"id": "s076", "title": "Guys with Kids", "query": "Guys with Kids", "season": 1, "episode": 17, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 76}, {"id": "s077", "title": "Revolution", "query": "Revolution", "season": 1, "episode": 2, "platform": "Other", "quality": "720p", "year": "2012", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 77}, {"id": "s078", "title": "Mad About You", "query": "Mad About You", "season": 1, "episode": 1, "platform": "Other", "quality": "", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 78}, {"id": "s079", "title": "Go On", "query": "Go On", "season": 1, "episode": 22, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 79}, {"id": "s080", "title": "Animal Practice", "query": "Animal Practice", "season": 1, "episode": 9, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 80}, {"id": "s081", "title": "Partners", "query": "Partners", "season": 1, "episode": 6, "platform": "Other", "quality": "720p", "year": "2012", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 81}, {"id": "s082", "title": "Last Resort", "query": "Last Resort", "season": 1, "episode": 4, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 82}, {"id": "s083", "title": "The Mindy Project", "query": "The Mindy Project", "season": 1, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 83}, {"id": "s084", "title": "666 Park Avenue", "query": "666 Park Avenue", "season": 1, "episode": 2, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 84}, {"id": "s085", "title": "Arrow", "query": "Arrow", "season": 3, "episode": 3, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 85}, {"id": "s086", "title": "30 Rock", "query": "30 Rock", "season": 7, "episode": 11, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 86}, {"id": "s087", "title": "Cult", "query": "Cult", "season": 1, "episode": 7, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 87}, {"id": "s088", "title": "Orphan Black", "query": "Orphan Black", "season": 2, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 88}, {"id": "s089", "title": "How to Live With Your Parents", "query": "How to Live With Your Parents", "season": 1, "episode": 4, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 89}, {"id": "s090", "title": "Bates Motel", "query": "Bates Motel", "season": 2, "episode": 5, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 90}, {"id": "s091", "title": "Rectify", "query": "Rectify", "season": 2, "episode": 3, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 91}, {"id": "s092", "title": "Under the Dome", "query": "Under the Dome", "season": 3, "episode": 13, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 92}, {"id": "s093", "title": "High School USA!", "query": "High School USA!", "season": 1, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 93}, {"id": "s094", "title": "The Bridge (US)", "query": "The Bridge", "season": 1, "episode": 13, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 94}, {"id": "s095", "title": "The Inbetweeners", "query": "The Inbetweeners", "season": 3, "episode": 6, "platform": "Other", "quality": "SD", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 95}, {"id": "s096", "title": "Orange is the New Black", "query": "Orange is the New Black", "season": 4, "episode": 13, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 96}, {"id": "s097", "title": "We Are Men", "query": "We Are Men", "season": 1, "episode": 2, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 97}, {"id": "s098", "title": "The Bridge (Bron/Broen)", "query": "The Bridge", "season": 1, "episode": 10, "platform": "Other", "quality": "", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 98}, {"id": "s099", "title": "Mom", "query": "Mom", "season": 1, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 99}, {"id": "s100", "title": "Hello Ladies", "query": "Hello Ladies", "season": 1, "episode": 8, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 100}, {"id": "s101", "title": "The Tomorrow People", "query": "The Tomorrow People", "season": 1, "episode": 22, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 101}, {"id": "s102", "title": "Resurrection", "query": "Resurrection", "season": 1, "episode": 8, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 102}, {"id": "s103", "title": "Vicious", "query": "Vicious", "season": 1, "episode": 6, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 103}, {"id": "s104", "title": "Ground Floor", "query": "Ground Floor", "season": 1, "episode": 10, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 104}, {"id": "s105", "title": "Fargo", "query": "Fargo", "season": 1, "episode": 10, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 105}, {"id": "s106", "title": "Bad Teacher", "query": "Bad Teacher", "season": 1, "episode": 3, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 106}, {"id": "s107", "title": "Mystery Girls", "query": "Mystery Girls", "season": 1, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 107}, {"id": "s108", "title": "The Flash", "query": "The Flash", "season": 1, "episode": 4, "platform": "Other", "quality": "720p", "year": "2014", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 108}, {"id": "s109", "title": "The Last Man On Earth", "query": "The Last Man On Earth", "season": 2, "episode": 18, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 109}, {"id": "s110", "title": "The McCarthys", "query": "The McCarthys", "season": 1, "episode": 1, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 110}, {"id": "s111", "title": "The Returned", "query": "The Returned", "season": 1, "episode": 3, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 111}, {"id": "s112", "title": "Silicon Valley", "query": "Silicon Valley", "season": 4, "episode": 4, "platform": "Prime Video", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 112}, {"id": "s113", "title": "Big Brother (US)", "query": "Big Brother", "season": 17, "episode": 2, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 113}, {"id": "s114", "title": "Scream Queens", "query": "Scream Queens", "season": 1, "episode": 11, "platform": "Other", "quality": "720p", "year": "2015", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 114}, {"id": "s115", "title": "Heroes Reborn", "query": "Heroes Reborn", "season": 1, "episode": 3, "platform": "Other", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 115}, {"id": "s116", "title": "Ash vs Evil Dead", "query": "Ash vs Evil Dead", "season": 2, "episode": 7, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 116}, {"id": "s117", "title": "Supergirl", "query": "Supergirl", "season": 1, "episode": 3, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 117}, {"id": "s118", "title": "The Shannara Chronicles", "query": "The Shannara Chronicles", "season": 1, "episode": 10, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 118}, {"id": "s119", "title": "11.22.63", "query": "11.22.63", "season": 1, "episode": 8, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 119}, {"id": "s120", "title": "Lucifer", "query": "Lucifer", "season": 1, "episode": 2, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 120}, {"id": "s121", "title": "Vikings", "query": "Vikings", "season": 4, "episode": 11, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 121}, {"id": "s122", "title": "Fuller House", "query": "Fuller House", "season": 1, "episode": 13, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 122}, {"id": "s123", "title": "Flaked", "query": "Flaked", "season": 1, "episode": 8, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 123}, {"id": "s124", "title": "The Ranch", "query": "The Ranch", "season": 1, "episode": 10, "platform": "Netflix", "quality": "720p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 124}, {"id": "s125", "title": "Channel Zero", "query": "Channel Zero", "season": 1, "episode": 1, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 125}, {"id": "s126", "title": "Prison Break", "query": "Prison Break", "season": 5, "episode": 3, "platform": "Prime Video", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 126}, {"id": "s127", "title": "Twin Peaks", "query": "Twin Peaks", "season": 3, "episode": 18, "platform": "Prime Video", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 127}, {"id": "s128", "title": "Rick and Morty", "query": "Rick and Morty", "season": 5, "episode": 10, "platform": "Prime Video", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 128}, {"id": "s129", "title": "American Gods", "query": "American Gods", "season": 1, "episode": 8, "platform": "Other", "quality": "1080p", "year": "2017", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 129}, {"id": "s130", "title": "Big Mouth", "query": "Big Mouth", "season": 1, "episode": 10, "platform": "Other", "quality": "", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 130}, {"id": "s131", "title": "Star Trek: Discovery", "query": "Star Trek: Discovery", "season": 1, "episode": 7, "platform": "Netflix", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 131}, {"id": "s132", "title": "Haters Back Off", "query": "Haters Back Off", "season": 2, "episode": 8, "platform": "Other", "quality": "", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 132}, {"id": "s133", "title": "The Seven Deadly Sins", "query": "The Seven Deadly Sins", "season": 2, "episode": 4, "platform": "Other", "quality": "", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 133}, {"id": "s134", "title": "The Good Place", "query": "The Good Place", "season": 2, "episode": 12, "platform": "Netflix", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 134}, {"id": "s135", "title": "Black Clover", "query": "Black Clover", "season": 1, "episode": 23, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 135}, {"id": "s136", "title": "SMILF", "query": "SMILF", "season": 1, "episode": 8, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 136}, {"id": "s137", "title": "Lost in Space", "query": "Lost in Space", "season": 1, "episode": 10, "platform": "Other", "quality": "", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 137}, {"id": "s138", "title": "The Hollow", "query": "The Hollow", "season": 1, "episode": 10, "platform": "Other", "quality": "", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 138}, {"id": "s139", "title": "The Boys", "query": "The Boys", "season": 1, "episode": 8, "platform": "Other", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 139}, {"id": "s140", "title": "1899", "query": "1899", "season": 1, "episode": 8, "platform": "Netflix", "quality": "4K", "year": "2022", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 140}, {"id": "s141", "title": "Tulsa King", "query": "Tulsa King", "season": 1, "episode": 9, "platform": "Other", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 141}, {"id": "s142", "title": "Gudetama: An Eggcellent Adventure", "query": "Gudetama: An Eggcellent Adventure", "season": 1, "episode": 10, "platform": "Netflix", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 142}, {"id": "s143", "title": "Baby Reindeer", "query": "Baby Reindeer", "season": 1, "episode": 7, "platform": "Netflix", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 143}, {"id": "s144", "title": "The Last of Us", "query": "The Last of Us", "season": 1, "episode": 9, "platform": "HBO Max", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 146}, {"id": "s145", "title": "That '90s Show", "query": "That '90s Show", "season": 1, "episode": 10, "platform": "Netflix", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 145}, {"id": "s146", "title": "Rain Dogs", "query": "Rain Dogs", "season": 1, "episode": 2, "platform": "HBO Max", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 147}, {"id": "s147", "title": "1923", "query": "1923", "season": 1, "episode": 3, "platform": "Other", "quality": "4K", "year": "2022", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 148}, {"id": "s148", "title": "BEEF", "query": "BEEF", "season": 1, "episode": 10, "platform": "Netflix", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 149}, {"id": "s149", "title": "Captain Fall", "query": "Captain Fall", "season": 1, "episode": 10, "platform": "Other", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 150}, {"id": "s150", "title": "Mythic Quest", "query": "Mythic Quest", "season": 3, "episode": 10, "platform": "Other", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 151}, {"id": "s151", "title": "Extraordinary", "query": "Extraordinary", "season": 1, "episode": 8, "platform": "Other", "quality": "4K", "year": "2023", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 152}, {"id": "s152", "title": "Invasion", "query": "Invasion", "season": 2, "episode": 10, "platform": "Apple TV+", "quality": "4K", "year": "2021", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 153}, {"id": "s153", "title": "Sugar", "query": "Sugar", "season": 1, "episode": 8, "platform": "Apple TV+", "quality": "4K", "year": "2024", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 154}, {"id": "s154", "title": "Dark Matter", "query": "Dark Matter", "season": 1, "episode": 9, "platform": "Apple TV+", "quality": "4K", "year": "2024", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 155}, {"id": "s155", "title": "Servant", "query": "Servant", "season": 4, "episode": 10, "platform": "Apple TV+", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 156}, {"id": "s156", "title": "High Desert", "query": "High Desert", "season": 1, "episode": 8, "platform": "Apple TV+", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 157}, {"id": "s157", "title": "I Am Groot", "query": "I Am Groot", "season": 2, "episode": 5, "platform": "Disney+", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 158}, {"id": "s158", "title": "T・P Bon", "query": "T・P Bon", "season": 1, "episode": 12, "platform": "Netflix", "quality": "1080p", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 159}, {"id": "s159", "title": "Shrinking", "query": "Shrinking", "season": 1, "episode": 10, "platform": "Apple TV+", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 160}, {"id": "s160", "title": "Strange Planet", "query": "Strange Planet", "season": 1, "episode": 10, "platform": "Other", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 161}, {"id": "s161", "title": "Earthsounds", "query": "Earthsounds", "season": 1, "episode": 12, "platform": "Other", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 162}, {"id": "s162", "title": "Euphoria", "query": "Euphoria", "season": 2, "episode": 8, "platform": "Other", "quality": "", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 163}, {"id": "s163", "title": "Lady in the Lake", "query": "Lady in the Lake", "season": 1, "episode": 7, "platform": "Apple TV+", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 164}, {"id": "s164", "title": "Sunny", "query": "Sunny", "season": 1, "episode": 10, "platform": "Apple TV+", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 165}, {"id": "s165", "title": "Loki", "query": "Loki", "season": 2, "episode": 6, "platform": "Disney+", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 166}, {"id": "s166", "title": "Still Up", "query": "Still Up", "season": 1, "episode": 8, "platform": "Apple TV+", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 167}, {"id": "s167", "title": "Presumed Innocent", "query": "Presumed Innocent", "season": 1, "episode": 8, "platform": "Apple TV+", "quality": "4K", "year": "", "status": "completed", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 168}, {"id": "s168", "title": "3 Body Problem", "query": "3 Body Problem", "season": 1, "episode": 8, "platform": "Netflix", "quality": "4K", "year": "", "status": "watching", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 169}, {"id": "s169", "title": "Bad Monkey", "query": "Bad Monkey", "season": 1, "episode": 10, "platform": "Apple TV+", "quality": "4K", "year": "", "status": "watching", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 170}, {"id": "s170", "title": "Shōgun", "query": "Shōgun", "season": 1, "episode": 10, "platform": "Disney+", "quality": "4K", "year": "2024", "status": "watching", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 171}, {"id": "s171", "title": "Time Bandits", "query": "Time Bandits", "season": 1, "episode": 10, "platform": "Apple TV+", "quality": "4K", "year": "", "status": "watching", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 172}, {"id": "s172", "title": "Silo", "query": "Silo", "season": 2, "episode": 10, "platform": "Apple TV+", "quality": "4K", "year": "", "status": "watching", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 173}, {"id": "s173", "title": "Severance", "query": "Severance", "season": 1, "episode": 9, "platform": "Apple TV+", "quality": "4K", "year": "2022", "status": "watching", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 174}, {"id": "s174", "title": "Teacup", "query": "Teacup", "season": 1, "episode": 4, "platform": "Peacock", "quality": "4K", "year": "", "status": "watching", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 175}, {"id": "s175", "title": "The Penguin", "query": "The Penguin", "season": 1, "episode": 8, "platform": "HBO Max", "quality": "4K", "year": "", "status": "watching", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 176}, {"id": "s176", "title": "Disclaimer", "query": "Disclaimer", "season": 1, "episode": 5, "platform": "Apple TV+", "quality": "4K", "year": "", "status": "watching", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 177}, {"id": "s177", "title": "The Chair Company", "query": "The Chair Company", "season": 1, "episode": 3, "platform": "Other", "quality": "4K", "year": "", "status": "watching", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 178}, {"id": "s178", "title": "Half Man", "query": "Half Man", "season": 1, "episode": 1, "platform": "HBO Max", "quality": "4K", "year": "", "status": "watching", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 179}, {"id": "s179", "title": "The Madison", "query": "The Madison", "season": 1, "episode": 6, "platform": "Prime Video", "quality": "4K", "year": "", "status": "watching", "rating": 0, "notes": "", "cover": "", "imdbId": "", "genres": [], "sourceOrder": 180}];
 
     let prefs = { theme: "cocoa", font: "Cairo", fontScale: "1", autoBackupOnClose: false, gistToken: "", gistId: "", gistAutoSync: false, gistLastSync: "", tmdbKey: "", customWatchUrl: "", prefsUpdatedAt: 0, syncAppearance: false };
+    function getTmdbKey() { return (typeof prefs !== "undefined" && prefs && prefs.tmdbKey ? String(prefs.tmdbKey) : "").trim(); }
     let state = {
       series: [], statusFilter: "all", platformFilter: "ALL", search: "",
       sort: "recent", viewMode: "grid", heroId: null, visibleCount: 24,
@@ -3098,7 +3099,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.17.1";
+      const swCode = `const CACHE_NAME = "shashati-v1.18.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -4191,6 +4192,8 @@ self.addEventListener("fetch", (e) => {
       const st = document.getElementById("tmdbStatusText");
       if (st) st.textContent = prefs.tmdbKey ? "تم حفظ مفتاح TMDB محليا بنجاح." : "تم مسح المفتاح.";
       showToast(prefs.tmdbKey ? "تم حفظ مفتاح TMDB" : "تم مسح مفتاح TMDB");
+      if (typeof _mvExploreCache !== "undefined") _mvExploreCache.clear();
+      if (typeof _upRadarState !== "undefined") _upRadarState.loaded = false;
     });
     document.getElementById("tmdbClearBtn")?.addEventListener("click", () => {
       prefs.tmdbKey = "";
@@ -4378,15 +4381,15 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.17.1";
+    const APP_VERSION = "1.18.0";
     const APP_RELEASE_DATE = "2026-12-22";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "إصلاح ظهور قسم الأفلام في وضع الاستوديو (إزالة الإزاحة المزدوجة margin-right: 244px)، وفتحه تلقائيا على تبويب «استكشف الأفلام» عند خلو القائمة الشخصية حتى لا يظهر فارغا.",
-      "إضافة مصدر جلب بديل للأفلام بدون مفتاح API عبر Apple iTunes Movies API ببوسترات عالية الدقة (600x900) وملخصات وتفاصيل كاملة عند غياب مفتاح TMDB، مع فلاتر تصنيف جديدة.",
-      "ترقية تصميم قسم الأفلام ببانر «اختيار مميز» سينمائي وثلاث طرق عرض قابلة للتبديل الفوري مع الحفظ التلقائي (شبكة بوسترات، بطاقات أفقية تفصيلية، صفوف السينما).",
-      "إصلاحات قسم الأفلام: إضافة بديل تلقائي عند تعذر تحميل البوستر (onerror)، إظهار صف «متوقفة» ومنع الشاشة الفارغة في وضع صفوف السينما، وتحديث عداد «أفلامي» تلقائيا في التبويب.",
-      "تحسين أداء قسم الأفلام: إضافة ذاكرة تخزين مؤقت فورية (_mvExploreCache) للتبديل اللحظي بين التصنيفات دون إعادة التحميل، وتأخير البحث (debounce 160ms)، ومؤشرات focus-visible موحدة."
+      "إصلاح جوهري: تعريف الدالة العامة getTmdbKey() لقراءة المفتاح المحفوظ prefs.tmdbKey مباشرة، ما أعاد تفعيل TMDB في استكشاف الأفلام والتعبئة التلقائية والتفاصيل ورادار «قادمة قريبا».",
+      "إضافة تصنيف «الأحدث إصدارا» في قسم الأفلام عبر TMDB مع تصفية التواريخ المستقبلية غير الصادرة، بجانب قوائم الترتيب (الأكثر رواجا، الأحدث، الأعلى تقييما، الأكثر تصويتا) وفلتر السنة.",
+      "إضافة زر «عرض المزيد» لتحميل صفحات إضافية من أفلام TMDB مباشرة دون فقدان موقع التصفح.",
+      "ترقية نافذة تفاصيل الفيلم بمشغل إعلان YouTube مدمج داخل النافذة، وشريط طاقم التمثيل، وقسم أفلام مشابهة، وزر بحث غوغل السريع.",
+      "إضافة زر «اقترح فيلما الليلة» في رأس قسم الأفلام للاختيار الذكي من قائمة الانتظار أو نتائج الاستكشاف."
     ];
 
     function populateChangelogModal() {
@@ -8986,7 +8989,11 @@ self.addEventListener("fetch", (e) => {
       statusFilter: "all",
       sort: "recent",
       search: "",
-      cat: "popular",
+      cat: "latest",
+      exploreSort: "primary_release_date.desc",
+      exploreYear: "ALL",
+      explorePage: 1,
+      exploreTotalPages: 1,
       exploreQuery: "",
       exploreItems: [],
       exploreSource: "",
@@ -9191,38 +9198,78 @@ self.addEventListener("fetch", (e) => {
     }
 
     const _mvExploreCache = new Map();
-    async function loadMoviesExplore(forceSearch = false) {
+    function updateMvLoadMoreUi() {
+      const wrap = document.getElementById("mvLoadMoreWrap");
+      if (!wrap) return;
+      wrap.style.display = (_mvState.tab === "explore" && _mvState.explorePage < _mvState.exploreTotalPages) ? "flex" : "none";
+    }
+    async function loadMoviesExplore(forceSearch = false, append = false) {
       const host = document.getElementById("mvExploreGrid");
       if (!host) return;
       const key = typeof getTmdbKey === "function" ? getTmdbKey() : "";
       const q = _mvState.exploreQuery.trim();
       const cat = _mvState.cat;
-      const cacheKey = `${key ? "tmdb" : "it"}|${cat}|${q.toLowerCase()}`;
-      if (!forceSearch && _mvExploreCache.has(cacheKey)) {
+      const sort = _mvState.exploreSort || "primary_release_date.desc";
+      const yr = _mvState.exploreYear || "ALL";
+      const page = append ? (_mvState.explorePage + 1) : 1;
+      const cacheKey = `${key ? "tmdb" : "it"}|${cat}|${sort}|${yr}|${q.toLowerCase()}|p${page}`;
+
+      if (!append && !forceSearch && _mvExploreCache.has(cacheKey)) {
         const hit = _mvExploreCache.get(cacheKey);
         _mvState.exploreItems = hit.items;
         _mvState.exploreSource = hit.source;
+        _mvState.explorePage = page;
+        _mvState.exploreTotalPages = hit.totalPages || 1;
         renderMoviesExplore();
+        updateMvLoadMoreUi();
         return;
       }
+
       _mvState.exploreLoading = true;
-      host.innerHTML = `<div class="mv-grid">${Array.from({ length: 10 }).map(() => `<div class="d-skeleton" aria-hidden="true"></div>`).join("")}</div>`;
+      if (!append) {
+        host.innerHTML = `<div class="mv-grid">${Array.from({ length: 10 }).map(() => `<div class="d-skeleton" aria-hidden="true"></div>`).join("")}</div>`;
+      }
       let items = [];
+      let totalPages = 1;
+      const todayStr = new Date().toISOString().slice(0, 10);
 
       // 1. Primary: TMDB when API key is configured
       if (key) {
         try {
           let url = "";
-          if (q) url = `https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(key)}&language=en-US&query=${encodeURIComponent(q)}`;
-          else if (["scifi", "thriller", "drama", "animation"].includes(cat)) {
-            const gMap = { scifi: "878", thriller: "53", drama: "18", animation: "16" };
-            url = `https://api.themoviedb.org/3/discover/movie?api_key=${encodeURIComponent(key)}&language=en-US&with_genres=${gMap[cat]}&sort_by=popularity.desc&page=1`;
+          if (q) {
+            url = `https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(key)}&language=en-US&query=${encodeURIComponent(q)}&page=${page}`;
+          } else if (["now_playing", "upcoming"].includes(cat)) {
+            url = `https://api.themoviedb.org/3/movie/${cat}?api_key=${encodeURIComponent(key)}&language=en-US&page=${page}`;
           } else {
-            url = `https://api.themoviedb.org/3/movie/${cat}?api_key=${encodeURIComponent(key)}&language=en-US&page=1`;
+            const p = new URLSearchParams({
+              api_key: key,
+              language: "en-US",
+              page: String(page),
+              sort_by: cat === "top_rated" ? "vote_average.desc" : (cat === "popular" ? "popularity.desc" : sort)
+            });
+            if (cat === "latest" || sort === "primary_release_date.desc") {
+              p.set("primary_release_date.lte", todayStr);
+              p.set("vote_count.gte", "5");
+            } else if (cat === "top_rated" || sort === "vote_average.desc") {
+              p.set("vote_count.gte", "200");
+            }
+            const gMap = { scifi: "878", thriller: "53", drama: "18", animation: "16" };
+            if (gMap[cat]) p.set("with_genres", gMap[cat]);
+            if (yr === "2026" || yr === "2025" || yr === "2024") {
+              p.set("primary_release_year", yr);
+            } else if (yr === "2020-2023") {
+              p.set("primary_release_date.gte", "2020-01-01");
+              p.set("primary_release_date.lte", "2023-12-31");
+            } else if (yr === "older") {
+              p.set("primary_release_date.lte", "2019-12-31");
+            }
+            url = `https://api.themoviedb.org/3/discover/movie?${p.toString()}`;
           }
           const r = await fetch(url);
           if (r.ok) {
             const j = await r.json();
+            totalPages = Math.min(Number(j.total_pages || 1), 20);
             items = (j.results || []).filter((x) => x && x.title).map((raw) => ({
               uid: "tm_" + raw.id,
               keyId: String(raw.id),
@@ -9231,6 +9278,7 @@ self.addEventListener("fetch", (e) => {
               title: raw.title || raw.original_title,
               originalTitle: (raw.original_title && raw.original_title.toLowerCase() !== raw.title.toLowerCase()) ? raw.original_title : "",
               year: raw.release_date ? String(raw.release_date).slice(0, 4) : "",
+              releaseDate: raw.release_date || "",
               runtime: "",
               genre: "",
               director: "",
@@ -9246,20 +9294,21 @@ self.addEventListener("fetch", (e) => {
         } catch (e) {}
       }
 
-      // 2. Fallback: Apple iTunes Movies API (100% key-free, real high-res posters!)
-      if (!items.length) {
+      // 2. Key-free fallback: iTunes Movies API
+      if (!items.length && !append) {
         try {
           const termMap = {
-            popular: "2025 movie",
+            latest: "2026 movie",
+            popular: "action movie",
             top_rated: "best drama movie",
-            now_playing: "action thriller movie",
-            upcoming: "2026 movie",
+            now_playing: "thriller movie",
+            upcoming: "new movie",
             scifi: "sci-fi movie",
             thriller: "mystery thriller movie",
             drama: "award drama movie",
             animation: "animated adventure movie"
           };
-          const term = q || termMap[cat] || "action movie";
+          const term = q || termMap[cat] || "movie";
           const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=movie&entity=movie&limit=28&country=US`);
           if (r.ok) {
             const j = await r.json();
@@ -9274,6 +9323,7 @@ self.addEventListener("fetch", (e) => {
                 title: raw.trackName,
                 originalTitle: "",
                 year: raw.releaseDate ? String(raw.releaseDate).slice(0, 4) : "",
+                releaseDate: raw.releaseDate ? String(raw.releaseDate).slice(0, 10) : "",
                 runtime: mins,
                 genre: raw.primaryGenreName || "",
                 director: raw.artistName || "",
@@ -9292,10 +9342,18 @@ self.addEventListener("fetch", (e) => {
         } catch (e) {}
       }
 
-      if (items.length) _mvExploreCache.set(cacheKey, { items, source: _mvState.exploreSource });
-      _mvState.exploreItems = items;
+      if (items.length) _mvExploreCache.set(cacheKey, { items, source: _mvState.exploreSource, totalPages });
+      if (append) {
+        const seen = new Set(_mvState.exploreItems.map((x) => x.uid));
+        items.forEach((x) => { if (!seen.has(x.uid)) _mvState.exploreItems.push(x); });
+      } else {
+        _mvState.exploreItems = items;
+      }
+      _mvState.explorePage = page;
+      _mvState.exploreTotalPages = totalPages;
       _mvState.exploreLoading = false;
       renderMoviesExplore();
+      updateMvLoadMoreUi();
     }
 
     function openMovieEditModal(movie = null) {
@@ -9374,13 +9432,21 @@ self.addEventListener("fetch", (e) => {
       titleEl.textContent = item.title || "تفاصيل الفيلم";
       const already = _mvState.movies.find((m) => (item.tmdbId && String(m.tmdbId) === String(item.tmdbId)) || String(m.title).toLowerCase() === String(item.title).toLowerCase());
       const renderDetail = (info) => {
+        const gUrl = `https://www.google.com/search?q=${encodeURIComponent((info.title || "") + " " + (info.year || "") + " movie")}`;
+        const castHtml = (Array.isArray(info.cast) && info.cast.length)
+          ? `<div class="mv-detail-section"><h4>طاقم التمثيل</h4><div class="mv-cast-strip">${info.cast.slice(0, 10).map((c) => `<div class="mv-cast-item"><div class="mv-cast-name" dir="auto">${esc(c.name)}</div><div class="mv-cast-role" dir="auto">${esc(c.character || "")}</div></div>`).join("")}</div></div>`
+          : "";
+        const simHtml = (Array.isArray(info.similar) && info.similar.length)
+          ? `<div class="mv-detail-section"><h4>أفلام مشابهة</h4><div class="mv-sim-strip">${info.similar.slice(0, 10).map((s) => `<div class="mv-sim-card" data-mv-sim-id="${s.id}">${s.poster ? `<img src="${esc(s.poster)}" alt="${esc(s.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" />` : ""}<div dir="auto">${esc(s.title)}</div></div>`).join("")}</div></div>`
+          : "";
         body.innerHTML = `
           <div class="mv-detail-layout">
             <div class="mv-detail-poster">${info.poster ? `<img src="${esc(info.poster)}" alt="${esc(info.title)}" referrerpolicy="no-referrer" />` : ""}</div>
             <div class="mv-detail-info">
               <h3 dir="auto">${esc(info.title || "")}</h3>
+              ${info.tagline ? `<div class="mv-tagline" dir="auto">${esc(info.tagline)}</div>` : ""}
               <div class="mv-detail-pills">
-                ${info.year ? `<span>${esc(info.year)}</span>` : ""}
+                ${info.releaseDate ? `<span>${esc(info.releaseDate)}</span>` : (info.year ? `<span>${esc(info.year)}</span>` : "")}
                 ${info.runtime ? `<span>${esc(info.runtime)} دقيقة</span>` : ""}
                 ${info.genre ? `<span>${esc(info.genre)}</span>` : ""}
                 ${info.rating > 0 ? `<span style="color:#f5c518;">★ ${Number(info.rating).toFixed(1)}</span>` : ""}
@@ -9389,36 +9455,60 @@ self.addEventListener("fetch", (e) => {
               <p class="mv-detail-overview" dir="auto">${esc(info.overview || "لا تتوفر نبذة حاليا.")}</p>
               <div class="mv-detail-actions">
                 <button type="button" class="btn btn-primary btn-sm" id="mvDetailAddBtn">${already ? "تعديل في قائمتي" : "+ إضافة لقائمة أفلامي"}</button>
-                ${info.yt ? `<a class="btn btn-sm" href="https://www.youtube.com/watch?v=${encodeURIComponent(info.yt)}" target="_blank" rel="noopener">الإعلان (YouTube) ↗</a>` : ""}
-                ${info.imdb ? `<a class="btn btn-sm" href="https://www.imdb.com/title/${encodeURIComponent(info.imdb)}/" target="_blank" rel="noopener">IMDb ↗</a>` : ""}
+                ${info.yt ? `<button type="button" class="btn btn-sm" id="mvPlayTrailerBtn">▶ شاهد الإعلان هنا</button>` : ""}
+                ${info.imdb ? `<a class="btn btn-sm" href="https://www.imdb.com/title/${encodeURIComponent(info.imdb)}/" target="_blank" rel="noopener">IMDb الرسمي ↗</a>` : ""}
+                <a class="btn btn-sm" href="${gUrl}" target="_blank" rel="noopener">بحث غوغل ↗</a>
                 ${info.storeUrl ? `<a class="btn btn-sm" href="${esc(info.storeUrl)}" target="_blank" rel="noopener">صفحة الفيلم ↗</a>` : ""}
               </div>
+              <div id="mvTrailerSlot"></div>
             </div>
-          </div>`;
+          </div>${castHtml}${simHtml}`;
+
         document.getElementById("mvDetailAddBtn")?.addEventListener("click", () => {
           closeModal("movieDetailModal");
           if (already) openMovieEditModal(already);
           else addExploreMovieToLibrary(info);
         });
+        document.getElementById("mvPlayTrailerBtn")?.addEventListener("click", () => {
+          const slot = document.getElementById("mvTrailerSlot");
+          if (!slot || !info.yt) return;
+          slot.innerHTML = `<div class="mv-trailer-box"><iframe src="https://www.youtube.com/embed/${encodeURIComponent(info.yt)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>`;
+        });
+        body.querySelectorAll("[data-mv-sim-id]").forEach((el) => {
+          el.addEventListener("click", () => {
+            const sim = (info.similar || []).find((x) => String(x.id) === String(el.dataset.mvSimId));
+            if (sim) openExploreMovieDetail(sim);
+          });
+        });
       };
+
       openModal("movieDetailModal");
       renderDetail(item);
       if (item.isTmdb && item.tmdbId) {
         const key = typeof getTmdbKey === "function" ? getTmdbKey() : "";
         if (!key) return;
         try {
-          const r = await fetch(`https://api.themoviedb.org/3/movie/${item.tmdbId}?api_key=${encodeURIComponent(key)}&language=en-US&append_to_response=credits,external_ids,videos`);
+          const r = await fetch(`https://api.themoviedb.org/3/movie/${item.tmdbId}?api_key=${encodeURIComponent(key)}&language=en-US&append_to_response=credits,external_ids,videos,similar`);
           if (r.ok) {
             const d = await r.json();
             const dir = (d.credits && Array.isArray(d.credits.crew)) ? (d.credits.crew.find((c) => c.job === "Director")?.name || "") : "";
-            const yt = (d.videos && Array.isArray(d.videos.results)) ? d.videos.results.find((v) => v.site === "YouTube" && v.type === "Trailer")?.key || "" : "";
+            const yt = (d.videos && Array.isArray(d.videos.results)) ? (d.videos.results.find((v) => v.site === "YouTube" && v.type === "Trailer") || d.videos.results.find((v) => v.site === "YouTube"))?.key || "" : "";
+            const cast = (d.credits && Array.isArray(d.credits.cast)) ? d.credits.cast : [];
+            const similar = (d.similar && Array.isArray(d.similar.results)) ? d.similar.results.map((s) => ({
+              id: s.id, tmdbId: s.id, isTmdb: true, uid: "tm_" + s.id, keyId: String(s.id),
+              title: s.title || s.original_title, year: s.release_date ? String(s.release_date).slice(0, 4) : "",
+              releaseDate: s.release_date || "", rating: Number(s.vote_average || 0),
+              poster: s.poster_path ? `https://image.tmdb.org/t/p/w342${s.poster_path}` : "", overview: s.overview || ""
+            })) : [];
             renderDetail({
               ...item,
+              tagline: d.tagline || "",
+              releaseDate: d.release_date || item.releaseDate || "",
               runtime: d.runtime || "",
               director: dir,
-              genre: (d.genres && d.genres[0] && d.genres[0].name) || "",
+              genre: (d.genres && d.genres.map((g) => g.name).slice(0, 2).join(" • ")) || "",
               imdb: (d.external_ids && d.external_ids.imdb_id) || d.imdb_id || "",
-              yt,
+              yt, cast, similar,
               overview: d.overview || item.overview
             });
           }
@@ -9488,6 +9578,35 @@ self.addEventListener("fetch", (e) => {
     document.getElementById("mvSortSelect")?.addEventListener("change", (e) => {
       _mvState.sort = e.target.value;
       renderMoviesLibrary();
+    });
+    document.getElementById("mvExploreSort")?.addEventListener("change", (e) => {
+      _mvState.exploreSort = e.target.value;
+      _mvState.exploreQuery = "";
+      loadMoviesExplore(false, false);
+    });
+    document.getElementById("mvExploreYear")?.addEventListener("change", (e) => {
+      _mvState.exploreYear = e.target.value;
+      _mvState.exploreQuery = "";
+      loadMoviesExplore(false, false);
+    });
+    document.getElementById("mvLoadMoreBtn")?.addEventListener("click", () => {
+      loadMoviesExplore(false, true);
+    });
+    document.getElementById("mvPickBtn")?.addEventListener("click", () => {
+      const planned = _mvState.movies.filter((m) => m.status === "planned");
+      if (planned.length) {
+        const pick = planned[Math.floor(Math.random() * planned.length)];
+        showToast(`اقتراح الليلة: ${pick.title}`);
+        openMovieEditModal(pick);
+      } else if (_mvState.exploreItems.length) {
+        const pool = _mvState.exploreItems.filter((m) => Number(m.rating || 0) >= 6.5);
+        const srcPool = pool.length ? pool : _mvState.exploreItems;
+        const pick = srcPool[Math.floor(Math.random() * srcPool.length)];
+        showToast(`اقتراح الليلة: ${pick.title}`);
+        openExploreMovieDetail(pick);
+      } else {
+        showToast("افتح استكشف الأفلام أولا لتحميل الاقتراحات");
+      }
     });
     document.getElementById("mvExploreSearchBtn")?.addEventListener("click", () => {
       _mvState.exploreQuery = document.getElementById("mvExploreSearch").value || "";

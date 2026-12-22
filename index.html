@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Readex+Pro:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.17.1" />
+  <link rel="stylesheet" href="style.css?v=1.18.0" />
   <meta name="theme-color" content="#181513" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -452,6 +452,7 @@
             <button type="button" class="mv-view-btn" data-mv-view="cards" title="بطاقات تفصيلية">بطاقات</button>
             <button type="button" class="mv-view-btn" data-mv-view="rows" title="صفوف السينما">صفوف</button>
           </div>
+          <button type="button" class="btn btn-sm" id="mvPickBtn" title="اقترح فيلما عشوائيا للمشاهدة الليلة">اقترح فيلما</button>
           <button type="button" class="btn btn-primary btn-sm" id="mvAddBtn">+ إضافة فيلم</button>
         </div>
       </div>
@@ -485,7 +486,8 @@
         <div class="mv-spotlight-host" id="mvSpotlightHost"></div>
         <div class="mv-toolbar">
           <div class="mv-status-chips" id="mvExploreCats">
-            <button type="button" class="mv-chip active" data-mv-cat="popular">رائجة الآن</button>
+            <button type="button" class="mv-chip active" data-mv-cat="latest">الأحدث إصدارا</button>
+            <button type="button" class="mv-chip" data-mv-cat="popular">رائجة الآن</button>
             <button type="button" class="mv-chip" data-mv-cat="top_rated">الأعلى تقييما</button>
             <button type="button" class="mv-chip" data-mv-cat="now_playing">في السينما الآن</button>
             <button type="button" class="mv-chip" data-mv-cat="upcoming">تُعرض قريبا</button>
@@ -495,11 +497,28 @@
             <button type="button" class="mv-chip" data-mv-cat="animation">رسوم متحركة</button>
           </div>
           <div class="mv-controls">
+            <select id="mvExploreSort" class="sort-select" title="ترتيب أفلام TMDB">
+              <option value="primary_release_date.desc">الأحدث إصدارا</option>
+              <option value="popularity.desc">الأكثر رواجا</option>
+              <option value="vote_average.desc">الأعلى تقييما</option>
+              <option value="vote_count.desc">الأكثر تصويتا</option>
+            </select>
+            <select id="mvExploreYear" class="sort-select" title="تصفية حسب سنة الإصدار">
+              <option value="ALL">كل السنوات</option>
+              <option value="2026">2026</option>
+              <option value="2025">2025</option>
+              <option value="2024">2024</option>
+              <option value="2020-2023">2020–2023</option>
+              <option value="older">قبل 2020</option>
+            </select>
             <input type="search" id="mvExploreSearch" class="mv-search" placeholder="ابحث عن أي فيلم..." autocomplete="off" />
             <button type="button" class="btn btn-sm" id="mvExploreSearchBtn">بحث</button>
           </div>
         </div>
         <div class="mv-host" id="mvExploreGrid"></div>
+        <div class="mv-loadmore-wrap" id="mvLoadMoreWrap" style="display:none;">
+          <button type="button" class="btn btn-sm" id="mvLoadMoreBtn">عرض المزيد من الأفلام</button>
+        </div>
       </div>
     </section>
 
@@ -1954,6 +1973,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=1.17.1"></script>
+  <script src="app.js?v=1.18.0"></script>
 </body>
 </html>
