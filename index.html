@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Readex+Pro:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="style.css" />
   <meta name="theme-color" content="#181513" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -214,20 +214,28 @@
 
   <main class="container">
 
-    <!-- v1.9.0: Layout #4 — Apple TV Mobile Native Style -->
+    <!-- v1.10.0: Layout #4 — Apple TV Mobile Native Style -->
     <section class="mobile-app-view" id="mobileAppView" aria-label="وضع تطبيق الهاتف السينمائي">
       <div class="mapp-greet">
         <div>
-          <div class="mapp-greet-title">شاشتي</div>
+          <div class="mapp-greet-title" id="mappGreetTitle">شاشتي</div>
           <div class="mapp-greet-sub" id="mappGreetSub">جاهز لحلقة الليلة</div>
         </div>
-        <div class="mapp-streak-pill" id="mappStreakPill" title="سلسلة المشاهدة اليومية">0 يوم</div>
+        <div class="mapp-greet-actions">
+          <button type="button" class="mapp-icon-pill" id="mappPickBtn" title="ماذا أشاهد الليلة؟" aria-label="ماذا أشاهد الليلة؟">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"/></svg>
+          </button>
+          <div class="mapp-streak-pill" id="mappStreakPill" title="سلسلة المشاهدة اليومية">0 يوم</div>
+        </div>
       </div>
       <div class="mapp-hero" id="mappHero">
         <div class="mapp-hero-bg" id="mappHeroBg"></div>
         <div class="mapp-hero-shade"></div>
         <div class="mapp-hero-body">
-          <div class="mapp-hero-kicker">أبرز ما تتابعه</div>
+          <div class="mapp-hero-badges">
+            <div class="mapp-hero-kicker" id="mappHeroKicker">أبرز ما تتابعه</div>
+            <div class="mapp-hero-plat" id="mappHeroPlat" style="display:none;"></div>
+          </div>
           <h2 class="mapp-hero-title" id="mappHeroTitle">—</h2>
           <div class="mapp-hero-meta" id="mappHeroMeta"></div>
           <div class="mapp-hero-bar"><div id="mappHeroBarFill" style="width:0%"></div></div>
@@ -236,8 +244,10 @@
             <button type="button" class="btn btn-sm" id="mappHeroOpenBtn">التفاصيل</button>
             <button type="button" class="btn btn-sm" id="mappHeroNextBtn">التالي</button>
           </div>
+          <div class="mapp-hero-dots" id="mappHeroDots" role="tablist" aria-label="الأعمال المميزة"></div>
         </div>
       </div>
+      <div class="mapp-chips" id="mappChips" role="tablist" aria-label="تصفية سريعة"></div>
       <div class="mapp-shelves" id="mappShelves"></div>
     </section>
 
@@ -1534,6 +1544,6 @@
     </button>
   </nav>
 
-  <script src="./app.js"></script>
+  <script src="app.js" defer></script>
 </body>
 </html>

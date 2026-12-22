@@ -2993,7 +2993,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.9.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.10.0";
 const CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS).catch(() => {})));
@@ -4225,14 +4225,14 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.9.0";
+    const APP_VERSION = "1.10.0";
     const APP_RELEASE_DATE = "2026-12-22";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "إضافة الوضع التخطيطي الرابع المخصص للهاتف: تطبيق الهاتف السينمائي (بأسلوب Apple TV Mobile) مع بطاقة بطل رئيسية وصفوف أفقية وشريط تنقل سفلي عائم.",
-      "إضافة عداد سلسلة المشاهدة اليومية (Streak) لتتبع الأيام المتتالية في تسجيل الحلقات.",
-      "إصلاح تخطيط بطاقات اختيار الأنماط الأربعة في الإعدادات لتظهر في شبكة متناسقة (2×2).",
-      "إخفاء شريط التنقل السفلي تلقائيا عند فتح أي نافذة كاملة (المستكشف أو الإعدادات) لمنع أي تداخل مع الأزرار."
+      "ترقية شاملة لوضع تطبيق الهاتف السينمائي: سحب باللمس بين الأعمال المميزة في البطاقة الرئيسية مع نقاط تنقل تفاعلية وشارات المنصة والتقييم.",
+      "إضافة شريط فلاتر سريع أسفل البطاقة الرئيسية (الكل، أتابعها، الانتظار، مكتملة، الأعلى تقييما) مع عدادات حية وعرض شبكي أنيق من 3 أعمدة.",
+      "إضافة زر +1 سريع مباشر على بطاقات «تابع المشاهدة» في وضع الهاتف مع التراجع وتحديث سلسلة المشاهدة والمزامنة.",
+      "إضافة زر سريع لاقتراح «ماذا أشاهد الليلة؟» بجانب شارة السلسلة وتحية زمنية تلقائية (صباح الخير / مساء الخير)."
     ];
 
     function populateChangelogModal() {
@@ -6565,75 +6565,227 @@ self.addEventListener("fetch", (e) => {
     }
 
     let _mappIdx = 0;
+    let _mappFilter = "all";
+    let _mappLastHeroId = null;
+    let _mappTouchStartX = null;
+
+    function logMobileEpisodePlus(s) {
+      if (!s) return;
+      const prevEp = Number(s.episode) || 0;
+      const prevStatus = s.status;
+      s.episode = prevEp + 1;
+      s.status = "watching";
+      s.updatedAt = Date.now();
+      if (typeof recordWatchStreak === "function") recordWatchStreak();
+      try {
+        const hk = "shashati_history_v1";
+        const h = JSON.parse(localStorage.getItem(hk) || "[]");
+        h.unshift({ id: s.id, title: s.title, season: Number(s.season) || 1, episode: s.episode, ts: Date.now() });
+        localStorage.setItem(hk, JSON.stringify(h.slice(0, 120)));
+      } catch (e) {}
+      saveState();
+      if (typeof scheduleGistPush === "function") scheduleGistPush();
+      renderAll();
+      showToast(`تم تسجيل الحلقة ${s.episode} من ${s.title}`, "تراجع", () => {
+        s.episode = prevEp;
+        s.status = prevStatus;
+        saveState();
+        if (typeof scheduleGistPush === "function") scheduleGistPush();
+        renderAll();
+      });
+    }
+
+    function mappCardHtml(s, opts = {}) {
+      const e = Number(s.episode) || 0;
+      const se = Number(s.season) || 1;
+      const r = Number(s.personalRating || s.rating || 0);
+      const p = s.status === "completed" ? 100 : Math.min(94, Math.round((e / Math.max(e + 2, 10)) * 100));
+      const sub = s.status === "watching"
+        ? `م${se} · ح${e}`
+        : (r > 0 ? `★ ${r.toFixed(1)}` : (s.platform || ""));
+      return `<div class="mapp-card" data-cwopen="${esc(s.id)}">
+        <div class="mapp-card-poster">
+          ${s.cover ? `<img src="${esc(s.cover)}" alt="${esc(s.title)}" loading="lazy" />` : `<div class="poster-fallback" style="height:100%;font-size:0.62rem;">${esc(s.title)}</div>`}
+          ${opts.rank != null ? `<div class="mapp-rank-pill">${opts.rank + 1}</div>` : ""}
+          ${s.status === "watching" ? `<button type="button" class="mapp-plus-btn" data-mapp-plus="${esc(s.id)}" aria-label="إضافة حلقة">+1</button>` : ""}
+        </div>
+        <div class="mapp-card-title">${esc(s.title)}</div>
+        ${sub ? `<div class="mapp-card-sub">${esc(sub)}</div>` : ""}
+        ${s.status === "watching" ? `<div class="mapp-card-bar"><div style="width:${p}%"></div></div>` : ""}
+      </div>`;
+    }
+
     function renderMobileAppLayout() {
       if (document.documentElement.dataset.layout !== "mobile") return;
+      const hr = new Date().getHours();
+      const greetTitle = document.getElementById("mappGreetTitle");
+      if (greetTitle) greetTitle.textContent = hr < 12 ? "صباح الخير" : (hr < 18 ? "مساء النور" : "مساء الخير");
+
       const streakEl = document.getElementById("mappStreakPill");
       const streak = getWatchStreak();
       if (streakEl) streakEl.textContent = streak > 0 ? `سلسلة ${streak} أيام` : "ابدأ سلسلتك اليوم";
 
-      const subEl = document.getElementById("mappGreetSub");
-      const wc = state.series.filter((s) => s.status === "watching").length;
-      if (subEl) subEl.textContent = `${wc} مسلسلات نشطة • ${state.series.length} في مكتبتك`;
-
-      const pool = typeof getCinemaFeaturedPool === "function" ? getCinemaFeaturedPool() : state.series.filter((s) => s.cover).slice(0, 10);
-      if (!pool.length) return;
-      _mappIdx = _mappIdx % pool.length;
-      const feat = pool[_mappIdx];
-      const bg = document.getElementById("mappHeroBg");
-      if (bg) bg.style.backgroundImage = feat.cover ? `url("${feat.cover}")` : "none";
-      const tEl = document.getElementById("mappHeroTitle");
-      if (tEl) tEl.textContent = feat.title;
-      const mEl = document.getElementById("mappHeroMeta");
-      if (mEl) {
-        const r = Number(feat.personalRating || feat.rating || 0);
-        mEl.textContent = `${r > 0 ? "★ " + r.toFixed(1) + " • " : ""}موسم ${Number(feat.season)||1} • حلقة ${Number(feat.episode)||0}`;
+      const pickBtn = document.getElementById("mappPickBtn");
+      if (pickBtn) {
+        pickBtn.onclick = () => {
+          const trigger = document.getElementById("openPickerBtn");
+          if (trigger) trigger.click();
+        };
       }
-      const curE = Number(feat.episode) || 0;
-      const pct = feat.status === "completed" ? 100 : Math.min(95, Math.round((curE / Math.max(curE + 2, 10)) * 100));
-      const bf = document.getElementById("mappHeroBarFill");
-      if (bf) bf.style.width = pct + "%";
 
-      document.getElementById("mappHeroPlusBtn").onclick = () => {
-        const prevEp = Number(feat.episode) || 0;
-        feat.episode = prevEp + 1;
-        feat.status = "watching";
-        feat.updatedAt = Date.now();
-        recordWatchStreak();
-        saveState();
-        renderAll();
-        showToast(`تم تسجيل الحلقة ${feat.episode} من ${feat.title}`, "تراجع", () => {
-          feat.episode = prevEp; saveState(); renderAll();
-        });
-      };
-      document.getElementById("mappHeroOpenBtn").onclick = () => { if (typeof openEditModal === "function") openEditModal(feat.id); };
-      document.getElementById("mappHeroNextBtn").onclick = () => { _mappIdx = (_mappIdx + 1) % pool.length; renderMobileAppLayout(); };
+      const watchingAll = state.series.filter((s) => s.status === "watching");
+      const plannedAll = state.series.filter((s) => s.status === "planned");
+      const completedAll = state.series.filter((s) => s.status === "completed");
+      const topAll = [...state.series].sort((a, b) => (Number(b.personalRating || b.rating) || 0) - (Number(a.personalRating || a.rating) || 0));
+
+      const subEl = document.getElementById("mappGreetSub");
+      if (subEl) subEl.textContent = `${watchingAll.length} مسلسلات نشطة • ${state.series.length} في مكتبتك`;
+
+      const pool = (typeof getCinemaFeaturedPool === "function" ? getCinemaFeaturedPool() : state.series.filter((s) => s.cover).slice(0, 10)).slice(0, 8);
+      if (pool.length) {
+        _mappIdx = ((_mappIdx % pool.length) + pool.length) % pool.length;
+        const feat = pool[_mappIdx];
+        const bg = document.getElementById("mappHeroBg");
+        if (bg) {
+          if (_mappLastHeroId !== feat.id) {
+            bg.classList.add("swapping");
+            setTimeout(() => {
+              bg.style.backgroundImage = feat.cover ? `url("${feat.cover}")` : "none";
+              bg.classList.remove("swapping");
+            }, 90);
+            _mappLastHeroId = feat.id;
+          } else {
+            bg.style.backgroundImage = feat.cover ? `url("${feat.cover}")` : "none";
+          }
+        }
+        const kickerEl = document.getElementById("mappHeroKicker");
+        if (kickerEl) kickerEl.textContent = feat.status === "watching" ? "أبرز ما تتابعه" : (feat.status === "planned" ? "في قائمة الانتظار" : "مختار من مكتبتك");
+        const platEl = document.getElementById("mappHeroPlat");
+        if (platEl) {
+          if (feat.platform && feat.platform !== "Other") {
+            platEl.textContent = feat.platform;
+            platEl.style.display = "inline-flex";
+          } else {
+            platEl.style.display = "none";
+          }
+        }
+        const tEl = document.getElementById("mappHeroTitle");
+        if (tEl) tEl.textContent = feat.title;
+        const mEl = document.getElementById("mappHeroMeta");
+        if (mEl) {
+          const r = Number(feat.personalRating || feat.rating || 0);
+          mEl.textContent = `${r > 0 ? "★ " + r.toFixed(1) + " • " : ""}موسم ${Number(feat.season)||1} • حلقة ${Number(feat.episode)||0}`;
+        }
+        const curE = Number(feat.episode) || 0;
+        const pct = feat.status === "completed" ? 100 : Math.min(95, Math.round((curE / Math.max(curE + 2, 10)) * 100));
+        const bf = document.getElementById("mappHeroBarFill");
+        if (bf) bf.style.width = pct + "%";
+
+        const plusBtn = document.getElementById("mappHeroPlusBtn");
+        if (plusBtn) plusBtn.onclick = () => logMobileEpisodePlus(feat);
+        const openBtn = document.getElementById("mappHeroOpenBtn");
+        if (openBtn) openBtn.onclick = () => { if (typeof openEditModal === "function") openEditModal(feat.id); };
+        const nextBtn = document.getElementById("mappHeroNextBtn");
+        if (nextBtn) nextBtn.onclick = () => { _mappIdx = (_mappIdx + 1) % pool.length; renderMobileAppLayout(); };
+
+        const dots = document.getElementById("mappHeroDots");
+        if (dots) {
+          dots.innerHTML = pool.length > 1
+            ? pool.map((_, i) => `<button type="button" class="mapp-hero-dot ${i === _mappIdx ? "active" : ""}" data-mapp-dot="${i}" aria-label="عرض ${i + 1}"></button>`).join("")
+            : "";
+        }
+
+        const hero = document.getElementById("mappHero");
+        if (hero && !hero._mappSwipeBound) {
+          hero._mappSwipeBound = true;
+          hero.addEventListener("touchstart", (e) => {
+            if (e.touches && e.touches[0]) _mappTouchStartX = e.touches[0].clientX;
+          }, { passive: true });
+          hero.addEventListener("touchend", (e) => {
+            if (_mappTouchStartX == null || !e.changedTouches || !e.changedTouches[0]) return;
+            const dx = e.changedTouches[0].clientX - _mappTouchStartX;
+            _mappTouchStartX = null;
+            if (Math.abs(dx) < 42) return;
+            _mappIdx = dx < 0 ? _mappIdx - 1 : _mappIdx + 1;
+            renderMobileAppLayout();
+          }, { passive: true });
+        }
+      }
+
+      const chipsEl = document.getElementById("mappChips");
+      if (chipsEl) {
+        const chipDefs = [
+          ["all", "الكل", state.series.length],
+          ["watching", "أتابعها", watchingAll.length],
+          ["planned", "الانتظار", plannedAll.length],
+          ["completed", "مكتملة", completedAll.length],
+          ["top", "الأعلى تقييما", topAll.slice(0, 15).length]
+        ];
+        chipsEl.innerHTML = chipDefs.map(([k, lbl, n]) =>
+          `<button type="button" class="mapp-chip ${_mappFilter === k ? "active" : ""}" data-mapp-filter="${k}">${esc(lbl)}<span class="mapp-chip-n">${n}</span></button>`
+        ).join("");
+      }
 
       const shelves = document.getElementById("mappShelves");
       if (!shelves) return;
-      const watching = state.series.filter((s) => s.status === "watching").slice(0, 14);
-      const topRanked = [...state.series].sort((a, b) => (Number(b.personalRating || b.rating) || 0) - (Number(a.personalRating || a.rating) || 0)).slice(0, 10);
-      const planned = state.series.filter((s) => s.status === "planned").slice(0, 14);
 
-      const mkRow = (title, items, ranked = false) => items.length ? `
+      const mkRow = (title, items, filterKey, ranked = false) => items.length ? `
         <div>
-          <div class="mapp-shelf-head"><span>${esc(title)}</span></div>
+          <div class="mapp-shelf-head">
+            <span class="mapp-shelf-title-wrap">${esc(title)} <span class="mapp-shelf-count">${items.length}</span></span>
+            ${filterKey ? `<button type="button" class="mapp-shelf-more" data-mapp-filter="${filterKey}">عرض الكل</button>` : ""}
+          </div>
           <div class="mapp-track">
-            ${items.map((s, idx) => {
-              const e = Number(s.episode) || 0;
-              const p = s.status === "completed" ? 100 : Math.min(94, Math.round((e / Math.max(e + 2, 10)) * 100));
-              return `<div class="mapp-card" data-cwopen="${esc(s.id)}">
-                <div class="mapp-card-poster">
-                  ${s.cover ? `<img src="${esc(s.cover)}" alt="${esc(s.title)}" loading="lazy" />` : `<div class="poster-fallback" style="height:100%;font-size:0.62rem;">${esc(s.title)}</div>`}
-                  ${ranked ? `<div class="mapp-rank-pill">${idx + 1}</div>` : ""}
-                </div>
-                <div class="mapp-card-title">${esc(s.title)}</div>
-                ${s.status === "watching" ? `<div class="mapp-card-bar"><div style="width:${p}%"></div></div>` : ""}
-              </div>`;
-            }).join("")}
+            ${items.map((s, idx) => mappCardHtml(s, { rank: ranked ? idx : null })).join("")}
           </div>
         </div>` : "";
-      shelves.innerHTML = mkRow("تابع المشاهدة", watching) + mkRow("الأكثر تميزا في مكتبتي", topRanked, true) + mkRow("جاهز لقائمة الانتظار", planned);
+
+      if (_mappFilter === "all") {
+        shelves.innerHTML =
+          mkRow("تابع المشاهدة", watchingAll.slice(0, 14), "watching") +
+          mkRow("الأكثر تميزا في مكتبتي", topAll.slice(0, 10), "top", true) +
+          mkRow("جاهز لقائمة الانتظار", plannedAll.slice(0, 14), "planned");
+      } else {
+        const mapData = {
+          watching: ["أتابعها حاليا", watchingAll],
+          planned: ["قائمة الانتظار", plannedAll],
+          completed: ["الأعمال المكتملة", completedAll],
+          top: ["الأعلى تقييما في مكتبتي", topAll.slice(0, 15)]
+        };
+        const [heading, list] = mapData[_mappFilter] || ["مكتبتي", state.series];
+        shelves.innerHTML = `
+          <div>
+            <div class="mapp-shelf-head">
+              <span class="mapp-shelf-title-wrap">${esc(heading)} <span class="mapp-shelf-count">${list.length}</span></span>
+              <button type="button" class="mapp-shelf-more" data-mapp-filter="all">العودة للرفوف</button>
+            </div>
+            ${list.length ? `<div class="mapp-mini-grid">${list.map((s, idx) => mappCardHtml(s, { rank: _mappFilter === "top" ? idx : null })).join("")}</div>` : `<div class="mapp-empty">لا توجد أعمال في هذه الفئة حاليا.</div>`}
+          </div>`;
+      }
     }
+
+    document.addEventListener("click", (e) => {
+      const dot = e.target.closest("[data-mapp-dot]");
+      if (dot) {
+        _mappIdx = Number(dot.dataset.mappDot) || 0;
+        renderMobileAppLayout();
+        return;
+      }
+      const flt = e.target.closest("[data-mapp-filter]");
+      if (flt) {
+        _mappFilter = flt.dataset.mappFilter || "all";
+        renderMobileAppLayout();
+        return;
+      }
+      const plus = e.target.closest("[data-mapp-plus]");
+      if (plus) {
+        e.stopPropagation();
+        e.preventDefault();
+        const id = plus.dataset.mappPlus;
+        const item = state.series.find((x) => x.id === id);
+        if (item) logMobileEpisodePlus(item);
+      }
+    });
 
     // Record streak on Continue Watching +1 too
     document.addEventListener("click", (e) => {
