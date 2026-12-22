@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Readex+Pro:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.22.0" />
+  <link rel="stylesheet" href="style.css?v=1.23.0" />
   <meta name="theme-color" content="#181513" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1273,6 +1273,15 @@
             <button type="button" class="btn btn-sm" id="upRadarRefreshBtn">تحديث</button>
           </div>
         </div>
+        <div class="up-week-summary" id="upWeekSummary" style="display:none;"></div>
+        <div class="up-filter-bar">
+          <div class="up-type-chips" id="upTypeChips" role="tablist" aria-label="نوع العمل">
+            <button type="button" class="up-chip active" data-up-type="all">الكل</button>
+            <button type="button" class="up-chip" data-up-type="tv">مسلسلات</button>
+            <button type="button" class="up-chip" data-up-type="movie">أفلام</button>
+          </div>
+          <input type="search" id="upSearchInput" class="mv-search" style="min-width:190px;max-width:280px;" placeholder="ابحث في القادمة قريبا..." autocomplete="off" />
+        </div>
         <div class="up-time-chips" id="upTimeChips" role="tablist" aria-label="المدة الزمنية"></div>
         <div class="tmdb-plat-dock" id="upPlatDock" role="tablist" aria-label="المنصة"></div>
         <div id="upMoviesHost" class="mv-upcoming-strip" style="display:none; margin-bottom:14px;"></div>
@@ -2097,7 +2106,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=1.22.0"></script>
+  <script src="app.js?v=1.23.0"></script>
   <div class="sh-update-banner" id="shUpdateBanner" role="status" aria-live="polite">
     <span class="sh-update-dot" aria-hidden="true"></span>
     <span class="sh-update-text" id="shUpdateText">يتوفر تحديث جديد لشاشتي</span>

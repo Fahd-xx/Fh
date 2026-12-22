@@ -3149,7 +3149,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.22.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.23.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -4435,16 +4435,14 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.22.0";
+    const APP_VERSION = "1.23.0";
     const APP_RELEASE_DATE = "2026-12-22";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "تغيير اسم قسم «استكشاف» إلى «المسلسلات» في الشريط العلوي، والقائمة الجانبية لوضع الاستوديو، وشريط التنقل السفلي للجوال، وعنوان القسم.",
-      "إيقاف فتح مستعرض الصور عند النقر على صور المسلسلات في قسم «قادمة قريبا» ليعود النقر لفتح تفاصيل المسلسل بشكل طبيعي، مع بقاء المستعرض فعالا داخل معارض الصور ونوافذ التفاصيل.",
-      "إضافة لوحة «الإحصاءات الشاملة» الموحدة (مسلسلات + أفلام معا) داخل قائمة الأدوات والجانب الأيمن للاستوديو مع مقارنة الساعات والتقييمات والهدف السنوي وسلسلة الأيام المتتالية.",
-      "إضافة بطاقة «ملخص السنة الشاملة» (Unified Wrapped PNG) بدقة 1080×1350 تجمع إحصاءات المسلسلات والأفلام معا، مع إتاحة تنزيلها من الإحصاءات الشاملة ومن نافذة ملخص السنة.",
-      "إضافة استيراد ذكي لملفات CSV للأفلام يدعم قوالب IMDb وLetterboxd (مع تحويل تقييم 0–5 تلقائيا إلى 0–10) وقالب شاشتي مع منع التكرار والمزامنة التلقائية.",
-      "إضافة اختصارات لوحة المفاتيح الموحدة للتنقل السريع بين الأقسام: 1 (مكتبتي)، 2 (الأفلام)، 3 (المسلسلات)، 4 (قادمة قريبا)."
+      "دمج الأفلام القادمة من TMDB مباشرة داخل جدول «قادمة قريبا» مع فلتر نوع العمل (الكل / مسلسلات / أفلام) وشريط بحث فوري داخل القسم.",
+      "مضاعفة محتوى «قادمة قريبا» عبر جلب عدة صفحات من TMDB للمسلسلات الجديدة والمواسم العائدة (air_date)، وتوسيع منصات البث إلى 9 منصات، وجلب صفحتين من الأفلام القادمة.",
+      "تطوير عرض «التقويم» الشهري بإضافة زر «اليوم» للعودة السريعة للشهر الحالي وتمييز الأيام التي تضم أعمالا من مكتبتك بنقطة ذهبية واضحة.",
+      "إضافة شارات تمييز نوع الإصدار (عرض أول / موسم جديد / فيلم قادم / من مكتبتك) وشريط «ملخص الأسبوع القادم» يعرض أعداد المسلسلات والأفلام وأعمال مكتبتك خلال الأيام السبعة المقبلة."
     ];
 
     function populateChangelogModal() {
@@ -7702,6 +7700,8 @@ self.addEventListener("fetch", (e) => {
     const UP_REMINDERS_KEY = "shashati_reminders_v1";
     const _upRadarState = {
       bucket: "all",
+      mediaType: "all",
+      search: "",
       platform: "ALL",
       sort: "soonest",
       items: [],
@@ -7986,9 +7986,11 @@ self.addEventListener("fetch", (e) => {
         const list = byDate[key] || [];
         const isToday = key === todayStr;
         const isSel = key === _upViewExtra.calSelectedDate;
+        const hasLib = list.some((x) => isUpItemInLibrary(x));
         const dots = list.slice(0, 3).map((x) => `<span class="up-cal-thumb" style="${x.poster ? `background-image:url('${esc(x.poster)}');` : ""}"></span>`).join("");
         cells += `
-          <button type="button" class="up-cal-cell ${isToday ? "today" : ""} ${isSel ? "selected" : ""} ${list.length ? "has-items" : ""}" data-up-cal-day="${key}">
+          <button type="button" class="up-cal-cell ${isToday ? "today" : ""} ${isSel ? "selected" : ""} ${list.length ? "has-items" : ""} ${hasLib ? "has-lib" : ""}" data-up-cal-day="${key}">
+            ${hasLib ? `<span class="up-cal-lib-dot" title="يضم عملا من مكتبتك"></span>` : ""}
             <span class="up-cal-num">${d}</span>
             ${list.length ? `<span class="up-cal-count">${list.length}</span>` : ""}
             ${dots ? `<span class="up-cal-thumbs">${dots}</span>` : ""}
@@ -8002,7 +8004,10 @@ self.addEventListener("fetch", (e) => {
             <div class="up-cal-nav">
               <button type="button" class="btn btn-sm" id="upCalPrevBtn" aria-label="الشهر السابق">‹</button>
               <h4>${esc(monthName)}</h4>
-              <button type="button" class="btn btn-sm" id="upCalNextBtn" aria-label="الشهر التالي">›</button>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-sm" id="upCalTodayBtn" title="العودة للشهر الحالي">اليوم</button>
+                <button type="button" class="btn btn-sm" id="upCalNextBtn" aria-label="الشهر التالي">›</button>
+              </div>
             </div>
             <div class="up-cal-weekdays">${dayNames.map((n) => `<span>${n}</span>`).join("")}</div>
             <div class="up-cal-grid">${cells}</div>
@@ -8019,7 +8024,7 @@ self.addEventListener("fetch", (e) => {
                 return `
                   <article class="up-cal-item" data-up-open="${esc(it.uid)}">
                     <div class="up-cal-item-poster">${upPosterHtml(it)}</div>
-                    <div class="up-cal-item-info">
+                    <div class="up-cal-item-info"><div style="margin-bottom:3px;">${upTypeBadgeHtml(it)}</div>
                       <h5 dir="auto">${esc(it.title)}</h5>
                       <div class="up-cal-item-meta">
                         <span class="up-plat-badge"><i style="background:${c};"></i>${esc(it.platform)}</span>
@@ -8082,6 +8087,24 @@ self.addEventListener("fetch", (e) => {
         + `</div>`;
     }
 
+    function isUpItemInLibrary(it) {
+      if (!it) return false;
+      const tLow = String(it.title || "").trim().toLowerCase();
+      if (it.mediaType === "movie") {
+        if (typeof _mvState === "undefined" || !Array.isArray(_mvState.movies)) return false;
+        return _mvState.movies.some((m) => (it.tmdbId && String(m.tmdbId) === String(it.tmdbId)) || String(m.title || "").trim().toLowerCase() === tLow);
+      }
+      if (typeof state === "undefined" || !Array.isArray(state.series)) return false;
+      return state.series.some((s) => String(s.title || "").trim().toLowerCase() === tLow);
+    }
+    function upTypeBadgeHtml(it) {
+      let b = "";
+      if (it.mediaType === "movie") b += `<span class="up-kind-badge is-movie">فيلم قادم</span>`;
+      else if (it.isNewSeries) b += `<span class="up-kind-badge is-premiere">عرض أول</span>`;
+      else b += `<span class="up-kind-badge is-season">موسم جديد${it.epLabel ? " " + esc(it.epLabel) : ""}</span>`;
+      if (isUpItemInLibrary(it)) b += `<span class="up-kind-badge is-lib">في مكتبتك</span>`;
+      return b;
+    }
     function renderUpRadar() {
       const host = document.getElementById("upRadarGrid");
       const subEl = document.getElementById("upRadarSub");
@@ -8095,8 +8118,29 @@ self.addEventListener("fetch", (e) => {
       });
 
       const reminders = getUpReminders();
+      const wkItems = _upRadarState.items.filter((x) => x.days >= 0 && x.days <= 7);
+      const wkSum = document.getElementById("upWeekSummary");
+      if (wkSum) {
+        if (wkItems.length) {
+          const wkTv = wkItems.filter((x) => x.mediaType !== "movie").length;
+          const wkMv = wkItems.filter((x) => x.mediaType === "movie").length;
+          const wkLib = wkItems.filter((x) => isUpItemInLibrary(x)).length;
+          wkSum.style.display = "flex";
+          wkSum.innerHTML = `<span>ملخص الأسبوع القادم:</span>
+            <span class="up-week-pill">${wkTv} مسلسل / حلقة</span>
+            <span class="up-week-pill">${wkMv} فيلم قادم</span>
+            ${wkLib ? `<span class="up-week-pill is-lib">★ ${wkLib} من مكتبتك</span>` : ""}`;
+        } else { wkSum.style.display = "none"; }
+      }
+      document.querySelectorAll("#upTypeChips [data-up-type]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.upType === (_upRadarState.mediaType || "all"));
+      });
+      const uq = String(_upRadarState.search || "").trim().toLowerCase();
       const baseItems = _upRadarState.items.filter((it) => {
+        if (_upRadarState.mediaType === "tv" && it.mediaType === "movie") return false;
+        if (_upRadarState.mediaType === "movie" && it.mediaType !== "movie") return false;
         if (_upRadarState.platform !== "ALL" && it.platform !== _upRadarState.platform) return false;
+        if (uq && !String(it.title || "").toLowerCase().includes(uq) && !String(it.origTitle || "").toLowerCase().includes(uq) && !String(it.platform || "").toLowerCase().includes(uq)) return false;
         return true;
       });
       const counts = {
@@ -8191,38 +8235,76 @@ self.addEventListener("fetch", (e) => {
             ["Peacock", "3353"],
             ["Crunchyroll", "1112"]
           ];
-          const url1 = `https://api.themoviedb.org/3/discover/tv?api_key=${encodeURIComponent(key)}&language=en-US&sort_by=popularity.desc&first_air_date.gte=${todayStr}&first_air_date.lte=${endDate}&page=1`;
-          const r1 = await fetch(url1);
-          if (r1.ok) {
-            const j1 = await r1.json();
-            (j1.results || []).forEach((raw) => {
+          const pushTmdbTv = (raw, platName, isNew = true) => {
+            const uid = "tmdb_" + raw.id;
+            const existing = results.find((x) => x.uid === uid);
+            if (existing) { if (platName && platName !== "TMDB" && existing.platform === "TMDB") existing.platform = platName; return; }
+            const dStr = raw.first_air_date || "";
+            const days = upDaysUntil(dStr);
+            if (!dStr || days < 0) return;
+            seen.add(uid);
+            const title = (raw.name || raw.original_name || "Untitled").trim();
+            const origTitle = (raw.original_name && raw.original_name.toLowerCase() !== title.toLowerCase()) ? raw.original_name : "";
+            results.push({
+              uid, mediaType: "tv", tmdbId: raw.id, isTmdb: true, isNewSeries: isNew, epLabel: "",
+              raw, title, origTitle, date: dStr, days,
+              rating: Number(raw.vote_average || 0), popularity: Number(raw.popularity || 0),
+              poster: raw.poster_path ? `https://image.tmdb.org/t/p/w342${raw.poster_path}` : "",
+              backdrop: raw.backdrop_path ? `https://image.tmdb.org/t/p/w780${raw.backdrop_path}` : "",
+              platform: platName || "TMDB"
+            });
+          };
+          const tvPages = [1, 2, 3].map(async (pg) => {
+            const r = await fetch(`https://api.themoviedb.org/3/discover/tv?api_key=${encodeURIComponent(key)}&language=en-US&sort_by=popularity.desc&first_air_date.gte=${todayStr}&first_air_date.lte=${endDate}&page=${pg}`);
+            if (!r.ok) return;
+            ((await r.json()).results || []).forEach((raw) => pushTmdbTv(raw, "TMDB", true));
+          });
+          // Returning / airing soon seasons within next 30 days
+          const soonEnd = new Date(today.getTime() + 30 * 86400000).toISOString().slice(0, 10);
+          const retPages = [1, 2].map(async (pg) => {
+            const r = await fetch(`https://api.themoviedb.org/3/discover/tv?api_key=${encodeURIComponent(key)}&language=en-US&sort_by=popularity.desc&air_date.gte=${todayStr}&air_date.lte=${soonEnd}&first_air_date.lte=${todayStr}&page=${pg}`);
+            if (!r.ok) return;
+            ((await r.json()).results || []).forEach((raw) => {
               const uid = "tmdb_" + raw.id;
               if (seen.has(uid)) return;
-              const dStr = raw.first_air_date || "";
-              const days = upDaysUntil(dStr);
-              if (!dStr || days < 0) return;
               seen.add(uid);
               const title = (raw.name || raw.original_name || "Untitled").trim();
               const origTitle = (raw.original_name && raw.original_name.toLowerCase() !== title.toLowerCase()) ? raw.original_name : "";
               results.push({
-                uid,
-                isTmdb: true,
-                isNewSeries: true,
-                epLabel: "",
-                raw,
-                title,
-                origTitle,
-                date: dStr,
-                days,
-                rating: Number(raw.vote_average || 0),
-                popularity: Number(raw.popularity || 0),
+                uid, mediaType: "tv", tmdbId: raw.id, isTmdb: true, isNewSeries: false, epLabel: "",
+                raw, title, origTitle, date: soonEnd, days: 7,
+                rating: Number(raw.vote_average || 0), popularity: Number(raw.popularity || 0),
                 poster: raw.poster_path ? `https://image.tmdb.org/t/p/w342${raw.poster_path}` : "",
                 backdrop: raw.backdrop_path ? `https://image.tmdb.org/t/p/w780${raw.backdrop_path}` : "",
-                platform: "TMDB"
+                platform: "موسم جديد"
               });
             });
-          }
-          const platReqs = plats.slice(0, 6).map(async ([name, ids]) => {
+          });
+          // Upcoming Movies from TMDB directly inside Upcoming Radar!
+          const mvPages = [1, 2].map(async (pg) => {
+            const r = await fetch(`https://api.themoviedb.org/3/movie/upcoming?api_key=${encodeURIComponent(key)}&language=en-US&page=${pg}`);
+            if (!r.ok) return;
+            ((await r.json()).results || []).forEach((raw) => {
+              const uid = "tm_mv_" + raw.id;
+              if (seen.has(uid) || !raw.title) return;
+              const dStr = raw.release_date || "";
+              const days = upDaysUntil(dStr);
+              if (!dStr || days < 0) return;
+              seen.add(uid);
+              const title = String(raw.title || raw.original_title || "").trim();
+              const origTitle = (raw.original_title && raw.original_title.toLowerCase() !== title.toLowerCase()) ? raw.original_title : "";
+              results.push({
+                uid, mediaType: "movie", tmdbId: raw.id, isTmdb: true, isNewSeries: true, epLabel: "",
+                raw, title, origTitle, date: dStr, days,
+                rating: Number(raw.vote_average || 0), popularity: Number(raw.popularity || 0),
+                poster: raw.poster_path ? `https://image.tmdb.org/t/p/w342${raw.poster_path}` : "",
+                backdrop: raw.backdrop_path ? `https://image.tmdb.org/t/p/w780${raw.backdrop_path}` : "",
+                platform: "سينما"
+              });
+            });
+          });
+          await Promise.all([...tvPages, ...retPages, ...mvPages]);
+          const platReqs = plats.map(async ([name, ids]) => {
             const u = `https://api.themoviedb.org/3/discover/tv?api_key=${encodeURIComponent(key)}&language=en-US&with_networks=${encodeURIComponent(ids)}&sort_by=first_air_date.asc&first_air_date.gte=${todayStr}&first_air_date.lte=${endDate}&page=1`;
             const r = await fetch(u);
             if (!r.ok) return;
@@ -11175,3 +11257,46 @@ self.addEventListener("fetch", (e) => {
       else if (e.key === "3") { e.preventDefault(); document.getElementById("openDiscoverBtn")?.click(); }
       else if (e.key === "4") { e.preventDefault(); document.getElementById("navUpcomingBtn")?.click(); }
     });
+
+  
+    /* === v1.23.0: Upcoming Radar Type/Search/Today Controls & Movie Click === */
+    document.getElementById("upTypeChips")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-up-type]");
+      if (!btn) return;
+      _upRadarState.mediaType = btn.dataset.upType || "all";
+      renderUpRadar();
+    });
+    let _upSrchT = null;
+    document.getElementById("upSearchInput")?.addEventListener("input", (e) => {
+      _upRadarState.search = e.target.value || "";
+      if (_upSrchT) clearTimeout(_upSrchT);
+      _upSrchT = setTimeout(() => renderUpRadar(), 140);
+    });
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("#upCalTodayBtn")) {
+        const now = new Date();
+        _upViewExtra.calYear = now.getFullYear();
+        _upViewExtra.calMonth = now.getMonth();
+        _upViewExtra.calSelectedDate = now.toISOString().slice(0, 10);
+        renderUpRadar();
+        return;
+      }
+      const upOpen = e.target.closest("[data-up-open]");
+      if (upOpen && typeof _upRadarState !== "undefined") {
+        const uid = upOpen.dataset.upOpen;
+        if (uid && uid.startsWith("tm_mv_")) {
+          const it = _upRadarState.items.find((x) => x.uid === uid);
+          if (it && typeof openExploreMovieDetail === "function") {
+            e.preventDefault();
+            e.stopPropagation();
+            openExploreMovieDetail({
+              uid: "tm_" + it.tmdbId, keyId: String(it.tmdbId), isTmdb: true, tmdbId: it.tmdbId,
+              title: it.title, originalTitle: it.origTitle || "",
+              year: it.date ? String(it.date).slice(0, 4) : "", releaseDate: it.date || "",
+              rating: it.rating || 0, poster: it.poster ? it.poster.replace("/w342/", "/w500/") : "",
+              backdrop: it.backdrop || "", overview: (it.raw && it.raw.overview) || "", sourceLabel: "TMDB"
+            });
+          }
+        }
+      }
+    }, true);
