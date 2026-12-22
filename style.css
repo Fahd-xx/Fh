@@ -8270,6 +8270,96 @@
     [data-layout="lite"] .mv-wide-card:hover { transform: none !important; }
     .mv-controls select:disabled { opacity: 0.42; cursor: not-allowed; filter: grayscale(0.4); }
 
+    /* === Round 2 Mobile Polish: Instant Tap, Scroll-Snap, Scroll Lock & Back-to-Top === */
+    button, a, .mv-card, .mv-hcard, .mv-wide-card, .mv-gal-thumb, .mv-sim-card, .mv-col-card,
+    .mv-cast-item, .up-cal-cell, .mbn-btn, .mv-chip, .up-chip, .tmdb-plat-chip, .d-tab, .seg-btn {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .mv-row-track, .mv-gal-strip, .mv-cast-strip, .mv-sim-strip, .mv-col-strip, .mv-up-track,
+    .mv-status-chips, .up-time-chips, .up-type-chips, .tmdb-plat-dock {
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+    }
+    .mv-row-track > *, .mv-gal-strip > *, .mv-sim-strip > *, .mv-col-strip > *, .mv-up-track > * {
+      scroll-snap-align: start;
+    }
+    body.sh-scroll-lock {
+      overflow: hidden !important;
+      overscroll-behavior: none;
+    }
+    .sh-top-fab {
+      position: fixed;
+      left: 16px;
+      bottom: calc(84px + env(safe-area-inset-bottom));
+      z-index: 880;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(145, 168, 255, 0.38);
+      background: rgba(20, 23, 38, 0.92);
+      color: #f4f6ff;
+      font-size: 1.15rem;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.42);
+      backdrop-filter: blur(8px);
+    }
+    .sh-top-fab.show { display: inline-flex; }
+    .sh-top-fab:hover { background: var(--accent); color: #0c1020; }
+    [data-layout="lite"] .sh-top-fab { backdrop-filter: none !important; box-shadow: none !important; }
+
+    /* === Round 3 Mobile Polish: Sticky Modal Header, Lightbox Zoom & Small Phones (<=420px) === */
+    #mvLbImg {
+      transition: transform 0.22s ease;
+      cursor: zoom-in;
+      transform-origin: center center;
+    }
+    #mvLbImg.is-zoomed {
+      transform: scale(1.95);
+      cursor: zoom-out;
+    }
+    @media (max-width: 768px) {
+      .modal-head {
+        position: sticky;
+        top: 0;
+        z-index: 6;
+        background: var(--bg-card, var(--surface, #161826));
+        border-radius: 18px 18px 0 0;
+      }
+      .modal-close {
+        width: 38px !important;
+        height: 38px !important;
+        font-size: 1.25rem !important;
+        flex-shrink: 0;
+      }
+      .modal-foot {
+        position: sticky;
+        bottom: 0;
+        z-index: 6;
+        background: var(--bg-card, var(--surface, #161826));
+      }
+    }
+    @media (max-width: 420px) {
+      .container { padding: 0 10px !important; }
+      .modal-head { padding: 12px 14px !important; }
+      .modal-body { padding: 12px 14px !important; }
+      .mobile-bottom-nav .mbn-btn { font-size: 0.67rem !important; }
+      .mobile-bottom-nav { left: 8px !important; right: 8px !important; }
+      .mv-stat-val, .us-kpi-val { font-size: 1.15rem !important; }
+      .mv-grid, .discover-grid { gap: 8px !important; }
+      .mv-spot-content h3 { font-size: 1.15rem !important; }
+      .up-radar-title { font-size: 1.05rem !important; }
+    }
+
+    @media (min-width: 769px) {
+      .sh-top-fab { bottom: 24px; left: 24px; }
+    }
+
+
     /* === v1.21.0: Movie Insights, Batch Edit, Custom Lists & Inline Controls === */
     .mv-insights-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -8325,6 +8415,234 @@
       gap: 2px; margin: 10px 0 8px; background: rgba(255,255,255,0.06);
     }
     .us-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+    /* === Comprehensive Mobile Browsing Overhaul (All 5 Modes: classic, studio, cinema, mobile, lite) === */
+    html, body {
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior-y: contain;
+    }
+    .mobile-bottom-nav {
+      height: auto !important;
+      min-height: 60px;
+      padding: 6px 4px !important;
+      gap: 2px;
+    }
+    .mobile-bottom-nav .mbn-btn {
+      min-width: 0;
+      flex: 1 1 0;
+      font-size: 0.72rem;
+      white-space: nowrap;
+    }
+    @media (max-width: 959px) {
+      [data-layout="studio"] main.container,
+      [data-layout="studio"] #moviesViewSection,
+      [data-layout="studio"] .topbar {
+        margin-right: 0 !important;
+        padding-right: 12px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      [data-layout="studio"] .studio-sidebar {
+        display: none !important;
+      }
+    }
+    @media (max-width: 768px) {
+      /* Global overflow guard & bottom clearance across ALL modes */
+      body, main.container,
+      body.view-movies #moviesViewSection,
+      body.view-upcoming #upcomingRadarPanel,
+      [data-layout="classic"] main.container,
+      [data-layout="cinema"] main.container,
+      [data-layout="studio"] main.container,
+      [data-layout="mobile"] main.container,
+      [data-layout="lite"] main.container {
+        overflow-x: clip;
+        padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important;
+      }
+
+      /* Prevent iOS Safari awkward auto-zoom on input focus */
+      input[type="text"], input[type="search"], input[type="number"],
+      input[type="url"], input[type="date"], select, textarea {
+        font-size: 16px !important;
+      }
+
+      /* Sleek scrollable topbar segmented nav on narrow screens */
+      .topbar-inner {
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        padding: 8px 10px !important;
+      }
+      .topbar-seg, .segmented-nav {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        flex-wrap: nowrap !important;
+      }
+      .topbar-seg::-webkit-scrollbar, .segmented-nav::-webkit-scrollbar { display: none; }
+      .search-box {
+        width: 100% !important;
+        max-width: 100% !important;
+        order: 3;
+      }
+
+      /* Smooth horizontal touch-scroll chip strips instead of tall wrapped stacks */
+      .mv-status-chips, .up-time-chips, .up-type-chips, .tmdb-plat-dock,
+      .discover-presets-bar, .discover-tabs, .mv-view-switcher, .up-view-switcher {
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        max-width: 100%;
+        padding-bottom: 4px;
+      }
+      .mv-status-chips::-webkit-scrollbar,
+      .up-time-chips::-webkit-scrollbar,
+      .up-type-chips::-webkit-scrollbar,
+      .tmdb-plat-dock::-webkit-scrollbar,
+      .discover-presets-bar::-webkit-scrollbar,
+      .discover-tabs::-webkit-scrollbar,
+      .mv-view-switcher::-webkit-scrollbar,
+      .up-view-switcher::-webkit-scrollbar { display: none; }
+      .mv-chip, .up-chip, .tmdb-plat-chip, .d-preset-pill, .d-tab, .mv-view-btn, .up-view-btn {
+        flex-shrink: 0;
+        white-space: nowrap;
+        min-height: 36px;
+      }
+
+      /* Movies layout & controls on phones */
+      .movies-head {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+        padding: 12px !important;
+      }
+      .movies-head-actions {
+        width: 100%;
+        justify-content: flex-start !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+      }
+      .mv-toolbar {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+      }
+      .mv-controls {
+        width: 100%;
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px !important;
+      }
+      .mv-controls .mv-search,
+      .mv-controls #mvExploreSearch,
+      .mv-controls #mvSearchInput {
+        grid-column: 1 / -1;
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+      .mv-controls select { width: 100% !important; min-width: 0 !important; }
+      .mv-stats-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+      .mv-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+      }
+      .mv-wide-grid {
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+      }
+      .mv-hcard {
+        flex-direction: column !important;
+        gap: 10px !important;
+      }
+      .mv-hcard-poster {
+        width: 100% !important;
+        max-height: 220px;
+      }
+      .mv-hcard-poster img {
+        width: 100% !important;
+        height: 220px !important;
+        object-fit: cover;
+      }
+      .mv-spot-inner {
+        flex-direction: column-reverse !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+      }
+      .mv-spot-poster { display: none; }
+      .mv-insights-grid { grid-template-columns: 1fr !important; }
+      .mv-batch-bar {
+        position: sticky;
+        bottom: calc(68px + env(safe-area-inset-bottom));
+        z-index: 90;
+      }
+
+      /* Upcoming Releases & Calendar on phones */
+      .up-radar-head {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+      }
+      .up-radar-controls {
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+      }
+      .up-filter-bar {
+        flex-direction: column !important;
+        align-items: stretch !important;
+      }
+      .up-filter-bar #upSearchInput {
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      .up-cal-layout {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+      }
+      .up-cal-weekdays span { font-size: 0.68rem !important; }
+      .up-cal-cell {
+        min-height: 48px !important;
+        padding: 4px 2px !important;
+      }
+      .up-cal-thumbs { display: none !important; }
+
+      /* Modals & Lightbox comfortable mobile height (dvh avoids URL bar cutoff) */
+      .modal-backdrop {
+        padding: 8px !important;
+        align-items: flex-end !important;
+      }
+      .modal, .modal.modal-wide {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 92dvh !important;
+        border-radius: 18px 18px 12px 12px !important;
+      }
+      .modal-body {
+        max-height: calc(92dvh - 64px) !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        -webkit-overflow-scrolling: touch;
+      }
+      .mv-detail-layout {
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 12px !important;
+      }
+      .mv-detail-poster { width: 150px !important; }
+      .mv-detail-info { width: 100% !important; }
+      .form-grid { grid-template-columns: 1fr !important; }
+      .mv-lb-nav { width: 38px !important; height: 38px !important; font-size: 1.35rem !important; }
+      .mv-img-lb { padding: 10px 10px max(12px, env(safe-area-inset-bottom)) !important; }
+      .sh-update-banner {
+        bottom: calc(74px + env(safe-area-inset-bottom)) !important;
+        width: calc(100vw - 20px);
+        justify-content: space-between;
+      }
+    }
+
 
     /* === v1.23.0: Upcoming Rich Movies + Week Summary + Calendar Lib Highlight === */
     .up-week-summary {
@@ -8414,4 +8732,368 @@
     @media (max-width: 640px) {
       .mv-gal-thumb.is-backdrop img { width: 162px; height: 91px; }
       .mv-lb-nav { width: 38px; height: 38px; font-size: 1.35rem; }
+    }
+
+  
+    /* === Stage 1 & Stage 2 Mobile Browsing Upgrade (pending next version bump) === */
+    .mob-search-toggle-btn { display: none; }
+    .dfs-sheet-head { display: none; }
+    .dfs-sheet-backdrop { display: none; }
+
+    @media (max-width: 959px) {
+      /* Zero leftover desktop sidebar offsets across studio / cinema / classic modes */
+      html[data-layout="studio"] main.container,
+      html[data-layout="studio"] .topbar,
+      html[data-layout="studio"] .app-shell,
+      body[data-layout="studio"] main.container,
+      body[data-layout="studio"] .topbar,
+      html[data-layout="cinema"] main.container,
+      html[data-layout="classic"] main.container {
+        margin-inline-start: 0 !important;
+        padding-inline-start: 12px !important;
+        padding-inline-end: 12px !important;
+        max-width: 100% !important;
+      }
+      html[data-layout="studio"] .studio-sidebar,
+      body[data-layout="studio"] .studio-sidebar,
+      .studio-sidebar {
+        display: none !important;
+      }
+    }
+
+    @media (max-width: 768px) {
+      /* --- Stage 1: Compact Mobile Search Toggle --- */
+      .mob-search-toggle-btn {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+      }
+      .topbar .search-box {
+        display: none !important;
+      }
+      .topbar.mob-search-open .search-box {
+        display: flex !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        order: 10;
+        flex: 0 0 100% !important;
+        margin-top: 6px !important;
+      }
+      .topbar.mob-search-open {
+        flex-wrap: wrap !important;
+      }
+      .topbar .mob-search-toggle-btn.is-active {
+        border-color: var(--accent, #91a8ff) !important;
+        color: var(--accent, #91a8ff) !important;
+        background: rgba(145, 168, 255, 0.14) !important;
+      }
+
+      /* --- Stage 1: Enlarged Episode +1 / -1 Touch Targets --- */
+      .step-btn,
+      .step-btn.plus,
+      .step-btn.minus,
+      [data-action="inc"],
+      [data-action="dec"] {
+        min-height: 38px !important;
+        min-width: 44px !important;
+        padding: 0 10px !important;
+        font-size: 0.95rem !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+
+      /* --- Stage 1: Library Table Mobile Readability & Sticky First Column --- */
+      .series-table-wrap {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        overscroll-behavior-x: contain;
+        border-radius: 12px;
+      }
+      .series-table-wrap table {
+        border-collapse: separate;
+        border-spacing: 0;
+      }
+      .series-table-wrap th,
+      .series-table-wrap td {
+        padding: 8px 10px !important;
+        font-size: 0.82rem !important;
+      }
+      .series-table-wrap th:first-child,
+      .series-table-wrap td:first-child {
+        position: sticky !important;
+        right: 0 !important;
+        z-index: 2 !important;
+        background: var(--card, #211d1a) !important;
+        min-width: 148px !important;
+        max-width: 176px !important;
+        box-shadow: -6px 0 10px -8px rgba(0, 0, 0, 0.55) !important;
+      }
+      .series-table-wrap th:first-child {
+        z-index: 3 !important;
+        background: var(--surface, #1a1714) !important;
+      }
+
+      /* --- Stage 2: Discover Filter Bottom Sheet Drawer --- */
+      .dfs-sheet-backdrop.open {
+        display: block !important;
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 10040 !important;
+        background: rgba(0, 0, 0, 0.58) !important;
+        backdrop-filter: blur(2px);
+      }
+      #discoverFiltersStack.collapsed {
+        display: none !important;
+      }
+      #discoverFiltersStack:not(.collapsed) {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+        position: fixed !important;
+        inset-inline: 0 !important;
+        bottom: 0 !important;
+        z-index: 10045 !important;
+        max-height: 82dvh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        padding: 10px 16px calc(22px + env(safe-area-inset-bottom)) !important;
+        margin: 0 !important;
+        border-radius: 22px 22px 0 0 !important;
+        background: var(--card, #1e1b18) !important;
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        border-bottom: 0 !important;
+        box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.55) !important;
+        animation: dfsSlideUp 0.2s ease-out;
+      }
+      @keyframes dfsSlideUp {
+        from { transform: translateY(28px); opacity: 0.7; }
+        to { transform: translateY(0); opacity: 1; }
+      }
+      #discoverFiltersStack:not(.collapsed) .dfs-sheet-head {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+        position: sticky !important;
+        top: -10px !important;
+        z-index: 2 !important;
+        background: var(--card, #1e1b18) !important;
+        padding: 4px 0 8px !important;
+        margin: -2px 0 2px !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+      }
+      .dfs-sheet-handle {
+        display: block;
+        width: 40px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.24);
+        margin: 0 auto;
+      }
+      .dfs-sheet-head-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.96rem;
+      }
+      .dfs-sheet-close {
+        min-height: 34px !important;
+        padding: 4px 14px !important;
+        font-weight: 800 !important;
+      }
+      #discoverFiltersStack:not(.collapsed) .discover-filter-row {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 6px !important;
+      }
+      #discoverFiltersStack:not(.collapsed) .sort-select {
+        min-height: 38px !important;
+        font-size: 0.88rem !important;
+      }
+
+      /* --- Stage 2: Upcoming Releases Mobile Card & Row Polish --- */
+      .up-tl-card {
+        flex-wrap: wrap !important;
+        align-items: flex-start !important;
+        gap: 10px !important;
+        padding: 9px 10px !important;
+      }
+      .up-tl-poster {
+        width: 48px !important;
+        height: 68px !important;
+        flex-shrink: 0 !important;
+        border-radius: 8px !important;
+      }
+      .up-tl-info {
+        flex: 1 1 calc(100% - 64px) !important;
+        min-width: 0 !important;
+      }
+      .up-tl-title-row {
+        flex-wrap: wrap !important;
+        gap: 4px !important;
+      }
+      .up-tl-actions {
+        width: 100% !important;
+        display: flex !important;
+        justify-content: flex-end !important;
+        gap: 6px !important;
+        padding-top: 2px !important;
+      }
+      .up-spot-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+      }
+      .up-row-track {
+        display: flex !important;
+        gap: 10px !important;
+        overflow-x: auto !important;
+        scroll-snap-type: x proximity !important;
+        -webkit-overflow-scrolling: touch !important;
+        padding-bottom: 10px !important;
+        padding-inline-end: 18px !important;
+      }
+      .up-wide-card {
+        flex: 0 0 82vw !important;
+        max-width: 280px !important;
+        scroll-snap-align: start !important;
+      }
+      .up-cal-cell {
+        min-height: 46px !important;
+        padding: 4px 2px !important;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .up-cal-cell { min-height: 42px !important; }
+      .up-spot-grid { gap: 8px !important; }
+      .up-wide-card { flex: 0 0 84vw !important; }
+      .series-table-wrap th:first-child,
+      .series-table-wrap td:first-child {
+        min-width: 128px !important;
+        max-width: 150px !important;
+      }
+    }
+
+  
+    /* === Stage 3 & Stage 4 Mobile Browsing Upgrade (pending next version bump) === */
+    @media (max-width: 768px) {
+      /* --- Stage 3: Movies Touch Targets, Batch Bar, Galleries & Stats --- */
+      .mv-inline-status {
+        min-height: 32px !important;
+        padding: 4px 8px !important;
+        font-size: 0.78rem !important;
+      }
+      .mv-inline-del {
+        min-height: 32px !important;
+        min-width: 32px !important;
+        padding: 4px 8px !important;
+        font-size: 0.8rem !important;
+      }
+      .mv-batch-bar {
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+        padding: 8px 10px !important;
+        border-radius: 14px !important;
+      }
+      .mv-batch-bar .btn,
+      .mv-batch-bar select,
+      .mv-batch-bar input {
+        min-height: 36px !important;
+        font-size: 0.82rem !important;
+      }
+      .mv-gallery-strip,
+      .mv-cast-strip,
+      .mv-providers-row,
+      #movieDetailModal .mv-gal-row,
+      #discoverDetailModal .dd-cast-row {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        scroll-snap-type: x proximity !important;
+        padding-bottom: 6px !important;
+      }
+      #mvInsightsHost,
+      .mv-insights-grid > * {
+        max-width: 100% !important;
+        overflow-x: auto !important;
+      }
+      #unifiedStatsModal .stats-grid,
+      #statsModal .stats-grid,
+      .unified-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+      #settingsModal .btn,
+      #settingsModal select,
+      #settingsModal input[type="text"],
+      #settingsModal input[type="url"],
+      #settingsModal input[type="number"] {
+        min-height: 38px !important;
+      }
+      #settingsModal .settings-tabs,
+      #settingsModal .seg-tabs {
+        overflow-x: auto !important;
+        flex-wrap: nowrap !important;
+        -webkit-overflow-scrolling: touch !important;
+        scroll-snap-type: x proximity !important;
+      }
+
+      /* --- Stage 4: Scroll Containment & Offscreen Card Performance --- */
+      .modal-body,
+      #discoverFiltersStack {
+        overscroll-behavior-y: contain !important;
+      }
+      .series-card,
+      .mv-card,
+      .up-grid-card {
+        content-visibility: auto;
+        contain-intrinsic-size: 260px 380px;
+      }
+
+      /* Hide fixed bottom nav & FAB while soft keyboard is open */
+      body.sh-kb-open #mobileBottomNav,
+      body.sh-kb-open #shScrollTopFab,
+      body.sh-kb-open .sh-update-banner {
+        display: none !important;
+      }
+      body.sh-kb-open {
+        padding-bottom: 16px !important;
+      }
+    }
+
+    /* --- Stage 4: Landscape Phone Mode --- */
+    @media (max-height: 500px) and (orientation: landscape) {
+      #mobileBottomNav,
+      .mobile-bottom-nav {
+        min-height: 46px !important;
+        padding: 3px 6px max(3px, env(safe-area-inset-bottom)) !important;
+      }
+      .mobile-bottom-nav button,
+      .mobile-bottom-nav .mbn-btn {
+        font-size: 0.65rem !important;
+        gap: 1px !important;
+      }
+      .modal, .modal.modal-wide {
+        max-height: 96dvh !important;
+      }
+      .modal-body {
+        max-height: calc(96dvh - 54px) !important;
+      }
+      .mv-img-lb {
+        padding: 4px 8px !important;
+      }
+      .sh-top-fab {
+        bottom: calc(56px + env(safe-area-inset-bottom)) !important;
+        width: 36px !important;
+        height: 36px !important;
+      }
+    }
+
+    /* --- Stage 4: Reduced Motion Preference --- */
+    @media (prefers-reduced-motion: reduce) {
+      #discoverFiltersStack:not(.collapsed),
+      .modal,
+      .sh-top-fab {
+        animation: none !important;
+        transition: none !important;
+      }
     }

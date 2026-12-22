@@ -1,4 +1,4 @@
-const CACHE_NAME = "shashati-v1.23.0";
+const CACHE_NAME = "shashati-v1.24.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -33,10 +33,9 @@ self.addEventListener("fetch", (e) => {
       fetch(req, { cache: "no-store" }).then((res) => {
         if (res && res.ok) {
           const clone = res.clone();
-          const cloneBare = isCodeAsset ? res.clone() : null;
           caches.open(CACHE_NAME).then((c) => {
             c.put(req, clone);
-            if (cloneBare) c.put(url.pathname.replace(/^\/+/, "./"), cloneBare);
+            if (isCodeAsset) c.put(url.pathname.replace(/^\/+/, "./"), res.clone());
           });
         }
         return res;

@@ -3149,7 +3149,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.23.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.24.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -4396,14 +4396,42 @@ self.addEventListener("fetch", (e) => {
     document.getElementById("dHeroPrevBtn")?.addEventListener("click", () => stepDiscoverHero(-1));
     document.getElementById("dHeroNextBtn")?.addEventListener("click", () => stepDiscoverHero(1));
 
-    // Collapsible advanced filters toggle (starts collapsed on mobile for clean fold)
+    // Collapsible advanced filters toggle (Bottom Sheet on mobile <= 768px)
     const advStack = document.getElementById("discoverFiltersStack");
     const advBtn = document.getElementById("discoverAdvToggleBtn");
-    if (advStack && window.innerWidth < 760) advStack.classList.add("collapsed");
+    const advBackdrop = document.getElementById("discoverFiltersBackdrop");
+    const advCloseBtn = document.getElementById("discoverFiltersCloseBtn");
+    const syncAdvSheetUI = () => {
+      if (!advStack || !advBtn) return;
+      const collapsed = advStack.classList.contains("collapsed");
+      const isMob = window.innerWidth <= 768;
+      advBtn.textContent = collapsed ? "تصفية متقدمة ▾" : "إخفاء التصفية ▴";
+      if (advBackdrop) advBackdrop.classList.toggle("open", !collapsed && isMob);
+      document.body.classList.toggle("sh-scroll-lock", !collapsed && isMob);
+    };
+    const closeAdvSheet = () => {
+      if (!advStack || advStack.classList.contains("collapsed")) return;
+      advStack.classList.add("collapsed");
+      syncAdvSheetUI();
+    };
+    if (advStack && window.innerWidth <= 768) advStack.classList.add("collapsed");
+    syncAdvSheetUI();
     advBtn?.addEventListener("click", () => {
       if (!advStack) return;
-      const collapsed = advStack.classList.toggle("collapsed");
-      advBtn.textContent = collapsed ? "تصفية متقدمة ▾" : "إخفاء التصفية ▴";
+      advStack.classList.toggle("collapsed");
+      syncAdvSheetUI();
+    });
+    advBackdrop?.addEventListener("click", closeAdvSheet);
+    advCloseBtn?.addEventListener("click", closeAdvSheet);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && window.innerWidth <= 768 && advStack && !advStack.classList.contains("collapsed")) {
+        closeAdvSheet();
+      }
+    });
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 768 && advBackdrop) {
+        advBackdrop.classList.remove("open");
+      }
     });
 
     // Trigger Crunchyroll load when clicking Crunchyroll tab or platform chip
@@ -4435,14 +4463,17 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.23.0";
-    const APP_RELEASE_DATE = "2026-12-22";
+    const APP_VERSION = "1.24.0";
+    const APP_RELEASE_DATE = "2026-12-23";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "دمج الأفلام القادمة من TMDB مباشرة داخل جدول «قادمة قريبا» مع فلتر نوع العمل (الكل / مسلسلات / أفلام) وشريط بحث فوري داخل القسم.",
-      "مضاعفة محتوى «قادمة قريبا» عبر جلب عدة صفحات من TMDB للمسلسلات الجديدة والمواسم العائدة (air_date)، وتوسيع منصات البث إلى 9 منصات، وجلب صفحتين من الأفلام القادمة.",
-      "تطوير عرض «التقويم» الشهري بإضافة زر «اليوم» للعودة السريعة للشهر الحالي وتمييز الأيام التي تضم أعمالا من مكتبتك بنقطة ذهبية واضحة.",
-      "إضافة شارات تمييز نوع الإصدار (عرض أول / موسم جديد / فيلم قادم / من مكتبتك) وشريط «ملخص الأسبوع القادم» يعرض أعداد المسلسلات والأفلام وأعمال مكتبتك خلال الأيام السبعة المقبلة."
+      "إعادة هندسة شاملة لتجربة التصفح عبر الهواتف في جميع الأوضاع الخمسة (الافتراضي، الاستوديو، السينما، الجوال، الخفيف) مع دعم المساحات الآمنة (viewport-fit=cover / safe-area-inset-bottom) وإزالة أي إزاحات مكتبية متبقية تحت 959px.",
+      "ترقية شريط التنقل السفلي إلى 5 تبويبات مباشرة (المكتبة، الأفلام، المسلسلات، قريبا، الإعدادات) مع مزامنة الحالة النشطة وإصلاح ارتفاع الشريط، ومنع التكبير التلقائي لحقول الإدخال على iOS Safari (16px).",
+      "إضافة زر بحث مدمج (#mobSearchToggleBtn) يطوي حقل البحث العلوي افتراضيا على الهواتف ويفتحه بالعرض الكامل عند النقر مع إغلاق بـ Escape، وإضافة زر عائم للعودة للأعلى (#shScrollTopFab).",
+      "تكبير أهداف اللمس في أزرار الحلقات (+1 / -1) إلى 44×38px، وتثبيت العمود الأول في جدول المكتبة (.series-table-wrap) أثناء التمرير الأفقي، وتحسين شرائح التصنيفات والمنصات بتمرير أفقي سلس مع scroll-snap.",
+      "تحويل لوحة الفلاتر المتقدمة في قسم «المسلسلات» إلى درج Bottom Sheet منزلق بخلفية معتمة ورأس ثابت وزر «تم» وإغلاق بـ Escape، وتحسين بطاقات الجدول الزمني وصفوف التمرير وخلايا التقويم في «قادمة قريبا» حتى عرض 420px.",
+      "تحسين قسم الأفلام والنوافذ على الجوال: تكبير أزرار الحالة والحذف المضمنة، وتنظيم التفاف شريط التعديل الجماعي، وتحويل النوافذ إلى Bottom-Sheet بارتفاع 92dvh برأس وتذييل ثابتين وزر إغلاق 38×38px، ودعم السحب بالإصبع والتكبير 2× في مستعرض الصور (#mvImgLightbox).",
+      "تطوير الأداء والراحة في الاستخدام: قفل تمرير الصفحة بالخلفية أثناء فتح النوافذ، وكاشف لوحة المفاتيح الافتراضية (visualViewport) لإخفاء الشريط السفلي والزر العائم أثناء الكتابة، ودعم الوضع الأفقي للهواتف، وcontent-visibility: auto للبطاقات، واحترام prefers-reduced-motion."
     ];
 
     function populateChangelogModal() {
@@ -9017,6 +9048,10 @@ self.addEventListener("fetch", (e) => {
       if (mvBtn) mvBtn.classList.toggle("active", activeKey === "movies");
       if (discBtn) discBtn.classList.toggle("active", activeKey === "discover");
       if (upBtn) upBtn.classList.toggle("active", activeKey === "upcoming");
+      document.getElementById("mbnLibBtn")?.classList.toggle("active", activeKey === "library");
+      document.getElementById("mbnMoviesBtn")?.classList.toggle("active", activeKey === "movies");
+      document.getElementById("mbnDiscoverBtn")?.classList.toggle("active", activeKey === "discover");
+      document.getElementById("mbnUpcomingBtn")?.classList.toggle("active", activeKey === "upcoming");
       document.body.classList.toggle("view-upcoming", activeKey === "upcoming");
       document.body.classList.toggle("view-movies", activeKey === "movies");
       const mvSec = document.getElementById("moviesViewSection");
@@ -11300,3 +11335,140 @@ self.addEventListener("fetch", (e) => {
         }
       }
     }, true);
+
+  
+    /* === Mobile Bottom Nav Direct Tabs (Movies & Upcoming) === */
+    document.getElementById("mbnMoviesBtn")?.addEventListener("click", () => {
+      document.getElementById("navMoviesBtn")?.click();
+    });
+    document.getElementById("mbnUpcomingBtn")?.addEventListener("click", () => {
+      document.getElementById("navUpcomingBtn")?.click();
+    });
+
+  
+    /* === Round 2 Mobile Polish: Movie Lightbox Swipe, Modal Scroll-Lock & Scroll-to-Top FAB === */
+    (function initMobilePolishR2() {
+      // 1. Touch swipe navigation inside #mvImgLightbox
+      const mvLb = document.getElementById("mvImgLightbox");
+      if (mvLb) {
+        let sx = 0, sy = 0;
+        mvLb.addEventListener("touchstart", (e) => {
+          const t = e.touches && e.touches[0];
+          if (!t) return;
+          sx = t.clientX; sy = t.clientY;
+        }, { passive: true });
+        mvLb.addEventListener("touchend", (e) => {
+          const t = e.changedTouches && e.changedTouches[0];
+          if (!t) return;
+          const dx = t.clientX - sx;
+          const dy = t.clientY - sy;
+          if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx > 0) document.getElementById("mvLbPrevBtn")?.click();
+            else document.getElementById("mvLbNextBtn")?.click();
+          }
+        }, { passive: true });
+      }
+
+      // 2. Clean body scroll-lock whenever a modal or fullscreen lightbox is open
+      function syncScrollLock() {
+        const hasOpen = Boolean(document.querySelector(".modal-backdrop.open, #imageLightbox.open, #mvImgLightbox.open"));
+        document.body.classList.toggle("sh-scroll-lock", hasOpen);
+      }
+      const mo = new MutationObserver(syncScrollLock);
+      mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"] });
+      syncScrollLock();
+
+      // 3. Smart Scroll-to-Top floating button (passive scroll + rAF)
+      const fab = document.getElementById("shScrollTopFab");
+      if (fab) {
+        let ticking = false;
+        window.addEventListener("scroll", () => {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(() => {
+            fab.classList.toggle("show", window.scrollY > 520);
+            ticking = false;
+          });
+        }, { passive: true });
+        fab.addEventListener("click", () => {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+    })();
+
+  
+    /* === Round 3 Mobile Polish: #mvImgLightbox Zoom Toggle & Auto-Reset === */
+    (function initMvLbZoom() {
+      const img = document.getElementById("mvLbImg");
+      if (!img) return;
+      const resetZoom = () => img.classList.remove("is-zoomed");
+      img.addEventListener("click", (e) => {
+        e.stopPropagation();
+        img.classList.toggle("is-zoomed");
+      });
+      document.getElementById("mvLbPrevBtn")?.addEventListener("click", resetZoom);
+      document.getElementById("mvLbNextBtn")?.addEventListener("click", resetZoom);
+      document.getElementById("mvLbCloseBtn")?.addEventListener("click", resetZoom);
+      document.getElementById("mvImgLightbox")?.addEventListener("click", (e) => {
+        if (e.target.id === "mvImgLightbox" || e.target.classList.contains("mv-img-lb-stage")) resetZoom();
+      });
+    })();
+
+
+    /* === Stage 1 Mobile Polish: Collapsible Topbar Search Toggle === */
+    (function initMobSearchToggle() {
+      const btn = document.getElementById("mobSearchToggleBtn");
+      const topbar = document.querySelector("header.topbar");
+      const input = document.getElementById("searchInput");
+      if (!btn || !topbar || !input) return;
+      const setOpen = (open) => {
+        topbar.classList.toggle("mob-search-open", open);
+        btn.classList.toggle("is-active", open);
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        if (open) setTimeout(() => { try { input.focus(); } catch (e) {} }, 40);
+      };
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setOpen(!topbar.classList.contains("mob-search-open"));
+      });
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && topbar.classList.contains("mob-search-open")) {
+          setOpen(false);
+        }
+      });
+      if (input.value && input.value.trim().length > 0 && window.innerWidth <= 768) {
+        setOpen(true);
+      }
+    })();
+
+
+    /* === Stage 4 Mobile Polish: Soft Keyboard Detection (Hide Bottom Nav While Typing) === */
+    (function initMobKeyboardGuard() {
+      const isMobileLike = () => window.innerWidth <= 768;
+      const isTextField = (el) => {
+        if (!el || !el.tagName) return false;
+        const tag = el.tagName.toUpperCase();
+        if (tag === "TEXTAREA") return true;
+        if (tag === "INPUT") {
+          const t = (el.type || "text").toLowerCase();
+          return !["checkbox", "radio", "range", "button", "submit", "reset", "color", "file"].includes(t);
+        }
+        return !!el.isContentEditable;
+      };
+      const syncKb = () => {
+        if (!isMobileLike()) {
+          document.body.classList.remove("sh-kb-open");
+          return;
+        }
+        const vv = window.visualViewport;
+        const shrunk = vv ? (window.innerHeight - vv.height > 140) : false;
+        const focusedText = isTextField(document.activeElement);
+        document.body.classList.toggle("sh-kb-open", focusedText && (shrunk || vv == null));
+      };
+      document.addEventListener("focusin", () => setTimeout(syncKb, 60));
+      document.addEventListener("focusout", () => setTimeout(syncKb, 120));
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", syncKb);
+      }
+      window.addEventListener("resize", syncKb);
+    })();
