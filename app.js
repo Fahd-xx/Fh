@@ -896,12 +896,17 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     // Events
+    let _mainScrollRaf = 0;
     window.addEventListener("scroll", () => {
-      const y = window.scrollY || document.documentElement.scrollTop;
-      const docH = document.documentElement.scrollHeight - window.innerHeight;
-      document.getElementById("scrollProgress").style.transform = `scaleX(${docH > 0 ? Math.min(1, y / docH) : 0})`;
-      document.getElementById("topbar").classList.toggle("scrolled", y > 24);
-      document.getElementById("backTopBtn").classList.toggle("visible", y > 360);
+      if (_mainScrollRaf) return;
+      _mainScrollRaf = requestAnimationFrame(() => {
+        _mainScrollRaf = 0;
+        const y = window.scrollY || document.documentElement.scrollTop;
+        const docH = document.documentElement.scrollHeight - window.innerHeight;
+        const sp = document.getElementById("scrollProgress");
+        if (sp) sp.style.transform = `scaleX(${docH > 0 ? Math.min(1, y / docH) : 0})`;
+        document.getElementById("topbar")?.classList.toggle("scrolled", y > 24);
+      });
     }, { passive: true });
     window.addEventListener("resize", () => requestAnimationFrame(positionTabSlider));
 
@@ -2346,8 +2351,17 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     const openDiscoverBtn = document.getElementById("openDiscoverBtn");
     if (openDiscoverBtn) {
       openDiscoverBtn.addEventListener("click", () => {
+        if (typeof discoverState !== "undefined" && discoverState.mode === "upcoming") {
+          discoverState.mode = "streaming";
+          document.querySelectorAll(".d-tab").forEach((t) => t.classList.toggle("active", t.dataset.dmode === "streaming"));
+        }
+        document.body.classList.remove("view-upcoming");
+        const upPanel = document.getElementById("upcomingRadarPanel");
+        if (upPanel) upPanel.style.display = "none";
+        if (typeof syncTopbarSegmented === "function") syncTopbarSegmented("discover");
         openModal("discoverModal");
         fetchDiscoverShows(false);
+        if (typeof renderDiscover === "function") renderDiscover();
       });
     }
     const discoverRefreshBtn = document.getElementById("discoverRefreshBtn");
@@ -3084,7 +3098,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.16.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.16.1";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -4364,16 +4378,15 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.16.0";
+    const APP_VERSION = "1.16.1";
     const APP_RELEASE_DATE = "2026-12-22";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "إعادة تصميم الشريط العلوي بنمط «الشريط الموحّد البسيط» (صف واحد يجمع الشعار ومفتاح التبديل: مكتبتي | استكشاف | قادمة قريبا، وبحثا مدمجا وأيقونات الإعدادات والتنبيهات والأدوات ونقطة المزامنة)، مع إخفاء شريط اكتمال الأغلفة 100% وشريط الاستكشاف المكرر.",
-      "إصلاح صور وتواريخ «قادمة قريبا» بالكامل عبر ربط حقول cover الصحيحة والجلب المباشر من جدول البث المستقبلي في TVmaze (schedule/web) واستبعاد الأعمال القديمة أو الخالية من البوسترات.",
-      "إعادة تصميم «قادمة قريبا» بأربعة أنماط عرض قابلة للتبديل الفوري داخل نفس الصفحة (الخط الزمني، بانر العد التنازلي وشبكة البوسترات، التقويم الشهري التفاعلي، وصفوف البث العريضة) مع حفظ الاختيار.",
-      "عزل صفحة «قادمة قريبا» لإخفاء شريط تبويبات وبحث الاستكشاف غير التابع لها، ومواءمة أنماط التخطيط الخمسة (الكلاسيكي، الاستوديو، السينمائي، الهاتف، الخفيف) مع العرض المدمج.",
-      "إضافة خيار «نظام الأرقام» في الإعدادات (الخطوط والقراءة) للتبديل الفوري بين الأرقام العربية الغبارية (0-9) والمشرقية (٠-٩) مع حماية الروابط ومعرفات IMDb والأكواد.",
-      "إصلاحات تصميم وأداء: تعطيل الضبابية والظلال داخل أنماط قادمة قريبا بالوضع الخفيف، مواءمة التباين مع متغيرات الثيمات، تحسين التجاوب على الهواتف، وإيقاف مؤقت العد التنازلي تلقائيا عند مغادرة الصفحة."
+      "إزالة تبويب «قادمة قريبا» المكرر من داخل شريط تبويبات الاستكشاف ونقل شارة عدد التذكيرات إلى زر «قادمة قريبا» في الشريط العلوي مع ربطه مباشرة بالصفحة.",
+      "تحسين تصميم قسم الاستكشاف: صقل شريط القوائم السريعة والتبويبات الدائرية، توحيد ألوان وحدود البطاقات والبانر مع متغيرات الثيم، قص العناوين الطويلة بسطرين، وتعطيل الحركات والظلال بالوضع الخفيف.",
+      "تحسينات الأداء: إضافة روابط preconnect/dns-prefetch لخوادم TMDB وTVmaze وصور الأغلفة لتسريع الفتح الأولي وتحميل البوسترات.",
+      "تحسين سلاسة التمرير: تحويل مستمع التمرير الرئيسي إلى passive مع requestAnimationFrame لمنع تقطيع التمرير وإعادة حساب الأبعاد المتكررة.",
+      "تسريع عرض القوائم الطويلة: تطبيق content-visibility: auto و contain: layout style على بطاقات المكتبة والاستكشاف و«قادمة قريبا»، وتخفيف مراقب نظام الأرقام (إزالة characterData ورفع التجميع إلى 120ms)."
     ];
 
     function populateChangelogModal() {
@@ -8809,10 +8822,7 @@ self.addEventListener("fetch", (e) => {
       if (!nr) return;
       closeModal("notifCenterModal");
       if (typeof _upRadarState !== "undefined") _upRadarState.bucket = "reminded";
-      document.getElementById("openDiscoverBtn")?.click();
-      setTimeout(() => {
-        document.querySelector('.d-tab[data-dmode="upcoming"]')?.click();
-      }, 80);
+      document.getElementById("navUpcomingBtn")?.click();
     });
     setTimeout(updateNotifBell, 800);
     function syncTopbarSegmented(activeKey) {
@@ -8834,11 +8844,13 @@ self.addEventListener("fetch", (e) => {
         openModal("discoverModal");
         fetchDiscoverShows(false);
       }
-      setTimeout(() => {
-        const upTab = document.querySelector('.d-tab[data-dmode="upcoming"]');
-        if (upTab) upTab.click();
-        syncTopbarSegmented("upcoming");
-      }, 60);
+      if (typeof discoverState !== "undefined") discoverState.mode = "upcoming";
+      syncTopbarSegmented("upcoming");
+      const upPanel = document.getElementById("upcomingRadarPanel");
+      if (upPanel) upPanel.style.display = "block";
+      if (typeof initUpcomingRadarOnce === "function") initUpcomingRadarOnce();
+      if (typeof loadUpcomingRadar === "function") loadUpcomingRadar(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
     document.addEventListener("click", (ev) => {
       const dTab = ev.target.closest(".d-tab[data-dmode]");
@@ -8948,8 +8960,8 @@ self.addEventListener("fetch", (e) => {
           if (_numApplying) return;
           if (getNumeralSystem() !== "eastern") return;
           if (_numObsTimer) clearTimeout(_numObsTimer);
-          _numObsTimer = setTimeout(() => applyNumeralSystemToDOM(document.body), 60);
+          _numObsTimer = setTimeout(() => applyNumeralSystemToDOM(document.body), 120);
         });
-        obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+        obs.observe(document.body, { childList: true, subtree: true });
       } catch (e) {}
     })();
