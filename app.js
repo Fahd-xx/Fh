@@ -2993,7 +2993,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.8.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.8.1";
 const CORE_ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS).catch(() => {})));
@@ -3570,7 +3570,7 @@ self.addEventListener("fetch", (e) => {
 
     // === Dual Layout Controller (Classic & Studio Sidebar) ===
     function applyLayoutPref() {
-      const mode = prefs.layout === "studio" ? "studio" : "classic";
+      const mode = (prefs.layout === "studio" || prefs.layout === "cinema") ? prefs.layout : "classic";
       document.documentElement.setAttribute("data-layout", mode);
       document.querySelectorAll("[data-layout-pick]").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.layoutPick === mode);
@@ -3627,11 +3627,12 @@ self.addEventListener("fetch", (e) => {
     document.addEventListener("click", (e) => {
       const lp = e.target.closest("[data-layout-pick]");
       if (lp) {
-        prefs.layout = lp.dataset.layoutPick === "studio" ? "studio" : "classic";
+        prefs.layout = (lp.dataset.layoutPick === "studio" || lp.dataset.layoutPick === "cinema") ? lp.dataset.layoutPick : "classic";
         savePrefs();
         applyLayoutPref();
         syncStudioSidebar();
-        showToast(prefs.layout === "studio" ? "تم تفعيل نمط استوديو العمود الجانبي" : "تم تفعيل النمط الكلاسيكي");
+        if (typeof renderCinemaLayout === "function") renderCinemaLayout();
+        showToast(prefs.layout === "cinema" ? "تم التبديل إلى وضع المجلة السينمائية" : prefs.layout === "studio" ? "تم تفعيل نمط استوديو العمود الجانبي" : "تم تفعيل النمط الكلاسيكي");
         return;
       }
       const ss = e.target.closest("[data-studio-status]");
@@ -4224,7 +4225,7 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.8.0";
+    const APP_VERSION = "1.8.1";
     const APP_RELEASE_DATE = "2026-12-22";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
@@ -6530,16 +6531,17 @@ self.addEventListener("fetch", (e) => {
       _origRenderAllV180();
       renderCinemaLayout();
     };
-    const _origApplyLayoutV180 = typeof applyLayout === "function" ? applyLayout : null;
+    const _origApplyLayoutV180 = typeof applyLayoutPref === "function" ? applyLayoutPref : null;
     if (_origApplyLayoutV180) {
-      applyLayout = function(mode) {
-        _origApplyLayoutV180(mode);
+      applyLayoutPref = function() {
+        _origApplyLayoutV180();
         renderCinemaLayout();
       };
     }
 
     // Init
     loadPrefs();
+    setTimeout(() => { if (typeof renderCinemaLayout === "function") renderCinemaLayout(); }, 120);
     loadState();
     renderAll();
     hydrateFromIDB();
