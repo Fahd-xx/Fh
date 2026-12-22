@@ -1023,7 +1023,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         const action = actEl.dataset.action, id = actEl.dataset.id;
         const item = state.series.find((s) => s.id === id); if (!item) return;
         if (action === "spotlight") { state.heroId = id; renderHero(); return; }
-        if (action === "inc") { e.stopPropagation(); item.episode = (Number(item.episode)||0)+1; const moved = (item.status === "planned" || item.status === "paused"); if (moved) { item.status = "watching"; if (typeof pushHistory === "function") pushHistory(item, "نقل تلقائي إلى أتابعه حاليا"); } item.sourceOrder = Date.now(); saveState(); renderCountsAndStats(); renderHero(); renderGrid(); showToast(moved ? `نُقل «${item.title}» إلى أتابعه حاليا — ${formatSE(item)}` : `${item.title} — ${formatSE(item)}`); return; }
+        if (action === "inc") { e.stopPropagation(); item.episode = (Number(item.episode)||0)+1; const moved = (item.status === "planned" || item.status === "paused"); if (moved) { item.status = "watching"; if (typeof pushHistory === "function") pushHistory(item, "نقل تلقائي إلى أتابعه حاليا"); } item.sourceOrder = Date.now(); saveState(); renderAll(); showToast(moved ? `نُقل «${item.title}» إلى أتابعه حاليا — ${formatSE(item)}` : `${item.title} — ${formatSE(item)}`); return; }
         if (action === "dec") { e.stopPropagation(); item.episode = Math.max(0,(Number(item.episode)||0)-1); saveState(); renderCountsAndStats(); renderHero(); renderGrid(); return; }
         if (action === "complete") { e.stopPropagation(); item.status = "completed"; saveState(); renderAll(); showToast(`تم تحديد ${item.title} كمكتمل`); return; }
         if (action === "edit") { openEditModal(id); return; }
@@ -1050,8 +1050,22 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       const id = document.getElementById("fId").value;
       const payload = {
         title: document.getElementById("fTitle").value.trim(), query: document.getElementById("fTitle").value.trim(),
-        season: Number(document.getElementById("fSeason").value)||1, episode: Number(document.getElementById("fEpisode").value)||0,
-        status: document.getElementById("fStatus").value, platform: document.getElementById("fPlatform").value,
+        season: Number(document.getElementById("fSeason").value)||1,         episode: Number(document.getElementById("fEpisode").value)||0,
+        status: (() => {
+          const stVal = document.getElementById("fStatus").value;
+          const nextEp = Number(document.getElementById("fEpisode").value)||0;
+          const nextSe = Number(document.getElementById("fSeason").value)||1;
+          const editingId = document.getElementById("fId")?.value;
+          const prevItem = editingId ? state.series.find((x) => x.id === editingId) : null;
+          if ((stVal === "planned" || stVal === "paused") && prevItem) {
+            const prevEp = Number(prevItem.episode)||0;
+            const prevSe = Number(prevItem.season)||1;
+            if (nextEp > prevEp || nextSe > prevSe) return "watching";
+          } else if ((stVal === "planned" || stVal === "paused") && !prevItem && nextEp > 0) {
+            return "watching";
+          }
+          return stVal;
+        })(), platform: document.getElementById("fPlatform").value,
         rating: Number(document.getElementById("fRating").value)||0, year: document.getElementById("fYear").value.trim(),
         quality: document.getElementById("fQuality").value, imdbId: document.getElementById("fImdb").value.trim(),
         cover: document.getElementById("fCover").value.trim(), notes: document.getElementById("fNotes").value.trim(), tags: parseTagsInput(document.getElementById("fTags")?.value || ""), sourceOrder: Date.now()
@@ -3091,8 +3105,14 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         const item = state.series.find((s) => s.id === ci.dataset.calInc);
         if (!item) return;
         item.episode = (Number(item.episode) || 0) + 1;
+        const movedCal = (item.status === "planned" || item.status === "paused");
+        if (movedCal) {
+          item.status = "watching";
+          item.sourceOrder = Date.now();
+          if (typeof pushHistory === "function") pushHistory(item, "نقل تلقائي إلى أتابعه حاليا");
+        }
         saveState(); renderAll();
-        showToast(`تمت زيادة "${item.title}" إلى الحلقة ${item.episode}`);
+        showToast(movedCal ? `نُقل «${item.title}» إلى أتابعه حاليا — الحلقة ${item.episode}` : `تمت زيادة "${item.title}" إلى الحلقة ${item.episode}`);
         return;
       }
     });
@@ -3177,7 +3197,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.26.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.27.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -3811,7 +3831,7 @@ self.addEventListener("fetch", (e) => {
 
     // === Dual Layout Controller (Classic & Studio Sidebar) ===
     function applyLayoutPref() {
-      const mode = (prefs.layout === "studio" || prefs.layout === "cinema" || prefs.layout === "mobile" || prefs.layout === "lite") ? prefs.layout : "classic";
+      const mode = (prefs.layout === "studio" || prefs.layout === "mobile" || prefs.layout === "lite") ? prefs.layout : "classic";
       document.documentElement.setAttribute("data-layout", mode);
       document.querySelectorAll("[data-layout-pick]").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.layoutPick === mode);
@@ -3881,8 +3901,6 @@ self.addEventListener("fetch", (e) => {
           ? "تم تفعيل الوضع الخفيف (لايت)"
           : prefs.layout === "mobile"
             ? "تم التبديل إلى وضع تطبيق الهاتف السينمائي"
-            : prefs.layout === "cinema"
-              ? "تم التبديل إلى وضع المجلة السينمائية"
               : prefs.layout === "studio"
                 ? "تم تفعيل نمط استوديو العمود الجانبي"
                 : "تم تفعيل النمط الكلاسيكي";
@@ -4248,7 +4266,7 @@ self.addEventListener("fetch", (e) => {
       saveState(false);
       renderSeasonChecklist(item);
       if (autoMovedToWatching) {
-        renderCountsAndStats(); renderHero(); renderGrid();
+        renderAll();
         showToast(`نُقل «${item.title}» تلقائيا إلى أتابعه حاليا`);
       }
     });
@@ -4268,7 +4286,7 @@ self.addEventListener("fetch", (e) => {
       }
       pushHistory(item, `تحديد الموسم ${sNum} كاملا`);
       saveState(false); renderSeasonChecklist(item);
-      if (movedAll) { renderCountsAndStats(); renderHero(); renderGrid(); }
+      if (movedAll) { renderAll(); }
       showToast(movedAll ? `تم تحديد الموسم ${sNum} ونُقل «${item.title}» إلى أتابعه حاليا` : `تم تحديد جميع حلقات الموسم ${sNum}`);
     });
     document.getElementById("fSeasonNote")?.addEventListener("input", (e) => {
@@ -4530,15 +4548,13 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.26.0";
+    const APP_VERSION = "1.27.0";
     const APP_RELEASE_DATE = "2026-12-23";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "تصفير محتوى المكتبة الافتراضي للمستخدمين الجدد ليبدأ كل زائر بمكتبة فارغة تماما مع شاشة ترحيبية واضحة (إضافة مسلسل / تصفح المسلسلات / استيراد نسخة احتياطية)، وتقليص حجم التحميل الأولي بشكل ملحوظ.",
-      "إصلاح بقاء المسلسل في «قائمة الانتظار» أو «متوقف مؤقتا» عند مشاهدة حلقات منه: ينتقل الآن تلقائيا إلى «أتابعه حاليا» مع تحديث العدادات والواجهة فورا وإشعار تأكيد، سواء عبر زر +1 أو تأشير حلقة من قائمة الموسم أو زر تحديد الموسم كاملا.",
-      "إصلاح فلاتر التصفية والفرز في قسمي الأفلام والمسلسلات، خصوصا فلتر «أحدث الإصدارات»: اعتماد التاريخ المحلي بدلا من UTC، وإضافة with_release_type=2|3|4 وحد أصوات ذكي وإصلاح تفاعل فلتر التقييم المرتفع في TMDB، وتوحيد صيغ السنوات المختصرة في المسلسلات.",
-      "تطوير البحث السريع (Ctrl/Cmd+K) ليشمل المسلسلات والأفلام معا مع أسماء الحالات بالعربية وإجراءات مباشرة (إضافة مسلسل، الأفلام، قادمة قريبا، تصدير JSON).",
-      "تحسين ترتيب إغلاق النوافذ ومستعرضات الصور بزر Escape لإغلاق الطبقة العلوية أولا (#mvImgLightbox ثم #imageLightbox ثم النوافذ)."
+      "إزالة نمط «المجلة السينمائية» من خيارات التخطيط والواجهة لتبسيط الأوضاع، مع تحويل أي مستخدم كان يستخدمه تلقائيا إلى النمط الكلاسيكي دون فقدان بياناته.",
+      "إغلاق جميع المسارات المتبقية لمشكلة بقاء المسلسل في «قائمة الانتظار» أو «متوقف مؤقتا» عند زيادة الحلقات: إصلاح أزرار +1 في التقويم (data-cal-inc) وشريط المتابعة (data-cwplus)، وتحديث حالة المسلسل تلقائيا في نموذج التعديل عند رفع رقم الحلقة أو الموسم.",
+      "ترقية أزرار زيادة الحلقة (+1) وقائمة تأشير حلقات الموسم وتحديد الموسم كاملا لاستدعاء renderAll() بدلا من إعادة رسم الوضع الكلاسيكي فقط، ليظهر انتقال المسلسل فورا في جميع الأنماط الأربعة."
     ];
 
     function populateChangelogModal() {
@@ -5677,6 +5693,11 @@ self.addEventListener("fetch", (e) => {
         if (!s) return;
         const prevEp = Number(s.episode) || 0;
         s.episode = prevEp + 1;
+        if (s.status === "planned" || s.status === "paused") {
+          s.status = "watching";
+          s.sourceOrder = Date.now();
+          if (typeof pushHistory === "function") pushHistory(s, "نقل تلقائي إلى أتابعه حاليا");
+        }
         s.updatedAt = Date.now();
         try {
           const h = JSON.parse(localStorage.getItem("shashati_history_v1") || "[]");

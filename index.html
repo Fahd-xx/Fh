@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link id="shBaseFonts" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.26.0" />
+  <link rel="stylesheet" href="style.css?v=1.27.0" />
   <meta name="theme-color" content="#181513" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -327,25 +327,6 @@
 
 
     <!-- v1.8.0: Experimental Layout #3 — Editorial Cinema (Apple TV+) -->
-    <section class="cinema-layout-view" id="cinemaLayoutView" aria-label="عرض المجلة السينمائية">
-      <div class="cinema-hero" id="cinemaHero">
-        <div class="cinema-hero-bg" id="cinemaHeroBg" aria-hidden="true"></div>
-        <div class="cinema-hero-shade" aria-hidden="true"></div>
-        <div class="cinema-hero-content">
-          <div class="cinema-hero-kicker">مختار في شاشتي</div>
-          <h1 class="cinema-hero-title" id="cinemaHeroTitle">—</h1>
-          <div class="cinema-hero-meta" id="cinemaHeroMeta"></div>
-          <p class="cinema-hero-sub" id="cinemaHeroSub"></p>
-          <div class="cinema-hero-progress" id="cinemaHeroProgress"></div>
-          <div class="cinema-hero-actions">
-            <button type="button" class="btn btn-primary" id="cinemaHeroPlusBtn">متابعة المشاهدة (+1 حلقة)</button>
-            <button type="button" class="btn" id="cinemaHeroOpenBtn">التفاصيل والتعديل</button>
-            <button type="button" class="btn" id="cinemaHeroNextBtn" title="عرض مسلسل مميز آخر">التالي ↻</button>
-          </div>
-        </div>
-      </div>
-      <div class="cinema-shelves" id="cinemaShelves"></div>
-    </section>
 
     <div class="controls-row">
       <div class="tabs-track" id="statusTabs">
@@ -810,10 +791,6 @@
               <button type="button" class="layout-pick-card" data-layout-pick="studio">
                 <div class="layout-pick-top"><span>استوديو العمود الجانبي</span><span class="badge" style="font-size:0.65rem; color:var(--accent);">تجريبي</span></div>
                 <p>عمود تنقل ثابت على اليمين يجمع الحالات والأقسام والمنصات (للحاسوب والشاشات الكبيرة).</p>
-              </button>
-              <button type="button" class="layout-pick-card" data-layout-pick="cinema">
-                <div class="layout-pick-top"><span>المجلة السينمائية</span><span class="badge" style="font-size:0.65rem; color:var(--accent);">جديد • تجريبي</span></div>
-                <p>غلاف سينمائي عريض أعلى الصفحة مع صفوف أفقية للبوسترات بأسلوب Apple TV+.</p>
               </button>
               <button type="button" class="layout-pick-card" data-layout-pick="mobile">
                 <div class="layout-pick-top"><span>تطبيق الهاتف السينمائي</span><span class="badge" style="font-size:0.65rem; color:var(--accent);">جديد • للهاتف</span></div>
@@ -2127,7 +2104,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=1.26.0"></script>
+  <script src="app.js?v=1.27.0"></script>
   <div class="sh-update-banner" id="shUpdateBanner" role="status" aria-live="polite">
     <span class="sh-update-dot" aria-hidden="true"></span>
     <span class="sh-update-text" id="shUpdateText">يتوفر تحديث جديد لشاشتي</span>
