@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link id="shBaseFonts" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.40.0" />
+  <link rel="stylesheet" href="style.css?v=1.41.0" />
   <meta name="theme-color" content="#101114" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: http: data: blob:; font-src 'self' https://fonts.gstatic.com data:; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; connect-src 'self' https://api.tvmaze.com https://api.themoviedb.org https://api.github.com https://gist.githubusercontent.com;" />
 
@@ -109,17 +109,7 @@
         </svg>
         <input id="searchInput" type="search" placeholder="ابحث عن مسلسل، فيلم، منصة، سنة، أو وسم..." autocomplete="off" />
         <button type="button" class="lib-search-clear" id="libSearchClearBtn" title="مسح البحث" aria-label="مسح البحث">&times;</button>
-        <div class="top-mv-drop" id="topMovieSearchDrop" role="listbox" aria-label="نتائج الأفلام"></div>
         <div class="sh-main-search-drop" id="shMainSearchDrop" role="listbox" aria-label="اقتراحات البحث السريعة"></div>
-      </div>
-      <div class="sh-search-ops-bar" id="shSearchOpsBar" aria-label="فلاتر البحث السريعة">
-        <button type="button" class="sh-op-chip" data-sh-op="حالة:جاري">حالة:جاري</button>
-        <button type="button" class="sh-op-chip" data-sh-op="حالة:مكتمل">حالة:مكتمل</button>
-        <button type="button" class="sh-op-chip" data-sh-op="حالة:متوقف">حالة:متوقف</button>
-        <button type="button" class="sh-op-chip" data-sh-op="تقييم:8+">تقييم:8+</button>
-        <button type="button" class="sh-op-chip" data-sh-op="سنة:2024">سنة:2024</button>
-        <button type="button" class="sh-op-chip" data-sh-op="منصة:Netflix">منصة:Netflix</button>
-        <button type="button" class="sh-op-chip" data-sh-op="مفضلة">مفضلة</button>
       </div>
 
       <div class="top-actions">
@@ -209,7 +199,7 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
               <span>بطاقة مشاركة جاهزة</span>
             </button>
-            <button id="openCmdKBtn" class="btn btn-sm" type="button" title="لوحة الأوامر السريعة (Ctrl+K)">
+            <button id="openCmdKBtn" class="btn btn-sm" type="button" title="الأوامر السريعة (Ctrl+K)">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
               <span>لوحة الأوامر (Ctrl+K)</span>
             </button>
@@ -1157,7 +1147,7 @@
         </div>
       </div>
       <div class="settings-footer">
-        <span class="settings-footer-note">تُحفظ جميع التغييرات تلقائيا • الإصدار <strong id="settingsFooterVer">v1.40.0</strong></span>
+        <span class="settings-footer-note">تُحفظ جميع التغييرات تلقائيا • الإصدار <strong id="settingsFooterVer">v1.41.0</strong></span>
         <button type="button" class="btn btn-primary btn-sm" data-close="settingsModal" style="min-width:110px;">تم</button>
       </div>
     </div>
@@ -2234,7 +2224,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=1.40.0"></script>
+  <script src="app.js?v=1.41.0"></script>
   <div class="sh-update-banner" id="shUpdateBanner" role="status" aria-live="polite">
     <span class="sh-update-dot" aria-hidden="true"></span>
     <span class="sh-update-text" id="shUpdateText">يتوفر تحديث جديد لشاشتي</span>

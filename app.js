@@ -413,12 +413,59 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         .replace(/\s+/g, " ")
         .trim();
     };
+    const _SH_SYNONYM_GROUPS = [
+      ["اكشن", "action"],
+      ["رعب", "horror"],
+      ["خيال علمي", "ساي فاي", "scifi", "sci fi", "science fiction"],
+      ["كوميديا", "كوميدي", "comedy"],
+      ["دراما", "drama"],
+      ["غموض", "mystery"],
+      ["اثاره", "تشويق", "thriller"],
+      ["جريمه", "crime"],
+      ["فانتازيا", "خيال", "fantasy"],
+      ["انمي", "anime"],
+      ["وثايقي", "وثائقي", "documentary"],
+      ["رومانسي", "رومانسيه", "romance"],
+      ["مغامره", "مغامرات", "adventure"],
+      ["عايلي", "عائلي", "family"],
+      ["تاريخي", "history", "historical"],
+      ["حرب", "war"],
+      ["نتفلكس", "نيتفلكس", "netflix"],
+      ["ابل", "apple", "apple tv"],
+      ["ديزني", "disney", "disney plus"],
+      ["برايم", "امازون", "prime", "amazon"],
+      ["شاهد", "shahid"],
+      ["اتش بي او", "ماكس", "hbo", "max"],
+      ["هولو", "hulu"]
+    ];
+    window.shExpandSynonyms = function(tok) {
+      const nt = window.shNormSearch(tok);
+      if (!nt) return [];
+      const out = new Set([nt]);
+      for (const grp of _SH_SYNONYM_GROUPS) {
+        const ng = grp.map((x) => window.shNormSearch(x));
+        if (ng.includes(nt)) ng.forEach((x) => out.add(x));
+      }
+      return [...out];
+    };
     window.shMatchesQuery = function(haystack, query) {
       const nq = window.shNormSearch(query);
       if (!nq) return true;
       const nh = window.shNormSearch(haystack);
-      const tokens = nq.split(" ").filter(Boolean);
-      return tokens.every((tk) => nh.includes(tk));
+      // Phrase-level synonym check for multi-word terms like "خيال علمي"
+      let rem = nq;
+      for (const grp of _SH_SYNONYM_GROUPS) {
+        const ng = grp.map((x) => window.shNormSearch(x)).filter((x) => x.includes(" "));
+        for (const ph of ng) {
+          if (rem.includes(ph)) {
+            const anyMatch = grp.some((alt) => nh.includes(window.shNormSearch(alt)));
+            if (!anyMatch) return false;
+            rem = rem.replace(ph, " ").trim();
+          }
+        }
+      }
+      const tokens = rem.split(" ").filter(Boolean);
+      return tokens.every((tk) => window.shExpandSynonyms(tk).some((alt) => nh.includes(alt)));
     };
     function _shTokenToArabicRegex(tok) {
       const norm = window.shNormSearch(tok);
@@ -584,12 +631,60 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         }
         textParts.push(tok);
       }
-      return { ops, text: textParts.join(" ") };
+      // Phase 2: Natural Arabic phrase understanding
+      let text = textParts.join(" ").trim();
+      const nlpLabels = [];
+      const mAbove = /(?:فوق|اعلي من|أعلى من|اكثر من|أكثر من)\s*(\d+(?:\.\d+)?)/.exec(text);
+      if (mAbove) {
+        ops.push({ k: "rating", v: `>=${mAbove[1]}`, raw: mAbove[0] });
+        nlpLabels.push(`تقييم ${mAbove[1]}+`);
+        text = text.replace(mAbove[0], " ").trim();
+      }
+      const mBelow = /(?:اقل من|أقل من|تحت)\s*(\d+(?:\.\d+)?)/.exec(text);
+      if (mBelow) {
+        ops.push({ k: "rating", v: `<${mBelow[1]}`, raw: mBelow[0] });
+        nlpLabels.push(`تقييم <${mBelow[1]}`);
+        text = text.replace(mBelow[0], " ").trim();
+      }
+      const mPlatPhr = /(?:علي|على|في)\s+(نتفلكس|نيتفلكس|netflix|ابل|apple|ديزني|disney|برايم|prime|شاهد|shahid|هولو|hulu|ماكس|max|hbo)/i.exec(text);
+      if (mPlatPhr) {
+        const pMap = { "نتفلكس": "netflix", "نيتفلكس": "netflix", "ابل": "apple", "ديزني": "disney", "برايم": "prime", "شاهد": "shahid", "هولو": "hulu", "ماكس": "max" };
+        const pv = pMap[mPlatPhr[1].toLowerCase()] || mPlatPhr[1].toLowerCase();
+        ops.push({ k: "platform", v: pv, raw: mPlatPhr[0] });
+        nlpLabels.push(`منصة: ${mPlatPhr[1]}`);
+        text = text.replace(mPlatPhr[0], " ").trim();
+      }
+      const leftToks = [];
+      for (const tk of text.split(/\s+/).filter(Boolean)) {
+        const ntk = window.shNormSearch(tk);
+        if (["قصير", "قصيره"].includes(ntk)) {
+          ops.push({ k: "short", v: "1", raw: tk });
+          nlpLabels.push("قصير");
+          continue;
+        }
+        if (/^(?:19[5-9]\d|20[0-3]\d)$/.test(ntk) && !ops.some((o) => o.k === "year")) {
+          ops.push({ k: "year", v: ntk, raw: tk });
+          nlpLabels.push(`سنة: ${ntk}`);
+          continue;
+        }
+        if (["جاري", "اتابعه", "مكتمل", "منتهي", "متوقف", "مخطط", "ملغي"].includes(ntk) && !ops.some((o) => o.k === "status")) {
+          ops.push({ k: "status", v: ntk, raw: tk });
+          nlpLabels.push(`حالة: ${tk}`);
+          continue;
+        }
+        leftToks.push(tk);
+      }
+      text = leftToks.join(" ").trim();
+      return { ops, text, nlpLabels };
     }
     window.shParseSmartQuery = _shParseQueryOps;
     function _shMatchOps(item, ops) {
       for (const op of ops) {
-        if (op.k === "fav") {
+        if (op.k === "short") {
+          const isShortSeries = Number(item.totalSeasons) === 1 || (Number(item.season) === 1 && item.status !== "planned" && !item.runtime);
+          const isShortMovie = Number(item.runtime) > 0 && Number(item.runtime) <= 95;
+          if (!isShortSeries && !isShortMovie) return false;
+        } else if (op.k === "fav") {
           if (!item.favorite) return false;
         } else if (op.k === "rating") {
           const r = Number(item.personalRating || item.myRating || item.rating || 0);
@@ -3603,7 +3698,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.40.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.41.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -4989,10 +5084,11 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.40.0";
+    const APP_VERSION = "1.41.0";
     const APP_RELEASE_DATE = "2026-12-23";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
+      "ترقية البحث الذكي v3 وتوحيد القائمة المنسدلة (v1.41.0): (1) إصلاح تداخل قوائم البحث بحذف القائمة المكررة الميتة #topMovieSearchDrop وإزالة شريط الفلاتر المتعارض من الشريط العلوي ودمج المسلسلات والأفلام والفلاتر السريعة والاستكشاف الخارجي في قائمة واحدة موحدة #shMainSearchDrop، (2) المرحلة 1: قاموس مرادفات عربي/إنجليزي تلقائي للأنواع والمنصات (أكشن/Action، رعب/Horror، خيال علمي/Sci-Fi، نتفلكس/Netflix، ابل/Apple، ديزني/Disney...)، (3) المرحلة 2: فهم العبارات الطبيعية داخل البحث (فوق 8، اقل من 6، على نتفلكس، جاري/مكتمل/متوقف، قصيرة، والسنة) مع شارات توضّح ما فهمه البحث، (4) المرحلة 3: جلب اقتراحات حيّة تلقائية من TVmaze داخل القائمة المنسدلة عند قلة النتائج المحلية مع زر (+ إضافة) بلمسة واحدة، (5) المرحلة 4: شارة سبب التطابق (العنوان/المنصة/النوع/الوسم/الملاحظات/مطابقة تقريبية) وقسم (فتحتها مؤخرا) لآخر 4 أعمال، (6) المرحلة 5: تنظيف الكود القديم والفحص الشامل.",
       "تحسين شامل للهواتف والحواسيب وإصلاحات CSS (v1.40.0): (1) إصلاح 33 فئة CSS مفقودة عبر الأوضاع الثلاثة (ليلي/نهاري/OLED)، أبرزها شريط الفلاتر المحفوظة (.sh-smart-views-bar و.sh-sv-chip) ونوافذ مقارنة مسلسلين والجدول الزمني والإحصائيات والتقييمات الفرعية وشريط متابعة الأفلام الموحد، (2) نقل شريط التراجع والإعادة والتعتيم الليلي (#shMobileUndoBar) من موضعه العائم إلى بطاقة هادئة مدمجة أسفل الشبكة مع نص تعريفي واضح وتسمية صريحة لزر تعتيم الأغلفة، (3) المرحلة 1: خطوط عناوين متجاوبة (clamp) وكثافة شبكية متوازنة من 360px حتى شاشات 2K/4K (حد أقصى 1720px)، (4) المرحلة 2: توحيد هوامش safe-area-inset وطبقات z-index للعناصر العائمة وأزرار الصعود ورسائل Toast وشريط حالة الاتصال، (5) المرحلة 3: تحسين تحويم البطاقات للحاسوب وصف أدوات متوازن (>=1200px) وتوسيع نافذة اختصارات لوحة المفاتيح (/ وCtrl+Z وCtrl+Shift+Z)، (6) المراحل 4–6: تباين الأوضاع الثلاثة وثبات أبعاد الصور (CLS) ودعم prefers-reduced-motion والفحص الشامل.",
       "ترقية شاملة لمنظومة البحث الذكي (v1.39.0): (1) المرحلة 1: ترقية shNormSearch لتحويل الأرقام المشرقية والفارسية وتنظيف الترقيم والأحرف المخفية، وإضافة مطابقة تقريبية Damerau-Levenshtein داخل shFuzzyMatch، ودالة الترتيب الموزون حسب الصلة shScoreSearchMatch، وتمييز جميع الكلمات المتطابقة بمطابقة الهمزات والتاء المربوطة والألف المقصورة والتشكيل في shHighlightMatch، ورفع حد سجل البحث إلى 10 عناصر، (2) المرحلة 2: توحيد جميع حقول البحث (المستكشف المحلي، السجل، الإعدادات، الجوال، مكتبة الأفلام) على المحرك الموحد shMatchesQuery بدلا من includes الخام، وإضافة اختصار لوحة المفاتيح (/) للتركيز الفوري، (3) المرحلة 3: دعم عوامل البحث الثنائية اللغة (سنة:/year:، تقييم:/rating: بصيغة +، حالة:/status:، منصة:/platform:، وسم:/نوع:/genre:، مفضلة/fav) للمسلسلات والأفلام مع شريط شرائح الفلترة السريعة #shSearchOpsBar، (4) المرحلة 4: قائمة اقتراحات منسدلة فورية #shMainSearchDrop تعرض أحدث 10 عمليات بحث مع حذف فردي ومسح شامل وأفضل 5 نتائج بالبوستر والتنقل بلوحة المفاتيح، (5) المرحلة 5: تحصين بحث أرشيف TVmaze بإلغاء الطلبات القديمة عبر AbortController وحماية التسلسل وإزالة التكرار وذاكرة مؤقتة لمدة 10 دقائق، (6) المرحلة 6: بطاقة إنقاذ ذكية لحالات صفر نتائج تقترح أقرب عنوان (هل تقصد...؟) ومسح الفلاتر والبحث المباشر في أرشيف TVmaze أو استكشف الأفلام، (7) المرحلة 7: تحسين البحث على الهاتف (خط 16px لمنع تكبير iOS وتكييف القائمة مع لوحة المفاتيح وأهداف لمس مريحة) والفحص الشامل.",
       "إصلاح وضع ستوديو والخطة الضخمة الثانية للهواتف (v1.38.0): (1) إصلاح تعارض عرض العمود الجانبي لوضع ستوديو على الهاتف (<=900px) بإزالة الهامش الجانبي الخاطئ وإعادة الدرج المنزلق من اليمين وإظهار أشرطة الحالة والمنصات وشبكة عمودين متوازنة مع تباين كامل للأوضاع الثلاثة، (2) المرحلة 1: زر إغلاق واضح داخل رأس درج ستوديو (#studioDrawerCloseBtn)، إيماءة السحب من الحافة اليمنى لفتح الدرج والسحب لليمين لإغلاقه، وإغلاق تلقائي عند اختيار أي قسم، (3) المرحلة 2: زر مسح سريع للفلاتر النشطة (#shMobResetFiltersBtn) يظهر تلقائيا مع عداد الفلاتر، (4) المرحلة 3: تحسين محاذاة التمرير الأفقي (scroll-snap) في بطاقات «أكمل المشاهدة» والأفلام، (5) المرحلة 4: تحسين تجربة الإدخال والنماذج على شاشات 360px–420px ومنع تكبير iOS التلقائي بفرض 16px للحقول، (6) المرحلة 5: ضبط الوضع الأفقي للهاتف (Landscape) وتحسين وضوح مؤشر التركيز (:focus-visible) في القوائم والأزرار.",
@@ -12450,56 +12546,7 @@ self.addEventListener("fetch", (e) => {
         }
       } catch (e) { showToast("تعذر إنشاء بطاقة المشاركة"); }
     }
-    const _topSi = document.getElementById("searchInput");
-    const _topMvDrop = document.getElementById("topMovieSearchDrop");
-    if (_topSi && _topMvDrop) {
-      _topSi.addEventListener("input", () => {
-        const qRaw = _topSi.value.trim();
-        if (!qRaw || qRaw.length < 2) { _topMvDrop.classList.remove("open"); _topMvDrop.innerHTML = ""; return; }
-        const matches = _mvState.movies.filter((m) => window.shMatchesQuery(`${m.title || ""} ${m.originalTitle || ""} ${m.year || ""} ${m.director || ""}`, qRaw)).slice(0, 4);
-        let html = matches.length ? `<div class="top-mv-drop-lbl">من مكتبة أفلامك</div>` + matches.map((m) => `<button type="button" class="top-mv-drop-item" data-top-mv-id="${esc(m.id)}">${m.poster ? `<img loading="lazy" decoding="async" src="${esc(m.poster)}" alt="" referrerpolicy="no-referrer" />` : ""}<span dir="auto">${window.shHighlightMatch(m.title, qRaw)} ${m.year ? `(${esc(m.year)})` : ""}</span></button>`).join("") + `<div class="top-mv-drop-sep"></div>` : "";
-        html += `<button type="button" class="top-mv-drop-item" data-top-sr-explore="${esc(qRaw)}">بحث «${esc(qRaw)}» في استكشاف المسلسلات ↗</button>`;
-        html += `<button type="button" class="top-mv-drop-item" data-top-mv-explore="${esc(qRaw)}">بحث «${esc(qRaw)}» في استكشاف الأفلام ↗</button>`;
-        _topMvDrop.innerHTML = html;
-        _topMvDrop.classList.add("open");
-      });
-      _topMvDrop.addEventListener("click", (e) => {
-        const openLib = e.target.closest("[data-top-mv-id]");
-        if (openLib) {
-          const m = _mvState.movies.find((x) => x.id === openLib.dataset.topMvId);
-          _topMvDrop.classList.remove("open");
-          if (m) openMovieEditModal(m);
-          return;
-        }
-        const goSrEx = e.target.closest("[data-top-sr-explore]");
-        if (goSrEx) {
-          const query = goSrEx.dataset.topSrExplore || "";
-          window.shAddRecentSearch(query);
-          _topMvDrop.classList.remove("open");
-          document.getElementById("openDiscoverBtn")?.click();
-          setTimeout(() => {
-            const di = document.getElementById("discoverSearchInput");
-            if (di) { di.value = query; di.dispatchEvent(new Event("input", { bubbles: true })); }
-          }, 140);
-          return;
-        }
-        const goEx = e.target.closest("[data-top-mv-explore]");
-        if (goEx) {
-          const query = goEx.dataset.topMvExplore || "";
-          _topMvDrop.classList.remove("open");
-          syncTopbarSegmented("movies");
-          _mvState.personId = ""; _mvState.personName = "";
-          _mvState.exploreQuery = query;
-          const es = document.getElementById("mvExploreSearch");
-          if (es) es.value = query;
-          switchMoviesTab("explore");
-          loadMoviesExplore(true, false);
-        }
-      });
-      document.addEventListener("click", (e) => {
-        if (!e.target.closest(".search-box")) _topMvDrop.classList.remove("open");
-      });
-    }
+
 
   
     /* === Universal Lightbox Support across Upcoming, Discover, Library & Movies === */
@@ -16338,61 +16385,219 @@ document.addEventListener("click", (e) => {
       }
     });
 
+    const _SH_RECENT_OPENED_KEY = "shashati_recent_opened_v1";
+    window.shTrackRecentOpened = function(id) {
+      if (!id) return;
+      try {
+        const cur = JSON.parse(localStorage.getItem(_SH_RECENT_OPENED_KEY) || "[]");
+        const next = [String(id), ...(Array.isArray(cur) ? cur.filter((x) => String(x) !== String(id)) : [])].slice(0, 4);
+        localStorage.setItem(_SH_RECENT_OPENED_KEY, JSON.stringify(next));
+      } catch (_) { if (typeof window.shLogError === "function") window.shLogError("recentOpened", _); }
+    };
+    window.shGetRecentOpened = function() {
+      try {
+        const cur = JSON.parse(localStorage.getItem(_SH_RECENT_OPENED_KEY) || "[]");
+        return Array.isArray(cur) ? cur.map((id) => state.series.find((s) => String(s.id) === String(id))).filter(Boolean).slice(0, 4) : [];
+      } catch (_) { return []; }
+    };
+    window.shExplainMatch = function(item, nq, isFuzzy) {
+      if (isFuzzy) return "مطابقة تقريبية";
+      if (!nq) return "";
+      const title = window.shNormSearch(item.title || "");
+      const orig = window.shNormSearch(item.originalTitle || "");
+      if (window.shMatchesQuery(title, nq) || (orig && window.shMatchesQuery(orig, nq))) return "العنوان";
+      if (window.shMatchesQuery(item.platform || "", nq)) return "المنصة";
+      const genres = Array.isArray(item.genres) ? item.genres.join(" ") : String(item.genres || "");
+      if (genres && window.shMatchesQuery(genres, nq)) return "النوع";
+      const tags = Array.isArray(item.tags) ? item.tags.join(" ") : String(item.tags || "");
+      if (tags && window.shMatchesQuery(tags, nq)) return "الوسم";
+      if (item.notes && window.shMatchesQuery(item.notes, nq)) return "الملاحظات";
+      return "تطابق";
+    };
+
+    // Hook openDetails once to track recently opened series
+    if (typeof openDetails === "function" && !window._shOpenDetailsHooked) {
+      window._shOpenDetailsHooked = true;
+      const _origOpenDetails = openDetails;
+      openDetails = function(id) {
+        if (id) window.shTrackRecentOpened(id);
+        return _origOpenDetails.apply(this, arguments);
+      };
+    }
+
     (function initMainSearchDropdown() {
       const inp = document.getElementById("searchInput");
       const drop = document.getElementById("shMainSearchDrop");
       if (!inp || !drop) return;
       let activeIdx = -1;
+      let liveT = null;
+      let liveAbort = null;
+      let liveSeq = 0;
+      const liveItemsMap = new Map();
+      const OP_CHIPS = ["حالة:جاري", "حالة:مكتمل", "حالة:متوقف", "تقييم:8+", "سنة:2024", "منصة:Netflix", "مفضلة"];
+
+      function renderOpsRow(curVal) {
+        return `<div class="sh-sd-sec-head"><span>فلاتر سريعة</span></div><div class="sh-sd-ops-row">` +
+          OP_CHIPS.map((tok) => {
+            const active = window.shNormSearch(curVal).includes(window.shNormSearch(tok));
+            return `<button type="button" class="sh-op-chip${active ? " is-active" : ""}" data-sh-sd="toggle-op" data-sh-val="${esc(tok)}">${esc(tok)}</button>`;
+          }).join("") + `</div>`;
+      }
+
+      function renderLiveBlock(items, qText) {
+        if (!items || !items.length) return "";
+        let h = `<div class="sh-sd-sec-head"><span>اقتراحات حيّة من TVmaze</span></div>`;
+        for (const it of items.slice(0, 3)) {
+          const inLib = state.series.some((s) => window.shNormSearch(s.title) === window.shNormSearch(it.title));
+          const img = it.cover ? `<img class="sh-sd-thumb" src="${esc(it.cover)}" alt="" loading="lazy" />` : `<div class="sh-sd-thumb"></div>`;
+          const key = String(it.tvmazeId || it.title);
+          liveItemsMap.set(key, it);
+          h += `<div class="sh-sd-item-wrap">
+            <div class="sh-sd-item" style="cursor:default;">
+              ${img}
+              <div class="sh-sd-meta">
+                <div class="sh-sd-title">${esc(it.title || "")}${inLib ? `<span class="sh-sd-inlib-badge">في مكتبتك</span>` : ""}</div>
+                <div class="sh-sd-sub">${esc([it.platform, it.year, it.rating ? `★ ${it.rating}` : ""].filter(Boolean).join(" · "))}</div>
+              </div>
+            </div>
+            ${inLib ? "" : `<button type="button" class="sh-sd-add-btn" data-sh-sd="live-add" data-sh-key="${esc(key)}">+ إضافة</button>`}
+          </div>`;
+        }
+        return h;
+      }
+
+      function scheduleLiveTVmaze(extQ, localCount) {
+        clearTimeout(liveT);
+        if (liveAbort) { liveAbort.abort(); liveAbort = null; }
+        const nq = window.shNormSearch(extQ);
+        if (!nq || nq.length < 3 || localCount >= 3) return;
+        const cKey = "tvm:" + nq;
+        if (typeof _shExtSearchCache !== "undefined") {
+          const cached = _shExtSearchCache.get(cKey);
+          if (cached && (Date.now() - cached.ts) < 600000) {
+            const box = drop.querySelector("#shSdLiveBox");
+            if (box) box.innerHTML = renderLiveBlock(cached.items, extQ);
+            return;
+          }
+        }
+        const mySeq = ++liveSeq;
+        liveT = setTimeout(async () => {
+          const ctrl = new AbortController();
+          liveAbort = ctrl;
+          try {
+            const res = await fetchWithTimeout(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(extQ)}`, 9000, ctrl.signal);
+            if (mySeq !== liveSeq || !res.ok) return;
+            const arr = await res.json();
+            if (mySeq !== liveSeq) return;
+            const mapped = arr.map((r) => (typeof normalizeDiscoverShow === "function" ? normalizeDiscoverShow(r.show, r.show && r.show.premiered, false) : null)).filter(Boolean);
+            if (typeof _shExtSearchCache !== "undefined") _shExtSearchCache.set(cKey, { ts: Date.now(), items: mapped });
+            const box = drop.querySelector("#shSdLiveBox");
+            if (box && drop.classList.contains("is-open")) box.innerHTML = renderLiveBlock(mapped, extQ);
+          } catch (e) {
+            if (e && e.name !== "AbortError" && typeof window.shLogError === "function") window.shLogError("liveSearch", e);
+          }
+        }, 380);
+      }
 
       function renderDrop() {
         const raw = (inp.value || "").trim();
-        const parsed = (typeof _shParseQueryOps === "function") ? _shParseQueryOps(raw) : { text: raw, ops: [] };
+        const parsed = (typeof _shParseQueryOps === "function") ? _shParseQueryOps(raw) : { text: raw, ops: [], nlpLabels: [] };
         const nq = window.shNormSearch(parsed.text || "");
         const recents = window.shGetRecentSearches();
-        let html = "";
+        let html = renderOpsRow(raw);
 
-        if (!raw && recents.length) {
-          html += `<div class="sh-sd-sec-head"><span>عمليات بحث أخيرة</span><button type="button" class="sh-sd-clear-all" data-sh-sd="clear-recents">مسح الكل</button></div><div class="sh-sd-recents">`;
-          for (const r of recents) {
-            html += `<span class="sh-sd-recent-chip"><button type="button" data-sh-sd="pick-recent" data-sh-val="${esc(r)}">${esc(r)}</button><button type="button" class="sh-sd-del" aria-label="حذف" data-sh-sd="del-recent" data-sh-val="${esc(r)}">&times;</button></span>`;
-          }
-          html += `</div>`;
+        if (parsed.nlpLabels && parsed.nlpLabels.length) {
+          html += `<div class="sh-sd-nlp-row"><span>فهمت بحثك:</span>` + parsed.nlpLabels.map((lbl) => `<span class="sh-sd-nlp-pill">${esc(lbl)}</span>`).join("") + `</div>`;
         }
 
-        if (raw) {
-          const pool = parsed.ops.length ? state.series.filter((s) => _shMatchOps(s, parsed.ops)) : state.series;
-          let hits = nq ? pool.filter((s) => window.shMatchesQuery(_shSeriesHaystack(s), nq)) : pool;
-          if (nq && !hits.length && nq.length >= 3) hits = pool.filter((s) => window.shFuzzyMatch(_shSeriesHaystack(s), nq));
-          if (nq) hits.sort((a, b) => window.shScoreSearchMatch(b, nq) - window.shScoreSearchMatch(a, nq));
-          const top = hits.slice(0, 5);
-          if (top.length) {
-            html += `<div class="sh-sd-sec-head"><span>نتائج سريعة (${hits.length})</span></div>`;
-            top.forEach((s) => {
+        if (!raw) {
+          const opened = window.shGetRecentOpened();
+          if (opened.length) {
+            html += `<div class="sh-sd-sec-head"><span>فتحتها مؤخرا</span></div>`;
+            opened.forEach((s) => {
               const stLbl = (typeof STATUS_LABELS === "object" && STATUS_LABELS[s.status]?.label) || "";
               const img = s.cover ? `<img class="sh-sd-thumb" src="${esc(s.cover)}" alt="" loading="lazy" />` : `<div class="sh-sd-thumb"></div>`;
               html += `<button type="button" class="sh-sd-item" role="option" data-sh-sd="open-series" data-sh-id="${esc(s.id)}">
                 ${img}
                 <div class="sh-sd-meta">
-                  <div class="sh-sd-title">${window.shHighlightMatch(s.title || "", parsed.text || raw)}</div>
+                  <div class="sh-sd-title">${esc(s.title || "")}</div>
                   <div class="sh-sd-sub">${esc([s.platform, stLbl, s.year].filter(Boolean).join(" · "))}</div>
                 </div>
               </button>`;
             });
-          } else {
-            html += `<div class="sh-sd-sec-head"><span>لا توجد نتائج محلية</span></div>
-              <button type="button" class="sh-sd-item" data-sh-sd="explore-tv" data-sh-val="${esc(parsed.text || raw)}">
-                <div class="sh-sd-meta"><div class="sh-sd-title">ابحث عن «${esc(parsed.text || raw)}» في أرشيف TVmaze</div></div>
-              </button>`;
+          }
+          if (recents.length) {
+            html += `<div class="sh-sd-sec-head"><span>عمليات بحث أخيرة</span><button type="button" class="sh-sd-clear-all" data-sh-sd="clear-recents">مسح الكل</button></div><div class="sh-sd-recents">`;
+            for (const r of recents) {
+              html += `<span class="sh-sd-recent-chip"><button type="button" data-sh-sd="pick-recent" data-sh-val="${esc(r)}">${esc(r)}</button><button type="button" class="sh-sd-del" aria-label="حذف" data-sh-sd="del-recent" data-sh-val="${esc(r)}">&times;</button></span>`;
+            }
+            html += `</div>`;
           }
         }
 
-        if (html) {
-          drop.innerHTML = html;
-          drop.classList.add("is-open");
-        } else {
-          drop.classList.remove("is-open");
-          drop.innerHTML = "";
+        let localTotal = 0;
+        if (raw) {
+          const sPool = parsed.ops.length ? state.series.filter((s) => _shMatchOps(s, parsed.ops)) : state.series;
+          let usedFuzzy = false;
+          let sHits = nq ? sPool.filter((s) => window.shMatchesQuery(_shSeriesHaystack(s), nq)) : sPool;
+          if (nq && !sHits.length && nq.length >= 3) {
+            const fHits = sPool.filter((s) => window.shFuzzyMatch(_shSeriesHaystack(s), nq));
+            if (fHits.length) { sHits = fHits; usedFuzzy = true; }
+          }
+          if (nq) sHits.sort((a, b) => window.shScoreSearchMatch(b, nq) - window.shScoreSearchMatch(a, nq));
+          localTotal = sHits.length;
+          const sTop = sHits.slice(0, 5);
+          if (sTop.length) {
+            html += `<div class="sh-sd-sec-head"><span>مسلسلات (${sHits.length})</span></div>`;
+            sTop.forEach((s) => {
+              const stLbl = (typeof STATUS_LABELS === "object" && STATUS_LABELS[s.status]?.label) || "";
+              const reason = window.shExplainMatch(s, nq, usedFuzzy);
+              const img = s.cover ? `<img class="sh-sd-thumb" src="${esc(s.cover)}" alt="" loading="lazy" />` : `<div class="sh-sd-thumb"></div>`;
+              html += `<button type="button" class="sh-sd-item" role="option" data-sh-sd="open-series" data-sh-id="${esc(s.id)}">
+                ${img}
+                <div class="sh-sd-meta">
+                  <div class="sh-sd-title">${window.shHighlightMatch(s.title || "", parsed.text || raw)}${reason ? `<span class="sh-sd-reason">${esc(reason)}</span>` : ""}</div>
+                  <div class="sh-sd-sub">${esc([s.platform, stLbl, s.year].filter(Boolean).join(" · "))}</div>
+                </div>
+              </button>`;
+            });
+          }
+
+          const mArr = (typeof _mvState !== "undefined" && Array.isArray(_mvState.movies)) ? _mvState.movies : [];
+          if (mArr.length && (nq || parsed.ops.length)) {
+            const mPool = parsed.ops.length ? mArr.filter((m) => _shMatchOps(m, parsed.ops)) : mArr;
+            let mHits = nq ? mPool.filter((m) => window.shMatchesQuery(`${m.title || ""} ${m.originalTitle || ""} ${m.year || ""} ${m.director || ""} ${Array.isArray(m.genres) ? m.genres.join(" ") : (m.genres || "")}`, nq)) : mPool;
+            if (nq && !mHits.length && nq.length >= 3) mHits = mPool.filter((m) => window.shFuzzyMatch(`${m.title || ""} ${m.originalTitle || ""} ${m.director || ""}`, nq));
+            const mTop = mHits.slice(0, 3);
+            if (mTop.length) {
+              html += `<div class="sh-sd-sec-head"><span>أفلام (${mHits.length})</span></div>`;
+              mTop.forEach((m) => {
+                const img = m.poster ? `<img class="sh-sd-thumb" src="${esc(m.poster)}" alt="" loading="lazy" />` : `<div class="sh-sd-thumb"></div>`;
+                html += `<button type="button" class="sh-sd-item" role="option" data-sh-sd="open-movie" data-sh-id="${esc(m.id)}">
+                  ${img}
+                  <div class="sh-sd-meta">
+                    <div class="sh-sd-title">${window.shHighlightMatch(m.title || "", parsed.text || raw)}</div>
+                    <div class="sh-sd-sub">${esc([m.year, m.director].filter(Boolean).join(" · ") || "فيلم في مكتبتك")}</div>
+                  </div>
+                </button>`;
+              });
+            }
+          }
+
+          const extQ = (parsed.text || raw).trim();
+          html += `<div id="shSdLiveBox"></div>`;
+          if (extQ.length >= 2) {
+            html += `<div class="sh-sd-sec-head"><span>بحث خارجي</span></div>
+              <div class="sh-sd-ext-row">
+                <button type="button" class="sh-sd-ext-btn" data-sh-sd="explore-tv" data-sh-val="${esc(extQ)}">استكشاف المسلسلات: «${esc(extQ)}» ↗</button>
+                <button type="button" class="sh-sd-ext-btn" data-sh-sd="explore-mv" data-sh-val="${esc(extQ)}">استكشاف الأفلام: «${esc(extQ)}» ↗</button>
+              </div>`;
+            scheduleLiveTVmaze(extQ, localTotal);
+          }
         }
+
+        drop.innerHTML = html;
+        drop.classList.add("is-open");
         activeIdx = -1;
       }
 
@@ -16404,7 +16609,7 @@ document.addEventListener("click", (e) => {
           if (e.key === "Enter" && inp.value.trim().length >= 2) window.shAddRecentSearch(inp.value.trim());
           return;
         }
-        const items = [...drop.querySelectorAll(".sh-sd-item")];
+        const items = [...drop.querySelectorAll("button.sh-sd-item")];
         if (e.key === "ArrowDown" && items.length) {
           e.preventDefault();
           activeIdx = (activeIdx + 1) % items.length;
@@ -16433,7 +16638,40 @@ document.addEventListener("click", (e) => {
         const el = e.target.closest("[data-sh-sd]");
         if (!el) return;
         const act = el.getAttribute("data-sh-sd");
-        if (act === "clear-recents") {
+        if (act === "toggle-op") {
+          const tok = el.getAttribute("data-sh-val") || "";
+          const cur = (inp.value || "").trim();
+          const re = new RegExp(`(^|\\s)${tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=\\s|$)`, "i");
+          inp.value = re.test(cur) ? cur.replace(re, " ").replace(/\s+/g, " ").trim() : (cur ? `${cur} ${tok}` : tok);
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+          inp.focus();
+        } else if (act === "live-add") {
+          const key = el.getAttribute("data-sh-key") || "";
+          const it = liveItemsMap.get(key);
+          if (!it) return;
+          const newItem = {
+            id: "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            title: it.title,
+            query: it.title,
+            season: 1,
+            episode: 0,
+            status: "planned",
+            platform: it.platform || "أخرى",
+            rating: Number(it.rating) || 0,
+            year: String(it.year || ""),
+            cover: it.cover || "",
+            summary: it.summary || "",
+            genres: Array.isArray(it.genres) ? it.genres : [],
+            tvmazeId: it.tvmazeId || "",
+            sourceOrder: Date.now()
+          };
+          state.series.unshift(newItem);
+          saveState();
+          renderAll();
+          el.textContent = "تمت الإضافة ✓";
+          el.disabled = true;
+          if (typeof showToast === "function") showToast(`أُضيف «${it.title}» إلى مكتبتك`);
+        } else if (act === "clear-recents") {
           window.shClearRecentSearches();
           renderDrop();
         } else if (act === "del-recent") {
@@ -16449,6 +16687,14 @@ document.addEventListener("click", (e) => {
           if (inp.value.trim().length >= 2) window.shAddRecentSearch(inp.value.trim());
           drop.classList.remove("is-open");
           if (typeof openDetails === "function" && id) openDetails(id);
+        } else if (act === "open-movie") {
+          const id = el.getAttribute("data-sh-id") || "";
+          if (inp.value.trim().length >= 2) window.shAddRecentSearch(inp.value.trim());
+          drop.classList.remove("is-open");
+          if (typeof _mvState !== "undefined" && typeof openMovieEditModal === "function") {
+            const m = _mvState.movies.find((x) => x.id === id);
+            if (m) openMovieEditModal(m);
+          }
         } else if (act === "explore-tv") {
           const q = el.getAttribute("data-sh-val") || "";
           if (q) window.shAddRecentSearch(q);
@@ -16460,6 +16706,16 @@ document.addEventListener("click", (e) => {
             if (typeof discoverState !== "undefined") discoverState.query = q;
             if (typeof searchTVmazeArchive === "function") searchTVmazeArchive(q);
           }, 140);
+        } else if (act === "explore-mv") {
+          const q = el.getAttribute("data-sh-val") || "";
+          if (q) window.shAddRecentSearch(q);
+          drop.classList.remove("is-open");
+          if (typeof syncTopbarSegmented === "function") syncTopbarSegmented("movies");
+          if (typeof _mvState !== "undefined") { _mvState.personId = ""; _mvState.personName = ""; _mvState.exploreQuery = q; }
+          const es = document.getElementById("mvExploreSearch");
+          if (es) es.value = q;
+          if (typeof switchMoviesTab === "function") switchMoviesTab("explore");
+          if (typeof loadMoviesExplore === "function") loadMoviesExplore(true, false);
         }
       });
     })();

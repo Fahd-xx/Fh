@@ -12865,3 +12865,109 @@ html[data-mode="oled"] .sh-tl-chip {
     scroll-behavior: auto !important;
   }
 }
+
+/* === Unified Single Search Dropdown Fix (Kill Overlapping #topMovieSearchDrop + Clean Panel) === */
+
+.sh-main-search-drop {
+  min-width: min(380px, 94vw);
+  z-index: 1200;
+}
+@media (max-width: 600px) {
+  .sh-main-search-drop {
+    min-width: 0;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
+  }
+}
+.sh-sd-ops-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 0 6px 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  margin-bottom: 6px;
+}
+.sh-sd-ext-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px;
+  padding: 2px 4px 4px;
+}
+.sh-sd-ext-btn {
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface, rgba(255, 255, 255, 0.04));
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color .15s ease, background .15s ease;
+}
+.sh-sd-ext-btn:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* === Smart Search v3 (v1.41.0): Match Badges, NLP Pills, Live Add === */
+.sh-sd-nlp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px 6px;
+  font-size: 0.72rem;
+  color: var(--text-dim, var(--text-muted));
+}
+.sh-sd-nlp-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.69rem;
+}
+.sh-sd-reason {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--text-dim, var(--text-muted));
+  border: 1px solid var(--border);
+  background: var(--bg-surface, rgba(255, 255, 255, 0.04));
+  vertical-align: middle;
+}
+.sh-sd-item-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sh-sd-item-wrap .sh-sd-item { flex: 1; min-width: 0; }
+.sh-sd-add-btn {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sh-sd-add-btn:hover {
+  background: var(--accent);
+  color: var(--accent-ink, #111318);
+}
+.sh-sd-add-btn:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
