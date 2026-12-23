@@ -1,10 +1,12 @@
-const CACHE_NAME = "shashati-v1.32.3";
+const CACHE_NAME = "shashati-v1.33.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS).catch(() => {})));
-  self.skipWaiting();
+  e.waitUntil(
+    caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS).catch(() => {}))
+  );
+  // Intentionally wait for SKIP_WAITING message so #shUpdateBanner appears reliably
 });
 
 self.addEventListener("message", (e) => {
@@ -15,9 +17,8 @@ self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys().then((ks) =>
       Promise.all(ks.filter((k) => k !== CACHE_NAME && k !== POSTER_CACHE).map((k) => caches.delete(k)))
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (e) => {
@@ -33,8 +34,12 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(
       fetch(req, { cache: "no-cache" }).then((res) => {
         if (res && res.ok) {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put("./index.html", clone)).catch(() => {});
+          const cloneIdx = res.clone();
+          const cloneRoot = res.clone();
+          caches.open(CACHE_NAME).then((c) => {
+            c.put("./index.html", cloneIdx);
+            c.put("./", cloneRoot);
+          }).catch(() => {});
         }
         return res;
       }).catch(() =>
@@ -44,11 +49,15 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  // Stale-While-Revalidate for same-origin CSS/JS/JSON (synchronous clones prevent body-used errors)
+  // Exact ?v= aware handling for same-origin CSS/JS/JSON assets:
+  // - If exact versioned URL is already cached -> serve fast & revalidate in background
+  // - If new ?v= URL is NOT cached yet -> fetch fresh immediately (no stale old code!)
+  // - Fallback to ignoreSearch cached copy ONLY when offline
   if (isCodeAsset) {
     e.respondWith(
-      caches.match(req, { ignoreSearch: true }).then((cached) => {
-        const net = fetch(req).then((res) => {
+      caches.match(req).then((exactCached) => {
+        const fetchOpts = url.search ? { cache: "no-cache" } : undefined;
+        const net = fetch(req, fetchOpts).then((res) => {
           if (res && res.ok) {
             const cloneReq = res.clone();
             const cloneBase = res.clone();
@@ -59,8 +68,10 @@ self.addEventListener("fetch", (e) => {
             }).catch(() => {});
           }
           return res;
-        }).catch(() => cached);
-        return cached || net;
+        }).catch(() =>
+          exactCached || caches.match(req, { ignoreSearch: true })
+        );
+        return exactCached || net;
       })
     );
     return;

@@ -544,7 +544,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     function posterHtml(item, isHero = false, isMini = false) {
       const fbTitle = isMini ? esc(getInitials(item.title)) : esc(item.title);
       if (item.cover) {
-        return `<img class="poster-img-fade" src="${esc(item.cover)}" alt="${esc(item.title)}" loading="${isHero ? "eager" : "lazy"}" decoding="async" fetchpriority="${isHero ? "high" : "auto"}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        return `<img class="poster-img-fade" src="${esc(item.cover)}" alt="${esc(item.title)}" loading="${isHero ? "eager" : "lazy"}" decoding="async" fetchpriority="${isHero ? "high" : "auto"}" data-sh-img-err="hide-show-next" />
           <div class="poster-fallback" style="display:none;"><div class="poster-fallback-title">${fbTitle}</div><div class="poster-fallback-ep">${formatSE(item)}</div></div>`;
       }
       return `<div class="poster-fallback"><div class="poster-fallback-title">${fbTitle}</div><div class="poster-fallback-ep">${formatSE(item)}</div></div>`;
@@ -611,9 +611,9 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
             <h3>مكتبتك جاهزة للبداية</h3>
             <p>أضف مسلسلاتك بنفسك، أو استكشف الأعمال الشائعة وأضفها بنقرة، أو استورد نسختك الاحتياطية.</p>
             <div class="sh-welcome-actions">
-              <button type="button" class="btn btn-primary" onclick="document.getElementById('openAddBtn')?.click()">+ إضافة مسلسل</button>
-              <button type="button" class="btn" onclick="document.getElementById('openDiscoverBtn')?.click()">تصفح المسلسلات</button>
-              <button type="button" class="btn" onclick="document.getElementById('openSettingsBtn')?.click()">استيراد نسخة احتياطية</button>
+              <button type="button" class="btn btn-primary" data-sh-click-id="openAddBtn">+ إضافة مسلسل</button>
+              <button type="button" class="btn" data-sh-click-id="openDiscoverBtn">تصفح المسلسلات</button>
+              <button type="button" class="btn" data-sh-click-id="openSettingsBtn">استيراد نسخة احتياطية</button>
             </div>
           </div>`;
         } else {
@@ -660,7 +660,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
               <div data-poster-slot="${esc(item.id)}" style="width:100%;height:100%;">${posterHtml(item)}</div>
               <span class="bulk-check" aria-hidden="true">${bulkSelected.has(item.id) ? "✓" : ""}</span>
               <div class="poster-overlay-top">
-                <a class="imdb-link" data-imdb-slot="${esc(item.id)}" href="${esc(getImdbUrl(item))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();">IMDb</a>
+                <a class="imdb-link" data-imdb-slot="${esc(item.id)}" href="${esc(getImdbUrl(item))}" target="_blank" rel="noopener noreferrer" data-sh-stop="1">IMDb</a>
                 ${item.quality ? `<span class="quality-pill">${esc(item.quality)}</span>` : ""}
               </div>
               ${(item.status === "watching" && getAvailableNewEps(item) > 0) ? `<span class="new-ep-pill">+${getAvailableNewEps(item)} جديدة</span>` : ((item.status === "completed" || item.status === "paused") && window.shHasUpcomingSeason && window.shHasUpcomingSeason(item)) ? `<span class="sh-next-season-pill">موسم قادم</span>` : ""}
@@ -3382,13 +3382,15 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.32.3";
+      const swCode = `const CACHE_NAME = "shashati-v1.33.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS).catch(() => {})));
-  self.skipWaiting();
+  e.waitUntil(
+    caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS).catch(() => {}))
+  );
+  // Intentionally wait for SKIP_WAITING message so #shUpdateBanner appears reliably
 });
 
 self.addEventListener("message", (e) => {
@@ -3399,9 +3401,8 @@ self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys().then((ks) =>
       Promise.all(ks.filter((k) => k !== CACHE_NAME && k !== POSTER_CACHE).map((k) => caches.delete(k)))
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (e) => {
@@ -3410,15 +3411,19 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   const isSameOrigin = url.origin === self.location.origin;
   const isHtml = req.mode === "navigate" || (req.headers.get("accept") || "").includes("text/html");
-  const isCodeAsset = isSameOrigin && /\.(css|js|json)$/i.test(url.pathname);
+  const isCodeAsset = isSameOrigin && /\\.(css|js|json)$/i.test(url.pathname);
 
   // Network-First for HTML navigations so users get latest release immediately
   if (isHtml) {
     e.respondWith(
       fetch(req, { cache: "no-cache" }).then((res) => {
         if (res && res.ok) {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put("./index.html", clone)).catch(() => {});
+          const cloneIdx = res.clone();
+          const cloneRoot = res.clone();
+          caches.open(CACHE_NAME).then((c) => {
+            c.put("./index.html", cloneIdx);
+            c.put("./", cloneRoot);
+          }).catch(() => {});
         }
         return res;
       }).catch(() =>
@@ -3428,23 +3433,29 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  // Stale-While-Revalidate for same-origin CSS/JS/JSON (synchronous clones prevent body-used errors)
+  // Exact ?v= aware handling for same-origin CSS/JS/JSON assets:
+  // - If exact versioned URL is already cached -> serve fast & revalidate in background
+  // - If new ?v= URL is NOT cached yet -> fetch fresh immediately (no stale old code!)
+  // - Fallback to ignoreSearch cached copy ONLY when offline
   if (isCodeAsset) {
     e.respondWith(
-      caches.match(req, { ignoreSearch: true }).then((cached) => {
-        const net = fetch(req).then((res) => {
+      caches.match(req).then((exactCached) => {
+        const fetchOpts = url.search ? { cache: "no-cache" } : undefined;
+        const net = fetch(req, fetchOpts).then((res) => {
           if (res && res.ok) {
             const cloneReq = res.clone();
             const cloneBase = res.clone();
-            const baseKey = url.pathname.replace(/^\/+/, "./");
+            const baseKey = url.pathname.replace(/^\\/+/, "./");
             caches.open(CACHE_NAME).then((c) => {
               c.put(req, cloneReq);
               if (baseKey && baseKey !== "./") c.put(baseKey, cloneBase);
             }).catch(() => {});
           }
           return res;
-        }).catch(() => cached);
-        return cached || net;
+        }).catch(() =>
+          exactCached || caches.match(req, { ignoreSearch: true })
+        );
+        return exactCached || net;
       })
     );
     return;
@@ -3479,7 +3490,8 @@ self.addEventListener("fetch", (e) => {
       return cached || net;
     })
   );
-});`;
+});
+`;
       downloadTextFile(swCode, "sw.js", "application/javascript");
       showToast("تم تحميل sw.js");
     });
@@ -4756,10 +4768,11 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.32.3";
+    const APP_VERSION = "1.33.0";
     const APP_RELEASE_DATE = "2026-12-23";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
+      "ترقية معمارية وميزات كبرى (v1.33.0): (1) إصلاح آلية تحديث التطبيق المثبت في sw.js وapp.js باحترام ?v= في ملفات CSS/JS/JSON وإزالة skipWaiting القسري وتفعيل updateViaCache: none والفحص التلقائي عند العودة للتطبيق، (2) المرحلة 1: عزل كاش الحلقات في IndexedDB مع ترحيل تلقائي آمن، تزامن فوري بين التبويبات عبر BroadcastChannel، وإزالة آخر 20 معالج on*= مدمج، (3) المرحلة 2: سجل تراجع وإعادة من 10 خطوات (Undo/Redo) باختصاري Ctrl+Z وCtrl+Shift+Z، حبس التركيز (Focus Trap) داخل النوافذ المنبثقة، وتجميع إعادة الرسم بـ requestAnimationFrame، (4) المرحلة 3: نافذة «ماذا أشاهد الليلة؟» الذكية، لوحة «صحة المكتبة»، زر مشاركة أصلية (Web Share API)، واستيراد قوائم CSV من IMDb وLetterboxd وTrakt مع معاينة قبل الدمج.",
       "صقل شامل للوحة الإعدادات والأداء والتجربة (v1.32.3): نقل صندوق البحث إلى الشريط العلوي دون قص وتوسيع النافذة إلى 820px بخلفية معتمة هادئة، تصغير الثيمات إلى شبكة أفقية متوازنة (2×5) وإصلاح رقم الإصدار القديم في التذييل، استبدال جميع نوافذ confirm وprompt البدائية بنافذة عربية مدمجة متناسقة مع الثيم (shActionDialogModal)، ترقية بحث الإعدادات (إخفاء العناوين الفارغة ورسالة عدم التطابق ومسح بـ Escape) وصقل باقي التبويبات، ربط 63 كتلة catch مهمة بسجل الأخطاء (shLogError)، تخفيف style.css بمقدار 69.4KB دون أي تغيير في القواعد، وإضافة شريط ملخص حي في تبويب النسخ المحلي لعدد المسلسلات والأفلام وتاريخ آخر نسخة احتياطية.",
       "إصلاحات الفحص الأمني والمنطقي (v1.32.2): إصلاح مسح سجل الأخطاء الفعلي في الذاكرة (shClearErrorLog)، ربط مؤشر حالة المزامنة بدالة Gist (scheduleGistPush)، توحيد theme_color في manifest.json إلى #101114، إضافة دالة تنقية الروابط (shSafeUrl) وسياسة Content-Security-Policy متوازنة، وتنظيف 23 كتلة CSS ميتة من الأنماط المحذوفة.",
       "صقل وتنسيق لوحة الإعدادات على الحاسوب (v1.32.1): عرض متوازن 740px، دمج البحث في سطر التبويبات، توحيد سطح البطاقات وإلغاء الإطارات المتداخلة والحدود القديمة، تحويل خيارات الرئيسية إلى شرائح أنيقة، توزيع الثيمات على 3 أعمدة مقروءة، وإظهار شريط المعاينة الحية داخل تبويب المظهر فقط.",
@@ -8103,7 +8116,7 @@ self.addEventListener("fetch", (e) => {
               <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:10px;">${esc(pick.year || "")} • ${esc(pick.platform || "")} ${pick.rating ? `• ★ ${pick.rating.toFixed(1)}` : ""}</div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="btn btn-primary btn-sm" data-dquickadd="${pick.tvmazeId}">+ إضافة إلى خطتي</button>
-                <button type="button" class="btn btn-sm" onclick="closeModal('pickerModal'); openDiscoverDetail(${pick.tvmazeId});">التفاصيل</button>
+                <button type="button" class="btn btn-sm" data-sh-picker-discover="${pick.tvmazeId}">التفاصيل</button>
               </div>
             </div>
           </div>`;
@@ -8129,7 +8142,7 @@ self.addEventListener("fetch", (e) => {
           <div style="flex:1;min-width:0;">
             <div style="font-size:1rem;font-weight:800;margin-bottom:4px;">${esc(pick.title)}</div>
             <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:10px;">${esc(pick.year || "حديث")} • ${esc(pick.platform || "")} ${pick.rating ? `• ★ ${Number(pick.rating).toFixed(1)}` : ""}</div>
-            <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('pickerModal'); openEditModal('${esc(pick.id)}');">ابدأ المشاهدة</button>
+            <button type="button" class="btn btn-primary btn-sm" data-sh-picker-edit="${esc(pick.id)}">ابدأ المشاهدة</button>
           </div>
         </div>`;
       };
@@ -10782,7 +10795,7 @@ self.addEventListener("fetch", (e) => {
       return `
         <article class="mv-card ${(!isExplore && _mvState.selectedIds && _mvState.selectedIds.has(String(id))) ? "is-selected" : ""}" ${openAttr}>
           <div class="mv-poster-wrap">
-            ${poster ? `<img src="${esc(poster)}" alt="${esc(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;const d=document.createElement('div');d.className='mv-poster-empty';d.textContent=this.alt||'';this.replaceWith(d);" />` : `<div class="mv-poster-empty">${esc(m.title)}</div>`}
+            ${poster ? `<img src="${esc(poster)}" alt="${esc(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-sh-img-err="mv-empty" />` : `<div class="mv-poster-empty">${esc(m.title)}</div>`}
             ${rate > 0 ? `<span class="mv-rate-badge">★ ${rate.toFixed(1)}</span>` : ""}
             <button type="button" class="mv-quick-btn ${inLib ? "done" : ""}" ${btnAttr} title="${btnTitle}">${inLib ? "✓" : (isExplore ? "+" : "○")}</button>
             ${!isExplore ? `<span class="mv-status-badge ${esc(m.status)}">${esc(mvStatusLabel(m.status))}</span>` : (m.genre ? `<span class="mv-status-badge">${esc(m.genre)}</span>` : "")}
@@ -10791,7 +10804,7 @@ self.addEventListener("fetch", (e) => {
             <h4 class="mv-card-title" dir="auto">${esc(m.title)}</h4>
             ${m.originalTitle ? `<div class="mv-card-orig" dir="auto">${esc(m.originalTitle)}</div>` : ""}
             <div class="mv-card-meta"><span>${esc(m.year || "—")}</span><span>${m.runtime ? esc(m.runtime + " د") : esc(isExplore ? (m.sourceLabel || "") : "")}</span></div>
-            ${!isExplore ? `<div class="mv-mini-actions" onclick="event.stopPropagation()">
+            ${!isExplore ? `<div class="mv-mini-actions" data-sh-stop="1">
               <select class="mv-inline-status" data-mv-inline-status="${esc(id)}" aria-label="الحالة">
                 <option value="planned" ${m.status === "planned" ? "selected" : ""}>انتظار</option>
                 <option value="watching" ${m.status === "watching" ? "selected" : ""}>أشاهده</option>
@@ -10811,7 +10824,7 @@ self.addEventListener("fetch", (e) => {
       const btnAttr = isExplore ? `data-mv-ex-add="${esc(id)}"` : `data-mv-toggle-done="${esc(id)}"`;
       return `
         <article class="mv-hcard ${(!isExplore && _mvState.selectedIds && _mvState.selectedIds.has(String(id))) ? "is-selected" : ""}" ${openAttr}>
-          <div class="mv-hcard-poster">${m.poster ? `<img src="${esc(m.poster)}" alt="${esc(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;const d=document.createElement('div');d.className='mv-poster-empty';d.textContent=this.alt||'';this.replaceWith(d);" />` : `<div class="mv-poster-empty">${esc(m.title)}</div>`}</div>
+          <div class="mv-hcard-poster">${m.poster ? `<img src="${esc(m.poster)}" alt="${esc(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-sh-img-err="mv-empty" />` : `<div class="mv-poster-empty">${esc(m.title)}</div>`}</div>
           <div class="mv-hcard-info">
             <h4 dir="auto">${esc(m.title)}</h4>
             <div class="mv-hcard-meta">
@@ -10825,14 +10838,14 @@ self.addEventListener("fetch", (e) => {
             <div class="mv-hcard-actions" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
               ${isExplore
                 ? `<button type="button" class="btn btn-sm ${inLib ? "" : "btn-primary"}" ${btnAttr}>${inLib ? "✓ مضاف" : "+ إضافة لقائمتي"}</button>`
-                : `<select class="mv-inline-status" data-mv-inline-status="${esc(id)}" onclick="event.stopPropagation()" aria-label="تغيير حالة الفيلم">
+                : `<select class="mv-inline-status" data-mv-inline-status="${esc(id)}" data-sh-stop="1" aria-label="تغيير حالة الفيلم">
                     <option value="planned" ${m.status === "planned" ? "selected" : ""}>أرغب بمشاهدته</option>
                     <option value="watching" ${m.status === "watching" ? "selected" : ""}>أشاهده</option>
                     <option value="completed" ${m.status === "completed" ? "selected" : ""}>مكتمل</option>
                     <option value="dropped" ${m.status === "dropped" ? "selected" : ""}>متوقف</option>
                   </select>
-                  <button type="button" class="btn btn-sm" data-mv-edit-open="${esc(id)}" onclick="event.stopPropagation()">تعديل</button>
-                  <button type="button" class="mv-inline-del" data-mv-inline-del="${esc(id)}" onclick="event.stopPropagation()" title="حذف الفيلم">حذف</button>`}
+                  <button type="button" class="btn btn-sm" data-mv-edit-open="${esc(id)}" data-sh-stop="1">تعديل</button>
+                  <button type="button" class="mv-inline-del" data-mv-inline-del="${esc(id)}" data-sh-stop="1" title="حذف الفيلم">حذف</button>`}
             </div>
           </div>
         </article>`;
@@ -10847,14 +10860,14 @@ self.addEventListener("fetch", (e) => {
       return `
         <article class="mv-wide-card ${(!isExplore && _mvState.selectedIds && _mvState.selectedIds.has(String(id))) ? "is-selected" : ""}" ${openAttr}>
           <div class="mv-wide-img-wrap">
-            ${img ? `<img src="${esc(img)}" alt="${esc(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.style.opacity='0.2';" />` : ""}
+            ${img ? `<img src="${esc(img)}" alt="${esc(m.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-sh-img-err="dim" />` : ""}
             ${rate > 0 ? `<span class="mv-rate-badge">★ ${rate.toFixed(1)}</span>` : ""}
             <button type="button" class="mv-quick-btn ${inLib ? "done" : ""}" ${btnAttr} title="${isExplore ? (inLib ? "مضاف" : "إضافة سريعة") : (inLib ? "مكتمل" : "تحديد كمكتمل")}">${inLib ? "✓" : (isExplore ? "+" : "○")}</button>
           </div>
           <div class="mv-wide-body">
             <h4 class="mv-wide-title" dir="auto">${esc(m.title)}</h4>
             <div class="mv-wide-meta"><span>${esc(m.year || "—")}${m.runtime ? " • " + esc(m.runtime) + " د" : ""}</span><span>${esc(isExplore ? (m.genre || m.sourceLabel || "") : mvStatusLabel(m.status))}</span></div>
-            ${!isExplore ? `<div class="mv-mini-actions" onclick="event.stopPropagation()">
+            ${!isExplore ? `<div class="mv-mini-actions" data-sh-stop="1">
               <select class="mv-inline-status" data-mv-inline-status="${esc(id)}" aria-label="الحالة">
                 <option value="planned" ${m.status === "planned" ? "selected" : ""}>انتظار</option>
                 <option value="watching" ${m.status === "watching" ? "selected" : ""}>أشاهده</option>
@@ -10909,7 +10922,7 @@ self.addEventListener("fetch", (e) => {
       host.innerHTML = `<h4>العد التنازلي لأفلامك المنتظرة (${up.length})</h4><div class="mv-up-track">${up.map((m) => {
         const days = Math.max(0, Math.ceil((new Date(m.releaseDate + "T00:00:00").getTime() - nowMs) / 86400000));
         return `<div class="mv-up-card" data-mv-open="${esc(m.id)}">
-          ${m.poster ? `<img loading="lazy" decoding="async" src="${esc(m.poster)}" alt="" referrerpolicy="no-referrer" onerror="this.onerror=null;this.style.display='none';" />` : ""}
+          ${m.poster ? `<img loading="lazy" decoding="async" src="${esc(m.poster)}" alt="" referrerpolicy="no-referrer" data-sh-img-err="hide" />` : ""}
           <div style="min-width:0;">
             <div style="font-size:0.84rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" dir="auto">${esc(m.title)}</div>
             <div style="font-size:0.74rem;color:var(--muted);">${esc(m.releaseDate)}</div>
@@ -11020,7 +11033,7 @@ self.addEventListener("fetch", (e) => {
                 <button type="button" class="btn btn-sm" data-mv-ex-open="${esc(spot.uid)}">التفاصيل</button>
               </div>
             </div>
-            <div class="mv-spot-poster">${spot.poster ? `<img loading="lazy" src="${esc(spot.poster)}" alt="${esc(spot.title)}" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.style.visibility='hidden';" />` : ""}</div>
+            <div class="mv-spot-poster">${spot.poster ? `<img loading="lazy" src="${esc(spot.poster)}" alt="${esc(spot.title)}" decoding="async" referrerpolicy="no-referrer" data-sh-img-err="vis-hide" />` : ""}</div>
           </div>
         </div>`;
     }
@@ -11366,7 +11379,7 @@ self.addEventListener("fetch", (e) => {
           ? (() => {
               const savedIds = new Set(_mvState.movies.map((m) => String(m.tmdbId || "")));
               const doneCount = info.collection.parts.filter((p) => savedIds.has(String(p.id))).length;
-              return `<div class="mv-detail-section"><h4>سلسلة: ${esc(info.collection.name)} (${doneCount}/${info.collection.parts.length} في مكتبتك)</h4><div class="mv-col-strip">${info.collection.parts.map((p) => `<div class="mv-col-card" data-mv-col-id="${p.id}">${savedIds.has(String(p.id)) ? `<span class="mv-col-saved">✓</span>` : ""}${p.poster ? `<img src="${esc(p.poster)}" alt="${esc(p.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.style.opacity='0.2';" />` : ""}<div class="mv-col-title" dir="auto">${esc(p.title)} ${p.year ? `(${esc(p.year)})` : ""}</div></div>`).join("")}</div></div>`;
+              return `<div class="mv-detail-section"><h4>سلسلة: ${esc(info.collection.name)} (${doneCount}/${info.collection.parts.length} في مكتبتك)</h4><div class="mv-col-strip">${info.collection.parts.map((p) => `<div class="mv-col-card" data-mv-col-id="${p.id}">${savedIds.has(String(p.id)) ? `<span class="mv-col-saved">✓</span>` : ""}${p.poster ? `<img src="${esc(p.poster)}" alt="${esc(p.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-sh-img-err="dim" />` : ""}<div class="mv-col-title" dir="auto">${esc(p.title)} ${p.year ? `(${esc(p.year)})` : ""}</div></div>`).join("")}</div></div>`;
             })()
           : "";
         const provHtml = (() => {
@@ -11380,7 +11393,7 @@ self.addEventListener("fetch", (e) => {
           return `<div class="mv-detail-section"><div class="mv-prov-head"><h4 style="margin:0;">أين يُعرض الفيلم</h4><div style="display:flex;gap:4px;">${regs.map(([c,l])=>`<button type="button" class="mv-reg-btn ${reg===c?"active":""}" data-mv-reg="${c}">${l}</button>`).join("")}</div></div>${inner || `<div style="font-size:0.8rem;color:var(--muted);">لا تتوفر منصات مسجلة في هذه الدولة حاليا.</div>`}</div>`;
         })();
         const simHtml = (Array.isArray(info.similar) && info.similar.length)
-          ? `<div class="mv-detail-section"><h4>أفلام مشابهة</h4><div class="mv-sim-strip">${info.similar.slice(0, 10).map((s) => `<div class="mv-sim-card" data-mv-sim-id="${s.id}">${s.poster ? `<img src="${esc(s.poster)}" alt="${esc(s.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.style.display='none';" />` : ""}<div dir="auto">${esc(s.title)}</div></div>`).join("")}</div></div>`
+          ? `<div class="mv-detail-section"><h4>أفلام مشابهة</h4><div class="mv-sim-strip">${info.similar.slice(0, 10).map((s) => `<div class="mv-sim-card" data-mv-sim-id="${s.id}">${s.poster ? `<img src="${esc(s.poster)}" alt="${esc(s.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-sh-img-err="hide" />` : ""}<div dir="auto">${esc(s.title)}</div></div>`).join("")}</div></div>`
           : "";
         const galHtml = galAll.length
           ? `<div class="mv-detail-section"><h4>معرض صور الفيلم (${galAll.length})</h4><div class="mv-gal-strip">${galAll.slice(0, 18).map((g, gi) => `<div class="mv-gal-thumb ${g.kind === "poster" ? "is-poster" : "is-backdrop"}" data-mv-gal-idx="${gi}" title="اضغط للتكبير"><img src="${esc(g.thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>`).join("")}</div></div>`
@@ -12150,7 +12163,7 @@ self.addEventListener("fetch", (e) => {
             const reg = await navigator.serviceWorker.getRegistration();
             if (reg && reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
           }
-        } catch (e) { if (typeof window.shLogError === "function") window.shLogError("gist", e); }
+        } catch (e) { if (typeof window.shLogError === "function") window.shLogError("swSkipWaiting", e); }
         try {
           if ("caches" in window) {
             const keys = await caches.keys();
@@ -12170,7 +12183,19 @@ self.addEventListener("fetch", (e) => {
         navigator.serviceWorker.addEventListener("controllerchange", () => {
           if (reloading) location.reload();
         });
-        navigator.serviceWorker.register("./sw.js").then((reg) => {
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => {
+          let _lastSwUpdatePing = 0;
+          const _pingSwUpdate = () => {
+            const now = Date.now();
+            if (now - _lastSwUpdatePing < 120000) return;
+            _lastSwUpdatePing = now;
+            reg.update().catch(() => {});
+          };
+          _pingSwUpdate();
+          document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") _pingSwUpdate();
+          });
+          window.addEventListener("focus", _pingSwUpdate);
           if (reg.waiting && navigator.serviceWorker.controller) {
             waitingWorker = reg.waiting;
             showUpdateBanner("يتوفر تحديث جديد لشاشتي");
@@ -12311,7 +12336,7 @@ self.addEventListener("fetch", (e) => {
       host.innerHTML = `<h4>الأفلام المنتظرة من مكتبتك (${up.length})</h4><div class="mv-up-track">${up.map((m) => {
         const days = Math.max(0, Math.ceil((new Date(m.releaseDate + "T00:00:00").getTime() - nowMs) / 86400000));
         return `<div class="mv-up-card" data-up-mv-open="${esc(m.id)}">
-          ${m.poster ? `<img loading="lazy" decoding="async" src="${esc(m.poster)}" alt="${esc(m.title)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.style.display='none';" />` : ""}
+          ${m.poster ? `<img loading="lazy" decoding="async" src="${esc(m.poster)}" alt="${esc(m.title)}" referrerpolicy="no-referrer" data-sh-img-err="hide" />` : ""}
           <div style="min-width:0;">
             <div style="font-size:0.84rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" dir="auto">${esc(m.title)}</div>
             <div style="font-size:0.74rem;color:var(--muted);">${esc(m.releaseDate)}</div>
@@ -13639,4 +13664,724 @@ self.addEventListener("fetch", (e) => {
     }
   });
   setTimeout(window.shUpdateLocalBackupSummary, 120);
+})();
+
+
+// === Phase 1: IndexedDB Cache, BroadcastChannel Sync & CSP-Safe Event Delegation ===
+(function () {
+  // 1) CSP-safe delegated image error & click handlers
+  document.addEventListener("error", (ev) => {
+    const img = ev.target;
+    if (!img || img.tagName !== "IMG") return;
+    const mode = img.getAttribute("data-sh-img-err");
+    if (!mode) return;
+    img.removeAttribute("data-sh-img-err");
+    if (mode === "hide") {
+      img.style.display = "none";
+    } else if (mode === "dim") {
+      img.style.opacity = "0.2";
+    } else if (mode === "vis-hide") {
+      img.style.visibility = "hidden";
+    } else if (mode === "hide-show-next") {
+      img.style.display = "none";
+      if (img.nextElementSibling) img.nextElementSibling.style.display = "flex";
+    } else if (mode === "mv-empty") {
+      const d = document.createElement("div");
+      d.className = "mv-poster-empty";
+      d.textContent = img.alt || "";
+      img.replaceWith(d);
+    }
+  }, true);
+
+  document.addEventListener("click", (ev) => {
+    const t = ev.target;
+    if (!t || !t.closest) return;
+    const stopEl = t.closest("[data-sh-stop]");
+    if (stopEl) ev.stopPropagation();
+
+    const clickIdEl = t.closest("[data-sh-click-id]");
+    if (clickIdEl) {
+      const id = clickIdEl.getAttribute("data-sh-click-id");
+      if (id) document.getElementById(id)?.click();
+      return;
+    }
+    const pdEl = t.closest("[data-sh-picker-discover]");
+    if (pdEl) {
+      const tid = Number(pdEl.getAttribute("data-sh-picker-discover"));
+      if (typeof closeModal === "function") closeModal("pickerModal");
+      if (tid && typeof openDiscoverDetail === "function") openDiscoverDetail(tid);
+      return;
+    }
+    const peEl = t.closest("[data-sh-picker-edit]");
+    if (peEl) {
+      const pid = peEl.getAttribute("data-sh-picker-edit");
+      if (typeof closeModal === "function") closeModal("pickerModal");
+      if (pid && typeof openEditModal === "function") openEditModal(pid);
+    }
+  }, true);
+
+  // 2) IndexedDB Cache Store (moves bulky episode caches out of localStorage)
+  const IDB_NAME = "shashati_cache_idb";
+  const IDB_STORE = "kv";
+  const MIGRATE_KEYS = ["shashati_ep_cache_v1", "shashati_next_eps_cache_v1"];
+  const memMirror = new Map();
+  let dbPromise = null;
+
+  function _openCacheDB() {
+    if (dbPromise) return dbPromise;
+    if (typeof indexedDB === "undefined") return Promise.resolve(null);
+    dbPromise = new Promise((resolve) => {
+      try {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (_e) {
+        resolve(null);
+      }
+    });
+    return dbPromise;
+  }
+
+  window.shCacheDB = {
+    async get(key) {
+      if (memMirror.has(key)) return memMirror.get(key);
+      const db = await _openCacheDB();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const req = tx.objectStore(IDB_STORE).get(key);
+          req.onsuccess = () => {
+            const v = req.result !== undefined ? req.result : null;
+            if (v !== null) memMirror.set(key, v);
+            resolve(v);
+          };
+          req.onerror = () => resolve(null);
+        } catch (_e) { resolve(null); }
+      });
+    },
+    async set(key, value) {
+      memMirror.set(key, value);
+      const db = await _openCacheDB();
+      if (!db) return false;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put(value, key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (_e) { resolve(false); }
+      });
+    },
+    async remove(key) {
+      memMirror.delete(key);
+      const db = await _openCacheDB();
+      if (!db) return false;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).delete(key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (_e) { resolve(false); }
+      });
+    },
+    getSync(key) {
+      return memMirror.has(key) ? memMirror.get(key) : null;
+    }
+  };
+
+  // One-time non-destructive migration of bulky episode caches from localStorage -> IndexedDB
+  (async function _migrateCaches() {
+    const db = await _openCacheDB();
+    if (!db) return;
+    for (const k of MIGRATE_KEYS) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (raw) {
+          await window.shCacheDB.set(k, raw);
+          localStorage.removeItem(k);
+        } else {
+          await window.shCacheDB.get(k);
+        }
+      } catch (err) {
+        if (typeof window.shLogError === "function") window.shLogError("idbMigrate", err);
+      }
+    }
+  })();
+
+  // 3) BroadcastChannel Multi-Tab Live Sync (+ storage event fallback)
+  const BC_NAME = "shashati_sync_v1";
+  const TAB_ID = "tab_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now();
+  let bc = null;
+  let applyingRemote = false;
+
+  try {
+    if (typeof BroadcastChannel !== "undefined") bc = new BroadcastChannel(BC_NAME);
+  } catch (_e) { bc = null; }
+
+  window.shNotifyTabs = function (kind) {
+    if (applyingRemote) return;
+    const msg = { kind: kind || "state", sender: TAB_ID, t: Date.now() };
+    try { if (bc) bc.postMessage(msg); } catch (_e) {}
+  };
+
+  function _applyRemoteSync(kind) {
+    if (applyingRemote) return;
+    applyingRemote = true;
+    try {
+      if (kind === "series" || kind === "state") {
+        const raw = localStorage.getItem(typeof STORAGE_KEY !== "undefined" ? STORAGE_KEY : "cocoa_series_tracker_v1");
+        if (raw && typeof state !== "undefined") {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.series = parsed;
+        }
+      }
+      if (kind === "prefs" || kind === "state") {
+        const rawP = localStorage.getItem(typeof PREFS_KEY !== "undefined" ? PREFS_KEY : "cocoa_series_prefs_v1");
+        if (rawP && typeof prefs !== "undefined") {
+          Object.assign(prefs, JSON.parse(rawP));
+          if (typeof applyPrefs === "function") applyPrefs();
+        }
+      }
+      if (typeof renderAll === "function") renderAll();
+      if (typeof window.shUpdateLocalBackupSummary === "function") window.shUpdateLocalBackupSummary();
+    } catch (err) {
+      if (typeof window.shLogError === "function") window.shLogError("broadcastSync", err);
+    } finally {
+      setTimeout(() => { applyingRemote = false; }, 40);
+    }
+  }
+
+  if (bc) {
+    bc.addEventListener("message", (ev) => {
+      const d = ev.data;
+      if (!d || d.sender === TAB_ID) return;
+      _applyRemoteSync(d.kind || "state");
+    });
+  }
+  window.addEventListener("storage", (ev) => {
+    if (!ev.key) return;
+    if (ev.key === "cocoa_series_tracker_v1" || ev.key === "shashati_movies_v1") _applyRemoteSync("series");
+    else if (ev.key === "cocoa_series_prefs_v1") _applyRemoteSync("prefs");
+  });
+
+  // Hook saveState & savePrefs once without stacking extra listeners
+  if (typeof saveState === "function" && !saveState._shBcHooked) {
+    const _origSaveState = saveState;
+    saveState = function (...args) {
+      const r = _origSaveState.apply(this, args);
+      window.shNotifyTabs("series");
+      return r;
+    };
+    saveState._shBcHooked = true;
+  }
+  if (typeof savePrefs === "function" && !savePrefs._shBcHooked) {
+    const _origSavePrefs = savePrefs;
+    savePrefs = function (...args) {
+      const r = _origSavePrefs.apply(this, args);
+      window.shNotifyTabs("prefs");
+      return r;
+    };
+    savePrefs._shBcHooked = true;
+  }
+})();
+
+
+// === Phase 2: 10-Step Undo/Redo, Modal Focus Trap & Coalesced Rendering ===
+(function () {
+  // 1) 10-Step Undo / Redo Snapshot Stack for state.series
+  const MAX_STEPS = 10;
+  const undoStack = [];
+  const redoStack = [];
+  let lastSnapshot = null;
+  let restoring = false;
+
+  function _snapSeries() {
+    try {
+      if (typeof state === "undefined" || !Array.isArray(state.series)) return null;
+      return JSON.stringify(state.series);
+    } catch (_e) { return null; }
+  }
+
+  // Seed initial baseline snapshot
+  setTimeout(() => { lastSnapshot = _snapSeries(); }, 80);
+
+  function _recordBeforeChange() {
+    if (restoring) return;
+    const cur = _snapSeries();
+    if (!cur) return;
+    if (lastSnapshot && lastSnapshot !== cur) {
+      undoStack.push(lastSnapshot);
+      if (undoStack.length > MAX_STEPS) undoStack.shift();
+      redoStack.length = 0;
+    }
+    lastSnapshot = cur;
+  }
+
+  function _applySnapshot(snap, msg) {
+    if (!snap || typeof state === "undefined") return false;
+    restoring = true;
+    try {
+      const parsed = JSON.parse(snap);
+      if (!Array.isArray(parsed)) return false;
+      state.series = parsed;
+      lastSnapshot = snap;
+      if (typeof saveState === "function") saveState(false);
+      if (typeof renderAll === "function") renderAll();
+      if (typeof window.shUpdateLocalBackupSummary === "function") window.shUpdateLocalBackupSummary();
+      if (typeof showToast === "function" && msg) showToast(msg);
+      return true;
+    } catch (err) {
+      if (typeof window.shLogError === "function") window.shLogError("undoRedo", err);
+      return false;
+    } finally {
+      restoring = false;
+    }
+  }
+
+  window.shUndo = function () {
+    if (!undoStack.length) {
+      if (typeof showToast === "function") showToast("لا توجد خطوات سابقة للتراجع");
+      return false;
+    }
+    const cur = _snapSeries();
+    const prev = undoStack.pop();
+    if (cur) {
+      redoStack.push(cur);
+      if (redoStack.length > MAX_STEPS) redoStack.shift();
+    }
+    return _applySnapshot(prev, `تم التراجع (${undoStack.length} متبقية)`);
+  };
+
+  window.shRedo = function () {
+    if (!redoStack.length) {
+      if (typeof showToast === "function") showToast("لا توجد خطوات للإعادة");
+      return false;
+    }
+    const cur = _snapSeries();
+    const next = redoStack.pop();
+    if (cur) {
+      undoStack.push(cur);
+      if (undoStack.length > MAX_STEPS) undoStack.shift();
+    }
+    return _applySnapshot(next, `تمت الإعادة (${redoStack.length} متبقية)`);
+  };
+
+  window.shUndoStats = () => ({ undo: undoStack.length, redo: redoStack.length });
+
+  // Hook saveState once to capture undo snapshots cleanly
+  if (typeof saveState === "function" && !saveState._shUndoHooked) {
+    const _origSaveForUndo = saveState;
+    saveState = function (...args) {
+      const r = _origSaveForUndo.apply(this, args);
+      _recordBeforeChange();
+      return r;
+    };
+    saveState._shUndoHooked = true;
+  }
+
+  // Ctrl+Z / Cmd+Z (Undo) & Ctrl+Shift+Z / Ctrl+Y (Redo)
+  document.addEventListener("keydown", (ev) => {
+    const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : "";
+    if (tag === "input" || tag === "textarea" || tag === "select" || (ev.target && ev.target.isContentEditable)) return;
+    if (!(ev.ctrlKey || ev.metaKey)) return;
+    const k = (ev.key || "").toLowerCase();
+    if (k === "z" && !ev.shiftKey) {
+      ev.preventDefault();
+      window.shUndo();
+    } else if ((k === "z" && ev.shiftKey) || k === "y") {
+      ev.preventDefault();
+      window.shRedo();
+    }
+  });
+
+  // 2) Modal Focus Trap (keeps Tab / Shift+Tab cleanly inside topmost open modal)
+  const FOCUSABLE = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Tab") return;
+    const openModals = Array.from(document.querySelectorAll(".modal-backdrop.open"));
+    if (!openModals.length) return;
+    const top = openModals.sort((a, b) => (parseInt(getComputedStyle(a).zIndex || "0", 10) || 0) - (parseInt(getComputedStyle(b).zIndex || "0", 10) || 0))[openModals.length - 1];
+    const items = Array.from(top.querySelectorAll(FOCUSABLE)).filter((el) => el.offsetParent !== null);
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (!top.contains(document.activeElement)) {
+      ev.preventDefault();
+      first.focus();
+      return;
+    }
+    if (ev.shiftKey && document.activeElement === first) {
+      ev.preventDefault();
+      last.focus();
+    } else if (!ev.shiftKey && document.activeElement === last) {
+      ev.preventDefault();
+      first.focus();
+    }
+  });
+
+  // 3) Coalesced requestAnimationFrame render scheduler (prevents burst re-renders)
+  let _rafId = 0;
+  window.shScheduleRender = function () {
+    if (_rafId) return;
+    _rafId = requestAnimationFrame(() => {
+      _rafId = 0;
+      if (typeof renderAll === "function") renderAll();
+    });
+  };
+  if (typeof renderAll === "function" && !renderAll._shCoalesced) {
+    const _baseRenderAll = renderAll;
+    let _inRender = false;
+    let _pendingRender = false;
+    renderAll = function (...args) {
+      if (_inRender) { _pendingRender = true; return; }
+      _inRender = true;
+      try {
+        return _baseRenderAll.apply(this, args);
+      } finally {
+        _inRender = false;
+        if (_pendingRender) {
+          _pendingRender = false;
+          window.shScheduleRender();
+        }
+      }
+    };
+    renderAll._shCoalesced = true;
+  }
+})();
+
+
+// === Phase 3: What To Watch Tonight, Library Health, Web Share & CSV Importer ===
+(function () {
+  function _getMoviesArr() {
+    try {
+      const mv = JSON.parse(localStorage.getItem("shashati_movies_v1") || "[]");
+      return Array.isArray(mv) ? mv : [];
+    } catch (_e) { return []; }
+  }
+  function _escHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  // 1) Native Web Share API with Clipboard Fallback
+  window.shShareItem = async function (payload) {
+    const title = (payload && payload.title) || "شاشتي";
+    const text = (payload && payload.text) || "";
+    const url = (payload && payload.url) || location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text, url });
+        return true;
+      } catch (err) {
+        if (err && err.name === "AbortError") return false;
+      }
+    }
+    try {
+      await navigator.clipboard?.writeText(`${text}\n${url}`.trim());
+      if (typeof showToast === "function") showToast("تم نسخ التوصية للمشاركة");
+      return true;
+    } catch (_e) {
+      if (typeof showToast === "function") showToast("تعذرت المشاركة التلقائية");
+      return false;
+    }
+  };
+
+  // 2) Smart "What To Watch Tonight?" Picker
+  let _lastPick = null;
+  function _pickTonight(avoidId) {
+    const timeVal = document.getElementById("shTonightTime")?.value || "any";
+    const scopeVal = document.getElementById("shTonightScope")?.value || "active";
+    const moodQ = (document.getElementById("shTonightMood")?.value || "").trim().toLowerCase();
+    const resEl = document.getElementById("shTonightResult");
+    const openBtn = document.getElementById("shTonightOpenBtn");
+    const shareBtn = document.getElementById("shTonightShareBtn");
+    if (!resEl) return;
+
+    const candidates = [];
+    if (timeVal !== "movie" && typeof state !== "undefined" && Array.isArray(state.series)) {
+      for (const s of state.series) {
+        if (!s || !s.title) continue;
+        if (scopeVal === "watching" && s.status !== "watching") continue;
+        if (scopeVal === "planned" && s.status !== "planned") continue;
+        if (scopeVal === "active" && s.status !== "watching" && s.status !== "planned") continue;
+        if (moodQ) {
+          const hay = `${s.title} ${s.genre || ""} ${s.genres || ""} ${s.platform || ""} ${s.notes || ""}`.toLowerCase();
+          if (!hay.includes(moodQ)) continue;
+        }
+        const rt = Number(s.runtime || s.avgRuntime || 45);
+        if (timeVal === "30" && rt > 38) continue;
+        if (timeVal === "60" && rt < 35) continue;
+        const rate = Number(s.rating || s.imdbRating || 7);
+        const boost = (s.status === "watching" ? 2.2 : s.status === "planned" ? 1.0 : 0);
+        candidates.push({
+          kind: "series",
+          id: s.id,
+          title: s.title,
+          poster: s.poster || "",
+          rating: rate,
+          platform: s.platform || "غير محددة",
+          meta: `مسلسل · ح ${s.currentEpisode || 0}${s.totalEpisodes ? " / " + s.totalEpisodes : ""} · ★ ${rate.toFixed(1)}`,
+          reason: s.status === "watching" ? "قيد المتابعة حاليا — أكمل الحلقة التالية" : "أعلى تقييم ضمن خياراتك المتاحة",
+          score: rate + boost + Math.random() * 1.4
+        });
+      }
+    }
+    if (timeVal === "movie" || timeVal === "any") {
+      for (const m of _getMoviesArr()) {
+        if (!m || !m.title) continue;
+        const st = m.status || "planned";
+        if (scopeVal === "watching" && st !== "watching") continue;
+        if (scopeVal === "planned" && st !== "planned") continue;
+        if (scopeVal === "active" && st !== "watching" && st !== "planned") continue;
+        if (moodQ) {
+          const hay = `${m.title} ${m.originalTitle || ""} ${m.genres || ""} ${m.overview || ""}`.toLowerCase();
+          if (!hay.includes(moodQ)) continue;
+        }
+        const rate = Number(m.voteAverage || m.rating || 7);
+        candidates.push({
+          kind: "movie",
+          id: m.id,
+          title: m.title,
+          poster: m.poster || "",
+          rating: rate,
+          platform: m.year || "",
+          meta: `فيلم${m.runtime ? " · " + m.runtime + " د" : ""} · ★ ${rate.toFixed(1)}`,
+          reason: "اختيار مثالي لسهرة فيلم الليلة",
+          score: rate + (st === "planned" ? 1.1 : 0.6) + Math.random() * 1.4
+        });
+      }
+    }
+
+    if (!candidates.length) {
+      _lastPick = null;
+      resEl.innerHTML = `<div class="sh-tonight-info"><div class="sh-tonight-title">لا توجد أعمال مطابقة</div><div class="sh-tonight-meta">جرّب توسيع الوقت المتاح أو مسح كلمة المزاج.</div></div>`;
+      if (openBtn) openBtn.disabled = true;
+      if (shareBtn) shareBtn.disabled = true;
+      return;
+    }
+
+    candidates.sort((a, b) => b.score - a.score);
+    let pick = candidates[0];
+    if (avoidId && candidates.length > 1 && pick.id === avoidId) pick = candidates[1];
+    _lastPick = pick;
+
+    const safePoster = (typeof window.shSafeUrl === "function") ? window.shSafeUrl(pick.poster) : pick.poster;
+    resEl.innerHTML = `
+      ${safePoster ? `<img class="sh-tonight-poster" src="${_escHtml(safePoster)}" alt="${_escHtml(pick.title)}" data-sh-img-err="hide" />` : ""}
+      <div class="sh-tonight-info">
+        <div class="sh-tonight-reason">${_escHtml(pick.reason)}</div>
+        <div class="sh-tonight-title">${_escHtml(pick.title)}</div>
+        <div class="sh-tonight-meta">${_escHtml(pick.meta)}${pick.platform ? " · " + _escHtml(pick.platform) : ""}</div>
+      </div>`;
+    if (openBtn) openBtn.disabled = false;
+    if (shareBtn) shareBtn.disabled = false;
+  }
+
+  // 3) Library Health Dashboard
+  let _healthFilter = "noposter";
+  function _renderHealth() {
+    const kpisEl = document.getElementById("shHealthKpis");
+    const listEl = document.getElementById("shHealthList");
+    if (!kpisEl || !listEl || typeof state === "undefined") return;
+    const now = Date.now();
+    const DAY180 = 180 * 86400000;
+    const arr = Array.isArray(state.series) ? state.series : [];
+    const buckets = {
+      noposter: arr.filter((s) => s && !(s.poster || "").trim()),
+      noplat: arr.filter((s) => s && !(s.platform || "").trim()),
+      norating: arr.filter((s) => s && !Number(s.rating || 0)),
+      stale: arr.filter((s) => s && s.updatedAt && (now - Number(s.updatedAt)) > DAY180 && s.status !== "completed"),
+    };
+    kpisEl.innerHTML = `
+      <div class="sh-health-kpi"><strong>${buckets.noposter.length}</strong><span>بلا بوستر</span></div>
+      <div class="sh-health-kpi"><strong>${buckets.noplat.length}</strong><span>بلا منصة</span></div>
+      <div class="sh-health-kpi"><strong>${buckets.norating.length}</strong><span>بلا تقييم</span></div>
+      <div class="sh-health-kpi"><strong>${buckets.stale.length}</strong><span>غير محدثة</span></div>`;
+    const items = buckets[_healthFilter] || [];
+    if (!items.length) {
+      listEl.innerHTML = `<div class="sh-p3-hint" style="text-align:center;padding:18px;">ممتاز! لا توجد مشاكل في هذه الفئة.</div>`;
+      return;
+    }
+    listEl.innerHTML = items.slice(0, 60).map((s) => `
+      <div class="sh-health-row">
+        <div style="min-width:0;">
+          <div class="sh-health-row-title">${_escHtml(s.title)}</div>
+          <div class="sh-health-row-meta">${_escHtml(s.platform || "بلا منصة")} · ${_escHtml(s.status || "")}</div>
+        </div>
+        <button type="button" class="btn btn-sm" data-sh-health-edit="${_escHtml(s.id)}">تعديل</button>
+      </div>`).join("");
+  }
+
+  // 4) CSV Parser & Importer (IMDb / Letterboxd / Trakt)
+  function _parseCsv(text) {
+    const rows = [];
+    let row = [], cur = "", inQ = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inQ) {
+        if (ch === '"' && text[i + 1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') inQ = false;
+        else cur += ch;
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === ",") { row.push(cur); cur = ""; }
+        else if (ch === "\n") { row.push(cur); rows.push(row); row = []; cur = ""; }
+        else if (ch !== "\r") cur += ch;
+      }
+    }
+    if (cur.length || row.length) { row.push(cur); rows.push(row); }
+    return rows.filter((r) => r.some((c) => c.trim() !== ""));
+  }
+
+  let _csvParsed = [];
+  function _handleCsvFile(file) {
+    const prevEl = document.getElementById("shCsvPreview");
+    const confirmBtn = document.getElementById("shCsvConfirmBtn");
+    if (!file || !prevEl || !confirmBtn) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const rows = _parseCsv(String(reader.result || ""));
+      if (rows.length < 2) {
+        _csvParsed = [];
+        prevEl.textContent = "الملف فارغ أو غير صالح.";
+        confirmBtn.disabled = true;
+        return;
+      }
+      const headers = rows[0].map((h) => h.trim().toLowerCase());
+      const idx = (...names) => {
+        for (const n of names) {
+          const i = headers.indexOf(n);
+          if (i !== -1) return i;
+        }
+        return -1;
+      };
+      const iTitle = idx("title", "name");
+      const iYear = idx("year");
+      const iRate = idx("your rating", "rating", "imdb rating");
+      const iType = idx("title type", "type");
+      if (iTitle === -1) {
+        _csvParsed = [];
+        prevEl.textContent = "لم يتم العثور على عمود Title أو Name في الملف.";
+        confirmBtn.disabled = true;
+        return;
+      }
+      const source = headers.includes("const") ? "IMDb" : (headers.includes("letterboxd uri") ? "Letterboxd" : (headers.includes("trakt_id") ? "Trakt" : "CSV"));
+      const existingTitles = new Set((typeof state !== "undefined" && Array.isArray(state.series) ? state.series : []).map((s) => (s.title || "").toLowerCase()));
+      const existingMovies = new Set(_getMoviesArr().map((m) => (m.title || "").toLowerCase()));
+      const items = [];
+      for (let r = 1; r < rows.length; r++) {
+        const cols = rows[r];
+        const title = (cols[iTitle] || "").trim();
+        if (!title) continue;
+        const typeRaw = iType !== -1 ? (cols[iType] || "").toLowerCase() : (source === "Letterboxd" ? "movie" : "");
+        const isMovie = typeRaw.includes("movie") || typeRaw.includes("film") || source === "Letterboxd";
+        const year = iYear !== -1 ? parseInt(cols[iYear], 10) || "" : "";
+        let rating = iRate !== -1 ? parseFloat(cols[iRate]) || 0 : 0;
+        if (source === "Letterboxd" && rating > 0 && rating <= 5) rating = rating * 2;
+        const dup = isMovie ? existingMovies.has(title.toLowerCase()) : existingTitles.has(title.toLowerCase());
+        items.push({ title, year, rating, isMovie, dup, source });
+      }
+      _csvParsed = items;
+      const newCount = items.filter((x) => !x.dup).length;
+      confirmBtn.disabled = newCount === 0;
+      prevEl.innerHTML = `<div style="margin-bottom:8px;color:var(--text-main);font-weight:700;">المصدر المكتشف: ${source} · الإجمالي: ${items.length} · جديد للدمج: ${newCount}</div>` +
+        items.slice(0, 25).map((x) => `<div class="sh-csv-row"><span>${_escHtml(x.title)} ${x.year ? "(" + x.year + ")" : ""}</span><span>${x.isMovie ? "فيلم" : "مسلسل"} · ${x.dup ? "موجود" : "جديد"}</span></div>`).join("") +
+        (items.length > 25 ? `<div style="margin-top:6px;">...و${items.length - 25} عمل إضافي</div>` : "");
+    };
+    reader.readAsText(file, "utf-8");
+  }
+
+  // Wire UI Events via single delegated click listener
+  document.addEventListener("click", (ev) => {
+    const t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest("#shOpenTonightBtn")) {
+      if (typeof closeModal === "function") closeModal("settingsModal");
+      _pickTonight();
+      if (typeof openModal === "function") openModal("shTonightModal");
+      return;
+    }
+    if (t.closest("#shTonightPickBtn")) {
+      _pickTonight(_lastPick ? _lastPick.id : null);
+      return;
+    }
+    if (t.closest("#shTonightOpenBtn") && _lastPick) {
+      if (typeof closeModal === "function") closeModal("shTonightModal");
+      if (_lastPick.kind === "series" && typeof openEditModal === "function") openEditModal(_lastPick.id);
+      else if (_lastPick.kind === "movie" && typeof openMovieDetail === "function") openMovieDetail(_lastPick.id);
+      return;
+    }
+    if (t.closest("#shTonightShareBtn") && _lastPick) {
+      window.shShareItem({
+        title: _lastPick.title,
+        text: `ترشيح الليلة من شاشتي: ${_lastPick.title} (${_lastPick.meta})`,
+      });
+      return;
+    }
+    if (t.closest("#shOpenHealthBtn")) {
+      if (typeof closeModal === "function") closeModal("settingsModal");
+      _renderHealth();
+      if (typeof openModal === "function") openModal("shHealthModal");
+      return;
+    }
+    const hTab = t.closest("[data-hfilter]");
+    if (hTab) {
+      _healthFilter = hTab.getAttribute("data-hfilter") || "noposter";
+      document.querySelectorAll("#shHealthTabs [data-hfilter]").forEach((b) => b.classList.toggle("active", b === hTab));
+      _renderHealth();
+      return;
+    }
+    const hEdit = t.closest("[data-sh-health-edit]");
+    if (hEdit) {
+      const id = hEdit.getAttribute("data-sh-health-edit");
+      if (typeof closeModal === "function") closeModal("shHealthModal");
+      if (id && typeof openEditModal === "function") openEditModal(id);
+      return;
+    }
+    if (t.closest("#shOpenCsvImportBtn")) {
+      if (typeof closeModal === "function") closeModal("settingsModal");
+      if (typeof openModal === "function") openModal("shCsvImportModal");
+      return;
+    }
+    if (t.closest("#shCsvConfirmBtn")) {
+      const toAdd = _csvParsed.filter((x) => !x.dup);
+      if (!toAdd.length) return;
+      const runMerge = () => {
+        let addedS = 0, addedM = 0;
+        const movies = _getMoviesArr();
+        for (const x of toAdd) {
+          if (x.isMovie) {
+            movies.push({ id: "csv_mv_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), title: x.title, year: x.year, rating: x.rating, status: "planned", addedAt: Date.now() });
+            addedM++;
+          } else if (typeof state !== "undefined" && Array.isArray(state.series)) {
+            state.series.push({ id: "csv_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), title: x.title, year: x.year, rating: x.rating, status: "planned", currentEpisode: 0, totalEpisodes: 0, platform: "", updatedAt: Date.now() });
+            addedS++;
+          }
+        }
+        try { localStorage.setItem("shashati_movies_v1", JSON.stringify(movies)); } catch (err) { if (typeof window.shLogError === "function") window.shLogError("csvImport", err); }
+        if (typeof saveState === "function") saveState(false);
+        if (typeof renderAll === "function") renderAll();
+        if (typeof window.shUpdateLocalBackupSummary === "function") window.shUpdateLocalBackupSummary();
+        if (typeof closeModal === "function") closeModal("shCsvImportModal");
+        if (typeof showToast === "function") showToast(`تم دمج ${addedS} مسلسلا و${addedM} فيلما`);
+      };
+      if (typeof window.shConfirmDialog === "function") {
+        window.shConfirmDialog(`سيتم إضافة ${toAdd.length} عملا جديدا إلى مكتبتك. هل تريد المتابعة؟`, { title: "تأكيد استيراد CSV", okText: "دمج" }).then((ok) => { if (ok) runMerge(); });
+      } else {
+        runMerge();
+      }
+    }
+  });
+
+  document.getElementById("shCsvFileInput")?.addEventListener("change", (ev) => {
+    const f = ev.target.files && ev.target.files[0];
+    if (f) _handleCsvFile(f);
+  });
+  document.getElementById("shTonightTime")?.addEventListener("change", () => _pickTonight());
+  document.getElementById("shTonightScope")?.addEventListener("change", () => _pickTonight());
 })();

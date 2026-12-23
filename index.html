@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link id="shBaseFonts" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.32.3" />
+  <link rel="stylesheet" href="style.css?v=1.33.0" />
   <meta name="theme-color" content="#101114" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: http: data: blob:; font-src 'self' https://fonts.gstatic.com data:; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; connect-src 'self' https://api.tvmaze.com https://api.themoviedb.org https://api.github.com https://gist.githubusercontent.com;" />
 
@@ -1008,6 +1008,9 @@
                 <button type="button" class="btn btn-sm" id="shPurgeOldTrashBtn">تفريغ السلة الأقدم من 30 يوما</button>
                 <button type="button" class="btn btn-sm" id="shResetVisualPrefsBtn">إعادة ضبط المظهر فقط</button>
                 <button type="button" class="btn btn-sm" id="shOpenErrorLogBtn">سجل الأخطاء</button>
+                <button type="button" class="btn btn-sm" id="shOpenTonightBtn">ماذا أشاهد الليلة؟</button>
+                <button type="button" class="btn btn-sm" id="shOpenHealthBtn">صحة المكتبة</button>
+                <button type="button" class="btn btn-sm" id="shOpenCsvImportBtn">استيراد CSV</button>
               </div>
               <div id="shTrashSizeHint" style="font-size:0.7rem;color:var(--text-muted);margin-top:6px;"></div>
             </div>
@@ -1076,7 +1079,7 @@
         </div>
       </div>
       <div class="settings-footer">
-        <span class="settings-footer-note">تُحفظ جميع التغييرات تلقائيا • الإصدار <strong id="settingsFooterVer">v1.32.3</strong></span>
+        <span class="settings-footer-note">تُحفظ جميع التغييرات تلقائيا • الإصدار <strong id="settingsFooterVer">v1.33.0</strong></span>
         <button type="button" class="btn btn-primary btn-sm" data-close="settingsModal" style="min-width:110px;">تم</button>
       </div>
     </div>
@@ -2150,7 +2153,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=1.32.3"></script>
+  <script src="app.js?v=1.33.0"></script>
   <div class="sh-update-banner" id="shUpdateBanner" role="status" aria-live="polite">
     <span class="sh-update-dot" aria-hidden="true"></span>
     <span class="sh-update-text" id="shUpdateText">يتوفر تحديث جديد لشاشتي</span>
@@ -2292,6 +2295,79 @@
         <div class="sh-dialog-actions">
           <button type="button" class="btn btn-secondary btn-sm" id="shActionDialogCancel">إلغاء</button>
           <button type="button" class="btn btn-primary btn-sm" id="shActionDialogOk">تأكيد</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Phase 3: What To Watch Tonight Modal -->
+  <div class="modal-backdrop" id="shTonightModal" role="dialog" aria-modal="true" aria-labelledby="shTonightTitle">
+    <div class="modal sh-p3-modal">
+      <div class="modal-head">
+        <div class="modal-title" id="shTonightTitle">ماذا أشاهد الليلة؟</div>
+        <button class="modal-close" type="button" data-close="shTonightModal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="modal-body sh-p3-body">
+        <div class="sh-tonight-filters">
+          <select id="shTonightTime" aria-label="الوقت المتاح">
+            <option value="any">أي وقت متاح</option>
+            <option value="30">~30 دقيقة (حلقة قصيرة)</option>
+            <option value="60">~ساعة (حلقة دراما)</option>
+            <option value="movie">فيلم كامل (أفلام فقط)</option>
+          </select>
+          <select id="shTonightScope" aria-label="الحالة">
+            <option value="active">أتابعه أو في القائمة</option>
+            <option value="watching">أتابعه حاليا فقط</option>
+            <option value="planned">في قائمة الانتظار فقط</option>
+            <option value="all">كل المكتبة</option>
+          </select>
+          <input type="text" id="shTonightMood" placeholder="تصنيف أو مزاج (اختياري)..." autocomplete="off" />
+        </div>
+        <div id="shTonightResult" class="sh-tonight-card"></div>
+        <div class="sh-p3-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="shTonightPickBtn">رشّح عملا آخر</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="shTonightOpenBtn" disabled>فتح البطاقة</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="shTonightShareBtn" disabled>مشاركة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 3: Library Health Modal -->
+  <div class="modal-backdrop" id="shHealthModal" role="dialog" aria-modal="true" aria-labelledby="shHealthTitle">
+    <div class="modal sh-p3-modal sh-p3-wide">
+      <div class="modal-head">
+        <div class="modal-title" id="shHealthTitle">لوحة صحة المكتبة</div>
+        <button class="modal-close" type="button" data-close="shHealthModal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="modal-body sh-p3-body">
+        <div class="sh-health-kpis" id="shHealthKpis"></div>
+        <div class="sh-health-tabs" id="shHealthTabs">
+          <button type="button" class="btn btn-sm active" data-hfilter="noposter">بلا بوستر</button>
+          <button type="button" class="btn btn-sm" data-hfilter="noplat">بلا منصة</button>
+          <button type="button" class="btn btn-sm" data-hfilter="norating">بلا تقييم</button>
+          <button type="button" class="btn btn-sm" data-hfilter="stale">غير محدثة (+180 يوما)</button>
+        </div>
+        <div id="shHealthList" class="sh-health-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 3: IMDb / Letterboxd / Trakt CSV Import Modal -->
+  <div class="modal-backdrop" id="shCsvImportModal" role="dialog" aria-modal="true" aria-labelledby="shCsvImportTitle">
+    <div class="modal sh-p3-modal sh-p3-wide">
+      <div class="modal-head">
+        <div class="modal-title" id="shCsvImportTitle">استيراد قوائم CSV (IMDb / Letterboxd / Trakt)</div>
+        <button class="modal-close" type="button" data-close="shCsvImportModal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="modal-body sh-p3-body">
+        <p class="sh-p3-hint">اختر ملف CSV المُصدّر من IMDb أو Letterboxd أو Trakt لمعاينة الأعمال قبل دمجها في مكتبتك.</p>
+        <input type="file" id="shCsvFileInput" accept=".csv,text/csv" class="sh-csv-input" />
+        <div id="shCsvPreview" class="sh-csv-preview"></div>
+        <div class="sh-p3-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="shCsvConfirmBtn" disabled>دمج في المكتبة</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-close="shCsvImportModal">إغلاق</button>
         </div>
       </div>
     </div>
