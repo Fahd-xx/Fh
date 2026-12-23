@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link id="shBaseFonts" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.32.2" />
+  <link rel="stylesheet" href="style.css?v=1.32.3" />
   <meta name="theme-color" content="#101114" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: http: data: blob:; font-src 'self' https://fonts.gstatic.com data:; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; connect-src 'self' https://api.tvmaze.com https://api.themoviedb.org https://api.github.com https://gist.githubusercontent.com;" />
 
@@ -691,15 +691,14 @@
           <div class="modal-title" id="settingsModalTitle">الإعدادات والمظهر</div>
           <div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">تخصيص الألوان والخطوط والمزامنة السحابية وبيانات مكتبتك</div>
         </div>
-        <button class="modal-close" type="button" data-close="settingsModal" aria-label="إغلاق">&times;</button>
+        <div class="settings-head-actions"><div class="settings-search-box">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="search" id="settingsQuickSearch" placeholder="ابحث في الإعدادات..." autocomplete="off" />
+          </div><button class="modal-close" type="button" data-close="settingsModal" aria-label="إغلاق">&times;</button></div>
       </div>
       <div class="settings-split">
         <!-- Right Vertical Navigation Rail (RTL) -->
         <nav class="settings-nav" aria-label="أقسام الإعدادات">
-          <div class="settings-search-box">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <input type="search" id="settingsQuickSearch" placeholder="ابحث في الإعدادات..." autocomplete="off" />
-          </div>
           <button type="button" class="s-tab active" data-stab="appearance">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"></circle><circle cx="17.5" cy="10.5" r=".5"></circle><circle cx="8.5" cy="7.5" r=".5"></circle><circle cx="6.5" cy="12.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
             <span>المظهر والألوان</span>
@@ -907,6 +906,11 @@
               <h4>النسخ المحلي</h4>
               <p>خيارات حفظ واسترجاع ملف JSON على جهازك مباشرة.</p>
             </div>
+            <div class="sh-bak-summary" id="shLocalBackupSummary" aria-live="polite">
+              <div class="sh-bak-stat"><span class="sh-bak-val" id="shBakSeriesCount">0</span><span class="sh-bak-lbl">المسلسلات</span></div>
+              <div class="sh-bak-stat"><span class="sh-bak-val" id="shBakMoviesCount">0</span><span class="sh-bak-lbl">الأفلام</span></div>
+              <div class="sh-bak-stat sh-bak-stat-wide"><span class="sh-bak-val sh-bak-date" id="shBakLastDate">لم تُسجل بعد</span><span class="sh-bak-lbl">آخر نسخة احتياطية</span></div>
+            </div>
             <div class="toggle-row">
               <div class="toggle-info">
                 <h4>تصدير نسخة تلقائية عند إغلاق الموقع</h4>
@@ -1072,7 +1076,7 @@
         </div>
       </div>
       <div class="settings-footer">
-        <span class="settings-footer-note">تُحفظ جميع التغييرات تلقائيا • الإصدار <strong id="settingsFooterVer">v1.6.1</strong></span>
+        <span class="settings-footer-note">تُحفظ جميع التغييرات تلقائيا • الإصدار <strong id="settingsFooterVer">v1.32.3</strong></span>
         <button type="button" class="btn btn-primary btn-sm" data-close="settingsModal" style="min-width:110px;">تم</button>
       </div>
     </div>
@@ -2146,7 +2150,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=1.32.2"></script>
+  <script src="app.js?v=1.32.3"></script>
   <div class="sh-update-banner" id="shUpdateBanner" role="status" aria-live="polite">
     <span class="sh-update-dot" aria-hidden="true"></span>
     <span class="sh-update-text" id="shUpdateText">يتوفر تحديث جديد لشاشتي</span>
@@ -2270,6 +2274,24 @@
         <div style="display:flex; justify-content:flex-end; gap:6px;">
           <button type="button" class="btn btn-sm" id="shClearErrorLogBtn">مسح السجل</button>
           <button type="button" class="btn btn-primary btn-sm" id="shCopyErrorLogBtn">نسخ السجل</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="modal-backdrop" id="shActionDialogModal" role="dialog" aria-modal="true" aria-labelledby="shActionDialogTitle" style="z-index:10120;">
+    <div class="modal sh-dialog-modal">
+      <div class="modal-head sh-dialog-head">
+        <div class="modal-title" id="shActionDialogTitle">تأكيد</div>
+        <button class="modal-close" type="button" id="shActionDialogClose" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="modal-body sh-dialog-body">
+        <p id="shActionDialogMsg" class="sh-dialog-msg"></p>
+        <input type="text" id="shActionDialogInput" class="sh-dialog-input" maxlength="40" autocomplete="off" style="display:none;" />
+        <div class="sh-dialog-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="shActionDialogCancel">إلغاء</button>
+          <button type="button" class="btn btn-primary btn-sm" id="shActionDialogOk">تأكيد</button>
         </div>
       </div>
     </div>
