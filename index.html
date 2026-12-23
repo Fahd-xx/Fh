@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link id="shBaseFonts" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.33.0" />
+  <link rel="stylesheet" href="style.css?v=1.34.0" />
   <meta name="theme-color" content="#101114" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: http: data: blob:; font-src 'self' https://fonts.gstatic.com data:; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; connect-src 'self' https://api.tvmaze.com https://api.themoviedb.org https://api.github.com https://gist.githubusercontent.com;" />
 
@@ -755,6 +755,16 @@
                 <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="shTogSvbar" checked /> الفلاتر المحفوظة</label>
               </div>
             </div>
+            <div class="toggle-row" id="shNightDimRow" style="margin-bottom:10px;">
+              <div class="toggle-info">
+                <h4>وضع التركيز الليلي (تعتيم الأغلفة)</h4>
+                <p>يخفف سطوع أغلفة المسلسلات والأفلام تلقائيا لراحة العين ليلا، ويعود للسطوع الكامل عند المرور أو اللمس.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="shNightDimToggle" />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
             <div class="toggle-row" style="margin-bottom:14px;">
               <div class="toggle-info">
                 <h4>مزامنة المظهر والخطوط بين الأجهزة</h4>
@@ -911,6 +921,22 @@
               <div class="sh-bak-stat"><span class="sh-bak-val" id="shBakMoviesCount">0</span><span class="sh-bak-lbl">الأفلام</span></div>
               <div class="sh-bak-stat sh-bak-stat-wide"><span class="sh-bak-val sh-bak-date" id="shBakLastDate">لم تُسجل بعد</span><span class="sh-bak-lbl">آخر نسخة احتياطية</span></div>
             </div>
+            <div class="sh-storage-card" id="shStorageUsageCard" aria-live="polite">
+              <div class="sh-storage-head">
+                <span class="sh-storage-title">استهلاك التخزين المحلي (localStorage)</span>
+                <div class="sh-storage-actions">
+                  <span class="sh-storage-pct" id="shStoragePct">0%</span>
+                  <button type="button" class="btn btn-xs" id="shStorageRefreshBtn" title="تحديث القراءة">تحديث</button>
+                </div>
+              </div>
+              <div class="sh-storage-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="shStorageTrack">
+                <div class="sh-storage-fill" id="shStorageFill" style="width:0%"></div>
+              </div>
+              <div class="sh-storage-meta">
+                <span id="shStorageSizeText">0 ك.ب من ~5 م.ب</span>
+                <span id="shStorageKeysText">0 مفتاح</span>
+              </div>
+            </div>
             <div class="toggle-row">
               <div class="toggle-info">
                 <h4>تصدير نسخة تلقائية عند إغلاق الموقع</h4>
@@ -1011,6 +1037,9 @@
                 <button type="button" class="btn btn-sm" id="shOpenTonightBtn">ماذا أشاهد الليلة؟</button>
                 <button type="button" class="btn btn-sm" id="shOpenHealthBtn">صحة المكتبة</button>
                 <button type="button" class="btn btn-sm" id="shOpenCsvImportBtn">استيراد CSV</button>
+                <button type="button" class="btn btn-sm" id="shOpenReorderBtn">ترتيب أتابعه يدويا</button>
+                <button type="button" class="btn btn-sm" id="shExportFullCsvBtn">تصدير CSV (Excel)</button>
+                <button type="button" class="btn btn-sm" id="shOpenBingeBtn">حاسبة الماراثون</button>
               </div>
               <div id="shTrashSizeHint" style="font-size:0.7rem;color:var(--text-muted);margin-top:6px;"></div>
             </div>
@@ -1079,7 +1108,7 @@
         </div>
       </div>
       <div class="settings-footer">
-        <span class="settings-footer-note">تُحفظ جميع التغييرات تلقائيا • الإصدار <strong id="settingsFooterVer">v1.33.0</strong></span>
+        <span class="settings-footer-note">تُحفظ جميع التغييرات تلقائيا • الإصدار <strong id="settingsFooterVer">v1.34.0</strong></span>
         <button type="button" class="btn btn-primary btn-sm" data-close="settingsModal" style="min-width:110px;">تم</button>
       </div>
     </div>
@@ -2153,7 +2182,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=1.33.0"></script>
+  <script src="app.js?v=1.34.0"></script>
   <div class="sh-update-banner" id="shUpdateBanner" role="status" aria-live="polite">
     <span class="sh-update-dot" aria-hidden="true"></span>
     <span class="sh-update-text" id="shUpdateText">يتوفر تحديث جديد لشاشتي</span>
@@ -2373,5 +2402,64 @@
     </div>
   </div>
 
+
+  <!-- Mega Plan Phase 1: Manual Drag & Drop Reorder Modal -->
+  <div class="modal-backdrop" id="shReorderModal" role="dialog" aria-modal="true" aria-labelledby="shReorderTitle">
+    <div class="modal sh-p3-modal sh-p3-wide">
+      <div class="modal-head">
+        <div class="modal-title" id="shReorderTitle">ترتيب قائمة «أتابعه حاليا» يدويا</div>
+        <button class="modal-close" type="button" data-close="shReorderModal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="modal-body sh-p3-body">
+        <p class="sh-p3-hint">اسحب الصفوف لإعادة الترتيب على الحاسوب، أو استخدم أزرار ↑ / ↓ على الجوال.</p>
+        <div id="shReorderList" class="sh-reorder-list"></div>
+        <div class="sh-p3-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="shReorderSaveBtn">حفظ الترتيب</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-close="shReorderModal">إلغاء</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Mega Plan Phase 2: Binge Planner & Next Similar Work Modal -->
+  <div class="modal-backdrop" id="shBingeModal" role="dialog" aria-modal="true" aria-labelledby="shBingeTitle">
+    <div class="modal sh-p3-modal">
+      <div class="modal-head">
+        <div class="modal-title" id="shBingeTitle">حاسبة الماراثون ومقترح العمل التالي</div>
+        <button class="modal-close" type="button" data-close="shBingeModal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="modal-body sh-p3-body">
+        <select id="shBingeSeriesSel" class="sh-binge-sel" aria-label="اختر المسلسل"></select>
+        <div class="sh-binge-grid">
+          <label class="sh-binge-field">
+            <span>حلقات يوميا</span>
+            <select id="shBingePace">
+              <option value="1">1 حلقة يوميا</option>
+              <option value="2" selected>2 حلقتان يوميا</option>
+              <option value="3">3 حلقات يوميا</option>
+              <option value="5">5 حلقات يوميا</option>
+            </select>
+          </label>
+          <label class="sh-binge-field">
+            <span>متوسط مدة الحلقة (د)</span>
+            <input type="number" id="shBingeRuntime" min="5" max="180" value="45" />
+          </label>
+        </div>
+        <div class="sh-binge-kpis" id="shBingeKpis"></div>
+        <div class="sh-binge-next-wrap">
+          <div class="sh-binge-next-title">مقترحات للعمل التالي بعد إنهائه:</div>
+          <div id="shBingeNextList" class="sh-health-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="sh-mobile-undo-bar" id="shMobileUndoBar" aria-label="أزرار التراجع والإعادة" hidden>
+    <button type="button" class="sh-undo-pill" id="shUndoTouchBtn" aria-label="تراجع">↶ تراجع <span class="sh-undo-cnt" id="shUndoCnt">0</span></button>
+    <button type="button" class="sh-undo-pill" id="shRedoTouchBtn" aria-label="إعادة">↷ إعادة <span class="sh-undo-cnt" id="shRedoCnt">0</span></button>
+    <button type="button" class="sh-undo-pill sh-dim-pill" id="shNightDimQuickBtn" aria-label="وضع التركيز الليلي" title="تعتيم الأغلفة ليلا">☾</button>
+  </div>
 </body>
 </html>
