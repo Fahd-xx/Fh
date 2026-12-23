@@ -308,9 +308,84 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       slider.style.transform = `translateX(${br.left - tr.left}px)`;
     }
 
+
+    // === Smart Search Engine (Arabic Normalization + Multi-token + Highlight + Recent History) ===
+    const SH_RECENT_SEARCH_KEY = "shashati_recent_searches_v1";
+    window.shNormSearch = function(val) {
+      return String(val || "")
+        .toLowerCase()
+        .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+        .replace(/[أإآٱ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/ؤ/g, "و")
+        .replace(/ئ/g, "ي")
+        .replace(/\s+/g, " ")
+        .trim();
+    };
+    window.shMatchesQuery = function(haystack, query) {
+      const nq = window.shNormSearch(query);
+      if (!nq) return true;
+      const nh = window.shNormSearch(haystack);
+      const tokens = nq.split(" ").filter(Boolean);
+      return tokens.every((tk) => nh.includes(tk));
+    };
+    window.shHighlightMatch = function(text, query) {
+      const raw = String(text || "");
+      const q = String(query || "").trim();
+      if (!q || q.length < 2) return esc(raw);
+      const safe = esc(raw);
+      const firstTok = q.split(/\s+/).find((t) => t.length >= 2);
+      if (!firstTok) return safe;
+      const reEsc = firstTok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      try {
+        return safe.replace(new RegExp(`(${reEsc})`, "gi"), '<mark class="sh-hl">$1</mark>');
+      } catch (_) {
+        return safe;
+      }
+    };
+    window.shGetRecentSearches = function() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(SH_RECENT_SEARCH_KEY) || "[]");
+        return Array.isArray(arr) ? arr.filter((x) => typeof x === "string" && x.trim()).slice(0, 6) : [];
+      } catch (_) { return []; }
+    };
+    window.shAddRecentSearch = function(q) {
+      const clean = String(q || "").trim();
+      if (clean.length < 2) return;
+      const norm = window.shNormSearch(clean);
+      const prev = window.shGetRecentSearches().filter((x) => window.shNormSearch(x) !== norm);
+      prev.unshift(clean);
+      try {
+        if (typeof window.shSafeStorage === "function") {
+          window.shSafeStorage(SH_RECENT_SEARCH_KEY, JSON.stringify(prev.slice(0, 6)));
+        } else {
+          localStorage.setItem(SH_RECENT_SEARCH_KEY, JSON.stringify(prev.slice(0, 6)));
+        }
+      } catch (_) {}
+    };
+    window.shClearRecentSearches = function() {
+      try { localStorage.removeItem(SH_RECENT_SEARCH_KEY); } catch (_) {}
+    };
+    function _shSeriesHaystack(item) {
+      const stLbl = (typeof STATUS_LABELS === "object" && STATUS_LABELS[item.status] && STATUS_LABELS[item.status].label) || item.status || "";
+      const tags = Array.isArray(item.tags) ? item.tags.join(" ") : String(item.tags || "");
+      const genres = Array.isArray(item.genres) ? item.genres.join(" ") : "";
+      return `${item.title || ""} ${item.originalTitle || ""} ${item.year || ""} ${item.platform || ""} ${genres} ${tags} ${item.notes || ""} ${item.summary || ""} ${item.imdbId || ""} ${stLbl}`;
+    }
+    function _shTitleScore(title, nq) {
+      if (!nq) return 0;
+      const nt = window.shNormSearch(title);
+      if (nt === nq) return 3;
+      if (nt.startsWith(nq)) return 2;
+      if (nt.includes(nq)) return 1;
+      return 0;
+    }
+
     function getFilteredSeries() {
-      const q = state.search.trim().toLowerCase();
-      return state.series.filter((item) => {
+      const qRaw = state.search.trim();
+      const nq = window.shNormSearch(qRaw);
+      const out = state.series.filter((item) => {
         if (window.__smartFilter && window.__smartFilter !== "all") {
           const sf = window.__smartFilter;
           if (sf === "short" && !((Number(item.totalSeasons) === 1) || (Number(item.season) === 1 && item.status !== "planned"))) return false;
@@ -322,12 +397,14 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         if (state.statusFilter === "favorites" && !item.favorite) return false;
         else if (state.statusFilter !== "all" && state.statusFilter !== "favorites" && item.status !== state.statusFilter) return false;
         if (state.platformFilter !== "ALL" && item.platform !== state.platformFilter) return false;
-        if (q) {
-          const hay = `${item.title} ${item.year||""} ${item.platform||""} ${(item.genres||[]).join(" ")} ${item.notes||""}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
+        if (nq && !window.shMatchesQuery(_shSeriesHaystack(item), nq)) return false;
         return true;
       }).sort((a, b) => {
+        if (nq) {
+          const sa = _shTitleScore(a.title, nq);
+          const sb = _shTitleScore(b.title, nq);
+          if (sb !== sa) return sb - sa;
+        }
         if (state.sort === "alpha") return a.title.localeCompare(b.title);
         if (state.sort === "favorites") return (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0) || (b.sourceOrder||0) - (a.sourceOrder||0);
         if (state.sort === "personal_rating") return (Number(b.personalRating)||0) - (Number(a.personalRating)||0);
@@ -336,6 +413,16 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         if (state.sort === "year_desc") return (parseInt(b.year)||0) - (parseInt(a.year)||0);
         return (b.sourceOrder||0) - (a.sourceOrder||0);
       });
+      const cntPill = document.getElementById("shSearchCountPill");
+      if (cntPill) {
+        if (nq) {
+          cntPill.textContent = out.length === 0 ? "لا توجد نتائج" : `${out.length} نتيجة`;
+          cntPill.classList.add("show");
+        } else {
+          cntPill.classList.remove("show");
+        }
+      }
+      return out;
     }
 
     function renderCountsAndStats() {
@@ -781,10 +868,26 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       const inp = document.getElementById("fEpisode"); inp.value = Math.max(0, (Number(inp.value) || 0) - 1); syncHybridMeter();
     });
     document.getElementById("hEpInc").addEventListener("click", () => {
-      const inp = document.getElementById("fEpisode"); inp.value = Math.min(999, (Number(inp.value) || 0) + 1); syncHybridMeter();
+      const inp = document.getElementById("fEpisode");
+      const nextEp = Math.min(999, (Number(inp.value) || 0) + 1);
+      inp.value = nextEp;
+      const stSel = document.getElementById("fStatus");
+      if (stSel && (stSel.value === "planned" || stSel.value === "paused") && nextEp > 0) {
+        stSel.value = "watching";
+        showToast("نُقلت الحالة تلقائيا إلى أتابعه حاليا — يمكنك إرجاعها قبل الحفظ");
+      }
+      syncHybridMeter();
     });
     document.getElementById("fSeason").addEventListener("input", syncHybridMeter);
-    document.getElementById("fEpisode").addEventListener("input", syncHybridMeter);
+    document.getElementById("fEpisode").addEventListener("input", () => {
+      const inp = document.getElementById("fEpisode");
+      const val = Number(inp.value) || 0;
+      const stSel = document.getElementById("fStatus");
+      if (stSel && (stSel.value === "planned" || stSel.value === "paused") && val > 0 && document.activeElement === inp) {
+        stSel.value = "watching";
+      }
+      syncHybridMeter();
+    });
     document.querySelectorAll(".h-status-pill").forEach((pill) => {
       pill.addEventListener("click", () => {
         document.getElementById("fStatus").value = pill.dataset.hstatus;
@@ -1018,8 +1121,8 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         const item = state.series.find((s) => s.id === id); if (!item) return;
         if (action === "spotlight") { state.heroId = id; renderHero(); return; }
         if (action === "inc") { e.stopPropagation(); const _prevEp = Number(item.episode)||0; const _prevSt = item.status; const _prevOrd = item.sourceOrder; item.episode = _prevEp + 1; const moved = (item.status === "planned" || item.status === "paused"); if (moved) { item.status = "watching"; if (typeof pushHistory === "function") pushHistory(item, "نقل تلقائي إلى أتابعه حاليا"); } item.sourceOrder = Date.now(); saveState(); renderAll(); showToast(moved ? `نُقل «${item.title}» إلى أتابعه حاليا — ${formatSE(item)}` : `${item.title} — ${formatSE(item)}`, "تراجع", () => { item.episode = _prevEp; item.status = _prevSt; item.sourceOrder = _prevOrd; saveState(); renderAll(); showToast(`تم التراجع عن تعديل «${item.title}»`); }); return; }
-        if (action === "dec") { e.stopPropagation(); item.episode = Math.max(0,(Number(item.episode)||0)-1); saveState(); renderCountsAndStats(); renderHero(); renderGrid(); return; }
-        if (action === "complete") { e.stopPropagation(); item.status = "completed"; saveState(); renderAll(); showToast(`تم تحديد ${item.title} كمكتمل`); return; }
+        if (action === "dec") { e.stopPropagation(); const _prevEp = Number(item.episode)||0; const _prevUp = item.updatedAt; if (_prevEp <= 0) return; item.episode = Math.max(0, _prevEp - 1); item.updatedAt = Date.now(); saveState(); renderAll(); showToast(`${item.title} — ${formatSE(item)}`, "تراجع", () => { item.episode = _prevEp; if (_prevUp !== undefined) item.updatedAt = _prevUp; else delete item.updatedAt; saveState(); renderAll(); }); return; }
+        if (action === "complete") { e.stopPropagation(); const _prevSt = item.status; const _prevOrd = item.sourceOrder; const _prevUp = item.updatedAt; item.status = "completed"; item.sourceOrder = Date.now(); item.updatedAt = Date.now(); saveState(); renderAll(); showToast(`تم تحديد «${item.title}» كمكتمل`, "تراجع", () => { item.status = _prevSt; item.sourceOrder = _prevOrd; if (_prevUp !== undefined) item.updatedAt = _prevUp; else delete item.updatedAt; saveState(); renderAll(); }); return; }
         if (action === "edit") { openEditModal(id); return; }
       }
 
@@ -1048,7 +1151,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         status: document.getElementById("fStatus").value, platform: document.getElementById("fPlatform").value,
         rating: Number(document.getElementById("fRating").value)||0, year: document.getElementById("fYear").value.trim(),
         quality: document.getElementById("fQuality").value, imdbId: document.getElementById("fImdb").value.trim(),
-        cover: document.getElementById("fCover").value.trim(), notes: document.getElementById("fNotes").value.trim(), tags: parseTagsInput(document.getElementById("fTags")?.value || ""), sourceOrder: Date.now()
+        cover: document.getElementById("fCover").value.trim(), notes: document.getElementById("fNotes").value.trim(), tags: parseTagsInput(document.getElementById("fTags")?.value || ""), sourceOrder: Date.now(), updatedAt: Date.now()
       };
       if (!payload.title) return;
       if (id) {
@@ -3177,7 +3280,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.30.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.31.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -3811,7 +3914,8 @@ self.addEventListener("fetch", (e) => {
 
     // === Dual Layout Controller (Classic & Studio Sidebar) ===
     function applyLayoutPref() {
-      const mode = (prefs.layout === "studio" || prefs.layout === "mobile" || prefs.layout === "lite") ? prefs.layout : "classic";
+      const mode = (prefs.layout === "studio" || prefs.layout === "lite") ? prefs.layout : "classic";
+      if (prefs.layout && prefs.layout !== mode) { prefs.layout = mode; try { savePrefs(); } catch (_) {} }
       document.documentElement.setAttribute("data-layout", mode);
       document.querySelectorAll("[data-layout-pick]").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.layoutPick === mode);
@@ -3869,21 +3973,17 @@ self.addEventListener("fetch", (e) => {
     document.addEventListener("click", (e) => {
       const lp = e.target.closest("[data-layout-pick]");
       if (lp) {
-        prefs.layout = ["studio", "cinema", "mobile", "lite"].includes(lp.dataset.layoutPick) ? lp.dataset.layoutPick : "classic";
+        prefs.layout = ["studio", "lite"].includes(lp.dataset.layoutPick) ? lp.dataset.layoutPick : "classic";
         savePrefs();
         applyLayoutPref();
         syncStudioSidebar();
-        if (typeof renderCinemaLayout === "function") renderCinemaLayout();
-        if (typeof renderMobileAppLayout === "function") renderMobileAppLayout();
         if (typeof renderLiteAppLayout === "function") renderLiteAppLayout();
         window.scrollTo({ top: 0, behavior: "smooth" });
         const modeToast = prefs.layout === "lite"
           ? "تم تفعيل الوضع الخفيف (لايت)"
-          : prefs.layout === "mobile"
-            ? "تم التبديل إلى وضع تطبيق الهاتف السينمائي"
-              : prefs.layout === "studio"
-                ? "تم تفعيل نمط استوديو العمود الجانبي"
-                : "تم تفعيل النمط الكلاسيكي";
+          : prefs.layout === "studio"
+            ? "تم تفعيل نمط استوديو العمود الجانبي"
+            : "تم تفعيل النمط الكلاسيكي";
         showToast(modeToast);
         return;
       }
@@ -4554,13 +4654,45 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.30.0";
+    const APP_VERSION = "1.31.0";
     const APP_RELEASE_DATE = "2026-12-23";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "إعادة تصميم لوحة الألوان بالكامل واستبدال الثيمات السابقة بـ 10 ثيمات جديدة ومصقولة (8 داكنة/OLED + 2 نهارية): الكهرمان الليلي (الافتراضي)، الجليد الشمالي، الغرافيت والنعناع، الورد الليلي، رمال الصحراء، النيلي المخملي، القرمزي النوار، أسود OLED فيروزي، الورق الكريمي، والمرمر الأزرق.",
-      "إضافة ترحيل تلقائي آمن يحول أي ثيم قديم محفوظ إلى «الكهرمان الليلي» دون أي فقدان للإعدادات أو البيانات."
+      "إعادة تصميم نافذة الإعدادات بتصميم «المعاينة الحية + شريط تنقل سفلي عائم» المخصص للهواتف مع بطاقة معاينة فورية للثيم والخط ونمط الواجهة والأرقام أثناء التغيير.",
+      "ترقية شاملة لمحرك البحث في المكتبة ولوحة الأوامر (Ctrl+K) والقائمة المنسدلة والوضع الخفيف: تطبيع النص العربي (أ/إ/آ، ة/ه، ى/ي، إزالة التشكيل)، البحث متعدد الكلمات، ترتيب الأولوية، توسيع حقول البحث، عداد النتائج المباشر، سجل آخر 6 عمليات بحث، تمييز الكلمات المطابقة، واختصارات البحث المباشر في TVmaze وTMDB.",
+      "إزالة نمط «تطبيق الهاتف السينمائي» (mobile) بالكامل مع تحويل أي اختيار محفوظ له أو لنمط cinema تلقائيا إلى النمط الكلاسيكي (مع الإبقاء على شريط التنقل السفلي المتجاوب ذي 4 تبويبات لكل الأنماط).",
+      "إصلاح انتقال حالة المسلسل من قائمة الانتظار/متوقف مؤقتا إلى «أتابعه حاليا» عند زيادة الحلقة داخل نافذة التعديل (+ أو إدخال رقم الحلقة مباشرة)، مع إمكانية إرجاعها يدويا قبل الحفظ.",
+      "إصلاح زر التراجع في رف «تابع المشاهدة» والوضع الخفيف لاستعادة الحالة والترتيب ووقت التحديث دون إعادة المسلسل المكتمل بالخطأ، وإضافة زر +1 للمسلسلات المنتظرة والمتوقفة في الوضع الخفيف.",
+      "إضافة إشعار تراجع فوري (Undo) لأزرار -1 وتحديد المكتمل على البطاقات مع تحديث updatedAt عند الحفظ والتعديل.",
+      "إصلاح عدم ظهور أيقونة التطبيق عند اختصاره بوضع تطبيق (PWA): إضافة وسوم ربط manifest.json والأيقونتين icon-192.png وicon-512.png داخل index.html وتحديث theme-color إلى #101114."
     ];
+
+
+    // === v1.31.0: Settings Live Preview Updater ===
+    function shSyncSettingsLivePreview() {
+      const nameEl = document.getElementById("shLpThemeName");
+      const metaEl = document.getElementById("shLpMeta");
+      const verEl = document.getElementById("shLpVerPill");
+      if (!nameEl || !metaEl) return;
+      if (verEl && typeof APP_VERSION !== "undefined") verEl.textContent = "v" + APP_VERSION;
+      const thBtn = document.querySelector(`[data-theme-pick="${prefs.theme}"]`) || document.querySelector(".theme-card.active");
+      let themeName = "الكهرمان الليلي";
+      if (thBtn) {
+        const strong = thBtn.querySelector("strong, .theme-name, .t-name");
+        themeName = (strong ? strong.textContent : thBtn.textContent || "").trim().split("\n")[0].trim() || themeName;
+      }
+      const layoutLabel = prefs.layout === "studio" ? "الاستوديو الجانبي" : prefs.layout === "lite" ? "الوضع الخفيف" : "النمط الكلاسيكي";
+      const fontLabel = (prefs.font || "cairo").toUpperCase();
+      const useHindi = prefs.numerals === "arabic" || prefs.numerals === "hindi";
+      const epTxt = useHindi ? "الحلقة ٥ من ٨" : "الحلقة 5 من 8";
+      nameEl.textContent = themeName;
+      metaEl.textContent = `${layoutLabel} • ${fontLabel} • ${epTxt}`;
+    }
+    const _origOpenSettingsLp = document.getElementById("openSettingsBtn");
+    _origOpenSettingsLp?.addEventListener("click", () => setTimeout(shSyncSettingsLivePreview, 40));
+    document.getElementById("settingsModal")?.addEventListener("click", () => setTimeout(shSyncSettingsLivePreview, 30));
+    document.getElementById("settingsModal")?.addEventListener("change", () => setTimeout(shSyncSettingsLivePreview, 30));
+    setTimeout(shSyncSettingsLivePreview, 250);
 
     function populateChangelogModal() {
       const vp = document.getElementById("changelogVerPill");
@@ -5697,8 +5829,12 @@ self.addEventListener("fetch", (e) => {
         const s = state.series.find((x) => String(x.id) === String(plusBtn.dataset.cwplus));
         if (!s) return;
         const prevEp = Number(s.episode) || 0;
+        const prevStatus = s.status;
+        const prevOrd = s.sourceOrder;
+        const prevUp = s.updatedAt;
         s.episode = prevEp + 1;
-        if (s.status === "planned" || s.status === "paused") {
+        const movedCw = (s.status === "planned" || s.status === "paused");
+        if (movedCw) {
           s.status = "watching";
           s.sourceOrder = Date.now();
           if (typeof pushHistory === "function") pushHistory(s, "نقل تلقائي إلى أتابعه حاليا");
@@ -5707,17 +5843,21 @@ self.addEventListener("fetch", (e) => {
         try {
           const h = JSON.parse(localStorage.getItem("shashati_history_v1") || "[]");
           if (Array.isArray(h)) {
-            h.unshift({ id: "h_" + Date.now(), seriesId: s.id, title: s.title, action: `حلقة ${s.episode} (موسم ${Number(s.season)||1})`, at: new Date().toISOString() });
+            h.unshift({ id: "h_" + Date.now(), seriesId: s.id, title: s.title, season: Number(s.season) || 1, episode: s.episode, action: `حلقة ${s.episode} (موسم ${Number(s.season)||1})`, at: new Date().toISOString(), ts: Date.now() });
             localStorage.setItem("shashati_history_v1", JSON.stringify(h.slice(0, 250)));
           }
         } catch (err) {}
         saveState();
         renderAll();
         if (typeof scheduleGistPush === "function") scheduleGistPush();
-        showUndoToast(`تم تسجيل الحلقة ${s.episode} من ${s.title}`, () => {
+        showUndoToast(movedCw ? `نُقل «${s.title}» إلى أتابعه حاليا — الحلقة ${s.episode}` : `تم تسجيل الحلقة ${s.episode} من ${s.title}`, () => {
           s.episode = prevEp;
+          s.status = prevStatus;
+          s.sourceOrder = prevOrd;
+          if (prevUp !== undefined) s.updatedAt = prevUp; else delete s.updatedAt;
           saveState();
           renderAll();
+          if (typeof scheduleGistPush === "function") scheduleGistPush();
         });
         return;
       }
@@ -6202,47 +6342,141 @@ self.addEventListener("fetch", (e) => {
     function renderCmdK(query = "") {
       const list = document.getElementById("cmdKList");
       if (!list) return;
-      const q = query.trim().toLowerCase();
+      const qRaw = String(query || "").trim();
+      const nq = window.shNormSearch ? window.shNormSearch(qRaw) : qRaw.toLowerCase();
       const actions = [
-        { label: "إضافة مسلسل جديد", sub: "إدخال يدوي أو جلب تلقائي من TVmaze", run: () => document.getElementById("openAddBtn")?.click() },
-        { label: "قسم الأفلام", sub: "مكتبة الأفلام واستكشاف TMDB", run: () => document.getElementById("navMoviesBtn")?.click() },
-        { label: "قادمة قريبا", sub: "الحلقات والمواسم والأفلام القادمة", run: () => document.getElementById("navUpcomingBtn")?.click() },
-        { label: "فتح المسلسلات", sub: "تصفح الأرشيف وصفوف السينما", run: () => document.getElementById("openDiscoverBtn")?.click() },
-        { label: "تصدير نسخة احتياطية (JSON)", sub: "تنزيل بيانات مكتبتك فورا", run: () => document.getElementById("exportBtn")?.click() },
-        { label: "تقويم الحلقات والرادار", sub: "مواعيد الحلقات والمواسم الجديدة", run: () => { renderReleaseCalendarList(); openModal("releaseCalModal"); } },
-        { label: "القوائم المخصصة", sub: "إنشاء وتنظيم قوائمك", run: () => { renderCollectionsManager(); openModal("collectionsModal"); } },
-        { label: "الساعات والأهداف السنوية", sub: "حاسبة وقت المشاهدة", run: () => openGoalsModal() },
-        { label: "ماذا أشاهد الليلة؟", sub: "اقتراح ذكي من قائمتك", run: () => document.getElementById("openPickerBtn")?.click() },
-        { label: "مولد بطاقة المشاركة", sub: "تصدير صورة PNG لأفضل أعمالك", run: () => openModal("shareCardModal") },
-        { label: "استيراد CSV (IMDb / Trakt)", sub: "إضافة تاريخك وتقييماتك", run: () => openModal("csvImportModal") },
-        { label: "فتح الإعدادات والمظهر", sub: "الألوان والمزامنة", run: () => document.getElementById("openSettingsBtn")?.click() }
+        { type: "action", badge: "أمر", label: "إضافة مسلسل جديد", sub: "إدخال يدوي أو جلب تلقائي من TVmaze", run: () => document.getElementById("openAddBtn")?.click() },
+        { type: "action", badge: "أمر", label: "قسم الأفلام", sub: "مكتبة الأفلام واستكشاف TMDB", run: () => document.getElementById("navMoviesBtn")?.click() },
+        { type: "action", badge: "أمر", label: "قادمة قريبا", sub: "الحلقات والمواسم والأفلام القادمة", run: () => document.getElementById("navUpcomingBtn")?.click() },
+        { type: "action", badge: "أمر", label: "فتح المسلسلات", sub: "تصفح الأرشيف وصفوف السينما", run: () => document.getElementById("openDiscoverBtn")?.click() },
+        { type: "action", badge: "أمر", label: "تصدير نسخة احتياطية (JSON)", sub: "تنزيل بيانات مكتبتك فورا", run: () => document.getElementById("exportBtn")?.click() },
+        { type: "action", badge: "أمر", label: "تقويم الحلقات والرادار", sub: "مواعيد الحلقات والمواسم الجديدة", run: () => { renderReleaseCalendarList(); openModal("releaseCalModal"); } },
+        { type: "action", badge: "أمر", label: "القوائم المخصصة", sub: "إنشاء وتنظيم قوائمك", run: () => { renderCollectionsManager(); openModal("collectionsModal"); } },
+        { type: "action", badge: "أمر", label: "الساعات والأهداف السنوية", sub: "حاسبة وقت المشاهدة", run: () => openGoalsModal() },
+        { type: "action", badge: "أمر", label: "ماذا أشاهد الليلة؟", sub: "اقتراح ذكي من قائمتك", run: () => document.getElementById("openPickerBtn")?.click() },
+        { type: "action", badge: "أمر", label: "مولد بطاقة المشاركة", sub: "تصدير صورة PNG لأفضل أعمالك", run: () => openModal("shareCardModal") },
+        { type: "action", badge: "أمر", label: "استيراد CSV (IMDb / Trakt)", sub: "إضافة تاريخك وتقييماتك", run: () => openModal("csvImportModal") },
+        { type: "action", badge: "أمر", label: "فتح الإعدادات والمظهر", sub: "الألوان والمزامنة", run: () => document.getElementById("openSettingsBtn")?.click() }
       ];
-      const matchesAct = actions.filter((a) => !q || a.label.toLowerCase().includes(q) || a.sub.toLowerCase().includes(q));
-      const matchesSeries = state.series.filter((s) => q && (s.title || "").toLowerCase().includes(q)).slice(0, 8).map((s) => ({
-        label: s.title,
-        sub: `مسلسل${s.platform ? " • " + s.platform : ""} • ${(STATUS_LABELS[s.status] && STATUS_LABELS[s.status].label) || s.status}`,
-        run: () => { if (typeof openEditModal === "function") openEditModal(s.id); }
-      }));
+      const matchesAct = actions.filter((a) => !nq || window.shMatchesQuery(`${a.label} ${a.sub}`, nq));
+      const matchesSeries = nq ? state.series
+        .filter((s) => window.shMatchesQuery(_shSeriesHaystack(s), nq))
+        .sort((a, b) => _shTitleScore(b.title, nq) - _shTitleScore(a.title, nq))
+        .slice(0, 10)
+        .map((s) => {
+          const stLbl = (STATUS_LABELS[s.status] && STATUS_LABELS[s.status].label) || s.status;
+          const seTxt = (s.status === "watching" && Number(s.episode) > 0) ? ` • م${Number(s.season)||1} ح${Number(s.episode)}` : "";
+          return {
+            type: "series",
+            badge: "مسلسل",
+            label: s.title,
+            sub: `${stLbl}${seTxt}${s.platform && s.platform !== "Other" ? " • " + s.platform : ""}${s.year ? " • " + s.year : ""}`,
+            run: () => {
+              window.shAddRecentSearch(qRaw);
+              if (typeof openEditModal === "function") openEditModal(s.id);
+            }
+          };
+        }) : [];
+
       let matchesMovies = [];
-      if (q) {
+      if (nq) {
+        let mvArr = [];
         try {
-          const mvRaw = localStorage.getItem("shashati_movies_v1");
-          const mvArr = mvRaw ? JSON.parse(mvRaw) : [];
-          if (Array.isArray(mvArr)) {
-            matchesMovies = mvArr.filter((m) => m && (m.title || "").toLowerCase().includes(q)).slice(0, 6).map((m) => ({
-              label: m.title,
-              sub: `فيلم${m.year ? " • " + m.year : ""}`,
-              run: () => {
-                document.getElementById("navMoviesBtn")?.click();
-                setTimeout(() => { if (typeof openMovieDetail === "function") openMovieDetail(m); }, 120);
-              }
-            }));
+          if (typeof _mvState !== "undefined" && Array.isArray(_mvState.movies)) mvArr = _mvState.movies;
+          else {
+            const mvRaw = localStorage.getItem("shashati_movies_v1");
+            const parsed = mvRaw ? JSON.parse(mvRaw) : [];
+            if (Array.isArray(parsed)) mvArr = parsed;
           }
-        } catch (e) {}
+        } catch (_) {}
+        matchesMovies = mvArr
+          .filter((m) => m && window.shMatchesQuery(`${m.title || ""} ${m.originalTitle || ""} ${m.year || ""} ${m.director || ""} ${(m.genres || []).join(" ")} ${m.notes || ""}`, nq))
+          .sort((a, b) => _shTitleScore(b.title, nq) - _shTitleScore(a.title, nq))
+          .slice(0, 6)
+          .map((m) => ({
+            type: "movie",
+            badge: "فيلم",
+            label: m.title,
+            sub: `${m.status === "completed" ? "مكتمل" : m.status === "watching" ? "أشاهده" : m.status === "dropped" ? "متوقف" : "في الانتظار"}${m.year ? " • " + m.year : ""}`,
+            run: () => {
+              window.shAddRecentSearch(qRaw);
+              document.getElementById("navMoviesBtn")?.click();
+              setTimeout(() => {
+                if (typeof openMovieEditModal === "function") openMovieEditModal(m);
+                else if (typeof openMovieDetail === "function") openMovieDetail(m);
+              }, 120);
+            }
+          }));
       }
-      const all = [...matchesAct, ...matchesSeries, ...matchesMovies];
-      list.innerHTML = all.map((it, i) => `<button type="button" class="cmdk-item" data-cmdi="${i}"><span>${esc(it.label)}</span><span class="cmdk-sub">${esc(it.sub)}</span></button>`).join("") || `<div style="padding:14px;color:var(--text-muted);text-align:center;">لا توجد نتائج مطابقة</div>`;
+
+      const onlineActions = qRaw.length >= 2 ? [
+        {
+          type: "online",
+          badge: "TVmaze",
+          label: `بحث عن «${qRaw}» في استكشاف المسلسلات`,
+          sub: "نتائج خارج المكتبة ↗",
+          run: () => {
+            window.shAddRecentSearch(qRaw);
+            document.getElementById("openDiscoverBtn")?.click();
+            setTimeout(() => {
+              const di = document.getElementById("discoverSearchInput");
+              if (di) {
+                di.value = qRaw;
+                di.dispatchEvent(new Event("input", { bubbles: true }));
+              }
+            }, 140);
+          }
+        },
+        {
+          type: "online",
+          badge: "TMDB",
+          label: `بحث عن «${qRaw}» في استكشاف الأفلام`,
+          sub: "نتائج خارج المكتبة ↗",
+          run: () => {
+            window.shAddRecentSearch(qRaw);
+            if (typeof syncTopbarSegmented === "function") syncTopbarSegmented("movies");
+            if (typeof _mvState !== "undefined") { _mvState.personId = ""; _mvState.personName = ""; _mvState.exploreQuery = qRaw; }
+            const es = document.getElementById("mvExploreSearch");
+            if (es) es.value = qRaw;
+            if (typeof switchMoviesTab === "function") switchMoviesTab("explore");
+            if (typeof loadMoviesExplore === "function") loadMoviesExplore(true, false);
+          }
+        }
+      ] : [];
+
+      const all = nq
+        ? [...matchesSeries, ...matchesMovies, ...matchesAct, ...onlineActions]
+        : matchesAct;
+
+      let recentHtml = "";
+      if (!nq) {
+        const rec = window.shGetRecentSearches ? window.shGetRecentSearches() : [];
+        if (rec.length) {
+          recentHtml = `<div class="cmdk-recent-wrap">
+            <span class="cmdk-recent-lbl">عمليات بحث أخيرة:</span>
+            ${rec.map((r) => `<button type="button" class="cmdk-recent-chip" data-cmdk-recent="${esc(r)}">${esc(r)}</button>`).join("")}
+            <button type="button" class="cmdk-recent-clear" id="cmdkRecentClearBtn">مسح</button>
+          </div>`;
+        }
+      }
+
+      list.innerHTML = recentHtml + (all.map((it, i) => {
+        const cls = it.type === "series" ? "is-series" : it.type === "movie" ? "is-movie" : it.type === "online" ? "is-online" : "is-action";
+        const titleHtml = (nq && it.type !== "online") ? window.shHighlightMatch(it.label, qRaw) : esc(it.label);
+        return `<button type="button" class="cmdk-item" data-cmdi="${i}">
+          <span class="cmdk-item-main">
+            <span class="cmdk-badge ${cls}">${esc(it.badge || "أمر")}</span>
+            <span class="cmdk-item-title" dir="auto">${titleHtml}</span>
+          </span>
+          <span class="cmdk-sub">${esc(it.sub)}</span>
+        </button>`;
+      }).join("") || `<div style="padding:14px;color:var(--text-muted);text-align:center;">لا توجد نتائج مطابقة</div>`);
+
       window._cmdKItems = all;
+      if (typeof _cmdKActiveIdx !== "undefined") {
+        _cmdKActiveIdx = (nq && all.length) ? 0 : -1;
+        if (typeof syncCmdKActive === "function") syncCmdKActive();
+      }
     }
     document.getElementById("openCmdKBtn")?.addEventListener("click", () => {
       document.getElementById("topbarMoreMenu")?.classList.remove("open");
@@ -6252,6 +6486,20 @@ self.addEventListener("fetch", (e) => {
     });
     document.getElementById("cmdKInput")?.addEventListener("input", (e) => renderCmdK(e.target.value));
     document.getElementById("cmdKList")?.addEventListener("click", (e) => {
+      if (e.target.closest("#cmdkRecentClearBtn")) {
+        e.stopPropagation();
+        window.shClearRecentSearches();
+        renderCmdK("");
+        document.getElementById("cmdKInput")?.focus();
+        return;
+      }
+      const rec = e.target.closest("[data-cmdk-recent]");
+      if (rec) {
+        e.stopPropagation();
+        const inp = document.getElementById("cmdKInput");
+        if (inp) { inp.value = rec.dataset.cmdkRecent; renderCmdK(inp.value); inp.focus(); }
+        return;
+      }
       const btn = e.target.closest("[data-cmdi]");
       if (!btn || !window._cmdKItems) return;
       const item = window._cmdKItems[Number(btn.dataset.cmdi)];
@@ -6607,8 +6855,20 @@ self.addEventListener("fetch", (e) => {
       _libSi.value = "";
       state.search = "";
       syncLibClear();
+      const dd = document.getElementById("topMovieSearchDrop");
+      if (dd) { dd.classList.remove("open"); dd.innerHTML = ""; }
       _libSi.focus();
       renderAll();
+    });
+    _libSi?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && _libSi.value.trim().length >= 2) {
+        window.shAddRecentSearch(_libSi.value.trim());
+        const dd = document.getElementById("topMovieSearchDrop");
+        if (dd) dd.classList.remove("open");
+      } else if (e.key === "Escape") {
+        const dd = document.getElementById("topMovieSearchDrop");
+        if (dd && dd.classList.contains("open")) { dd.classList.remove("open"); e.stopPropagation(); }
+      }
     });
 
     document.addEventListener("keydown", (e) => {
@@ -6930,23 +7190,30 @@ self.addEventListener("fetch", (e) => {
       if (!s) return;
       const prevEp = Number(s.episode) || 0;
       const prevStatus = s.status;
+      const prevOrd = s.sourceOrder;
       const prevUpdatedAt = s.updatedAt;
       s.episode = prevEp + 1;
-      s.status = "watching";
+      const movedLite = (s.status === "planned" || s.status === "paused");
+      if (movedLite) {
+        s.status = "watching";
+        s.sourceOrder = Date.now();
+        if (typeof pushHistory === "function") pushHistory(s, "نقل تلقائي إلى أتابعه حاليا");
+      }
       s.updatedAt = Date.now();
       if (typeof recordWatchStreak === "function") recordWatchStreak();
       try {
         const hk = "shashati_history_v1";
         const h = JSON.parse(localStorage.getItem(hk) || "[]");
-        h.unshift({ id: s.id, title: s.title, season: Number(s.season) || 1, episode: s.episode, ts: Date.now() });
+        h.unshift({ id: s.id, title: s.title, season: Number(s.season) || 1, episode: s.episode, action: `حلقة ${s.episode} (موسم ${Number(s.season)||1})`, at: new Date().toISOString(), ts: Date.now() });
         localStorage.setItem(hk, JSON.stringify(h.slice(0, 120)));
       } catch (e) {}
       saveState();
       if (typeof scheduleGistPush === "function") scheduleGistPush();
       renderAll();
-      showToast(`تم تسجيل الحلقة ${s.episode} من ${s.title}`, "تراجع", () => {
+      showToast(movedLite ? `نُقل «${s.title}» إلى أتابعه حاليا — الحلقة ${s.episode}` : `تم تسجيل الحلقة ${s.episode} من ${s.title}`, "تراجع", () => {
         s.episode = prevEp;
         s.status = prevStatus;
+        s.sourceOrder = prevOrd;
         if (prevUpdatedAt !== undefined) s.updatedAt = prevUpdatedAt; else delete s.updatedAt;
         saveState();
         if (typeof scheduleGistPush === "function") scheduleGistPush();
@@ -6974,8 +7241,7 @@ self.addEventListener("fetch", (e) => {
       </div>`;
     }
 
-    function renderMobileAppLayout() {
-      if (document.documentElement.dataset.layout !== "mobile") return;
+    function renderMobileAppLayout() { return;
       const hr = new Date().getHours();
       const greetTitle = document.getElementById("mappGreetTitle");
       if (greetTitle) greetTitle.textContent = hr < 12 ? "صباح الخير" : (hr < 18 ? "مساء النور" : "مساء الخير");
@@ -7154,16 +7420,7 @@ self.addEventListener("fetch", (e) => {
       if (e.target.closest("[data-cwplus]")) recordWatchStreak();
     });
 
-    const _origRenderAllV190 = renderAll;
-    renderAll = function() {
-      _origRenderAllV190();
-      renderMobileAppLayout();
-    };
-    const _origApplyPrefV190 = applyLayoutPref;
-    applyLayoutPref = function() {
-      _origApplyPrefV190();
-      renderMobileAppLayout();
-    };
+    // mobile cinematic layout removed (keep recordWatchStreak & logMobileEpisodePlus for Lite mode)
 
     // === v1.11.0: Lite Mode (Compact List) Controller ===
     let _liteFilter = "all";
@@ -7216,7 +7473,7 @@ self.addEventListener("fetch", (e) => {
         : [...watching, ...planned, ...completed, ...state.series.filter((s) => s.status !== "watching" && s.status !== "planned" && s.status !== "completed")];
 
       if (_liteQ) {
-        pool = pool.filter((s) => `${s.title || ""} ${s.platform || ""} ${(s.genres || []).join(" ")}`.toLowerCase().includes(_liteQ));
+        pool = pool.filter((s) => window.shMatchesQuery(`${s.title || ""} ${s.platform || ""} ${s.year || ""} ${(s.genres || []).join(" ")} ${(Array.isArray(s.tags)?s.tags.join(" "):s.tags||"")} ${s.notes || ""}`, _liteQ));
       }
       if (_liteSort === "rating") pool = [...pool].sort((a, b) => (Number(b.personalRating || b.rating) || 0) - (Number(a.personalRating || a.rating) || 0));
       else if (_liteSort === "title") pool = [...pool].sort((a, b) => String(a.title || "").localeCompare(String(b.title || "")));
@@ -7237,7 +7494,7 @@ self.addEventListener("fetch", (e) => {
           : s.status === "completed"
             ? `مكتمل • ${ep ? ep + " حلقة" : "موسم " + se}${s.platform && s.platform !== "Other" ? " • " + s.platform : ""}`
             : `في الانتظار${s.platform && s.platform !== "Other" ? " • " + s.platform : ""}`;
-        const rightAction = s.status === "watching"
+        const rightAction = (s.status === "watching" || s.status === "planned" || s.status === "paused")
           ? `<button type="button" class="lite-plus-btn" data-lite-plus="${esc(s.id)}" aria-label="إضافة حلقة">+1</button>`
           : `<span class="lite-status-dot ${esc(s.status || "planned")}" title="${esc(s.status || "")}"></span>`;
         return `<div class="lite-row" data-cwopen="${esc(s.id)}">
@@ -9091,7 +9348,7 @@ self.addEventListener("fetch", (e) => {
       _mappSearchT = setTimeout(() => {
         const shelves = document.getElementById("mappShelves");
         if (!shelves || typeof mappCardHtml !== "function") return;
-        if (!q) { if (typeof renderMobileAppLayout === "function") renderMobileAppLayout(); return; }
+        if (!q) return;
         const hits = state.series.filter((s) => `${s.title || ""} ${s.platform || ""} ${(s.genres || []).join(" ")}`.toLowerCase().includes(q));
         shelves.innerHTML = `<div><div class="mapp-shelf-head"><span class="mapp-shelf-title-wrap">نتائج البحث <span class="mapp-shelf-count">${hits.length}</span></span></div>${hits.length ? `<div class="mapp-mini-grid">${hits.map((s) => mappCardHtml(s)).join("")}</div>` : `<div class="mapp-empty">لا توجد نتائج مطابقة.</div>`}</div>`;
       }, 160);
@@ -9100,7 +9357,7 @@ self.addEventListener("fetch", (e) => {
       const v = e.target.value;
       const shelves = document.getElementById("mappShelves");
       if (!shelves || typeof mappCardHtml !== "function") return;
-      if (v === "updated") { if (typeof renderMobileAppLayout === "function") renderMobileAppLayout(); return; }
+      if (v === "updated") return;
       const sorted = [...state.series].sort((a, b) =>
         v === "rating"
           ? (Number(b.personalRating || b.rating) || 0) - (Number(a.personalRating || a.rating) || 0)
@@ -9198,7 +9455,6 @@ self.addEventListener("fetch", (e) => {
     });
     // Init
     loadPrefs();
-    setTimeout(() => { if (typeof renderMobileAppLayout === "function") renderMobileAppLayout(); }, 160);
     setTimeout(() => { if (typeof renderCinemaLayout === "function") renderCinemaLayout(); }, 120);
     loadState();
     renderAll();
@@ -10672,11 +10928,12 @@ self.addEventListener("fetch", (e) => {
     const _topMvDrop = document.getElementById("topMovieSearchDrop");
     if (_topSi && _topMvDrop) {
       _topSi.addEventListener("input", () => {
-        const q = _topSi.value.trim().toLowerCase();
-        if (!q || q.length < 2) { _topMvDrop.classList.remove("open"); _topMvDrop.innerHTML = ""; return; }
-        const matches = _mvState.movies.filter((m) => String(m.title || "").toLowerCase().includes(q) || String(m.originalTitle || "").toLowerCase().includes(q)).slice(0, 4);
-        let html = matches.length ? `<div class="top-mv-drop-lbl">من مكتبة أفلامك</div>` + matches.map((m) => `<button type="button" class="top-mv-drop-item" data-top-mv-id="${esc(m.id)}">${m.poster ? `<img loading="lazy" decoding="async" src="${esc(m.poster)}" alt="" referrerpolicy="no-referrer" />` : ""}<span dir="auto">${esc(m.title)} ${m.year ? `(${esc(m.year)})` : ""}</span></button>`).join("") : "";
-        html += `<button type="button" class="top-mv-drop-item" data-top-mv-explore="${esc(_topSi.value.trim())}">بحث «${esc(_topSi.value.trim())}» في استكشاف الأفلام ↗</button>`;
+        const qRaw = _topSi.value.trim();
+        if (!qRaw || qRaw.length < 2) { _topMvDrop.classList.remove("open"); _topMvDrop.innerHTML = ""; return; }
+        const matches = _mvState.movies.filter((m) => window.shMatchesQuery(`${m.title || ""} ${m.originalTitle || ""} ${m.year || ""} ${m.director || ""}`, qRaw)).slice(0, 4);
+        let html = matches.length ? `<div class="top-mv-drop-lbl">من مكتبة أفلامك</div>` + matches.map((m) => `<button type="button" class="top-mv-drop-item" data-top-mv-id="${esc(m.id)}">${m.poster ? `<img loading="lazy" decoding="async" src="${esc(m.poster)}" alt="" referrerpolicy="no-referrer" />` : ""}<span dir="auto">${window.shHighlightMatch(m.title, qRaw)} ${m.year ? `(${esc(m.year)})` : ""}</span></button>`).join("") + `<div class="top-mv-drop-sep"></div>` : "";
+        html += `<button type="button" class="top-mv-drop-item" data-top-sr-explore="${esc(qRaw)}">بحث «${esc(qRaw)}» في استكشاف المسلسلات ↗</button>`;
+        html += `<button type="button" class="top-mv-drop-item" data-top-mv-explore="${esc(qRaw)}">بحث «${esc(qRaw)}» في استكشاف الأفلام ↗</button>`;
         _topMvDrop.innerHTML = html;
         _topMvDrop.classList.add("open");
       });
@@ -10686,6 +10943,18 @@ self.addEventListener("fetch", (e) => {
           const m = _mvState.movies.find((x) => x.id === openLib.dataset.topMvId);
           _topMvDrop.classList.remove("open");
           if (m) openMovieEditModal(m);
+          return;
+        }
+        const goSrEx = e.target.closest("[data-top-sr-explore]");
+        if (goSrEx) {
+          const query = goSrEx.dataset.topSrExplore || "";
+          window.shAddRecentSearch(query);
+          _topMvDrop.classList.remove("open");
+          document.getElementById("openDiscoverBtn")?.click();
+          setTimeout(() => {
+            const di = document.getElementById("discoverSearchInput");
+            if (di) { di.value = query; di.dispatchEvent(new Event("input", { bubbles: true })); }
+          }, 140);
           return;
         }
         const goEx = e.target.closest("[data-top-mv-explore]");

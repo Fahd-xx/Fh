@@ -4273,7 +4273,234 @@
       cursor: pointer; width: 100%;
     }
     .cmdk-item:hover, .cmdk-item.active { background: rgba(212,175,122,0.14); color: var(--accent); }
-    .cmdk-sub { font-size: 0.7rem; color: var(--text-muted); }
+    .cmdk-sub { font-size: 0.7rem; color: var(--text-muted); flex-shrink: 0; }
+
+
+    /* === v1.31.0: Settings Design 5 — Live Preview + Floating Bottom Bar === */
+    .sh-set-live-preview {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--bg-card) 92%, #000) 0%, color-mix(in srgb, var(--bg-deep) 88%, #000) 60%, color-mix(in srgb, var(--accent) 18%, transparent) 100%);
+      border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--border));
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255,255,255,0.06);
+      position: relative;
+      overflow: hidden;
+    }
+    .sh-set-lp-poster {
+      width: 44px;
+      height: 64px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      background: linear-gradient(160deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 38%, #101114) 100%);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.32);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 4px;
+      font-size: 0.56rem;
+      font-weight: 800;
+      color: #101114;
+    }
+    .sh-set-lp-body { flex: 1; min-width: 0; }
+    .sh-set-lp-kicker {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .sh-set-lp-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sh-set-lp-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sh-set-lp-bar {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      margin-top: 7px;
+      overflow: hidden;
+    }
+    .sh-set-lp-bar > i {
+      display: block;
+      width: 63%;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.25s ease, background 0.2s ease;
+    }
+    .sh-set-lp-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    }
+
+    @media (max-width: 768px) {
+      #settingsModal .modal-settings {
+        display: flex !important;
+        flex-direction: column !important;
+        max-height: 92dvh !important;
+        height: 92dvh !important;
+        border-radius: 22px 22px 0 0 !important;
+        overflow: hidden !important;
+      }
+      #settingsModal .modal-head {
+        flex-shrink: 0;
+        padding: 12px 14px !important;
+        border-bottom: 1px solid var(--border);
+      }
+      #settingsModal .settings-split {
+        display: flex !important;
+        flex-direction: column-reverse !important;
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        position: relative !important;
+        overflow: hidden !important;
+      }
+      #settingsModal .settings-content {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        padding: 12px 12px 84px !important;
+        -webkit-overflow-scrolling: touch;
+      }
+      #settingsModal .settings-nav {
+        position: fixed !important;
+        bottom: max(10px, env(safe-area-inset-bottom)) !important;
+        left: 12px !important;
+        right: 12px !important;
+        z-index: 25 !important;
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 3px !important;
+        width: auto !important;
+        max-width: 520px !important;
+        margin: 0 auto !important;
+        padding: 5px !important;
+        border-radius: 16px !important;
+        border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--border)) !important;
+        background: color-mix(in srgb, var(--bg-card) 92%, #000) !important;
+        backdrop-filter: blur(18px) !important;
+        -webkit-backdrop-filter: blur(18px) !important;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.46) !important;
+        overflow: visible !important;
+      }
+      #settingsModal .settings-search-box,
+      #settingsModal .settings-nav-spacer,
+      #settingsModal .settings-version {
+        display: none !important;
+      }
+      #settingsModal .s-tab {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 3px !important;
+        padding: 6px 2px !important;
+        border-radius: 11px !important;
+        font-size: 0.62rem !important;
+        font-weight: 700 !important;
+        text-align: center !important;
+        white-space: nowrap !important;
+        border: none !important;
+        min-width: 0 !important;
+      }
+      #settingsModal .s-tab svg {
+        width: 17px !important;
+        height: 17px !important;
+        flex-shrink: 0;
+      }
+      #settingsModal .s-tab span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+      }
+      #settingsModal .s-tab.active {
+        background: var(--accent-soft) !important;
+        color: var(--accent) !important;
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 32%, transparent) !important;
+      }
+      .sh-set-live-preview {
+        padding: 10px 12px;
+        gap: 11px;
+        margin-bottom: 12px;
+      }
+      .sh-set-lp-poster {
+        width: 38px;
+        height: 54px;
+      }
+    }
+
+    /* === Smart Search Polish === */
+    mark.sh-hl {
+      background: color-mix(in srgb, var(--accent) 28%, transparent);
+      color: var(--text-main);
+      padding: 0 2px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .cmdk-recent-wrap {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 8px 10px 6px; border-bottom: 1px solid var(--border); margin-bottom: 4px;
+    }
+    .cmdk-recent-lbl { font-size: 0.68rem; color: var(--text-muted); margin-inline-end: 2px; }
+    .cmdk-recent-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 0.72rem;
+      background: var(--bg-deep); border: 1px solid var(--border); color: var(--text-main);
+      cursor: pointer; font-family: inherit; transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .cmdk-recent-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .cmdk-recent-clear {
+      margin-inline-start: auto; background: none; border: none; color: var(--text-muted);
+      font-size: 0.68rem; cursor: pointer; font-family: inherit; padding: 2px 6px;
+    }
+    .cmdk-recent-clear:hover { color: var(--accent); }
+    .cmdk-badge {
+      display: inline-block; font-size: 0.64rem; font-weight: 700;
+      padding: 2px 7px; border-radius: 999px; flex-shrink: 0;
+      background: rgba(255,255,255,0.06); color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .cmdk-badge.is-series { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+    .cmdk-badge.is-movie { color: #7cc4fa; border-color: rgba(124,196,250,0.35); background: rgba(124,196,250,0.1); }
+    .cmdk-badge.is-action { color: var(--text-muted); }
+    .cmdk-badge.is-online { color: #7be495; border-color: rgba(123,228,149,0.35); background: rgba(123,228,149,0.1); }
+    .cmdk-item-main { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .cmdk-item-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sh-search-count {
+      display: none; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+      color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+      white-space: nowrap;
+    }
+    .sh-search-count.show { display: inline-flex; }
+    .top-mv-drop-sep { height: 1px; background: var(--border); margin: 4px 8px; }
+
 
     /* Release Calendar & Radar Modal */
     .cal-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
@@ -5571,12 +5798,7 @@
     }
 
     .mobile-app-view { display: none; }
-    [data-layout="mobile"] .mobile-app-view {
-      display: block;
-      max-width: 560px;
-      margin: 0 auto 92px;
-      padding: 4px 2px 0;
-    }
+    [data-layout="mobile"] .mobile-app-view { display: none !important; }
     [data-layout="mobile"] .hero-section,
     [data-layout="mobile"] .continue-shelf,
     [data-layout="mobile"] .favorites-shelf { display: none !important; }

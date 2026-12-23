@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link id="shBaseFonts" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.30.0" />
+  <link rel="stylesheet" href="style.css?v=1.31.0" />
   <meta name="theme-color" content="#101114" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
@@ -104,7 +104,7 @@
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input id="searchInput" type="search" placeholder="ابحث عن مسلسل، ممثل، أو سنة..." autocomplete="off" />
+        <input id="searchInput" type="search" placeholder="ابحث عن مسلسل، فيلم، منصة، سنة، أو وسم..." autocomplete="off" />
         <button type="button" class="lib-search-clear" id="libSearchClearBtn" title="مسح البحث" aria-label="مسح البحث">&times;</button>
         <div class="top-mv-drop" id="topMovieSearchDrop" role="listbox" aria-label="نتائج الأفلام"></div>
       </div>
@@ -285,53 +285,7 @@
       <div class="lite-list" id="liteList"></div>
     </section>
 
-    <!-- v1.10.0: Layout #4 — Apple TV Mobile Native Style -->
-    <section class="mobile-app-view" id="mobileAppView" aria-label="وضع تطبيق الهاتف السينمائي">
-      <div class="mapp-greet">
-        <div>
-          <div class="mapp-greet-title" id="mappGreetTitle">شاشتي</div>
-          <div class="mapp-greet-sub" id="mappGreetSub">جاهز لحلقة الليلة</div>
-        </div>
-        <div class="mapp-greet-actions">
-          <button type="button" class="mapp-icon-pill" id="mappPickBtn" title="ماذا أشاهد الليلة؟" aria-label="ماذا أشاهد الليلة؟">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"/></svg>
-          </button>
-          <div class="mapp-streak-pill" id="mappStreakPill" title="سلسلة المشاهدة اليومية">0 يوم</div>
-        </div>
-      </div>
-      <div class="mapp-hero" id="mappHero">
-        <div class="mapp-hero-bg" id="mappHeroBg"></div>
-        <div class="mapp-hero-shade"></div>
-        <div class="mapp-hero-body">
-          <div class="mapp-hero-badges">
-            <div class="mapp-hero-kicker" id="mappHeroKicker">أبرز ما تتابعه</div>
-            <div class="mapp-hero-plat" id="mappHeroPlat" style="display:none;"></div>
-          </div>
-          <h2 class="mapp-hero-title" id="mappHeroTitle" dir="auto">—</h2>
-          <div class="mapp-hero-meta" id="mappHeroMeta"></div>
-          <div class="mapp-hero-bar"><div id="mappHeroBarFill" style="width:0%"></div></div>
-          <div class="mapp-hero-actions">
-            <button type="button" class="btn btn-primary btn-sm" id="mappHeroPlusBtn">+1 حلقة</button>
-            <button type="button" class="btn btn-sm" id="mappHeroOpenBtn">التفاصيل</button>
-            <button type="button" class="btn btn-sm" id="mappHeroNextBtn">التالي</button>
-          </div>
-          <div class="mapp-hero-dots" id="mappHeroDots" role="tablist" aria-label="الأعمال المميزة"></div>
-        </div>
-      </div>
-      <div class="inline-mini-controls">
-        <input type="search" id="mappSearchInput" class="mini-search-inp" placeholder="ابحث سريع في مكتبتك..." autocomplete="off" />
-        <select id="mappSortSelect" class="sort-select mini-sort-sel" aria-label="ترتيب">
-          <option value="updated">الأحدث تحديثا</option>
-          <option value="rating">الأعلى تقييما</option>
-          <option value="title">الاسم</option>
-        </select>
-      </div>
-      <div class="mapp-chips" id="mappChips" role="tablist" aria-label="تصفية سريعة"></div>
-      <div class="mapp-shelves" id="mappShelves"></div>
-    </section>
-
-
-    <!-- v1.8.0: Experimental Layout #3 — Editorial Cinema (Apple TV+) -->
+<!-- v1.8.0: Experimental Layout #3 — Editorial Cinema (Apple TV+) -->
 
     <div class="controls-row">
       <div class="tabs-track" id="statusTabs">
@@ -344,6 +298,7 @@
       </div>
 
       <div class="stats-inline">
+        <span class="sh-search-count" id="shSearchCountPill">0 نتيجة</span>
         <span class="stat-pill">الإجمالي: <strong id="statTotal">0</strong></span>
         <span class="stat-pill">الأغلفة: <strong id="statCovers">0</strong></span>
         <span class="stat-pill">IMDb: <strong id="statImdb">0</strong></span>
@@ -770,6 +725,18 @@
 
         <!-- Left Active Content Panel -->
         <div class="settings-content">
+          <div class="sh-set-live-preview" id="shSettingsLivePreview" aria-label="معاينة حية للمظهر">
+            <div class="sh-set-lp-poster" aria-hidden="true">شاشتي</div>
+            <div class="sh-set-lp-body">
+              <div class="sh-set-lp-kicker">
+                <span>معاينة حية للمظهر</span>
+                <span class="sh-set-lp-pill" id="shLpVerPill" dir="ltr">v1.31.0</span>
+              </div>
+              <div class="sh-set-lp-title" id="shLpThemeName">الكهرمان الليلي</div>
+              <div class="sh-set-lp-meta" id="shLpMeta">النمط الكلاسيكي • Cairo • الحلقة 5 من 8</div>
+              <div class="sh-set-lp-bar"><i></i></div>
+            </div>
+          </div>
           <!-- Appearance Panel -->
           <div class="s-panel active" id="panel-appearance">
             <div class="settings-section-head">
@@ -797,10 +764,6 @@
               <button type="button" class="layout-pick-card" data-layout-pick="studio">
                 <div class="layout-pick-top"><span>استوديو العمود الجانبي</span><span class="badge" style="font-size:0.65rem; color:var(--accent);">تجريبي</span></div>
                 <p>عمود تنقل ثابت على اليمين يجمع الحالات والأقسام والمنصات (للحاسوب والشاشات الكبيرة).</p>
-              </button>
-              <button type="button" class="layout-pick-card" data-layout-pick="mobile">
-                <div class="layout-pick-top"><span>تطبيق الهاتف السينمائي</span><span class="badge" style="font-size:0.65rem; color:var(--accent);">جديد • للهاتف</span></div>
-                <p>واجهة تشبه تطبيق Apple TV الأصلي: بطاقة بطل رئيسية وصفوف أفقية وشريط تنقل سفلي عائم.</p>
               </button>
               <button type="button" class="layout-pick-card" data-layout-pick="lite">
                 <div class="layout-pick-top"><span>الوضع الخفيف (لايت)</span><span class="badge" style="font-size:0.65rem; color:var(--accent);">أداء فائق</span></div>
@@ -2115,7 +2078,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=1.30.0"></script>
+  <script src="app.js?v=1.31.0"></script>
   <div class="sh-update-banner" id="shUpdateBanner" role="status" aria-live="polite">
     <span class="sh-update-dot" aria-hidden="true"></span>
     <span class="sh-update-text" id="shUpdateText">يتوفر تحديث جديد لشاشتي</span>
