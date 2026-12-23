@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link id="shBaseFonts" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.38.0" />
+  <link rel="stylesheet" href="style.css?v=1.39.0" />
   <meta name="theme-color" content="#101114" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: http: data: blob:; font-src 'self' https://fonts.gstatic.com data:; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; connect-src 'self' https://api.tvmaze.com https://api.themoviedb.org https://api.github.com https://gist.githubusercontent.com;" />
 
@@ -110,6 +110,16 @@
         <input id="searchInput" type="search" placeholder="ابحث عن مسلسل، فيلم، منصة، سنة، أو وسم..." autocomplete="off" />
         <button type="button" class="lib-search-clear" id="libSearchClearBtn" title="مسح البحث" aria-label="مسح البحث">&times;</button>
         <div class="top-mv-drop" id="topMovieSearchDrop" role="listbox" aria-label="نتائج الأفلام"></div>
+        <div class="sh-main-search-drop" id="shMainSearchDrop" role="listbox" aria-label="اقتراحات البحث السريعة"></div>
+      </div>
+      <div class="sh-search-ops-bar" id="shSearchOpsBar" aria-label="فلاتر البحث السريعة">
+        <button type="button" class="sh-op-chip" data-sh-op="حالة:جاري">حالة:جاري</button>
+        <button type="button" class="sh-op-chip" data-sh-op="حالة:مكتمل">حالة:مكتمل</button>
+        <button type="button" class="sh-op-chip" data-sh-op="حالة:متوقف">حالة:متوقف</button>
+        <button type="button" class="sh-op-chip" data-sh-op="تقييم:8+">تقييم:8+</button>
+        <button type="button" class="sh-op-chip" data-sh-op="سنة:2024">سنة:2024</button>
+        <button type="button" class="sh-op-chip" data-sh-op="منصة:Netflix">منصة:Netflix</button>
+        <button type="button" class="sh-op-chip" data-sh-op="مفضلة">مفضلة</button>
       </div>
 
       <div class="top-actions">
@@ -1136,7 +1146,7 @@
         </div>
       </div>
       <div class="settings-footer">
-        <span class="settings-footer-note">تُحفظ جميع التغييرات تلقائيا • الإصدار <strong id="settingsFooterVer">v1.38.0</strong></span>
+        <span class="settings-footer-note">تُحفظ جميع التغييرات تلقائيا • الإصدار <strong id="settingsFooterVer">v1.39.0</strong></span>
         <button type="button" class="btn btn-primary btn-sm" data-close="settingsModal" style="min-width:110px;">تم</button>
       </div>
     </div>
@@ -2210,7 +2220,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=1.38.0"></script>
+  <script src="app.js?v=1.39.0"></script>
   <div class="sh-update-banner" id="shUpdateBanner" role="status" aria-live="polite">
     <span class="sh-update-dot" aria-hidden="true"></span>
     <span class="sh-update-text" id="shUpdateText">يتوفر تحديث جديد لشاشتي</span>

@@ -393,17 +393,23 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     }
 
 
-    // === Smart Search Engine (Arabic Normalization + Multi-token + Highlight + Recent History) ===
+    // === Smart Search Engine v2 (Arabic Normalization + Numerals + Multi-token Highlight + Damerau-Fuzzy + Relevance Scoring + AR/EN Operators) ===
     const SH_RECENT_SEARCH_KEY = "shashati_recent_searches_v1";
+    const _SH_EAST_AR_NUMS = "٠١٢٣٤٥٦٧٨٩";
+    const _SH_PERSIAN_NUMS = "۰۱۲۳۴۵۶۷۸۹";
     window.shNormSearch = function(val) {
-      return String(val || "")
+      let s = String(val || "");
+      s = s.replace(/[٠-٩]/g, (d) => String(_SH_EAST_AR_NUMS.indexOf(d)));
+      s = s.replace(/[۰-۹]/g, (d) => String(_SH_PERSIAN_NUMS.indexOf(d)));
+      return s
         .toLowerCase()
-        .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+        .replace(/[\u064B-\u065F\u0670\u0640\u200B-\u200F\uFEFF]/g, "")
         .replace(/[أإآٱ]/g, "ا")
         .replace(/ة/g, "ه")
         .replace(/ى/g, "ي")
         .replace(/ؤ/g, "و")
         .replace(/ئ/g, "ي")
+        .replace(/[«»"'`،؛:؟!.,()\[\]{}\/\\\-_–—]+/g, " ")
         .replace(/\s+/g, " ")
         .trim();
     };
@@ -414,24 +420,49 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       const tokens = nq.split(" ").filter(Boolean);
       return tokens.every((tk) => nh.includes(tk));
     };
+    function _shTokenToArabicRegex(tok) {
+      const norm = window.shNormSearch(tok);
+      if (!norm || norm.length < 2) return "";
+      const diac = "[\u064B-\u065F\u0670\u0640]*";
+      return norm.split("").map((ch) => {
+        if (ch === "ا") return `[اأإآٱ]${diac}`;
+        if (ch === "ه") return `[هة]${diac}`;
+        if (ch === "ي") return `[ييىئ]${diac}`;
+        if (ch === "و") return `[وؤ]${diac}`;
+        return ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + diac;
+      }).join("");
+    }
     window.shHighlightMatch = function(text, query) {
       const raw = String(text || "");
       const q = String(query || "").trim();
       if (!q || q.length < 2) return esc(raw);
-      const safe = esc(raw);
-      const firstTok = q.split(/\s+/).find((t) => t.length >= 2);
-      if (!firstTok) return safe;
-      const reEsc = firstTok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const parsed = (typeof _shParseQueryOps === "function") ? _shParseQueryOps(q) : { text: q };
+      const qText = String(parsed.text || q).trim();
+      const tokens = [...new Set(qText.split(/\s+/).map((t) => window.shNormSearch(t)).filter((t) => t.length >= 2))];
+      if (!tokens.length) return esc(raw);
+      const parts = tokens.map(_shTokenToArabicRegex).filter(Boolean).sort((a, b) => b.length - a.length);
+      if (!parts.length) return esc(raw);
       try {
-        return safe.replace(new RegExp(`(${reEsc})`, "gi"), '<mark class="sh-hl">$1</mark>');
+        const re = new RegExp(`(${parts.join("|")})`, "gi");
+        let out = "";
+        let last = 0;
+        let m;
+        while ((m = re.exec(raw)) !== null) {
+          if (m.index > last) out += esc(raw.slice(last, m.index));
+          out += `<mark class="sh-hl">${esc(m[0])}</mark>`;
+          last = m.index + m[0].length;
+          if (m[0].length === 0) re.lastIndex++;
+        }
+        if (last < raw.length) out += esc(raw.slice(last));
+        return out || esc(raw);
       } catch (_) {
-        return safe;
+        return esc(raw);
       }
     };
     window.shGetRecentSearches = function() {
       try {
         const arr = JSON.parse(localStorage.getItem(SH_RECENT_SEARCH_KEY) || "[]");
-        return Array.isArray(arr) ? arr.filter((x) => typeof x === "string" && x.trim()).slice(0, 6) : [];
+        return Array.isArray(arr) ? arr.filter((x) => typeof x === "string" && x.trim()).slice(0, 10) : [];
       } catch (_) { return []; }
     };
     window.shAddRecentSearch = function(q) {
@@ -442,9 +473,9 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       prev.unshift(clean);
       try {
         if (typeof window.shSafeStorage === "function") {
-          window.shSafeStorage(SH_RECENT_SEARCH_KEY, JSON.stringify(prev.slice(0, 6)));
+          window.shSafeStorage(SH_RECENT_SEARCH_KEY, JSON.stringify(prev.slice(0, 10)));
         } else {
-          localStorage.setItem(SH_RECENT_SEARCH_KEY, JSON.stringify(prev.slice(0, 6)));
+          localStorage.setItem(SH_RECENT_SEARCH_KEY, JSON.stringify(prev.slice(0, 10)));
         }
       } catch (_) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", _); }
     };
@@ -457,56 +488,117 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       const genres = Array.isArray(item.genres) ? item.genres.join(" ") : "";
       return `${item.title || ""} ${item.originalTitle || ""} ${item.year || ""} ${item.platform || ""} ${genres} ${tags} ${item.notes || ""} ${item.summary || ""} ${item.imdbId || ""} ${stLbl}`;
     }
-    function _shTitleScore(title, nq) {
+    window.shScoreSearchMatch = function(item, nq) {
       if (!nq) return 0;
-      const nt = window.shNormSearch(title);
-      if (nt === nq) return 3;
-      if (nt.startsWith(nq)) return 2;
-      if (nt.includes(nq)) return 1;
-      return 0;
+      const title = window.shNormSearch(item && typeof item === "object" ? item.title : item);
+      const orig = (item && typeof item === "object") ? window.shNormSearch(item.originalTitle || "") : "";
+      if (!title && !orig) return 0;
+      let score = 0;
+      if (title === nq || (orig && orig === nq)) score = 100;
+      else if (title.startsWith(nq) || (orig && orig.startsWith(nq))) score = 75;
+      else {
+        const titleWords = title.split(" ").filter(Boolean);
+        const origWords = orig ? orig.split(" ").filter(Boolean) : [];
+        const qTokens = nq.split(" ").filter(Boolean);
+        if (qTokens.length && qTokens.every((qt) => titleWords.some((tw) => tw.startsWith(qt)) || origWords.some((ow) => ow.startsWith(qt)))) score = 58;
+        else if (title.includes(nq)) score = 42;
+        else if (orig && orig.includes(nq)) score = 34;
+        else if (item && typeof item === "object") {
+          const meta = window.shNormSearch(`${item.platform || ""} ${Array.isArray(item.genres) ? item.genres.join(" ") : ""} ${Array.isArray(item.tags) ? item.tags.join(" ") : (item.tags || "")}`);
+          if (meta && qTokens.every((qt) => meta.includes(qt))) score = 18;
+          else score = 8;
+        }
+      }
+      return score;
+    };
+    function _shTitleScore(title, nq) {
+      return window.shScoreSearchMatch(title, nq);
     }
 
-    // === Phase 2 (#9 Query Chips + #10 Fuzzy Fallback) ===
+    // === Damerau-Levenshtein Fuzzy Matcher + Bilingual Smart Query Operators ===
+    function _shDamerauDist(a, b, maxD) {
+      const al = a.length, bl = b.length;
+      if (Math.abs(al - bl) > maxD) return maxD + 1;
+      const dp = Array.from({ length: al + 1 }, () => new Array(bl + 1).fill(0));
+      for (let i = 0; i <= al; i++) dp[i][0] = i;
+      for (let j = 0; j <= bl; j++) dp[0][j] = j;
+      for (let i = 1; i <= al; i++) {
+        let rowMin = maxD + 1;
+        for (let j = 1; j <= bl; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          let val = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+          if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+            val = Math.min(val, dp[i - 2][j - 2] + 1);
+          }
+          dp[i][j] = val;
+          if (val < rowMin) rowMin = val;
+        }
+        if (rowMin > maxD) return maxD + 1;
+      }
+      return dp[al][bl];
+    }
     window.shFuzzyMatch = function(haystack, query) {
       const nq = window.shNormSearch(query);
-      if (nq.length < 4) return false;
+      if (nq.length < 3) return false;
       const nh = window.shNormSearch(haystack);
       const words = nh.split(/[^a-z0-9ء-ي]+/).filter((w) => w.length >= 3);
-      const qWords = nq.split(/\s+/).filter((w) => w.length >= 4);
+      const qWords = nq.split(/\s+/).filter((w) => w.length >= 3);
       if (!qWords.length) return false;
-      function editDist1(a, b) {
-        if (Math.abs(a.length - b.length) > 2) return 9;
-        let i = 0, j = 0, diff = 0;
-        while (i < a.length && j < b.length) {
-          if (a[i] === b[j]) { i++; j++; continue; }
-          diff++;
-          if (diff > 2) return 9;
-          if (a.length > b.length) i++;
-          else if (b.length > a.length) j++;
-          else { i++; j++; }
-        }
-        diff += (a.length - i) + (b.length - j);
-        return diff;
-      }
-      return qWords.every((qw) => words.some((w) => editDist1(qw, w) <= (qw.length >= 7 ? 2 : 1)));
+      return qWords.every((qw) => {
+        const maxD = qw.length >= 7 ? 2 : 1;
+        return words.some((w) => w.includes(qw) || _shDamerauDist(qw, w, maxD) <= maxD);
+      });
+    };
+    const _SH_OP_ALIASES = {
+      rating: "rating", "تقييم": "rating", "تقيم": "rating", "rate": "rating",
+      year: "year", "سنة": "year", "سنه": "year", "عام": "year",
+      status: "status", "حالة": "status", "حاله": "status",
+      platform: "platform", "منصة": "platform", "منصه": "platform",
+      tag: "tag", "وسم": "tag", "نوع": "tag", "genre": "tag", "تصنيف": "tag",
+      fav: "fav", "مفضلة": "fav", "مفضله": "fav", "favorite": "fav"
+    };
+    const _SH_STATUS_ALIASES = {
+      "جاري": "watching", "مشاهدة": "watching", "مشاهده": "watching", "أتابعه": "watching", "اتابعه": "watching", "watching": "watching",
+      "مكتمل": "completed", "منتهي": "completed", "completed": "completed", "done": "completed", "watched": "completed",
+      "متوقف": "paused", "موقوف": "paused", "معلق": "paused", "paused": "paused",
+      "مخطط": "planned", "لاحقا": "planned", "قائمة": "planned", "planned": "planned", "watchlist": "planned",
+      "ملغى": "dropped", "ملغي": "dropped", "dropped": "dropped"
     };
     function _shParseQueryOps(raw) {
       const ops = [];
       const textParts = [];
-      for (const tok of String(raw || "").trim().split(/\s+/).filter(Boolean)) {
-        const m = /^(rating|year|status|platform|tag):(.+)$/i.exec(tok);
-        if (m) ops.push({ k: m[1].toLowerCase(), v: m[2].trim().toLowerCase() });
-        else textParts.push(tok);
+      let s = String(raw || "").replace(/[٠-٩]/g, (d) => String(_SH_EAST_AR_NUMS.indexOf(d))).replace(/[۰-۹]/g, (d) => String(_SH_PERSIAN_NUMS.indexOf(d)));
+      for (const tok of s.trim().split(/\s+/).filter(Boolean)) {
+        const m = /^([^:\s]+):(.+)$/.exec(tok);
+        if (m) {
+          const canon = _SH_OP_ALIASES[window.shNormSearch(m[1])] || _SH_OP_ALIASES[m[1].toLowerCase()];
+          if (canon) {
+            ops.push({ k: canon, v: m[2].trim().toLowerCase(), raw: tok });
+            continue;
+          }
+        }
+        const nTok = window.shNormSearch(tok);
+        if (nTok === "مفضله" || nTok === "المفضله" || nTok === "fav") {
+          ops.push({ k: "fav", v: "1", raw: tok });
+          continue;
+        }
+        textParts.push(tok);
       }
       return { ops, text: textParts.join(" ") };
     }
+    window.shParseSmartQuery = _shParseQueryOps;
     function _shMatchOps(item, ops) {
       for (const op of ops) {
-        if (op.k === "rating") {
-          const r = Number(item.personalRating || item.rating || 0);
-          const nm = /^(>=|<=|>|<|=)?(\d+(?:\.\d+)?)$/.exec(op.v);
+        if (op.k === "fav") {
+          if (!item.favorite) return false;
+        } else if (op.k === "rating") {
+          const r = Number(item.personalRating || item.myRating || item.rating || 0);
+          let v = op.v;
+          let sign = ">=";
+          if (v.endsWith("+")) { v = v.slice(0, -1); sign = ">="; }
+          const nm = /^(>=|<=|>|<|=)?(\d+(?:\.\d+)?)$/.exec(v);
           if (!nm) continue;
-          const sign = nm[1] || ">="; const target = Number(nm[2]);
+          sign = nm[1] || sign; const target = Number(nm[2]);
           if (sign === ">" && !(r > target)) return false;
           if (sign === ">=" && !(r >= target)) return false;
           if (sign === "<" && !(r < target)) return false;
@@ -514,9 +606,12 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
           if (sign === "=" && !(Math.abs(r - target) < 0.1)) return false;
         } else if (op.k === "year") {
           const y = parseInt(item.year) || 0;
-          const nm = /^(>=|<=|>|<|=)?(\d{4})$/.exec(op.v);
+          let v = op.v;
+          let sign = "=";
+          if (v.endsWith("+")) { v = v.slice(0, -1); sign = ">="; }
+          const nm = /^(>=|<=|>|<|=)?(\d{4})$/.exec(v);
           if (!nm) continue;
-          const sign = nm[1] || "="; const target = Number(nm[2]);
+          sign = nm[1] || sign; const target = Number(nm[2]);
           if (sign === ">" && !(y > target)) return false;
           if (sign === ">=" && !(y >= target)) return false;
           if (sign === "<" && !(y < target)) return false;
@@ -524,12 +619,16 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
           if (sign === "=" && !(y === target)) return false;
         } else if (op.k === "status") {
           const st = String(item.status || "").toLowerCase();
-          if (st !== op.v && !window.shNormSearch((STATUS_LABELS[st]?.label)||"").includes(window.shNormSearch(op.v))) return false;
+          const vNorm = window.shNormSearch(op.v);
+          const mapped = _SH_STATUS_ALIASES[vNorm] || _SH_STATUS_ALIASES[op.v] || "";
+          const lblNorm = window.shNormSearch((typeof STATUS_LABELS === "object" && STATUS_LABELS[st]?.label) || "");
+          if (st !== op.v && st !== mapped && !lblNorm.includes(vNorm)) return false;
         } else if (op.k === "platform") {
           if (!window.shNormSearch(item.platform || "").includes(window.shNormSearch(op.v))) return false;
         } else if (op.k === "tag") {
           const tags = Array.isArray(item.tags) ? item.tags.join(" ") : String(item.tags || "");
-          if (!window.shNormSearch(tags).includes(window.shNormSearch(op.v))) return false;
+          const genres = Array.isArray(item.genres) ? item.genres.join(" ") : String(item.genres || "");
+          if (!window.shNormSearch(`${tags} ${genres}`).includes(window.shNormSearch(op.v))) return false;
         }
       }
       return true;
@@ -556,14 +655,14 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       });
       let usedFuzzy = false;
       let out = nq ? basePool.filter((item) => window.shMatchesQuery(_shSeriesHaystack(item), nq)) : basePool;
-      if (nq && out.length === 0 && nq.length >= 4) {
+      if (nq && out.length === 0 && nq.length >= 3) {
         const fuzzyHits = basePool.filter((item) => window.shFuzzyMatch(_shSeriesHaystack(item), nq));
         if (fuzzyHits.length) { out = fuzzyHits; usedFuzzy = true; }
       }
       out = out.sort((a, b) => {
         if (nq) {
-          const sa = _shTitleScore(a.title, nq);
-          const sb = _shTitleScore(b.title, nq);
+          const sa = window.shScoreSearchMatch(a, nq);
+          const sb = window.shScoreSearchMatch(b, nq);
           if (sb !== sa) return sb - sa;
         }
         if (state.sort === "alpha") return a.title.localeCompare(b.title);
@@ -695,7 +794,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
             </div>
           </div>`;
         } else {
-          container.innerHTML = `<div class="empty-state">لا توجد مسلسلات مطابقة للبحث أو التصفية الحالية.</div>`;
+          container.innerHTML = (typeof window.shBuildZeroResultsRescue === "function") ? window.shBuildZeroResultsRescue(state.search, "series") : `<div class="empty-state">لا توجد مسلسلات مطابقة للبحث أو التصفية الحالية.</div>`;
         }
         wrap.innerHTML = ""; return;
       }
@@ -1887,10 +1986,18 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       try { localStorage.setItem("shashati_discover_dismissed", JSON.stringify(Array.from(set))); } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
     }
 
-    function fetchWithTimeout(url, ms = 12000) {
+    function fetchWithTimeout(url, ms = 12000, externalSignal = null) {
       const controller = new AbortController();
+      const onExtAbort = () => controller.abort();
+      if (externalSignal) {
+        if (externalSignal.aborted) controller.abort();
+        else externalSignal.addEventListener("abort", onExtAbort, { once: true });
+      }
       const timer = setTimeout(() => controller.abort(), ms);
-      return fetch(url, { signal: controller.signal }).finally(() => clearTimeout(timer));
+      return fetch(url, { signal: controller.signal }).finally(() => {
+        clearTimeout(timer);
+        if (externalSignal) externalSignal.removeEventListener("abort", onExtAbort);
+      });
     }
 
     async function downloadImageFile(url, filename) {
@@ -2045,28 +2152,65 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       }
     }
 
+    const _shExtSearchCache = new Map();
+    const _SH_EXT_CACHE_TTL = 10 * 60 * 1000;
+    let _shTvmAbort = null;
+    let _shTvmSeq = 0;
+
     async function searchTVmazeArchive(query) {
       const q = String(query || "").trim();
-      if (!q) { discoverState.isRemoteMode = false; renderDiscover(); return; }
+      if (!q) {
+        if (_shTvmAbort) { _shTvmAbort.abort(); _shTvmAbort = null; }
+        discoverState.isRemoteMode = false;
+        renderDiscover();
+        return;
+      }
+      const cacheKey = "tvm:" + window.shNormSearch(q);
+      const cached = _shExtSearchCache.get(cacheKey);
+      if (cached && (Date.now() - cached.ts) < _SH_EXT_CACHE_TTL) {
+        discoverState.remoteItems = cached.items;
+        discoverState.isRemoteMode = true;
+        discoverState.lastError = "";
+        discoverState.loading = false;
+        renderDiscover();
+        return;
+      }
+      if (_shTvmAbort) _shTvmAbort.abort();
+      const ctrl = new AbortController();
+      _shTvmAbort = ctrl;
+      const mySeq = ++_shTvmSeq;
       discoverState.loading = true;
       discoverState.lastError = "";
       renderDiscoverSkeletons();
       try {
-        const res = await fetchWithTimeout(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(q)}`);
+        const res = await fetchWithTimeout(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(q)}`, 12000, ctrl.signal);
+        if (mySeq !== _shTvmSeq) return;
         if (!res.ok) throw new Error("search");
         const arr = await res.json();
-        const mapped = arr.map((r) => normalizeDiscoverShow(r.show, r.show && r.show.premiered, false)).filter(Boolean);
+        if (mySeq !== _shTvmSeq) return;
+        const seen = new Set();
+        const mapped = [];
+        for (const r of arr) {
+          const m = normalizeDiscoverShow(r.show, r.show && r.show.premiered, false);
+          if (!m || seen.has(m.tvmazeId)) continue;
+          seen.add(m.tvmazeId);
+          mapped.push(m);
+        }
+        _shExtSearchCache.set(cacheKey, { ts: Date.now(), items: mapped });
         discoverState.remoteItems = mapped;
         discoverState.isRemoteMode = true;
-        // Merge into main items cache so detail modal always finds them
         mapped.forEach((m) => {
           if (!discoverState.items.some((x) => x.tvmazeId === m.tvmazeId)) discoverState.items.push(m);
         });
       } catch (e) {
+        if (e && e.name === "AbortError") return;
+        if (mySeq !== _shTvmSeq) return;
         discoverState.lastError = "تعذر البحث في أرشيف TVmaze حاليا.";
       } finally {
-        discoverState.loading = false;
-        renderDiscover();
+        if (mySeq === _shTvmSeq) {
+          discoverState.loading = false;
+          renderDiscover();
+        }
       }
     }
 
@@ -2224,9 +2368,8 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         if (!matchesYearFilter(item.year, discoverState.yearFilter)) return false;
         if (discoverState.hideInLib && isSeriesInLibrary(item.title)) return false;
         if (!discoverState.isRemoteMode && discoverState.query) {
-          const q = discoverState.query.toLowerCase();
-          const hay = `${item.title} ${item.platform} ${item.genres.join(" ")}`.toLowerCase();
-          if (!hay.includes(q)) return false;
+          const hay = `${item.title} ${item.platform} ${item.genres.join(" ")}`;
+          if (!window.shMatchesQuery(hay, discoverState.query) && !window.shFuzzyMatch(hay, discoverState.query)) return false;
         }
         return true;
       });
@@ -3460,7 +3603,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.38.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.39.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -4234,8 +4377,8 @@ self.addEventListener("fetch", (e) => {
     function renderHistoryModal() {
       const wrap = document.getElementById("historyList");
       if (!wrap) return;
-      const q = (document.getElementById("historySearchInput")?.value || "").trim().toLowerCase();
-      const rows = loadHistory().filter((h) => !q || `${h.title} ${h.action}`.toLowerCase().includes(q));
+      const q = (document.getElementById("historySearchInput")?.value || "").trim();
+      const rows = loadHistory().filter((h) => !q || window.shMatchesQuery(`${h.title} ${h.action}`, q));
       if (!rows.length) {
         wrap.innerHTML = `<div class="empty-state" style="padding:24px;">لا توجد سجلات مشاهدة مطابقة بعد.</div>`;
         return;
@@ -4846,10 +4989,11 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.38.0";
+    const APP_VERSION = "1.39.0";
     const APP_RELEASE_DATE = "2026-12-23";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
+      "ترقية شاملة لمنظومة البحث الذكي (v1.39.0): (1) المرحلة 1: ترقية shNormSearch لتحويل الأرقام المشرقية والفارسية وتنظيف الترقيم والأحرف المخفية، وإضافة مطابقة تقريبية Damerau-Levenshtein داخل shFuzzyMatch، ودالة الترتيب الموزون حسب الصلة shScoreSearchMatch، وتمييز جميع الكلمات المتطابقة بمطابقة الهمزات والتاء المربوطة والألف المقصورة والتشكيل في shHighlightMatch، ورفع حد سجل البحث إلى 10 عناصر، (2) المرحلة 2: توحيد جميع حقول البحث (المستكشف المحلي، السجل، الإعدادات، الجوال، مكتبة الأفلام) على المحرك الموحد shMatchesQuery بدلا من includes الخام، وإضافة اختصار لوحة المفاتيح (/) للتركيز الفوري، (3) المرحلة 3: دعم عوامل البحث الثنائية اللغة (سنة:/year:، تقييم:/rating: بصيغة +، حالة:/status:، منصة:/platform:، وسم:/نوع:/genre:، مفضلة/fav) للمسلسلات والأفلام مع شريط شرائح الفلترة السريعة #shSearchOpsBar، (4) المرحلة 4: قائمة اقتراحات منسدلة فورية #shMainSearchDrop تعرض أحدث 10 عمليات بحث مع حذف فردي ومسح شامل وأفضل 5 نتائج بالبوستر والتنقل بلوحة المفاتيح، (5) المرحلة 5: تحصين بحث أرشيف TVmaze بإلغاء الطلبات القديمة عبر AbortController وحماية التسلسل وإزالة التكرار وذاكرة مؤقتة لمدة 10 دقائق، (6) المرحلة 6: بطاقة إنقاذ ذكية لحالات صفر نتائج تقترح أقرب عنوان (هل تقصد...؟) ومسح الفلاتر والبحث المباشر في أرشيف TVmaze أو استكشف الأفلام، (7) المرحلة 7: تحسين البحث على الهاتف (خط 16px لمنع تكبير iOS وتكييف القائمة مع لوحة المفاتيح وأهداف لمس مريحة) والفحص الشامل.",
       "إصلاح وضع ستوديو والخطة الضخمة الثانية للهواتف (v1.38.0): (1) إصلاح تعارض عرض العمود الجانبي لوضع ستوديو على الهاتف (<=900px) بإزالة الهامش الجانبي الخاطئ وإعادة الدرج المنزلق من اليمين وإظهار أشرطة الحالة والمنصات وشبكة عمودين متوازنة مع تباين كامل للأوضاع الثلاثة، (2) المرحلة 1: زر إغلاق واضح داخل رأس درج ستوديو (#studioDrawerCloseBtn)، إيماءة السحب من الحافة اليمنى لفتح الدرج والسحب لليمين لإغلاقه، وإغلاق تلقائي عند اختيار أي قسم، (3) المرحلة 2: زر مسح سريع للفلاتر النشطة (#shMobResetFiltersBtn) يظهر تلقائيا مع عداد الفلاتر، (4) المرحلة 3: تحسين محاذاة التمرير الأفقي (scroll-snap) في بطاقات «أكمل المشاهدة» والأفلام، (5) المرحلة 4: تحسين تجربة الإدخال والنماذج على شاشات 360px–420px ومنع تكبير iOS التلقائي بفرض 16px للحقول، (6) المرحلة 5: ضبط الوضع الأفقي للهاتف (Landscape) وتحسين وضوح مؤشر التركيز (:focus-visible) في القوائم والأزرار.",
       "ترقية شاملة لتجربة الهاتف وإصلاحات الواجهة (v1.37.0): (1) إصلاح خلفية نافذة المسلسل في الوضع النهاري ووضع OLED باستبدال التدرجات الداكنة الثابتة بأسطح ضبابية متكيفة، (2) إضافة تنسيقات CSS الكاملة المفقودة لأزرار +3 حلقات و+5 حلقات وبدء الموسم التالي وعدّاد إعادة المشاهدة (- / + إعادة) في جميع الأوضاع، (3) تحسين التنقل بالهاتف في جميع الأنماط: أشرطة منصات وحالات في صف واحد بالتمرير اللمسي، نوافذ سفلية أصلية (Bottom Sheets)، تبويبات إعدادات قابلة للتمرير، وزر صعود للأعلى شامل، (4) المرحلة 1: مقبض سحب بصري وإيماءة السحب للأسفل لإغلاق النوافذ السفلية، (5) المرحلة 2: قائمة إجراءات سريعة بالضغط المطوّل (#shQuickSheet) على بطاقات المسلسلات والأفلام في جميع الأنماط، (6) المرحلة 3: السحب للتحديث (#shPtrIndicator) ومؤشر حالة الاتصال (#shNetBanner)، (7) المرحلتان 4 و5: إخفاء الشريط السفلي والأزرار العائمة تلقائيا عند فتح لوحة مفاتيح الهاتف، وتحسين سرعة التمرير عبر content-visibility وتناسق الكثافة على شاشات 360px–430px.",
       "صقل وضبط الوضع الخفيف للهاتف (v1.36.0): (1) إزالة كلمة «لايت» بالكامل واستبدالها بتعريب خالص («خفيف» / «الوضع الخفيف»)، وإضافة أزرار الإضافة السريعة والعودة للنمط الكلاسيكي وشريحة «متوقف» وشارة التقييم وشريط تقدّم دقيق بالحلقات الفعلية، (2) المرحلة 1: مبدّل سريع مسلسلات/أفلام داخل الوضع الخفيف مع زر تحويل فوري لحالة الفيلم، وتصفية ديناميكية حسب المنصة، وزر مسح البحث بلمسة واحدة، (3) المرحلة 2: إيماءات السحب الأفقي على صفوف المسلسلات (يسارا +1 / يمينا -1) مع حماية التمرير العمودي، وزر تراجع سريع (-1)، واهتزاز لمسي خفيف، (4) المرحلة 3: تثبيت شريط البحث والتصفية بالأعلى (Sticky) بتناغم مع الثيمات الستة والأوضاع الثلاثة، وزر الصعود للأعلى تلقائيا، وضبط المسافات وأحجام اللمس وهوامش safe-area-inset للشاشات الصغيرة.",
@@ -8068,7 +8212,7 @@ self.addEventListener("fetch", (e) => {
         const items = panel.querySelectorAll(itemSel);
         let panelShown = 0;
         items.forEach((card) => {
-          const hit = !q || card.textContent.toLowerCase().includes(q);
+          const hit = !q || window.shMatchesQuery(card.textContent, q);
           card.style.display = hit ? "" : "none";
           if (hit) panelShown++;
         });
@@ -10707,13 +10851,18 @@ self.addEventListener("fetch", (e) => {
     document.getElementById("liteSortSelect")?.addEventListener("change", () => { if (typeof renderLiteAppLayout === "function") renderLiteAppLayout(); });
     let _mappSearchT = null;
     document.getElementById("mappSearchInput")?.addEventListener("input", (e) => {
-      const q = e.target.value.trim().toLowerCase();
+      const q = e.target.value.trim();
       clearTimeout(_mappSearchT);
       _mappSearchT = setTimeout(() => {
         const shelves = document.getElementById("mappShelves");
         if (!shelves || typeof mappCardHtml !== "function") return;
         if (!q) return;
-        const hits = state.series.filter((s) => `${s.title || ""} ${s.platform || ""} ${(s.genres || []).join(" ")}`.toLowerCase().includes(q));
+        const { ops, text } = _shParseQueryOps(q);
+        const nq = window.shNormSearch(text);
+        const pool = ops.length ? state.series.filter((s) => _shMatchOps(s, ops)) : state.series;
+        let hits = nq ? pool.filter((s) => window.shMatchesQuery(_shSeriesHaystack(s), nq)) : pool;
+        if (nq && !hits.length && nq.length >= 3) hits = pool.filter((s) => window.shFuzzyMatch(_shSeriesHaystack(s), nq));
+        if (nq) hits.sort((a, b) => window.shScoreSearchMatch(b, nq) - window.shScoreSearchMatch(a, nq));
         shelves.innerHTML = `<div><div class="mapp-shelf-head"><span class="mapp-shelf-title-wrap">نتائج البحث <span class="mapp-shelf-count">${hits.length}</span></span></div>${hits.length ? `<div class="mapp-mini-grid">${hits.map((s) => mappCardHtml(s)).join("")}</div>` : `<div class="mapp-empty">لا توجد نتائج مطابقة.</div>`}</div>`;
       }, 160);
     });
@@ -11231,7 +11380,14 @@ self.addEventListener("fetch", (e) => {
           if (rf === "medium" && !(rt >= 90 && rt <= 140)) return false;
           if (rf === "long" && !(rt > 140)) return false;
         }
-        if (q && !String(m.title || "").toLowerCase().includes(q) && !String(m.originalTitle || "").toLowerCase().includes(q) && !String(m.director || "").toLowerCase().includes(q) && !String(m.customList || "").toLowerCase().includes(q)) return false;
+        if (q) {
+          const { ops: mvOps, text: mvText } = _shParseQueryOps(q);
+          if (mvOps.length && !_shMatchOps(m, mvOps)) return false;
+          if (mvText) {
+            const mvHay = `${m.title || ""} ${m.originalTitle || ""} ${m.director || ""} ${m.customList || ""} ${m.year || ""} ${Array.isArray(m.genres) ? m.genres.join(" ") : (m.genres || "")}`;
+            if (!window.shMatchesQuery(mvHay, mvText) && !window.shFuzzyMatch(mvHay, mvText)) return false;
+          }
+        }
         return true;
       });
       if (_mvState.sort === "rating") list.sort((a, b) => (Number(b.myRating || b.rating || 0) - Number(a.myRating || a.rating || 0)));
@@ -11240,14 +11396,18 @@ self.addEventListener("fetch", (e) => {
       else list.sort((a, b) => Number(b.updatedAt || b.createdAt || 0) - Number(a.updatedAt || a.createdAt || 0));
 
       if (!list.length) {
-        host.innerHTML = `<div class="mv-empty">
-          <h3>${_mvState.movies.length ? "لا توجد أفلام تطابق البحث أو التصفية" : "قائمة أفلامك فارغة حاليا"}</h3>
-          <p>${_mvState.movies.length ? "جرّب تغيير الفلتر أو البحث." : "أضف أول فيلم يدويا أو اختر من تبويب «استكشف الأفلام»."}</p>
-          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px;">
-            <button type="button" class="btn btn-primary btn-sm" id="mvEmptyAddBtn">+ إضافة فيلم</button>
-            <button type="button" class="btn btn-sm" id="mvEmptyExploreBtn">استكشف الأفلام</button>
-          </div>
-        </div>`;
+        if (_mvState.movies.length && typeof window.shBuildZeroResultsRescue === "function") {
+          host.innerHTML = window.shBuildZeroResultsRescue(_mvState.search, "movies");
+        } else {
+          host.innerHTML = `<div class="mv-empty">
+            <h3>${_mvState.movies.length ? "لا توجد أفلام تطابق البحث أو التصفية" : "قائمة أفلامك فارغة حاليا"}</h3>
+            <p>${_mvState.movies.length ? "جرّب تغيير الفلتر أو البحث." : "أضف أول فيلم يدويا أو اختر من تبويب «استكشف الأفلام»."}</p>
+            <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px;">
+              <button type="button" class="btn btn-primary btn-sm" id="mvEmptyAddBtn">+ إضافة فيلم</button>
+              <button type="button" class="btn btn-sm" id="mvEmptyExploreBtn">استكشف الأفلام</button>
+            </div>
+          </div>`;
+        }
         return;
       }
       renderMoviesListInto(host, list, false, new Set());
@@ -16007,3 +16167,298 @@ document.addEventListener("click", (e) => {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(_sync, 150));
   else setTimeout(_sync, 150);
 })();
+
+    // === Smart Search Ops Chips Bar & '/' Shortcut (v1.38.x Search Plan Phases 2–3) ===
+    (function initSearchOpsBarAndShortcut() {
+      const inp = document.getElementById("searchInput");
+      const bar = document.getElementById("shSearchOpsBar");
+      if (inp && bar) {
+        const syncBar = () => {
+          const hasText = Boolean((inp.value || "").trim());
+          bar.classList.toggle("is-open", hasText || document.activeElement === inp);
+          bar.querySelectorAll("[data-sh-op]").forEach((btn) => {
+            const tok = btn.getAttribute("data-sh-op") || "";
+            const active = tok && window.shNormSearch(inp.value).includes(window.shNormSearch(tok));
+            btn.classList.toggle("is-active", active);
+          });
+        };
+        inp.addEventListener("focus", syncBar);
+        inp.addEventListener("input", syncBar);
+        inp.addEventListener("blur", () => setTimeout(syncBar, 180));
+        bar.addEventListener("mousedown", (e) => e.preventDefault());
+        bar.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-sh-op]");
+          if (!btn) return;
+          const tok = btn.getAttribute("data-sh-op") || "";
+          if (!tok) return;
+          const cur = (inp.value || "").trim();
+          const re = new RegExp(`(^|\\s)${tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=\\s|$)`, "i");
+          let next;
+          if (re.test(cur)) {
+            next = cur.replace(re, " ").replace(/\s+/g, " ").trim();
+          } else {
+            next = cur ? `${cur} ${tok}` : tok;
+          }
+          inp.value = next;
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+          inp.focus();
+          syncBar();
+        });
+        syncBar();
+      }
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+        const t = e.target;
+        const tag = (t && t.tagName) ? t.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select" || (t && t.isContentEditable)) return;
+        const liteMode = document.body.dataset.layout === "lite" || document.body.classList.contains("layout-lite");
+        const target = liteMode ? document.getElementById("liteSearchInput") : document.getElementById("searchInput");
+        if (target && target.offsetParent !== null) {
+          e.preventDefault();
+          target.focus();
+          target.select?.();
+        }
+      });
+    })();
+
+    // === Search Plan Phases 4 & 6: Live Dropdown + Smart Zero-Results Rescue (v1.38.x) ===
+    window.shRemoveRecentSearch = function(q) {
+      const norm = window.shNormSearch(q);
+      const prev = window.shGetRecentSearches().filter((x) => window.shNormSearch(x) !== norm);
+      try {
+        if (typeof window.shSafeStorage === "function") window.shSafeStorage(SH_RECENT_SEARCH_KEY, JSON.stringify(prev.slice(0, 10)));
+        else localStorage.setItem(SH_RECENT_SEARCH_KEY, JSON.stringify(prev.slice(0, 10)));
+      } catch (_) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", _); }
+    };
+
+    window.shFindClosestTitle = function(query, kind = "series") {
+      const parsed = (typeof _shParseQueryOps === "function") ? _shParseQueryOps(query) : { text: query };
+      const nq = window.shNormSearch(parsed.text || query);
+      if (nq.length < 3) return "";
+      const pool = (kind === "movies" && typeof _mvState !== "undefined" && Array.isArray(_mvState.movies)) ? _mvState.movies : (state.series || []);
+      let best = "";
+      let bestScore = Infinity;
+      const maxD = nq.length >= 7 ? 3 : 2;
+      for (const item of pool) {
+        const rawT = String(item.title || "").trim();
+        if (!rawT) continue;
+        const nt = window.shNormSearch(rawT);
+        if (!nt || nt === nq) continue;
+        const dFull = _shDamerauDist(nq, nt, maxD);
+        let dWord = maxD + 1;
+        for (const w of nt.split(" ").filter((x) => x.length >= 3)) {
+          const dw = _shDamerauDist(nq, w, maxD);
+          if (dw < dWord) dWord = dw;
+        }
+        const cand = Math.min(dFull, dWord);
+        if (cand <= maxD && cand < bestScore) {
+          bestScore = cand;
+          best = rawT;
+        }
+      }
+      return best;
+    };
+
+    window.shBuildZeroResultsRescue = function(rawQuery, kind = "series") {
+      const q = String(rawQuery || "").trim();
+      const parsed = (typeof _shParseQueryOps === "function") ? _shParseQueryOps(q) : { text: q, ops: [] };
+      const qText = String(parsed.text || q).trim();
+      const didYou = qText ? window.shFindClosestTitle(qText, kind) : "";
+      const isMovies = kind === "movies";
+      const safeQ = esc(qText || q);
+      return `<div class="sh-rescue-card" data-sh-rescue-kind="${isMovies ? "movies" : "series"}">
+        <h3>${isMovies ? "لا توجد أفلام مطابقة" : "لا توجد مسلسلات مطابقة"}${q ? ` لـ «${safeQ}»` : ""}</h3>
+        <p>${q ? "جرّب تقليل الكلمات أو مسح الفلاتر النشطة أو ابحث عنه مباشرة في الأرشيف الخارجي." : "الفلاتر النشطة تخفي جميع العناصر الحالية."}</p>
+        ${didYou ? `<div class="sh-rescue-didyou">هل تقصد: <button type="button" class="btn btn-sm" data-sh-rescue="suggest" data-sh-suggest="${esc(didYou)}">${esc(didYou)}</button></div>` : ""}
+        <div class="sh-rescue-actions">
+          <button type="button" class="btn btn-sm" data-sh-rescue="clear">مسح الفلاتر والبحث</button>
+          ${qText ? `<button type="button" class="btn btn-primary btn-sm" data-sh-rescue="${isMovies ? "explore-mv" : "explore-tv"}" data-sh-query="${esc(qText)}">${isMovies ? "ابحث في استكشف الأفلام" : "ابحث في أرشيف TVmaze"}</button>` : ""}
+        </div>
+      </div>`;
+    };
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-sh-rescue]");
+      if (!btn) return;
+      const card = btn.closest("[data-sh-rescue-kind]");
+      const kind = card ? card.getAttribute("data-sh-rescue-kind") : "series";
+      const act = btn.getAttribute("data-sh-rescue");
+      if (act === "suggest") {
+        const sug = btn.getAttribute("data-sh-suggest") || "";
+        if (kind === "movies") {
+          const inp = document.getElementById("mvSearchInput");
+          if (inp) inp.value = sug;
+          if (typeof _mvState !== "undefined") _mvState.search = sug;
+          if (typeof renderMoviesLibrary === "function") renderMoviesLibrary();
+        } else {
+          const inp = document.getElementById("searchInput");
+          if (inp) inp.value = sug;
+          state.search = sug;
+          state.visibleCount = 24;
+          transitionStage(renderGrid);
+        }
+      } else if (act === "clear") {
+        if (kind === "movies") {
+          const inp = document.getElementById("mvSearchInput");
+          if (inp) inp.value = "";
+          if (typeof _mvState !== "undefined") { _mvState.search = ""; _mvState.statusFilter = "all"; _mvState.runtimeFilter = "all"; _mvState.listFilter = "all"; }
+          if (typeof renderMoviesLibrary === "function") renderMoviesLibrary();
+        } else {
+          const resetBtn = document.getElementById("shMobResetFiltersBtn");
+          if (resetBtn) resetBtn.click();
+          else {
+            const inp = document.getElementById("searchInput");
+            if (inp) inp.value = "";
+            state.search = ""; state.statusFilter = "all"; state.platformFilter = "ALL";
+            window.__smartFilter = "all";
+            transitionStage(renderGrid);
+          }
+        }
+      } else if (act === "explore-tv") {
+        const q = btn.getAttribute("data-sh-query") || "";
+        if (q) window.shAddRecentSearch(q);
+        const openBtn = document.getElementById("openDiscoverBtn");
+        if (openBtn) openBtn.click();
+        setTimeout(() => {
+          const di = document.getElementById("discoverSearchInput");
+          if (di) di.value = q;
+          if (typeof discoverState !== "undefined") discoverState.query = q;
+          if (typeof searchTVmazeArchive === "function") searchTVmazeArchive(q);
+        }, 140);
+      } else if (act === "explore-mv") {
+        const q = btn.getAttribute("data-sh-query") || "";
+        if (q) window.shAddRecentSearch(q);
+        const tabBtn = document.querySelector('[data-mv-tab="explore"]');
+        if (tabBtn) tabBtn.click();
+        setTimeout(() => {
+          const mi = document.getElementById("mvExploreSearch");
+          if (mi) { mi.value = q; mi.dispatchEvent(new Event("input", { bubbles: true })); }
+        }, 120);
+      }
+    });
+
+    (function initMainSearchDropdown() {
+      const inp = document.getElementById("searchInput");
+      const drop = document.getElementById("shMainSearchDrop");
+      if (!inp || !drop) return;
+      let activeIdx = -1;
+
+      function renderDrop() {
+        const raw = (inp.value || "").trim();
+        const parsed = (typeof _shParseQueryOps === "function") ? _shParseQueryOps(raw) : { text: raw, ops: [] };
+        const nq = window.shNormSearch(parsed.text || "");
+        const recents = window.shGetRecentSearches();
+        let html = "";
+
+        if (!raw && recents.length) {
+          html += `<div class="sh-sd-sec-head"><span>عمليات بحث أخيرة</span><button type="button" class="sh-sd-clear-all" data-sh-sd="clear-recents">مسح الكل</button></div><div class="sh-sd-recents">`;
+          for (const r of recents) {
+            html += `<span class="sh-sd-recent-chip"><button type="button" data-sh-sd="pick-recent" data-sh-val="${esc(r)}">${esc(r)}</button><button type="button" class="sh-sd-del" aria-label="حذف" data-sh-sd="del-recent" data-sh-val="${esc(r)}">&times;</button></span>`;
+          }
+          html += `</div>`;
+        }
+
+        if (raw) {
+          const pool = parsed.ops.length ? state.series.filter((s) => _shMatchOps(s, parsed.ops)) : state.series;
+          let hits = nq ? pool.filter((s) => window.shMatchesQuery(_shSeriesHaystack(s), nq)) : pool;
+          if (nq && !hits.length && nq.length >= 3) hits = pool.filter((s) => window.shFuzzyMatch(_shSeriesHaystack(s), nq));
+          if (nq) hits.sort((a, b) => window.shScoreSearchMatch(b, nq) - window.shScoreSearchMatch(a, nq));
+          const top = hits.slice(0, 5);
+          if (top.length) {
+            html += `<div class="sh-sd-sec-head"><span>نتائج سريعة (${hits.length})</span></div>`;
+            top.forEach((s) => {
+              const stLbl = (typeof STATUS_LABELS === "object" && STATUS_LABELS[s.status]?.label) || "";
+              const img = s.cover ? `<img class="sh-sd-thumb" src="${esc(s.cover)}" alt="" loading="lazy" />` : `<div class="sh-sd-thumb"></div>`;
+              html += `<button type="button" class="sh-sd-item" role="option" data-sh-sd="open-series" data-sh-id="${esc(s.id)}">
+                ${img}
+                <div class="sh-sd-meta">
+                  <div class="sh-sd-title">${window.shHighlightMatch(s.title || "", parsed.text || raw)}</div>
+                  <div class="sh-sd-sub">${esc([s.platform, stLbl, s.year].filter(Boolean).join(" · "))}</div>
+                </div>
+              </button>`;
+            });
+          } else {
+            html += `<div class="sh-sd-sec-head"><span>لا توجد نتائج محلية</span></div>
+              <button type="button" class="sh-sd-item" data-sh-sd="explore-tv" data-sh-val="${esc(parsed.text || raw)}">
+                <div class="sh-sd-meta"><div class="sh-sd-title">ابحث عن «${esc(parsed.text || raw)}» في أرشيف TVmaze</div></div>
+              </button>`;
+          }
+        }
+
+        if (html) {
+          drop.innerHTML = html;
+          drop.classList.add("is-open");
+        } else {
+          drop.classList.remove("is-open");
+          drop.innerHTML = "";
+        }
+        activeIdx = -1;
+      }
+
+      inp.addEventListener("focus", renderDrop);
+      inp.addEventListener("input", renderDrop);
+      inp.addEventListener("blur", () => setTimeout(() => drop.classList.remove("is-open"), 190));
+      inp.addEventListener("keydown", (e) => {
+        if (!drop.classList.contains("is-open")) {
+          if (e.key === "Enter" && inp.value.trim().length >= 2) window.shAddRecentSearch(inp.value.trim());
+          return;
+        }
+        const items = [...drop.querySelectorAll(".sh-sd-item")];
+        if (e.key === "ArrowDown" && items.length) {
+          e.preventDefault();
+          activeIdx = (activeIdx + 1) % items.length;
+          items.forEach((el, i) => el.classList.toggle("is-active", i === activeIdx));
+          items[activeIdx].scrollIntoView({ block: "nearest" });
+        } else if (e.key === "ArrowUp" && items.length) {
+          e.preventDefault();
+          activeIdx = (activeIdx - 1 + items.length) % items.length;
+          items.forEach((el, i) => el.classList.toggle("is-active", i === activeIdx));
+          items[activeIdx].scrollIntoView({ block: "nearest" });
+        } else if (e.key === "Enter") {
+          if (activeIdx >= 0 && items[activeIdx]) {
+            e.preventDefault();
+            items[activeIdx].click();
+          } else if (inp.value.trim().length >= 2) {
+            window.shAddRecentSearch(inp.value.trim());
+            drop.classList.remove("is-open");
+          }
+        } else if (e.key === "Escape") {
+          drop.classList.remove("is-open");
+        }
+      });
+
+      drop.addEventListener("mousedown", (e) => e.preventDefault());
+      drop.addEventListener("click", (e) => {
+        const el = e.target.closest("[data-sh-sd]");
+        if (!el) return;
+        const act = el.getAttribute("data-sh-sd");
+        if (act === "clear-recents") {
+          window.shClearRecentSearches();
+          renderDrop();
+        } else if (act === "del-recent") {
+          window.shRemoveRecentSearch(el.getAttribute("data-sh-val") || "");
+          renderDrop();
+        } else if (act === "pick-recent") {
+          const val = el.getAttribute("data-sh-val") || "";
+          inp.value = val;
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+          inp.focus();
+        } else if (act === "open-series") {
+          const id = el.getAttribute("data-sh-id") || "";
+          if (inp.value.trim().length >= 2) window.shAddRecentSearch(inp.value.trim());
+          drop.classList.remove("is-open");
+          if (typeof openDetails === "function" && id) openDetails(id);
+        } else if (act === "explore-tv") {
+          const q = el.getAttribute("data-sh-val") || "";
+          if (q) window.shAddRecentSearch(q);
+          drop.classList.remove("is-open");
+          document.getElementById("openDiscoverBtn")?.click();
+          setTimeout(() => {
+            const di = document.getElementById("discoverSearchInput");
+            if (di) di.value = q;
+            if (typeof discoverState !== "undefined") discoverState.query = q;
+            if (typeof searchTVmazeArchive === "function") searchTVmazeArchive(q);
+          }, 140);
+        }
+      });
+    })();

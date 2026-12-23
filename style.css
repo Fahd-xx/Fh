@@ -12006,3 +12006,243 @@ body.sh-kb-open .sh-mobile-undo-bar {
   outline: 2px solid var(--accent) !important;
   outline-offset: 2px !important;
 }
+
+/* === Smart Search Ops Bar (Phases 1–3 Search Plan) === */
+.sh-search-ops-bar {
+  display: none;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 6px 2px 2px;
+  margin-top: 4px;
+  align-items: center;
+}
+.sh-search-ops-bar::-webkit-scrollbar { display: none; }
+.sh-search-ops-bar.is-open { display: flex; }
+.sh-op-chip {
+  flex: 0 0 auto;
+  border: 1px solid var(--border);
+  background: var(--bg-surface, var(--surface-2, rgba(255,255,255,0.04)));
+  color: var(--text-dim, var(--text-muted));
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color .16s ease, color .16s ease, background .16s ease;
+}
+.sh-op-chip:hover {
+  border-color: var(--accent);
+  color: var(--text-main);
+}
+.sh-op-chip.is-active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+mark.sh-hl {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+/* === Search Plan Phases 4–6: Live Dropdown & Zero-Results Rescue === */
+.sh-main-search-drop {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  z-index: 950;
+  background: var(--bg-card, var(--surface-1, #15171c));
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.36);
+  padding: 8px;
+  max-height: min(420px, 58dvh);
+  overflow-y: auto;
+}
+.sh-main-search-drop.is-open { display: block; }
+.sh-sd-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-dim, var(--text-muted));
+  padding: 4px 8px 6px;
+}
+.sh-sd-clear-all {
+  background: none;
+  border: 0;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.sh-sd-clear-all:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.sh-sd-recents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 6px 8px;
+}
+.sh-sd-recent-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--bg-surface, var(--surface-2, rgba(255,255,255,0.05)));
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 6px 3px 10px;
+  font-size: 0.75rem;
+  color: var(--text-main);
+}
+.sh-sd-recent-chip button {
+  background: none;
+  border: 0;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1.2;
+}
+.sh-sd-recent-chip .sh-sd-del {
+  color: var(--text-dim, var(--text-muted));
+  font-size: 0.85rem;
+  padding: 0 3px;
+}
+.sh-sd-recent-chip .sh-sd-del:hover { color: #ef4444; }
+.sh-sd-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 6px 8px;
+  cursor: pointer;
+  text-align: start;
+  color: var(--text-main);
+  font-family: inherit;
+}
+.sh-sd-item:hover,
+.sh-sd-item.is-active {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.sh-sd-thumb {
+  width: 34px;
+  height: 48px;
+  border-radius: 7px;
+  object-fit: cover;
+  background: var(--bg-deep, rgba(255,255,255,0.06));
+  flex: 0 0 auto;
+}
+.sh-sd-meta { min-width: 0; flex: 1; }
+.sh-sd-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sh-sd-sub {
+  font-size: 0.72rem;
+  color: var(--text-dim, var(--text-muted));
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sh-sd-inlib-badge {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #10b981;
+  background: color-mix(in srgb, #10b981 14%, transparent);
+  border: 1px solid color-mix(in srgb, #10b981 35%, transparent);
+  border-radius: 999px;
+  padding: 1px 7px;
+  margin-inline-start: 6px;
+}
+.sh-rescue-card {
+  grid-column: 1 / -1;
+  max-width: 560px;
+  margin: 18px auto;
+  padding: 22px 20px;
+  text-align: center;
+  border-radius: 16px;
+  border: 1px dashed var(--border);
+  background: var(--bg-card, var(--surface-1, rgba(255,255,255,0.03)));
+}
+.sh-rescue-card h3 {
+  margin: 0 0 6px;
+  font-size: 1.02rem;
+}
+.sh-rescue-card p {
+  margin: 0 0 12px;
+  font-size: 0.84rem;
+  color: var(--text-dim, var(--text-muted));
+}
+.sh-rescue-didyou {
+  margin: 8px 0 12px;
+  font-size: 0.84rem;
+}
+.sh-rescue-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+/* === Search Plan Phase 7: Mobile Search Comfort Polish (v1.39.0) === */
+@media (max-width: 768px) {
+  #searchInput,
+  #liteSearchInput,
+  #mvSearchInput,
+  #mvExploreSearch,
+  #discoverSearchInput,
+  #tmdbCatSearch,
+  #upSearchInput,
+  #historySearchInput,
+  #settingsQuickSearch,
+  #cmdKInput {
+    font-size: 16px !important;
+  }
+  .sh-main-search-drop {
+    max-height: min(320px, 46dvh);
+    border-radius: 12px;
+    padding: 6px;
+  }
+  body.sh-kb-open .sh-main-search-drop {
+    max-height: min(230px, 38dvh);
+  }
+  .sh-sd-item {
+    min-height: 44px;
+    padding: 8px;
+  }
+  .sh-op-chip {
+    min-height: 34px;
+    padding: 6px 12px;
+    font-size: 0.78rem;
+  }
+  .sh-sd-recent-chip {
+    padding: 5px 8px 5px 12px;
+    font-size: 0.78rem;
+  }
+  .sh-rescue-card {
+    margin: 12px 0;
+    padding: 18px 14px;
+  }
+}
