@@ -39,17 +39,50 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     })();
 
     const THEMES = [
-      { id: "obsidian_amber", name: "الكهرمان الليلي", desc: "أسود فحمي أنيق مع عنبري سينمائي دافئ", swatches: ["#0a0b0d", "#181a20", "#e5a95c"] },
-      { id: "nordic_ice", name: "الجليد الشمالي", desc: "كحلي داكن نقي مع أزرق سماوي هادئ", swatches: ["#0a1018", "#172233", "#60a5fa"] },
-      { id: "graphite_mint", name: "الغرافيت والنعناع", desc: "رمادي محايد فاخر مع أخضر نعناعي منعش", swatches: ["#0d0f0f", "#1c2020", "#34d399"] },
-      { id: "midnight_rose", name: "الورد الليلي", desc: "باذنجاني فحمي عميق مع وردي نحاسي راق", swatches: ["#0f0c10", "#201a22", "#f472b6"] },
-      { id: "desert_sand", name: "رمال الصحراء", desc: "بني إسبريسو دافئ مع رملي ذهبي مريح للعين", swatches: ["#120f0c", "#231d18", "#d9a066"] },
-      { id: "velvet_indigo", name: "النيلي المخملي", desc: "أزرق ليلي سينمائي مع بنفسجي هادئ", swatches: ["#0b0d16", "#191d2d", "#a78bfa"] },
-      { id: "crimson_noir", name: "القرمزي النوار", desc: "فحمي داكن كلاسيكي مع قرمزي سينمائي جريء", swatches: ["#0b0a0a", "#1b1718", "#f43f5e"] },
-      { id: "oled_pure_teal", name: "أسود OLED فيروزي", desc: "أسود حقيقي 100% مع فيروزي نقي وموفر للبطارية", swatches: ["#000000", "#0d1112", "#2dd4bf"] },
-      { id: "paper_cream", name: "الورق الكريمي", desc: "نهاري دافئ مريح للقراءة مع زيتوني داكن", swatches: ["#ebe4d8", "#fcfaf5", "#4d6b53"] },
-      { id: "alabaster_slate", name: "المرمر الأزرق", desc: "نهاري عصري نقي مع أزرق فولاذي حاد", swatches: ["#e6edf5", "#ffffff", "#2563eb"] }
+      {
+        id: "obsidian_amber",
+        name: "الكهرمان (الافتراضي)",
+        desc: "دافئ سينمائي متوازن للأوضاع الثلاثة",
+        swatches: ["#0f1115", "#f4f6f9", "#000000", "#e5a95c"],
+        modes: { dark: true, light: true, oled: true }
+      },
+      {
+        id: "jade_coastal",
+        name: "اليشم الساحلي",
+        desc: "زمردي هادئ مريح للقراءة الطويلة",
+        swatches: ["#0c1312", "#f2f7f5", "#000000", "#34d399"],
+        modes: { dark: true, light: true, oled: true }
+      },
+      {
+        id: "arctic_steel",
+        name: "الفولاذ القطبي",
+        desc: "كحلي وأزرق فولاذي حاد وواضح",
+        swatches: ["#0c111a", "#f1f5f9", "#000000", "#60a5fa"],
+        modes: { dark: true, light: true, oled: true }
+      },
+      {
+        id: "royal_plum",
+        name: "البنفسجي الملكي",
+        desc: "إحساس سينمائي فاخر بتباين عال",
+        swatches: ["#100d17", "#f5f3fa", "#000000", "#a78bfa"],
+        modes: { dark: true, light: true, oled: true }
+      },
+      {
+        id: "terracotta_copper",
+        name: "النحاس الدافئ",
+        desc: "إسبريسو ليلا وورق كريمي دافئ نهارا",
+        swatches: ["#130e0b", "#f7f1e8", "#000000", "#fb923c"],
+        modes: { dark: true, light: true, oled: true }
+      },
+      {
+        id: "velvet_rose",
+        name: "الياقوتي المخملي",
+        desc: "طابع جريء وأنيق دون تشبّع مزعج",
+        swatches: ["#140d11", "#fbf2f5", "#000000", "#fb7185"],
+        modes: { dark: true, light: true, oled: true }
+      }
     ];
+    const VALID_COLOR_MODES = new Set(["dark", "light", "oled"]);
 
     const FONTS = [
       { id: "Cairo", label: "Cairo — عصري متوازن" },
@@ -97,7 +130,15 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     };
 
     function applyPrefs() {
+      if (!THEMES.some((t) => t.id === prefs.theme)) prefs.theme = THEMES[0].id;
+      if (!VALID_COLOR_MODES.has(prefs.colorMode)) prefs.colorMode = "dark";
       document.documentElement.setAttribute("data-theme", prefs.theme);
+      document.documentElement.setAttribute("data-mode", prefs.colorMode);
+      document.querySelectorAll("[data-mode-pick]").forEach((btn) => {
+        const active = btn.getAttribute("data-mode-pick") === prefs.colorMode;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
       document.documentElement.style.setProperty("--app-font", `'${prefs.font}'`);
       document.documentElement.style.setProperty("--font-scale", prefs.fontScale || "1");
       document.getElementById("fontScaleSelect").value = prefs.fontScale || "1";
@@ -571,7 +612,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         const active = state.platformFilter === p.id ? "active" : "";
         const emptyCls = count === 0 && p.id !== "ALL" ? "is-empty" : "";
         return `<button type="button" class="platform-chip ${active} ${emptyCls}" data-platform="${esc(p.id)}" style="--pcolor:${p.color};">
-          <span class="plat-dot" style="background:${p.color}; box-shadow:0 0 8px ${p.color};"></span>
+          <span class="plat-dot" style="background:${p.color};"></span>
           <span class="plat-name" dir="ltr">${esc(p.label)}</span>
           <span class="plat-count">${count}</span>
         </button>`;
@@ -3419,7 +3460,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.34.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.35.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -4805,10 +4846,11 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.34.0";
+    const APP_VERSION = "1.35.0";
     const APP_RELEASE_DATE = "2026-12-23";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
+      "تصميم جديد وبنية ثيمات ثلاثية الأوضاع (v1.35.0): (1) إعادة تصميم شريط المنصات بأسلوب المؤشر السفلي الملون (التصميم 9) بإزالة الإطار الكبسولي واللمعة وإبراز المنصة النشطة بشريط 3px بلون شعارها وإصلاح نقطة Apple TV+ في الوضع النهاري، (2) إطلاق بنية ثيمات قابلة للتوسعة تدعم ثلاثة أوضاع لكل ثيم عبر مفتاح وضع الإضاءة (#colorModeSwitcher: ليلي / نهاري / OLED) مع ترحيل تلقائي آمن للثيمات القديمة، (3) إضافة 5 ثيمات جديدة متكاملة إلى جانب الكهرمان الافتراضي (اليشم الساحلي، الفولاذ القطبي، البنفسجي الملكي، النحاس الدافئ، الياقوتي المخملي) — إجمالي 6 ثيمات × 3 أوضاع في شبكة متناسقة 2×3.",
       "ترقية شاملة — الخطة الضخمة (v1.34.0): (1) المرحلة 1: نافذة الترتيب اليدوي بالسحب والإفلات (draggable) وأزرار رفع/خفض للجوال لقائمة «أتابعه حاليا»، وتصدير CSV كامل متوافق مع Excel بترميز UTF-8 BOM، (2) المرحلة 2: حاسبة الماراثون (#shBingeModal) لحساب الحلقات المتبقية والساعات والأيام وتاريخ الإنهاء المتوقع مع مقترح العمل التالي المشابه تلقائيا، (3) المرحلة 3: توحيد مفاتيح التفضيلات القديمة الثلاثة تحت shashati_prefs_v1 مع ترحيل آمن لمرة واحدة، ومعالجة جميع كتل catch الصامتة الـ 47 المتبقية (0 متبقية)، وإضافة مؤشر استهلاك localStorage داخل لوحة النسخ المحلي، (4) المرحلة 4: توزيع التقييمات البياني (1–10) للمسلسلات والأفلام مع تصفية ومتوسط، ومقارنة النشاط الأسبوعي بين هذا الأسبوع والأسبوع الماضي، وتنسيقات طباعة نظيفة (@media print) مع زر طباعة، (5) المرحلة 5: أزرار تراجع وإعادة لمسية عائمة للجوال (Undo/Redo)، ووضع تركيز ليلي لتعتيم الأغلفة لراحة العين، وتحسين تباين المظهرين الفاتحين (الورق الكريمي والمرمر الأزرق).",
       "ترقية معمارية وميزات كبرى (v1.33.0): (1) إصلاح آلية تحديث التطبيق المثبت في sw.js وapp.js باحترام ?v= في ملفات CSS/JS/JSON وإزالة skipWaiting القسري وتفعيل updateViaCache: none والفحص التلقائي عند العودة للتطبيق، (2) المرحلة 1: عزل كاش الحلقات في IndexedDB مع ترحيل تلقائي آمن، تزامن فوري بين التبويبات عبر BroadcastChannel، وإزالة آخر 20 معالج on*= مدمج، (3) المرحلة 2: سجل تراجع وإعادة من 10 خطوات (Undo/Redo) باختصاري Ctrl+Z وCtrl+Shift+Z، حبس التركيز (Focus Trap) داخل النوافذ المنبثقة، وتجميع إعادة الرسم بـ requestAnimationFrame، (4) المرحلة 3: نافذة «ماذا أشاهد الليلة؟» الذكية، لوحة «صحة المكتبة»، زر مشاركة أصلية (Web Share API)، واستيراد قوائم CSV من IMDb وLetterboxd وTrakt مع معاينة قبل الدمج.",
       "صقل شامل للوحة الإعدادات والأداء والتجربة (v1.32.3): نقل صندوق البحث إلى الشريط العلوي دون قص وتوسيع النافذة إلى 820px بخلفية معتمة هادئة، تصغير الثيمات إلى شبكة أفقية متوازنة (2×5) وإصلاح رقم الإصدار القديم في التذييل، استبدال جميع نوافذ confirm وprompt البدائية بنافذة عربية مدمجة متناسقة مع الثيم (shActionDialogModal)، ترقية بحث الإعدادات (إخفاء العناوين الفارغة ورسالة عدم التطابق ومسح بـ Escape) وصقل باقي التبويبات، ربط 63 كتلة catch مهمة بسجل الأخطاء (shLogError)، تخفيف style.css بمقدار 69.4KB دون أي تغيير في القواعد، وإضافة شريط ملخص حي في تبويب النسخ المحلي لعدد المسلسلات والأفلام وتاريخ آخر نسخة احتياطية.",
@@ -13565,22 +13607,35 @@ self.addEventListener("fetch", (e) => {
     })();
 
 
-    /* === v1.30.0: Migrate old saved theme IDs cleanly to obsidian_amber === */
+    /* === Migrate legacy themes cleanly to single extensible theme + 3 color modes === */
     (function migrateThemeIds() {
-      const valid = new Set(["obsidian_amber","nordic_ice","graphite_mint","midnight_rose","desert_sand","velvet_indigo","crimson_noir","oled_pure_teal","paper_cream","alabaster_slate"]);
-      const cur = document.documentElement.getAttribute("data-theme") || "";
-      if (!valid.has(cur)) {
-        document.documentElement.setAttribute("data-theme", "obsidian_amber");
-        try {
-          const raw = localStorage.getItem(PREFS_KEY);
-          if (raw) {
-            const p = JSON.parse(raw);
-            if (p && !valid.has(p.theme)) {
-              p.theme = "obsidian_amber";
-              localStorage.setItem(PREFS_KEY, JSON.stringify(p));
+      const validThemes = new Set(THEMES.map((t) => t.id));
+      const lightLegacy = new Set(["paper_cream", "alabaster_slate"]);
+      const oledLegacy = new Set(["oled_pure_teal"]);
+      try {
+        const raw = localStorage.getItem(PREFS_KEY);
+        const p = raw ? JSON.parse(raw) : null;
+        if (p && typeof p === "object") {
+          let changed = false;
+          if (!validThemes.has(p.theme)) {
+            if (!VALID_COLOR_MODES.has(p.colorMode)) {
+              p.colorMode = lightLegacy.has(p.theme) ? "light" : (oledLegacy.has(p.theme) ? "oled" : "dark");
             }
+            p.theme = THEMES[0].id;
+            changed = true;
+          } else if (!VALID_COLOR_MODES.has(p.colorMode)) {
+            p.colorMode = "dark";
+            changed = true;
           }
-        } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
+          if (changed) localStorage.setItem(PREFS_KEY, JSON.stringify(p));
+          document.documentElement.setAttribute("data-theme", p.theme);
+          document.documentElement.setAttribute("data-mode", p.colorMode);
+        } else {
+          document.documentElement.setAttribute("data-theme", THEMES[0].id);
+          document.documentElement.setAttribute("data-mode", "dark");
+        }
+      } catch (e) {
+        if (typeof window.shLogError === "function") window.shLogError("themeMigrate", e);
       }
     })();
 
@@ -15063,3 +15118,15 @@ self.addEventListener("fetch", (e) => {
     setTimeout(initP5, 80);
   }
 })();
+// === Color Mode Switcher (Dark / Light / OLED) ===
+document.addEventListener("click", (e) => {
+  const btn = e.target && e.target.closest ? e.target.closest("[data-mode-pick]") : null;
+  if (!btn) return;
+  const mode = btn.getAttribute("data-mode-pick");
+  if (!mode || !["dark", "light", "oled"].includes(mode)) return;
+  prefs.colorMode = mode;
+  if (typeof savePrefs === "function") savePrefs();
+  if (typeof applyPrefs === "function") applyPrefs();
+  const labels = { dark: "الوضع الليلي", light: "الوضع النهاري", oled: "وضع OLED الأسود" };
+  if (typeof showToast === "function") showToast(`تم التبديل إلى ${labels[mode]}`);
+});

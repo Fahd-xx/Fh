@@ -1,4 +1,4 @@
-const CACHE_NAME = "shashati-v1.34.0";
+const CACHE_NAME = "shashati-v1.35.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 

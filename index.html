@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link id="shBaseFonts" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.34.0" />
+  <link rel="stylesheet" href="style.css?v=1.35.0" />
   <meta name="theme-color" content="#101114" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: http: data: blob:; font-src 'self' https://fonts.gstatic.com data:; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; connect-src 'self' https://api.tvmaze.com https://api.themoviedb.org https://api.github.com https://gist.githubusercontent.com;" />
 
@@ -793,8 +793,16 @@
                 <p>قائمة مدمجة سريعة جدا للأجهزة الضعيفة: دون ضبابية أو ظلال أو مؤثرات ثقيلة مع زر +1 مباشر.</p>
               </button>
             </div>
-            <div style="font-size:0.82rem; font-weight:700; margin-bottom:7px; color:var(--text-main);">لوحات الألوان</div>
-            <div class="theme-grid" id="themeGrid"></div>
+            <div class="sh-mode-picker-wrap">
+              <div class="sh-mode-picker-label">وضع الإضاءة</div>
+              <div class="sh-mode-segmented" id="colorModeSwitcher" role="group" aria-label="وضع الإضاءة">
+                <button type="button" class="sh-mode-btn active" data-mode-pick="dark" aria-pressed="true">ليلي</button>
+                <button type="button" class="sh-mode-btn" data-mode-pick="light" aria-pressed="false">نهاري</button>
+                <button type="button" class="sh-mode-btn" data-mode-pick="oled" aria-pressed="false">OLED</button>
+              </div>
+            </div>
+            <div style="font-size:0.78rem; font-weight:700; margin-bottom:7px; color:var(--text-main);">الثيمات (تدعم الأوضاع الثلاثة)</div>
+            <div class="theme-grid sh-themes-6-grid" id="themeGrid"></div>
             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:12px; padding:10px 12px; background:var(--bg-deep); border:1px solid var(--border); border-radius:12px;">
               <span style="font-size:0.78rem; color:var(--text-muted);">خلفية مخصصة من مستعرض الصور</span>
               <button type="button" class="btn btn-sm" id="clearCustomBgBtn">إزالة الخلفية المخصصة</button>
@@ -1108,7 +1116,7 @@
         </div>
       </div>
       <div class="settings-footer">
-        <span class="settings-footer-note">تُحفظ جميع التغييرات تلقائيا • الإصدار <strong id="settingsFooterVer">v1.34.0</strong></span>
+        <span class="settings-footer-note">تُحفظ جميع التغييرات تلقائيا • الإصدار <strong id="settingsFooterVer">v1.35.0</strong></span>
         <button type="button" class="btn btn-primary btn-sm" data-close="settingsModal" style="min-width:110px;">تم</button>
       </div>
     </div>
@@ -2182,7 +2190,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=1.34.0"></script>
+  <script src="app.js?v=1.35.0"></script>
   <div class="sh-update-banner" id="shUpdateBanner" role="status" aria-live="polite">
     <span class="sh-update-dot" aria-hidden="true"></span>
     <span class="sh-update-text" id="shUpdateText">يتوفر تحديث جديد لشاشتي</span>

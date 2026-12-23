@@ -1,4 +1,4 @@
-/* Shashati v1.34.0 — Optimized Stylesheet */
+/* Shashati v1.35.0 — Optimized Stylesheet */
 :root, [data-theme="cocoa"] {
 --bg-main: #181513;
 --bg-deep: #12100e;
@@ -10529,4 +10529,388 @@ body.sh-night-dim .hero-card:hover .hero-bg {
 [data-theme="alabaster_slate"] .series-card,
 [data-theme="alabaster_slate"] .mv-card {
   border-color: var(--border-soft);
+}
+/* === Platform Filter Bar — Design #9 (Indicator Rail) === */
+.platforms-shell,
+.platforms-shell::before,
+.platforms-shell::after {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
+  margin: 10px 0 14px !important;
+  border-radius: 0 !important;
+}
+.platforms-shell::before,
+.platforms-shell::after {
+  display: none !important;
+  content: none !important;
+}
+.platforms-strip {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 2px 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+}
+.platforms-strip .platform-chip {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 7px 11px 9px !important;
+  border-radius: 9px !important;
+  border: 1px solid transparent !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: var(--text-muted) !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease !important;
+}
+.platforms-strip .platform-chip::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 8px !important;
+  right: 8px !important;
+  bottom: 0 !important;
+  height: 3px !important;
+  border-radius: 3px 3px 0 0 !important;
+  background: transparent !important;
+  transition: background 0.16s ease !important;
+}
+.platforms-strip .platform-chip:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: var(--text-main) !important;
+}
+.platforms-strip .platform-chip.active {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-soft, var(--border)) !important;
+  font-weight: 700 !important;
+}
+.platforms-strip .platform-chip.active::after {
+  background: var(--pcolor, var(--accent)) !important;
+}
+.platforms-strip .platform-chip.is-empty {
+  opacity: 0.48 !important;
+}
+.platforms-strip .platform-chip .plat-dot {
+  box-shadow: none !important;
+}
+.platforms-strip .platform-chip .plat-count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.78;
+}
+.platforms-strip .platform-chip.active .plat-count {
+  background: transparent !important;
+  color: var(--text-main) !important;
+  opacity: 1 !important;
+}
+[data-mode="light"] .platforms-strip .platform-chip {
+  background: rgba(15, 23, 42, 0.045) !important;
+  color: #334155 !important;
+}
+[data-mode="light"] .platforms-strip .platform-chip:hover {
+  background: rgba(15, 23, 42, 0.08) !important;
+  color: #0b1220 !important;
+}
+[data-mode="light"] .platforms-strip .platform-chip.active {
+  background: rgba(15, 23, 42, 0.095) !important;
+  color: #0b1220 !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+[data-mode="light"] .platforms-strip .platform-chip[data-platform="Apple TV+"] .plat-dot {
+  background: #475569 !important;
+}
+[data-mode="oled"] .platforms-strip .platform-chip {
+  background: #0d0e11 !important;
+  border-color: rgba(255, 255, 255, 0.07) !important;
+}
+[data-mode="oled"] .platforms-strip .platform-chip.active {
+  background: #171920 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* === 3-Mode Color Switcher (Dark / Light / OLED) === */
+.sh-mode-picker-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+}
+.sh-mode-picker-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+.sh-mode-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(128, 128, 128, 0.14);
+}
+.sh-mode-btn {
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.sh-mode-btn.active {
+  background: var(--accent);
+  color: var(--accent-text, #111318);
+}
+.sh-single-theme-grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+/* === Extensible Theme Architecture: 1 Theme × 3 Modes (dark / light / oled) === */
+[data-theme="obsidian_amber"][data-mode="dark"] {
+  --bg-main: #0f1115;
+  --bg-deep: #0a0b0e;
+  --bg-card: #161920;
+  --bg-card-hover: #1d212a;
+  --bg-elevated: #1b1f28;
+  --header-bg: rgba(15, 17, 21, 0.88);
+  --border: rgba(255, 255, 255, 0.11);
+  --border-soft: rgba(255, 255, 255, 0.06);
+  --text-main: #f3f4f6;
+  --text-muted: #9ca3af;
+  --text-dim: #737b8c;
+  --accent: #e5a95c;
+  --accent-hover: #f0bc78;
+  --accent-text: #111318;
+  --accent-soft: rgba(229, 169, 92, 0.16);
+  --orb1: rgba(229, 169, 92, 0.12);
+  --orb2: rgba(59, 130, 246, 0.08);
+  --text: var(--text-main);
+  --card: var(--bg-card);
+  --surface: var(--bg-deep);
+}
+[data-theme="obsidian_amber"][data-mode="light"] {
+  --bg-main: #f4f6f9;
+  --bg-deep: #e8ecf2;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f8fafc;
+  --bg-elevated: #ffffff;
+  --header-bg: rgba(244, 246, 249, 0.9);
+  --border: rgba(15, 23, 42, 0.16);
+  --border-soft: rgba(15, 23, 42, 0.1);
+  --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --text-main: #0f172a;
+  --text-muted: #3e4c63;
+  --text-dim: #55647c;
+  --accent: #b45309;
+  --accent-hover: #92400e;
+  --accent-text: #ffffff;
+  --accent-soft: rgba(180, 83, 9, 0.12);
+  --orb1: rgba(180, 83, 9, 0.07);
+  --orb2: rgba(15, 23, 42, 0.04);
+  --text: var(--text-main);
+  --card: var(--bg-card);
+  --surface: var(--bg-deep);
+}
+[data-theme="obsidian_amber"][data-mode="oled"] {
+  --bg-main: #000000;
+  --bg-deep: #000000;
+  --bg-card: #0a0b0d;
+  --bg-card-hover: #121418;
+  --bg-elevated: #0d0f12;
+  --header-bg: rgba(0, 0, 0, 0.92);
+  --border: rgba(255, 255, 255, 0.12);
+  --border-soft: rgba(255, 255, 255, 0.07);
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --accent: #e5a95c;
+  --accent-hover: #f0bc78;
+  --accent-text: #000000;
+  --accent-soft: rgba(229, 169, 92, 0.16);
+  --orb1: transparent;
+  --orb2: transparent;
+  --text: var(--text-main);
+  --card: var(--bg-card);
+  --surface: var(--bg-deep);
+}
+[data-mode="light"] .sh-storage-card,
+[data-mode="light"] .sh-p4-card {
+  background: rgba(15, 23, 42, 0.03);
+}
+[data-mode="light"] .sh-storage-track {
+  background: rgba(15, 23, 42, 0.12);
+}
+[data-mode="light"] .sh-p4-pill.active,
+[data-mode="light"] .btn-primary {
+  color: #ffffff;
+}
+[data-mode="light"] .sh-mobile-undo-bar {
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.15);
+}
+[data-mode="oled"] body {
+  background: #000000 !important;
+}
+/* === Symmetrical 6-Theme Grid (2x3 desktop, 2-col tablet, 1-col mobile) === */
+#settingsModal .sh-themes-6-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+@media (max-width: 720px) {
+  #settingsModal .sh-themes-6-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 440px) {
+  #settingsModal .sh-themes-6-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* === 1. Jade Coastal (jade_coastal) — dark / light / oled === */
+[data-theme="jade_coastal"][data-mode="dark"] {
+  --bg-main: #0c1312; --bg-deep: #080e0d; --bg-card: #141f1e; --bg-card-hover: #1a2826; --bg-elevated: #172422;
+  --header-bg: rgba(12, 19, 18, 0.9); --border: rgba(236, 253, 245, 0.12); --border-soft: rgba(236, 253, 245, 0.07);
+  --text-main: #ecfdf5; --text-muted: #94b3ad; --text-dim: #6f8f89;
+  --accent: #34d399; --accent-hover: #6ee7b7; --accent-text: #052e16; --accent-soft: rgba(52, 211, 153, 0.16);
+  --orb1: rgba(52, 211, 153, 0.11); --orb2: rgba(16, 185, 129, 0.07);
+  --text: var(--text-main); --card: var(--bg-card); --surface: var(--bg-deep);
+}
+[data-theme="jade_coastal"][data-mode="light"] {
+  --bg-main: #f2f7f5; --bg-deep: #e4efeb; --bg-card: #ffffff; --bg-card-hover: #f7fbf9; --bg-elevated: #ffffff;
+  --header-bg: rgba(242, 247, 245, 0.9); --border: rgba(15, 41, 34, 0.16); --border-soft: rgba(15, 41, 34, 0.1);
+  --text-main: #0f2922; --text-muted: #3b5c54; --text-dim: #53736b;
+  --accent: #047857; --accent-hover: #065f46; --accent-text: #ffffff; --accent-soft: rgba(4, 120, 87, 0.12);
+  --orb1: rgba(4, 120, 87, 0.08); --orb2: rgba(15, 41, 34, 0.04);
+  --text: var(--text-main); --card: var(--bg-card); --surface: var(--bg-deep);
+}
+[data-theme="jade_coastal"][data-mode="oled"] {
+  --bg-main: #000000; --bg-deep: #000000; --bg-card: #0b100f; --bg-card-hover: #121a18; --bg-elevated: #0d1312;
+  --header-bg: rgba(0, 0, 0, 0.92); --border: rgba(236, 253, 245, 0.12); --border-soft: rgba(236, 253, 245, 0.07);
+  --text-main: #ecfdf5; --text-muted: #8caea7; --text-dim: #64857e;
+  --accent: #34d399; --accent-hover: #6ee7b7; --accent-text: #000000; --accent-soft: rgba(52, 211, 153, 0.16);
+  --orb1: transparent; --orb2: transparent;
+  --text: var(--text-main); --card: var(--bg-card); --surface: var(--bg-deep);
+}
+
+/* === 2. Arctic Steel (arctic_steel) — dark / light / oled === */
+[data-theme="arctic_steel"][data-mode="dark"] {
+  --bg-main: #0c111a; --bg-deep: #080c13; --bg-card: #141d2b; --bg-card-hover: #1a2638; --bg-elevated: #172131;
+  --header-bg: rgba(12, 17, 26, 0.9); --border: rgba(241, 245, 249, 0.12); --border-soft: rgba(241, 245, 249, 0.07);
+  --text-main: #f1f5f9; --text-muted: #94a3b8; --text-dim: #6d7f99;
+  --accent: #60a5fa; --accent-hover: #93c5fd; --accent-text: #0b1220; --accent-soft: rgba(96, 165, 250, 0.16);
+  --orb1: rgba(96, 165, 250, 0.12); --orb2: rgba(56, 189, 248, 0.07);
+  --text: var(--text-main); --card: var(--bg-card); --surface: var(--bg-deep);
+}
+[data-theme="arctic_steel"][data-mode="light"] {
+  --bg-main: #f1f5f9; --bg-deep: #e2e8f0; --bg-card: #ffffff; --bg-card-hover: #f8fafc; --bg-elevated: #ffffff;
+  --header-bg: rgba(241, 245, 249, 0.9); --border: rgba(11, 18, 32, 0.16); --border-soft: rgba(11, 18, 32, 0.1);
+  --text-main: #0b1220; --text-muted: #3e4c63; --text-dim: #55647c;
+  --accent: #1d4ed8; --accent-hover: #1e40af; --accent-text: #ffffff; --accent-soft: rgba(29, 78, 216, 0.12);
+  --orb1: rgba(29, 78, 216, 0.07); --orb2: rgba(14, 165, 233, 0.05);
+  --text: var(--text-main); --card: var(--bg-card); --surface: var(--bg-deep);
+}
+[data-theme="arctic_steel"][data-mode="oled"] {
+  --bg-main: #000000; --bg-deep: #000000; --bg-card: #0a0e14; --bg-card-hover: #121822; --bg-elevated: #0d1219;
+  --header-bg: rgba(0, 0, 0, 0.92); --border: rgba(248, 250, 252, 0.12); --border-soft: rgba(248, 250, 252, 0.07);
+  --text-main: #f8fafc; --text-muted: #94a3b8; --text-dim: #64748b;
+  --accent: #60a5fa; --accent-hover: #93c5fd; --accent-text: #000000; --accent-soft: rgba(96, 165, 250, 0.16);
+  --orb1: transparent; --orb2: transparent;
+  --text: var(--text-main); --card: var(--bg-card); --surface: var(--bg-deep);
+}
+
+/* === 3. Royal Plum (royal_plum) — dark / light / oled === */
+[data-theme="royal_plum"][data-mode="dark"] {
+  --bg-main: #100d17; --bg-deep: #0b0910; --bg-card: #1a1526; --bg-card-hover: #221c32; --bg-elevated: #1e182c;
+  --header-bg: rgba(16, 13, 23, 0.9); --border: rgba(245, 243, 255, 0.12); --border-soft: rgba(245, 243, 255, 0.07);
+  --text-main: #f5f3ff; --text-muted: #a89fc4; --text-dim: #80769e;
+  --accent: #a78bfa; --accent-hover: #c4b5fd; --accent-text: #140c24; --accent-soft: rgba(167, 139, 250, 0.16);
+  --orb1: rgba(167, 139, 250, 0.12); --orb2: rgba(139, 92, 246, 0.07);
+  --text: var(--text-main); --card: var(--bg-card); --surface: var(--bg-deep);
+}
+[data-theme="royal_plum"][data-mode="light"] {
+  --bg-main: #f5f3fa; --bg-deep: #ebe6f5; --bg-card: #ffffff; --bg-card-hover: #faf8fe; --bg-elevated: #ffffff;
+  --header-bg: rgba(245, 243, 250, 0.9); --border: rgba(30, 22, 51, 0.16); --border-soft: rgba(30, 22, 51, 0.1);
+  --text-main: #1e1633; --text-muted: #524670; --text-dim: #6a5e88;
+  --accent: #6d28d9; --accent-hover: #5b21b6; --accent-text: #ffffff; --accent-soft: rgba(109, 40, 217, 0.11);
+  --orb1: rgba(109, 40, 217, 0.07); --orb2: rgba(30, 22, 51, 0.04);
+  --text: var(--text-main); --card: var(--bg-card); --surface: var(--bg-deep);
+}
+[data-theme="royal_plum"][data-mode="oled"] {
+  --bg-main: #000000; --bg-deep: #000000; --bg-card: #0d0a14; --bg-card-hover: #151021; --bg-elevated: #100c18;
+  --header-bg: rgba(0, 0, 0, 0.92); --border: rgba(245, 243, 255, 0.12); --border-soft: rgba(245, 243, 255, 0.07);
+  --text-main: #f5f3ff; --text-muted: #a39abf; --text-dim: #7b7297;
+  --accent: #a78bfa; --accent-hover: #c4b5fd; --accent-text: #000000; --accent-soft: rgba(167, 139, 250, 0.16);
+  --orb1: transparent; --orb2: transparent;
+  --text: var(--text-main); --card: var(--bg-card); --surface: var(--bg-deep);
+}
+
+/* === 4. Terracotta Copper (terracotta_copper) — dark / light / oled === */
+[data-theme="terracotta_copper"][data-mode="dark"] {
+  --bg-main: #130e0b; --bg-deep: #0d0907; --bg-card: #211914; --bg-card-hover: #2b211b; --bg-elevated: #261d17;
+  --header-bg: rgba(19, 14, 11, 0.9); --border: rgba(253, 246, 238, 0.12); --border-soft: rgba(253, 246, 238, 0.07);
+  --text-main: #fdf6ee; --text-muted: #bca593; --text-dim: #927b69;
+  --accent: #fb923c; --accent-hover: #fdba74; --accent-text: #1c0f05; --accent-soft: rgba(251, 146, 60, 0.16);
+  --orb1: rgba(251, 146, 60, 0.11); --orb2: rgba(217, 119, 6, 0.07);
+  --text: var(--text-main); --card: var(--bg-card); --surface: var(--bg-deep);
+}
+[data-theme="terracotta_copper"][data-mode="light"] {
+  --bg-main: #f7f1e8; --bg-deep: #ece3d5; --bg-card: #fffdf9; --bg-card-hover: #ffffff; --bg-elevated: #ffffff;
+  --header-bg: rgba(247, 241, 232, 0.9); --border: rgba(36, 26, 18, 0.16); --border-soft: rgba(36, 26, 18, 0.1);
+  --text-main: #241a12; --text-muted: #5c4b3c; --text-dim: #736050;
+  --accent: #c2410c; --accent-hover: #9a3412; --accent-text: #ffffff; --accent-soft: rgba(194, 65, 12, 0.11);
+  --orb1: rgba(194, 65, 12, 0.07); --orb2: rgba(36, 26, 18, 0.04);
+  --text: var(--text-main); --card: var(--bg-card); --surface: var(--bg-deep);
+}
+[data-theme="terracotta_copper"][data-mode="oled"] {
+  --bg-main: #000000; --bg-deep: #000000; --bg-card: #110c09; --bg-card-hover: #1b130f; --bg-elevated: #140f0b;
+  --header-bg: rgba(0, 0, 0, 0.92); --border: rgba(253, 246, 238, 0.12); --border-soft: rgba(253, 246, 238, 0.07);
+  --text-main: #fdf6ee; --text-muted: #b8a08d; --text-dim: #8c7563;
+  --accent: #fb923c; --accent-hover: #fdba74; --accent-text: #000000; --accent-soft: rgba(251, 146, 60, 0.16);
+  --orb1: transparent; --orb2: transparent;
+  --text: var(--text-main); --card: var(--bg-card); --surface: var(--bg-deep);
+}
+
+/* === 5. Velvet Rose (velvet_rose) — dark / light / oled === */
+[data-theme="velvet_rose"][data-mode="dark"] {
+  --bg-main: #140d11; --bg-deep: #0d080b; --bg-card: #22161d; --bg-card-hover: #2c1d26; --bg-elevated: #271a21;
+  --header-bg: rgba(20, 13, 17, 0.9); --border: rgba(255, 241, 245, 0.12); --border-soft: rgba(255, 241, 245, 0.07);
+  --text-main: #fff1f5; --text-muted: #bfa1ae; --text-dim: #957684;
+  --accent: #fb7185; --accent-hover: #fda4af; --accent-text: #220911; --accent-soft: rgba(251, 113, 133, 0.16);
+  --orb1: rgba(251, 113, 133, 0.11); --orb2: rgba(244, 63, 94, 0.06);
+  --text: var(--text-main); --card: var(--bg-card); --surface: var(--bg-deep);
+}
+[data-theme="velvet_rose"][data-mode="light"] {
+  --bg-main: #fbf2f5; --bg-deep: #f2e2e8; --bg-card: #ffffff; --bg-card-hover: #fff8fa; --bg-elevated: #ffffff;
+  --header-bg: rgba(251, 242, 245, 0.9); --border: rgba(43, 18, 27, 0.16); --border-soft: rgba(43, 18, 27, 0.1);
+  --text-main: #2b121b; --text-muted: #694452; --text-dim: #805968;
+  --accent: #be123c; --accent-hover: #9f1239; --accent-text: #ffffff; --accent-soft: rgba(190, 18, 60, 0.11);
+  --orb1: rgba(190, 18, 60, 0.07); --orb2: rgba(43, 18, 27, 0.04);
+  --text: var(--text-main); --card: var(--bg-card); --surface: var(--bg-deep);
+}
+[data-theme="velvet_rose"][data-mode="oled"] {
+  --bg-main: #000000; --bg-deep: #000000; --bg-card: #110a0e; --bg-card-hover: #1b1016; --bg-elevated: #140d11;
+  --header-bg: rgba(0, 0, 0, 0.92); --border: rgba(255, 241, 245, 0.12); --border-soft: rgba(255, 241, 245, 0.07);
+  --text-main: #fff1f5; --text-muted: #bc9ca9; --text-dim: #8e6f7c;
+  --accent: #fb7185; --accent-hover: #fda4af; --accent-text: #000000; --accent-soft: rgba(251, 113, 133, 0.16);
+  --orb1: transparent; --orb2: transparent;
+  --text: var(--text-main); --card: var(--bg-card); --surface: var(--bg-deep);
 }
