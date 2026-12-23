@@ -3460,7 +3460,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.36.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.37.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -4846,10 +4846,11 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.36.0";
+    const APP_VERSION = "1.37.0";
     const APP_RELEASE_DATE = "2026-12-23";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
+      "ترقية شاملة لتجربة الهاتف وإصلاحات الواجهة (v1.37.0): (1) إصلاح خلفية نافذة المسلسل في الوضع النهاري ووضع OLED باستبدال التدرجات الداكنة الثابتة بأسطح ضبابية متكيفة، (2) إضافة تنسيقات CSS الكاملة المفقودة لأزرار +3 حلقات و+5 حلقات وبدء الموسم التالي وعدّاد إعادة المشاهدة (- / + إعادة) في جميع الأوضاع، (3) تحسين التنقل بالهاتف في جميع الأنماط: أشرطة منصات وحالات في صف واحد بالتمرير اللمسي، نوافذ سفلية أصلية (Bottom Sheets)، تبويبات إعدادات قابلة للتمرير، وزر صعود للأعلى شامل، (4) المرحلة 1: مقبض سحب بصري وإيماءة السحب للأسفل لإغلاق النوافذ السفلية، (5) المرحلة 2: قائمة إجراءات سريعة بالضغط المطوّل (#shQuickSheet) على بطاقات المسلسلات والأفلام في جميع الأنماط، (6) المرحلة 3: السحب للتحديث (#shPtrIndicator) ومؤشر حالة الاتصال (#shNetBanner)، (7) المرحلتان 4 و5: إخفاء الشريط السفلي والأزرار العائمة تلقائيا عند فتح لوحة مفاتيح الهاتف، وتحسين سرعة التمرير عبر content-visibility وتناسق الكثافة على شاشات 360px–430px.",
       "صقل وضبط الوضع الخفيف للهاتف (v1.36.0): (1) إزالة كلمة «لايت» بالكامل واستبدالها بتعريب خالص («خفيف» / «الوضع الخفيف»)، وإضافة أزرار الإضافة السريعة والعودة للنمط الكلاسيكي وشريحة «متوقف» وشارة التقييم وشريط تقدّم دقيق بالحلقات الفعلية، (2) المرحلة 1: مبدّل سريع مسلسلات/أفلام داخل الوضع الخفيف مع زر تحويل فوري لحالة الفيلم، وتصفية ديناميكية حسب المنصة، وزر مسح البحث بلمسة واحدة، (3) المرحلة 2: إيماءات السحب الأفقي على صفوف المسلسلات (يسارا +1 / يمينا -1) مع حماية التمرير العمودي، وزر تراجع سريع (-1)، واهتزاز لمسي خفيف، (4) المرحلة 3: تثبيت شريط البحث والتصفية بالأعلى (Sticky) بتناغم مع الثيمات الستة والأوضاع الثلاثة، وزر الصعود للأعلى تلقائيا، وضبط المسافات وأحجام اللمس وهوامش safe-area-inset للشاشات الصغيرة.",
       "تصميم جديد وبنية ثيمات ثلاثية الأوضاع (v1.35.0): (1) إعادة تصميم شريط المنصات بأسلوب المؤشر السفلي الملون (التصميم 9) بإزالة الإطار الكبسولي واللمعة وإبراز المنصة النشطة بشريط 3px بلون شعارها وإصلاح نقطة Apple TV+ في الوضع النهاري، (2) إطلاق بنية ثيمات قابلة للتوسعة تدعم ثلاثة أوضاع لكل ثيم عبر مفتاح وضع الإضاءة (#colorModeSwitcher: ليلي / نهاري / OLED) مع ترحيل تلقائي آمن للثيمات القديمة، (3) إضافة 5 ثيمات جديدة متكاملة إلى جانب الكهرمان الافتراضي (اليشم الساحلي، الفولاذ القطبي، البنفسجي الملكي، النحاس الدافئ، الياقوتي المخملي) — إجمالي 6 ثيمات × 3 أوضاع في شبكة متناسقة 2×3.",
       "ترقية شاملة — الخطة الضخمة (v1.34.0): (1) المرحلة 1: نافذة الترتيب اليدوي بالسحب والإفلات (draggable) وأزرار رفع/خفض للجوال لقائمة «أتابعه حاليا»، وتصدير CSV كامل متوافق مع Excel بترميز UTF-8 BOM، (2) المرحلة 2: حاسبة الماراثون (#shBingeModal) لحساب الحلقات المتبقية والساعات والأيام وتاريخ الإنهاء المتوقع مع مقترح العمل التالي المشابه تلقائيا، (3) المرحلة 3: توحيد مفاتيح التفضيلات القديمة الثلاثة تحت shashati_prefs_v1 مع ترحيل آمن لمرة واحدة، ومعالجة جميع كتل catch الصامتة الـ 47 المتبقية (0 متبقية)، وإضافة مؤشر استهلاك localStorage داخل لوحة النسخ المحلي، (4) المرحلة 4: توزيع التقييمات البياني (1–10) للمسلسلات والأفلام مع تصفية ومتوسط، ومقارنة النشاط الأسبوعي بين هذا الأسبوع والأسبوع الماضي، وتنسيقات طباعة نظيفة (@media print) مع زر طباعة، (5) المرحلة 5: أزرار تراجع وإعادة لمسية عائمة للجوال (Undo/Redo)، ووضع تركيز ليلي لتعتيم الأغلفة لراحة العين، وتحسين تباين المظهرين الفاتحين (الورق الكريمي والمرمر الأزرق).",
@@ -15440,4 +15441,460 @@ document.addEventListener("click", (e) => {
     if (btn) window.scrollTo({ top: 0, behavior: "smooth" });
   });
   _syncLiteScrollTop();
+})();
+// === Universal Mobile Scroll-to-Top (Classic & Studio layouts) ===
+(function () {
+  function _ensureBtn() {
+    let btn = document.getElementById("shGlobalScrollTop");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "shGlobalScrollTop";
+      btn.className = "sh-global-scroll-top sh-no-print";
+      btn.setAttribute("aria-label", "العودة للأعلى");
+      btn.title = "العودة للأعلى";
+      btn.textContent = "↑";
+      btn.hidden = true;
+      btn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+      document.body.appendChild(btn);
+    }
+    return btn;
+  }
+  function _sync() {
+    const btn = _ensureBtn();
+    const isLite = document.documentElement.dataset.layout === "lite";
+    const y = window.scrollY || document.documentElement.scrollTop || 0;
+    btn.hidden = isLite || y <= 420;
+  }
+  window.addEventListener("scroll", _sync, { passive: true });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", _sync);
+  } else {
+    _sync();
+  }
+})();
+// === Mobile Plan Phase 1: Swipe-Down-to-Close Bottom Sheets ===
+(function () {
+  let backdrop = null;
+  let modal = null;
+  let startY = 0;
+  let startX = 0;
+  let startTime = 0;
+  let dy = 0;
+  let dragging = false;
+
+  function _isMobile() {
+    return window.matchMedia && window.matchMedia("(max-width: 768px)").matches;
+  }
+
+  document.addEventListener("touchstart", (e) => {
+    if (!_isMobile()) return;
+    const t = e.target;
+    if (!t || !t.closest) return;
+    // Do not hijack button/input/select taps inside header
+    if (t.closest("button, input, select, textarea, a")) return;
+    const head = t.closest(".modal-backdrop.open > .modal > .modal-head");
+    const bd = head ? head.closest(".modal-backdrop.open") : null;
+    if (!bd) return;
+    const m = bd.querySelector(":scope > .modal");
+    if (!m) return;
+    const touch = e.touches && e.touches[0];
+    if (!touch) return;
+    backdrop = bd;
+    modal = m;
+    startY = touch.clientY;
+    startX = touch.clientX;
+    startTime = Date.now();
+    dy = 0;
+    dragging = false;
+  }, { passive: true });
+
+  document.addEventListener("touchmove", (e) => {
+    if (!modal || !backdrop) return;
+    const touch = e.touches && e.touches[0];
+    if (!touch) return;
+    const my = touch.clientY - startY;
+    const mx = touch.clientX - startX;
+    if (!dragging) {
+      if (my < 6 || Math.abs(mx) > Math.abs(my) * 1.1) return;
+      dragging = true;
+      modal.classList.add("is-sheet-dragging");
+    }
+    dy = Math.max(0, my);
+    modal.style.transform = `translateY(${dy}px)`;
+    const fade = Math.max(0.25, 1 - dy / 340);
+    backdrop.style.opacity = String(fade);
+  }, { passive: true });
+
+  document.addEventListener("touchend", () => {
+    if (!modal || !backdrop) return;
+    const bd = backdrop;
+    const m = modal;
+    const finalDy = dy;
+    const elapsed = Math.max(1, Date.now() - startTime);
+    const vel = finalDy / elapsed;
+    const wasDragging = dragging;
+    backdrop = null;
+    modal = null;
+    dragging = false;
+    dy = 0;
+
+    m.classList.remove("is-sheet-dragging");
+    if (!wasDragging) return;
+
+    const shouldClose = finalDy >= 90 || (finalDy >= 48 && vel > 0.55);
+    if (shouldClose) {
+      m.style.transform = "translateY(100%)";
+      bd.style.opacity = "0";
+      setTimeout(() => {
+        m.style.transform = "";
+        bd.style.opacity = "";
+        if (bd.id && typeof closeModal === "function") {
+          closeModal(bd.id);
+        } else {
+          const closeBtn = bd.querySelector(".modal-close");
+          if (closeBtn) closeBtn.click();
+          else bd.classList.remove("open");
+        }
+      }, 170);
+    } else {
+      m.style.transform = "";
+      bd.style.opacity = "";
+    }
+  }, { passive: true });
+})();
+// === Mobile Plan Phase 2: Long-Press Quick Action Sheet ===
+(function () {
+  let _timer = null;
+  let _sx = 0, _sy = 0;
+  let _cur = null; // { kind: 'series'|'movie', item }
+
+  function _vib(ms) {
+    try { if (navigator && typeof navigator.vibrate === "function") navigator.vibrate(ms || 16); }
+    catch (e) { if (typeof window.shLogError === "function") window.shLogError("qsheetVib", e); }
+  }
+
+  function _ensureSheet() {
+    let bd = document.getElementById("shQuickSheet");
+    if (!bd) {
+      bd = document.createElement("div");
+      bd.id = "shQuickSheet";
+      bd.className = "sh-qsheet-backdrop sh-no-print";
+      bd.setAttribute("role", "dialog");
+      bd.setAttribute("aria-modal", "true");
+      bd.innerHTML = `<div class="sh-qsheet">
+        <div class="sh-qsheet-handle"></div>
+        <div class="sh-qsheet-head">
+          <div class="sh-qsheet-title" id="shQsTitle"></div>
+          <div class="sh-qsheet-sub" id="shQsSub"></div>
+        </div>
+        <div class="sh-qsheet-grid" id="shQsActions"></div>
+        <button type="button" class="sh-qsheet-cancel" id="shQsClose">إغلاق</button>
+      </div>`;
+      bd.addEventListener("click", (e) => {
+        if (e.target === bd || e.target.closest("#shQsClose")) _close();
+      });
+      document.body.appendChild(bd);
+    }
+    return bd;
+  }
+
+  function _close() {
+    const bd = document.getElementById("shQuickSheet");
+    if (bd) bd.classList.remove("open");
+    _cur = null;
+  }
+
+  function _findTarget(el) {
+    if (!el || !el.closest) return null;
+    if (el.closest("button, input, select, textarea, a")) return null;
+    const mvCard = el.closest("[data-lite-mv], .mv-card[data-id], [data-mv-open]");
+    if (mvCard) {
+      const id = mvCard.getAttribute("data-lite-mv") || mvCard.getAttribute("data-id") || mvCard.getAttribute("data-mv-open");
+      const list = (typeof _liteGetMovies === "function") ? _liteGetMovies() : (typeof _mvState !== "undefined" && Array.isArray(_mvState.movies) ? _mvState.movies : []);
+      const mv = list.find((x) => String(x.id) === String(id));
+      if (mv) return { kind: "movie", item: mv };
+    }
+    const srCard = el.closest(".lite-row[data-cwopen], [data-cwopen], .series-card[data-id], .card[data-id]");
+    if (srCard && typeof state !== "undefined" && Array.isArray(state.series)) {
+      const id = srCard.getAttribute("data-cwopen") || srCard.getAttribute("data-id");
+      const s = state.series.find((x) => String(x.id) === String(id));
+      if (s) return { kind: "series", item: s };
+    }
+    return null;
+  }
+
+  function _open(target) {
+    _cur = target;
+    const bd = _ensureSheet();
+    const titleEl = document.getElementById("shQsTitle");
+    const subEl = document.getElementById("shQsSub");
+    const grid = document.getElementById("shQsActions");
+    const it = target.item;
+    titleEl.textContent = it.title || "";
+
+    if (target.kind === "movie") {
+      const done = it.status === "watched" || it.status === "completed";
+      subEl.textContent = done ? "فيلم • تمت المشاهدة" : "فيلم • في الانتظار";
+      grid.innerHTML = `
+        <button type="button" class="sh-qsheet-btn is-primary is-wide" data-qs-act="mv-toggle">${done ? "إرجاع إلى قائمة الانتظار" : "تحديد كمشاهد"}</button>
+        <button type="button" class="sh-qsheet-btn is-wide" data-qs-act="share">مشاركة العمل</button>`;
+    } else {
+      const ep = Number(it.episode) || 0;
+      const se = Number(it.season) || 1;
+      const isDone = it.status === "completed";
+      subEl.textContent = `مسلسل • الموسم ${se} • الحلقة ${ep}`;
+      grid.innerHTML = `
+        <button type="button" class="sh-qsheet-btn is-primary" data-qs-act="ep-plus">+1 حلقة</button>
+        <button type="button" class="sh-qsheet-btn" data-qs-act="ep-minus"${ep <= 0 ? " disabled" : ""}>-1 حلقة</button>
+        <button type="button" class="sh-qsheet-btn" data-qs-act="toggle-done">${isDone ? "إعادة لأتابعه" : "تحديد كمكتمل"}</button>
+        <button type="button" class="sh-qsheet-btn" data-qs-act="pause">إيقاف مؤقت</button>
+        <button type="button" class="sh-qsheet-btn" data-qs-act="share">مشاركة</button>
+        <button type="button" class="sh-qsheet-btn" data-qs-act="edit">فتح التعديل</button>`;
+    }
+    _vib(18);
+    bd.classList.add("open");
+  }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest("[data-qs-act]") : null;
+    if (!btn || !_cur) return;
+    const act = btn.getAttribute("data-qs-act");
+    const { kind, item } = _cur;
+    _close();
+
+    if (act === "share") {
+      if (typeof window.shShareItem === "function") window.shShareItem(item);
+      else if (navigator.share) navigator.share({ title: item.title || "شاشتي", text: item.title || "" }).catch((err) => { if (typeof window.shLogError === "function") window.shLogError("qsShare", err); });
+      return;
+    }
+
+    if (kind === "movie" && act === "mv-toggle") {
+      const list = (typeof _liteGetMovies === "function") ? _liteGetMovies() : [];
+      const mv = list.find((x) => String(x.id) === String(item.id));
+      if (mv) {
+        const done = mv.status === "watched" || mv.status === "completed";
+        mv.status = done ? "planned" : "watched";
+        mv.updatedAt = Date.now();
+        if (typeof _liteSaveMovies === "function") _liteSaveMovies(list);
+        if (typeof renderAll === "function") renderAll();
+        if (typeof renderLiteAppLayout === "function") renderLiteAppLayout();
+        if (typeof showToast === "function") showToast(done ? `أُعيد «${mv.title}» للانتظار` : `تم تحديد «${mv.title}» كمشاهد`);
+      }
+      return;
+    }
+
+    if (kind === "series") {
+      if (act === "ep-plus" || act === "ep-minus") {
+        const delta = act === "ep-plus" ? 1 : -1;
+        item.episode = Math.max(0, (Number(item.episode) || 0) + delta);
+        item.updatedAt = Date.now();
+        if (delta > 0 && (item.status === "planned" || item.status === "paused")) item.status = "watching";
+        if (typeof pushHistory === "function") pushHistory(item, delta > 0 ? "زيادة حلقة (+1)" : "تراجع حلقة (-1)");
+        if (typeof saveState === "function") saveState();
+        if (typeof renderAll === "function") renderAll();
+        if (typeof renderLiteAppLayout === "function") renderLiteAppLayout();
+        if (typeof showToast === "function") showToast(`الحلقة الحالية من «${item.title}»: ${item.episode}`);
+      } else if (act === "toggle-done") {
+        item.status = item.status === "completed" ? "watching" : "completed";
+        item.updatedAt = Date.now();
+        if (typeof saveState === "function") saveState();
+        if (typeof renderAll === "function") renderAll();
+        if (typeof renderLiteAppLayout === "function") renderLiteAppLayout();
+        if (typeof showToast === "function") showToast(item.status === "completed" ? `اكتمل «${item.title}»` : `أُعيد «${item.title}» إلى أتابعه`);
+      } else if (act === "pause") {
+        item.status = "paused";
+        item.updatedAt = Date.now();
+        if (typeof saveState === "function") saveState();
+        if (typeof renderAll === "function") renderAll();
+        if (typeof renderLiteAppLayout === "function") renderLiteAppLayout();
+        if (typeof showToast === "function") showToast(`أُوقف «${item.title}» مؤقتا`);
+      } else if (act === "edit") {
+        if (typeof openEditModal === "function") openEditModal(item.id);
+        else {
+          const el = document.querySelector(`[data-cwopen="${CSS.escape(String(item.id))}"]`);
+          if (el) el.click();
+        }
+      }
+      _vib(12);
+    }
+  });
+
+  function _clear() {
+    if (_timer) { clearTimeout(_timer); _timer = null; }
+  }
+
+  document.addEventListener("touchstart", (e) => {
+    const t = e.touches && e.touches[0];
+    if (!t) return;
+    const target = _findTarget(e.target);
+    if (!target) return;
+    _sx = t.clientX;
+    _sy = t.clientY;
+    _clear();
+    _timer = setTimeout(() => { _timer = null; _open(target); }, 500);
+  }, { passive: true });
+
+  document.addEventListener("touchmove", (e) => {
+    if (!_timer) return;
+    const t = e.touches && e.touches[0];
+    if (!t) return;
+    if (Math.abs(t.clientX - _sx) > 10 || Math.abs(t.clientY - _sy) > 10) _clear();
+  }, { passive: true });
+
+  document.addEventListener("touchend", _clear, { passive: true });
+  document.addEventListener("touchcancel", _clear, { passive: true });
+})();
+// === Mobile Plan Phase 3: Pull-to-Refresh & Network Status Banner ===
+(function () {
+  // Connection Status Banner
+  let _netTimer = null;
+  function _ensureNetBanner() {
+    let el = document.getElementById("shNetBanner");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "shNetBanner";
+      el.className = "sh-net-banner sh-no-print";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+  function _showOffline() {
+    if (_netTimer) { clearTimeout(_netTimer); _netTimer = null; }
+    const el = _ensureNetBanner();
+    el.classList.remove("is-online");
+    el.textContent = "أنت غير متصل بالإنترنت — تُحفظ تعديلاتك محليا";
+    el.classList.add("is-open");
+  }
+  function _showOnline() {
+    const el = _ensureNetBanner();
+    el.classList.add("is-online");
+    el.textContent = "عاد الاتصال بالإنترنت";
+    el.classList.add("is-open");
+    if (_netTimer) clearTimeout(_netTimer);
+    _netTimer = setTimeout(() => { el.classList.remove("is-open"); }, 3000);
+  }
+  window.addEventListener("offline", _showOffline);
+  window.addEventListener("online", _showOnline);
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", _showOffline);
+    else _showOffline();
+  }
+
+  // Pull-to-Refresh
+  let _ptrEl = null;
+  let _startY = 0;
+  let _startX = 0;
+  let _pull = 0;
+  let _active = false;
+  let _loading = false;
+  const THRESHOLD = 74;
+
+  function _ensurePtr() {
+    if (!_ptrEl) {
+      _ptrEl = document.createElement("div");
+      _ptrEl.id = "shPtrIndicator";
+      _ptrEl.className = "sh-ptr-indicator sh-no-print";
+      _ptrEl.innerHTML = `<span class="sh-ptr-spinner"></span><span id="shPtrText">اسحب للتحديث</span>`;
+      document.body.appendChild(_ptrEl);
+    }
+    return _ptrEl;
+  }
+
+  async function _runRefresh() {
+    if (_loading) return;
+    _loading = true;
+    const el = _ensurePtr();
+    const txt = document.getElementById("shPtrText");
+    el.classList.add("is-visible", "is-loading");
+    el.classList.remove("is-ready");
+    el.style.transform = "translate(-50%, 6px)";
+    if (txt) txt.textContent = "جارٍ التحديث...";
+    try {
+      if (typeof renderAll === "function") renderAll();
+      if (typeof renderLiteAppLayout === "function") renderLiteAppLayout();
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg && typeof reg.update === "function") await reg.update();
+      }
+      if (typeof showToast === "function") showToast("تم تحديث الواجهة");
+    } catch (err) {
+      if (typeof window.shLogError === "function") window.shLogError("pullRefresh", err);
+    } finally {
+      setTimeout(() => {
+        el.classList.remove("is-visible", "is-loading", "is-ready");
+        el.style.transform = "";
+        _loading = false;
+      }, 480);
+    }
+  }
+
+  document.addEventListener("touchstart", (e) => {
+    if (_loading) return;
+    if ((window.scrollY || document.documentElement.scrollTop || 0) > 2) return;
+    if (document.querySelector(".modal-backdrop.open, .sh-qsheet-backdrop.open")) return;
+    const t = e.touches && e.touches[0];
+    if (!t) return;
+    _startY = t.clientY;
+    _startX = t.clientX;
+    _pull = 0;
+    _active = false;
+  }, { passive: true });
+
+  document.addEventListener("touchmove", (e) => {
+    if (_loading || !_startY) return;
+    const t = e.touches && e.touches[0];
+    if (!t) return;
+    const dy = t.clientY - _startY;
+    const dx = t.clientX - _startX;
+    if (!_active) {
+      if (dy < 16 || Math.abs(dx) > Math.abs(dy)) return;
+      if ((window.scrollY || document.documentElement.scrollTop || 0) > 2) return;
+      _active = true;
+    }
+    _pull = Math.min(120, dy * 0.65);
+    const el = _ensurePtr();
+    const txt = document.getElementById("shPtrText");
+    el.classList.add("is-visible");
+    el.classList.toggle("is-ready", _pull >= THRESHOLD);
+    el.style.transform = `translate(-50%, ${Math.round(_pull - 58)}px)`;
+    if (txt) txt.textContent = _pull >= THRESHOLD ? "اترك للتحديث" : "اسحب للتحديث";
+  }, { passive: true });
+
+  document.addEventListener("touchend", () => {
+    if (!_active) { _startY = 0; return; }
+    const shouldRefresh = _pull >= THRESHOLD;
+    _active = false;
+    _startY = 0;
+    _pull = 0;
+    if (shouldRefresh) {
+      _runRefresh();
+    } else if (_ptrEl) {
+      _ptrEl.classList.remove("is-visible", "is-ready");
+      _ptrEl.style.transform = "";
+    }
+  }, { passive: true });
+})();
+// === Mobile Plan Phase 4: Hide Bottom Nav & Floating Controls While Keyboard Is Open ===
+(function () {
+  let _baseH = window.innerHeight;
+  function _isMobile() {
+    return window.matchMedia && window.matchMedia("(max-width: 768px)").matches;
+  }
+  function _syncKb() {
+    if (!_isMobile()) { document.body.classList.remove("sh-kb-open"); return; }
+    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    if (vh > _baseH) _baseH = vh;
+    const active = document.activeElement;
+    const isInput = Boolean(active && /^(INPUT|TEXTAREA|SELECT)$/i.test(active.tagName));
+    const kbOpen = isInput && (_baseH - vh > 130);
+    document.body.classList.toggle("sh-kb-open", kbOpen);
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", _syncKb);
+  }
+  document.addEventListener("focusin", () => setTimeout(_syncKb, 120));
+  document.addEventListener("focusout", () => setTimeout(() => { document.body.classList.remove("sh-kb-open"); }, 120));
 })();

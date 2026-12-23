@@ -1,4 +1,4 @@
-/* Shashati v1.36.0 — Optimized Stylesheet */
+/* Shashati v1.37.0 — Optimized Stylesheet */
 :root, [data-theme="cocoa"] {
 --bg-main: #181513;
 --bg-deep: #12100e;
@@ -11199,5 +11199,583 @@ body.sh-night-dim .hero-card:hover .hero-bg {
   .lite-chip {
     min-height: 36px;
     padding: 6px 11px;
+  }
+}
+/* === Fix: Light-Mode Series Detail Backdrop & Universal .sh-p1-* Quick Controls === */
+[data-mode="light"] .modal-backdrop {
+  background: rgba(15, 23, 42, 0.38) !important;
+  backdrop-filter: blur(8px);
+}
+[data-mode="light"] .hybrid-bg-shade {
+  background: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0.90) 0%,
+    rgba(248, 250, 252, 0.84) 55%,
+    rgba(255, 255, 255, 0.94) 100%
+  ) !important;
+}
+[data-mode="light"] .hybrid-synopsis {
+  background: rgba(15, 23, 42, 0.04) !important;
+  border-color: var(--border) !important;
+  color: var(--text-main) !important;
+}
+[data-mode="light"] .hybrid-ep-progress {
+  background: rgba(15, 23, 42, 0.045) !important;
+  border-color: var(--border) !important;
+}
+[data-mode="light"] .hybrid-meter-wrap,
+[data-mode="light"] .hybrid-stepper-box {
+  color: var(--text-main);
+}
+[data-mode="light"] .mv-detail-poster {
+  background: var(--bg-deep) !important;
+}
+[data-mode="oled"] .hybrid-bg-shade {
+  background: linear-gradient(
+    120deg,
+    rgba(0, 0, 0, 0.86) 0%,
+    rgba(0, 0, 0, 0.72) 55%,
+    rgba(0, 0, 0, 0.90) 100%
+  ) !important;
+}
+
+/* Quick Episode / Binge / Next Season / Rewatch Controls (ALL modes) */
+.sh-p1-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.sh-p1-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 5px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated, var(--bg-card));
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease, color 0.15s ease;
+  touch-action: manipulation;
+}
+.sh-p1-pill:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.sh-p1-pill:active {
+  transform: scale(0.96);
+}
+.sh-p1-pill.is-accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text, #111318);
+  font-weight: 800;
+}
+.sh-p1-pill.is-accent:hover {
+  background: var(--accent-hover, var(--accent));
+  border-color: var(--accent-hover, var(--accent));
+}
+#shRewatchDecBtn {
+  min-width: 34px;
+  padding: 5px 9px;
+  font-size: 0.9rem;
+}
+.sh-p1-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-soft, var(--border));
+  background: var(--bg-deep);
+  font-size: 0.78rem;
+}
+[data-mode="light"] .sh-p1-row {
+  background: rgba(15, 23, 42, 0.035);
+  border-color: var(--border);
+}
+[data-mode="oled"] .sh-p1-row {
+  background: #0c0d10;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.sh-p1-row select,
+.sh-p1-row input[type="text"] {
+  flex: 1 1 170px;
+  min-width: 0;
+  padding: 6px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.76rem;
+}
+.sh-rem-time {
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-variant-numeric: tabular-nums;
+}
+.sh-ep-cached-hint {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+/* === Universal Mobile Browsing & Navigation Polish (Classic / Studio / Lite) === */
+html, body {
+  overflow-x: clip;
+  scroll-padding-bottom: 96px;
+}
+
+@media (max-width: 768px) {
+  /* Single-row touch-scrollable Platform Rail (saves ~90px above the fold) */
+  .platforms-strip {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    padding-bottom: 4px !important;
+    gap: 6px !important;
+  }
+  .platforms-strip::-webkit-scrollbar {
+    display: none;
+  }
+  .platforms-strip .platform-chip {
+    flex: 0 0 auto !important;
+    scroll-snap-align: start;
+    min-height: 38px !important;
+    padding: 7px 12px 9px !important;
+  }
+
+  /* Smooth single-row Status Tabs */
+  .tabs-track {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    max-width: 100%;
+  }
+  .tabs-track::-webkit-scrollbar {
+    display: none;
+  }
+  .tabs-track .tab-btn {
+    flex: 0 0 auto !important;
+    scroll-snap-align: start;
+    min-height: 38px;
+    white-space: nowrap;
+  }
+
+  /* Native Bottom-Sheet Modals across all layouts */
+  .modal-backdrop {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+  .modal-backdrop > .modal {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 92dvh !important;
+    border-radius: 20px 20px 0 0 !important;
+    border-bottom: none !important;
+    margin: 0 !important;
+    padding-bottom: env(safe-area-inset-bottom) !important;
+    -webkit-overflow-scrolling: touch;
+    transform: translateY(16px);
+  }
+  .modal-backdrop.open > .modal {
+    transform: translateY(0);
+  }
+  .modal-head {
+    padding: 14px 16px !important;
+    border-radius: 20px 20px 0 0 !important;
+  }
+  .modal-close {
+    width: 40px !important;
+    height: 40px !important;
+    font-size: 1.25rem !important;
+  }
+  .modal-body {
+    padding: 14px 16px !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .modal-foot {
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom)) !important;
+  }
+
+  /* Scrollable Settings Navigation tabs without squishing */
+  #settingsModal .settings-nav {
+    overflow-x: auto !important;
+    justify-content: flex-start !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px !important;
+    padding: 8px 12px !important;
+  }
+  #settingsModal .settings-nav::-webkit-scrollbar {
+    display: none;
+  }
+  #settingsModal .settings-nav .s-nav-btn,
+  #settingsModal .settings-nav button {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    min-height: 36px;
+  }
+
+  /* Comfortable tap targets for quick episode & modal controls */
+  .sh-p1-pill {
+    min-height: 38px !important;
+    padding: 7px 12px !important;
+    font-size: 0.78rem !important;
+  }
+  #shRewatchDecBtn {
+    min-width: 40px !important;
+  }
+  .btn-sm {
+    min-height: 36px;
+  }
+
+  /* Safe clearance above mobile bottom navigation bar across Classic & Studio */
+  [data-layout="classic"] body,
+  [data-layout="studio"] body,
+  [data-layout="classic"] .app-shell,
+  [data-layout="studio"] .app-shell {
+    padding-bottom: calc(82px + env(safe-area-inset-bottom));
+  }
+
+  /* Clear positioning of Undo bar so it never collides with bottom nav */
+  .sh-mobile-undo-bar {
+    bottom: calc(74px + env(safe-area-inset-bottom)) !important;
+  }
+
+  /* Smooth momentum scroll for horizontal rails in Studio & Classic */
+  .hero-grid,
+  .continue-rail,
+  .cw-rail,
+  .tag-strip {
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+  }
+
+  /* Ensure card tap highlight feels clean */
+  .card, .series-card, .mv-card, .lite-row, button {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Global floating Scroll-to-Top button for Classic & Studio */
+.sh-global-scroll-top {
+  position: fixed;
+  inset-inline-start: 16px;
+  bottom: calc(78px + env(safe-area-inset-bottom));
+  z-index: 930;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated, var(--bg-card));
+  color: var(--text-main);
+  font-size: 1.05rem;
+  font-weight: 900;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+  transition: transform 0.14s ease, opacity 0.18s ease, background 0.15s ease;
+}
+.sh-global-scroll-top:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.sh-global-scroll-top:active {
+  transform: scale(0.92);
+}
+.sh-global-scroll-top[hidden] {
+  display: none !important;
+}
+[data-mode="light"] .sh-global-scroll-top {
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+}
+@media (min-width: 769px) {
+  .sh-global-scroll-top {
+    bottom: 22px;
+  }
+}
+/* === Mobile Plan Phase 1: Bottom-Sheet Drag Handle & Swipe-Down-to-Close === */
+@media (max-width: 768px) {
+  .modal-backdrop > .modal {
+    will-change: transform;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease !important;
+  }
+  .modal-backdrop > .modal.is-sheet-dragging {
+    transition: none !important;
+  }
+  .modal-backdrop > .modal > .modal-head {
+    position: sticky;
+    top: 0;
+    padding-top: 22px !important;
+    touch-action: none;
+    cursor: grab;
+  }
+  .modal-backdrop > .modal > .modal-head::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.48);
+    pointer-events: none;
+  }
+  [data-mode="light"] .modal-backdrop > .modal > .modal-head::before {
+    background: rgba(15, 23, 42, 0.24);
+  }
+  [data-mode="oled"] .modal-backdrop > .modal > .modal-head::before {
+    background: rgba(255, 255, 255, 0.32);
+  }
+}
+/* === Mobile Plan Phase 2: Long-Press Quick Action Sheet === */
+.sh-qsheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10080;
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+[data-mode="light"] .sh-qsheet-backdrop {
+  background: rgba(15, 23, 42, 0.36);
+}
+.sh-qsheet-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.sh-qsheet {
+  width: 100%;
+  max-width: 480px;
+  border-radius: 22px 22px 0 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+  transform: translateY(28px);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 -14px 36px rgba(0, 0, 0, 0.35);
+}
+.sh-qsheet-backdrop.open .sh-qsheet {
+  transform: translateY(0);
+}
+.sh-qsheet-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.48);
+  margin: 0 auto 2px;
+}
+[data-mode="light"] .sh-qsheet-handle {
+  background: rgba(15, 23, 42, 0.22);
+}
+.sh-qsheet-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-soft, var(--border));
+}
+.sh-qsheet-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sh-qsheet-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.sh-qsheet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.sh-qsheet-btn {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-deep);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.sh-qsheet-btn:active {
+  transform: scale(0.96);
+}
+.sh-qsheet-btn.is-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text, #111318);
+  font-weight: 800;
+}
+.sh-qsheet-btn.is-wide {
+  grid-column: 1 / -1;
+}
+.sh-qsheet-cancel {
+  min-height: 42px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+/* === Mobile Plan Phase 3: Pull-to-Refresh & Connection Status Banner === */
+.sh-ptr-indicator {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translate(-50%, -72px);
+  z-index: 10070;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--bg-elevated, var(--bg-card));
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.sh-ptr-indicator.is-visible {
+  opacity: 1;
+}
+.sh-ptr-indicator.is-ready {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.sh-ptr-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+}
+.sh-ptr-indicator.is-loading .sh-ptr-spinner {
+  animation: shPtrSpin 0.75s linear infinite;
+}
+@keyframes shPtrSpin {
+  to { transform: rotate(360deg); }
+}
+
+.sh-net-banner {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translate(-50%, -120%);
+  z-index: 10090;
+  max-width: calc(100vw - 24px);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: #b91c1c;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  opacity: 0;
+  pointer-events: none;
+  text-align: center;
+}
+.sh-net-banner.is-open {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+.sh-net-banner.is-online {
+  background: #047857;
+}
+/* === Mobile Plan Phases 4 & 5: Keyboard-Aware Nav, Density & Scroll Performance === */
+body.sh-kb-open .bottom-nav,
+body.sh-kb-open .mobile-bottom-nav,
+body.sh-kb-open #bottomNav,
+body.sh-kb-open .sh-global-scroll-top,
+body.sh-kb-open .lite-scroll-top,
+body.sh-kb-open .sh-mobile-undo-bar {
+  transform: translateY(140%) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.series-card,
+.mv-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 260px;
+}
+.lite-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 76px;
+}
+.series-card img,
+.mv-card img,
+.card-cover img {
+  object-fit: cover;
+}
+
+@media (max-width: 430px) {
+  .series-grid,
+  .mv-grid,
+  .grid {
+    gap: 10px !important;
+  }
+  .sh-global-scroll-top {
+    width: 40px;
+    height: 40px;
+    inset-inline-start: 12px;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+  }
+  .lite-scroll-top {
+    width: 42px;
+    height: 42px;
+    inset-inline-end: 12px;
+    bottom: calc(18px + env(safe-area-inset-bottom));
   }
 }
