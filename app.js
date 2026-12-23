@@ -121,13 +121,13 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       try {
         const raw = localStorage.getItem(PREFS_KEY);
         if (raw) Object.assign(prefs, JSON.parse(raw));
-      } catch (e) {}
+      } catch (e) { if (typeof window.shLogError === "function") window.shLogError("jsonParse", e); }
       applyPrefs();
     }
 
     function savePrefs(stamp = true) {
       if (stamp) prefs.prefsUpdatedAt = Date.now();
-      try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
+      try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
       idbSet("prefs", prefs);
     }
 
@@ -138,7 +138,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length > 0) { state.series = parsed; return; }
         }
-      } catch (e) {}
+      } catch (e) { if (typeof window.shLogError === "function") window.shLogError("jsonParse", e); }
       state.series = JSON.parse(JSON.stringify(INITIAL_SERIES));
       saveState(false);
     }
@@ -152,7 +152,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         const idbTs = Number(savedPrefs.prefsUpdatedAt) || 0;
         if (idbTs > localTs) {
           Object.assign(prefs, savedPrefs);
-          try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
+          try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
           applyPrefs();
         }
       }
@@ -170,13 +170,13 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     function buildBackupPayload() {
       const safePrefs = { theme: prefs.theme, font: prefs.font, fontScale: prefs.fontScale, autoBackupOnClose: prefs.autoBackupOnClose, layout: prefs.layout || "classic", prefsUpdatedAt: Number(prefs.prefsUpdatedAt) || 0 };
       let historyArr = [];
-      try { const h = JSON.parse(localStorage.getItem("shashati_history_v1") || "[]"); if (Array.isArray(h)) historyArr = h.slice(0, 250); } catch (e) {}
+      try { const h = JSON.parse(localStorage.getItem("shashati_history_v1") || "[]"); if (Array.isArray(h)) historyArr = h.slice(0, 250); } catch (e) { if (typeof window.shLogError === "function") window.shLogError("jsonParse", e); }
       let deletedMap = {};
-      try { deletedMap = JSON.parse(localStorage.getItem("shashati_deleted_v1") || "{}") || {}; } catch (e) {}
+      try { deletedMap = JSON.parse(localStorage.getItem("shashati_deleted_v1") || "{}") || {}; } catch (e) { if (typeof window.shLogError === "function") window.shLogError("jsonParse", e); }
       let remindersArr = [];
-      try { const r = JSON.parse(localStorage.getItem("shashati_reminders_v1") || "[]"); if (Array.isArray(r)) remindersArr = r; } catch (e) {}
+      try { const r = JSON.parse(localStorage.getItem("shashati_reminders_v1") || "[]"); if (Array.isArray(r)) remindersArr = r; } catch (e) { if (typeof window.shLogError === "function") window.shLogError("jsonParse", e); }
       let streakObj = {};
-      try { streakObj = JSON.parse(localStorage.getItem("shashati_streak_v1") || "{}") || {}; } catch (e) {}
+      try { streakObj = JSON.parse(localStorage.getItem("shashati_streak_v1") || "{}") || {}; } catch (e) { if (typeof window.shLogError === "function") window.shLogError("jsonParse", e); }
       return { app: "Shashati Series Tracker", version: 2, exportedAt: new Date().toISOString(), prefs: safePrefs, series: state.series, history: historyArr, deleted: deletedMap, collections: Array.isArray(prefs.collections) ? prefs.collections : [], annualGoal: Number(prefs.annualGoal) || 24, reminders: remindersArr, streak: streakObj, movies: (typeof _mvState !== "undefined" && Array.isArray(_mvState.movies)) ? _mvState.movies : [], deletedMovies: (() => { try { return JSON.parse(localStorage.getItem("shashati_mv_deleted_v1") || "{}") || {}; } catch (e) { return {}; } })() };
     }
 
@@ -212,7 +212,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
 
     function saveState(markDirty = true) {
       idbSet("series", state.series);
-      try { (window.shSafeStorage ? window.shSafeStorage.set : localStorage.setItem.bind(localStorage))(STORAGE_KEY, JSON.stringify(state.series)); } catch (e) {}
+      try { (window.shSafeStorage ? window.shSafeStorage.set : localStorage.setItem.bind(localStorage))(STORAGE_KEY, JSON.stringify(state.series)); } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
       if (markDirty) {
         state.dirtySinceExport = true;
         if (state.fileHandle) writeToLinkedFile(true);
@@ -368,10 +368,10 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         } else {
           localStorage.setItem(SH_RECENT_SEARCH_KEY, JSON.stringify(prev.slice(0, 6)));
         }
-      } catch (_) {}
+      } catch (_) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", _); }
     };
     window.shClearRecentSearches = function() {
-      try { localStorage.removeItem(SH_RECENT_SEARCH_KEY); } catch (_) {}
+      try { localStorage.removeItem(SH_RECENT_SEARCH_KEY); } catch (_) { if (typeof window.shLogError === "function") window.shLogError("storageRemove", _); }
     };
     function _shSeriesHaystack(item) {
       const stLbl = (typeof STATUS_LABELS === "object" && STATUS_LABELS[item.status] && STATUS_LABELS[item.status].label) || item.status || "";
@@ -1278,7 +1278,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     document.getElementById("importJsonInput").addEventListener("change", (e) => {
       const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
         try {
           const parsed = JSON.parse(reader.result);
           const list = Array.isArray(parsed) ? parsed : parsed.series;
@@ -1293,7 +1293,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
           const _diffMsg = state.importMode === "replace"
             ? `معاينة الاستبدال:\nسيتم استبدال مكتبتك الحالية (${state.series.length} مسلسل) بالملف (${list.length} مسلسل).\nهل تريد المتابعة؟`
             : `معاينة الدمج:\nسيُضاف: ${_willAdd} مسلسل جديد\nسيتحدث: ${_willUpd} مسلسل موجود\nهل تريد المتابعة؟`;
-          if (!confirm(_diffMsg)) { e.target.value = ""; return; }
+          if (!(await window.shConfirmDialog(_diffMsg, { title: "معاينة الاستيراد", okText: "متابعة" }))) { e.target.value = ""; return; }
           if (state.importMode === "replace") { state.series = list; showToast(`تم استرجاع ${list.length} مسلسلا`); }
           else {
             const byTitle = new Map(state.series.map((s) => [s.title.toLowerCase(), s])); let added = 0;
@@ -1495,7 +1495,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
           savePrefs();
           return match.id;
         }
-      } catch (e) {}
+      } catch (e) { if (typeof window.shLogError === "function") window.shLogError("gist", e); }
       return "";
     }
 
@@ -1606,7 +1606,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
               if (typeof syncMvViewButtons === "function") syncMvViewButtons();
               if (typeof updateNotifBell === "function") updateNotifBell();
             }
-          } catch (e) {}
+          } catch (e) { if (typeof window.shLogError === "function") window.shLogError("sync", e); }
         }
         if (Array.isArray(parsed.reminders)) {
           try {
@@ -1626,7 +1626,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
             if (rDate > lDate || (rDate === lDate && rCount > lCount)) {
               localStorage.setItem("shashati_streak_v1", JSON.stringify({ count: rCount, lastDate: rDate }));
             }
-          } catch (e) {}
+          } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
         }
                 if (parsed.annualGoal && Number(parsed.annualGoal) > 0 && !prefs.annualGoal) {
           prefs.annualGoal = Number(parsed.annualGoal);
@@ -1643,7 +1643,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
               seenH.add(k); return true;
             }).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 250);
             localStorage.setItem("shashati_history_v1", JSON.stringify(mergedH));
-          } catch (e) {}
+          } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
         }
         if (parsed.prefs) {
           const remoteTs = Number(parsed.prefs.prefsUpdatedAt) || 0;
@@ -1806,7 +1806,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       } catch (e) { return new Set(); }
     }
     function saveDismissedSet(set) {
-      try { localStorage.setItem("shashati_discover_dismissed", JSON.stringify(Array.from(set))); } catch (e) {}
+      try { localStorage.setItem("shashati_discover_dismissed", JSON.stringify(Array.from(set))); } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
     }
 
     function fetchWithTimeout(url, ms = 12000) {
@@ -2388,7 +2388,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         el.classList.remove("active");
       }
     }
-    try { applyCustomAppBg(localStorage.getItem(CUSTOM_BG_KEY) || ""); } catch (e) {}
+    try { applyCustomAppBg(localStorage.getItem(CUSTOM_BG_KEY) || ""); } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageRead", e); }
 
     function applyLbTransform() {
       const imgEl = document.getElementById("lbImg");
@@ -2428,13 +2428,13 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     document.getElementById("lbSetBgBtn")?.addEventListener("click", () => {
       const cur = lightboxState.items[lightboxState.index];
       if (!cur) return;
-      try { localStorage.setItem(CUSTOM_BG_KEY, cur.url); } catch (e) {}
+      try { localStorage.setItem(CUSTOM_BG_KEY, cur.url); } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
       applyCustomAppBg(cur.url);
       showToast("تم تعيين الصورة كخلفية لموقع شاشتي");
     });
 
     document.getElementById("clearCustomBgBtn")?.addEventListener("click", () => {
-      try { localStorage.removeItem(CUSTOM_BG_KEY); } catch (e) {}
+      try { localStorage.removeItem(CUSTOM_BG_KEY); } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageRemove", e); }
       applyCustomAppBg("");
       showToast("تمت إزالة الخلفية المخصصة");
     });
@@ -3382,7 +3382,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.32.2";
+      const swCode = `const CACHE_NAME = "shashati-v1.32.3";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -3499,7 +3499,7 @@ self.addEventListener("fetch", (e) => {
       } catch (e) { return []; }
     }
     function saveTrash(arr) {
-      try { localStorage.setItem(TRASH_KEY, JSON.stringify(arr)); } catch (e) {}
+      try { localStorage.setItem(TRASH_KEY, JSON.stringify(arr)); } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
       updateTrashBadge();
     }
     function pushToTrash(item) {
@@ -3769,7 +3769,7 @@ self.addEventListener("fetch", (e) => {
           const k = localStorage.key(i) || "";
           lsBytes += (k.length + (localStorage.getItem(k) || "").length) * 2;
         }
-      } catch (e) {}
+      } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageRead", e); }
       const lsKb = (lsBytes / 1024).toFixed(1);
 
       if (navigator.storage && navigator.storage.estimate) {
@@ -4017,7 +4017,7 @@ self.addEventListener("fetch", (e) => {
     // === Dual Layout Controller (Classic & Studio Sidebar) ===
     function applyLayoutPref() {
       const mode = (prefs.layout === "studio" || prefs.layout === "lite") ? prefs.layout : "classic";
-      if (prefs.layout && prefs.layout !== mode) { prefs.layout = mode; try { savePrefs(); } catch (_) {} }
+      if (prefs.layout && prefs.layout !== mode) { prefs.layout = mode; try { savePrefs(); } catch (_) { if (typeof window.shLogError === "function") window.shLogError("save", _); } }
       document.documentElement.setAttribute("data-layout", mode);
       document.querySelectorAll("[data-layout-pick]").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.layoutPick === mode);
@@ -4139,7 +4139,7 @@ self.addEventListener("fetch", (e) => {
         episode: item.episode || 0,
         at: new Date().toISOString()
       });
-      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 200))); } catch (e) {}
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 200))); } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
     }
     function renderHistoryModal() {
       const wrap = document.getElementById("historyList");
@@ -4756,10 +4756,11 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.32.2";
+    const APP_VERSION = "1.32.3";
     const APP_RELEASE_DATE = "2026-12-23";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
+      "صقل شامل للوحة الإعدادات والأداء والتجربة (v1.32.3): نقل صندوق البحث إلى الشريط العلوي دون قص وتوسيع النافذة إلى 820px بخلفية معتمة هادئة، تصغير الثيمات إلى شبكة أفقية متوازنة (2×5) وإصلاح رقم الإصدار القديم في التذييل، استبدال جميع نوافذ confirm وprompt البدائية بنافذة عربية مدمجة متناسقة مع الثيم (shActionDialogModal)، ترقية بحث الإعدادات (إخفاء العناوين الفارغة ورسالة عدم التطابق ومسح بـ Escape) وصقل باقي التبويبات، ربط 63 كتلة catch مهمة بسجل الأخطاء (shLogError)، تخفيف style.css بمقدار 69.4KB دون أي تغيير في القواعد، وإضافة شريط ملخص حي في تبويب النسخ المحلي لعدد المسلسلات والأفلام وتاريخ آخر نسخة احتياطية.",
       "إصلاحات الفحص الأمني والمنطقي (v1.32.2): إصلاح مسح سجل الأخطاء الفعلي في الذاكرة (shClearErrorLog)، ربط مؤشر حالة المزامنة بدالة Gist (scheduleGistPush)، توحيد theme_color في manifest.json إلى #101114، إضافة دالة تنقية الروابط (shSafeUrl) وسياسة Content-Security-Policy متوازنة، وتنظيف 23 كتلة CSS ميتة من الأنماط المحذوفة.",
       "صقل وتنسيق لوحة الإعدادات على الحاسوب (v1.32.1): عرض متوازن 740px، دمج البحث في سطر التبويبات، توحيد سطح البطاقات وإلغاء الإطارات المتداخلة والحدود القديمة، تحويل خيارات الرئيسية إلى شرائح أنيقة، توزيع الثيمات على 3 أعمدة مقروءة، وإظهار شريط المعاينة الحية داخل تبويب المظهر فقط.",
       "إعدادات الحاسوب (تصميم 4): نافذة عمود مركزي نحيف (660px) بتبويبات علوية مدمجة ومعاينة حية مصغّرة وشبكة ثيمات من 5 أعمدة مع إبقاء الشريط السفلي العائم للهاتف.",
@@ -4811,7 +4812,7 @@ self.addEventListener("fetch", (e) => {
           umv: Boolean(document.getElementById("shTogUmv")?.checked),
           svbar: Boolean(document.getElementById("shTogSvbar")?.checked)
         };
-        try { localStorage.setItem(SH_HOME_SEC_KEY, JSON.stringify(cfg)); } catch (_) {}
+        try { localStorage.setItem(SH_HOME_SEC_KEY, JSON.stringify(cfg)); } catch (_) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", _); }
         _shApplyHomeSec();
       });
     });
@@ -4964,15 +4965,17 @@ self.addEventListener("fetch", (e) => {
         return;
       }
       if (e.target.closest("#shResetVisualPrefsBtn")) {
-        if (!confirm("إعادة ضبط المظهر والخط ونمط التخطيط فقط دون المساس بالمكتبة أو المزامنة؟")) return;
-        prefs.theme = "obsidian_amber";
-        prefs.font = "cairo";
-        prefs.layout = "classic";
-        prefs.numerals = "latin";
-        savePrefs();
-        if (typeof applyPrefs === "function") applyPrefs();
-        if (typeof shSyncSettingsLivePreview === "function") shSyncSettingsLivePreview();
-        showToast("تمت إعادة ضبط الإعدادات البصرية");
+        window.shConfirmDialog("إعادة ضبط المظهر والخط ونمط التخطيط فقط دون المساس بالمكتبة أو المزامنة؟", { title: "إعادة ضبط الإعدادات البصرية", okText: "إعادة ضبط", danger: true }).then((ok) => {
+          if (!ok) return;
+          prefs.theme = "obsidian_amber";
+          prefs.font = "cairo";
+          prefs.layout = "classic";
+          prefs.numerals = "latin";
+          savePrefs();
+          if (typeof applyPrefs === "function") applyPrefs();
+          if (typeof shSyncSettingsLivePreview === "function") shSyncSettingsLivePreview();
+          showToast("تمت إعادة ضبط الإعدادات البصرية");
+        });
         return;
       }
       if (e.target.closest("#shOpenErrorLogBtn")) {
@@ -4988,7 +4991,7 @@ self.addEventListener("fetch", (e) => {
         return;
       }
       if (e.target.closest("#shClearErrorLogBtn")) {
-        if (typeof window.shClearErrorLog === "function") window.shClearErrorLog(); else { try { localStorage.removeItem("shashati_error_log_v1"); } catch (_) {} }
+        if (typeof window.shClearErrorLog === "function") window.shClearErrorLog(); else { try { localStorage.removeItem("shashati_error_log_v1"); } catch (_) { if (typeof window.shLogError === "function") window.shLogError("storageRemove", _); } }
         const pre = document.getElementById("shErrorLogPre");
         if (pre) pre.textContent = "لا توجد أخطاء مسجلة.";
         showToast("تم مسح سجل الأخطاء");
@@ -5001,9 +5004,9 @@ self.addEventListener("fetch", (e) => {
     function _shCollectAnalytics() {
       const series = state.series || [];
       let movies = [];
-      try { movies = (typeof _mvState !== "undefined" && Array.isArray(_mvState.movies)) ? _mvState.movies : (JSON.parse(localStorage.getItem("shashati_movies_v1") || "[]") || []); } catch (_) {}
+      try { movies = (typeof _mvState !== "undefined" && Array.isArray(_mvState.movies)) ? _mvState.movies : (JSON.parse(localStorage.getItem("shashati_movies_v1") || "[]") || []); } catch (_) { if (typeof window.shLogError === "function") window.shLogError("jsonParse", _); }
       let history = [];
-      try { history = JSON.parse(localStorage.getItem("shashati_history_v1") || "[]") || []; } catch (_) {}
+      try { history = JSON.parse(localStorage.getItem("shashati_history_v1") || "[]") || []; } catch (_) { if (typeof window.shLogError === "function") window.shLogError("jsonParse", _); }
 
       const completedS = series.filter((s) => s.status === "completed").length;
       const completedM = movies.filter((m) => m && m.status === "completed").length;
@@ -5166,7 +5169,7 @@ self.addEventListener("fetch", (e) => {
           const parsed = raw ? JSON.parse(raw) : [];
           if (Array.isArray(parsed)) movies = parsed;
         }
-      } catch (_) {}
+      } catch (_) { if (typeof window.shLogError === "function") window.shLogError("jsonParse", _); }
       const today = new Date().toISOString().slice(0, 10);
       const picks = movies.filter((m) => m && (m.status === "watching" || (m.status === "planned" && m.releaseDate && m.releaseDate >= today))).slice(0, 8);
       if (!picks.length) { strip.classList.remove("show"); strip.innerHTML = ""; return; }
@@ -5206,7 +5209,7 @@ self.addEventListener("fetch", (e) => {
       }
       if (_shTlFilter === "all" || _shTlFilter === "movies") {
         let mv = [];
-        try { mv = (typeof _mvState !== "undefined" && Array.isArray(_mvState.movies)) ? _mvState.movies : (JSON.parse(localStorage.getItem("shashati_movies_v1") || "[]") || []); } catch (_) {}
+        try { mv = (typeof _mvState !== "undefined" && Array.isArray(_mvState.movies)) ? _mvState.movies : (JSON.parse(localStorage.getItem("shashati_movies_v1") || "[]") || []); } catch (_) { if (typeof window.shLogError === "function") window.shLogError("jsonParse", _); }
         mv.forEach((m) => {
           const y = parseInt(String(m?.year || m?.releaseDate || "").slice(0, 4)) || 0;
           if (y >= 1900) items.push({ kind: "movie", id: m.id, title: m.title, year: y, label: "فيلم" });
@@ -5326,7 +5329,7 @@ self.addEventListener("fetch", (e) => {
         const s = JSON.stringify(arr.slice(0, 8));
         if (typeof window.shSafeStorage === "function") window.shSafeStorage(SH_SMART_VIEWS_KEY, s);
         else localStorage.setItem(SH_SMART_VIEWS_KEY, s);
-      } catch (_) {}
+      } catch (_) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", _); }
     }
     function renderSmartViewsBar() {
       const bar = document.getElementById("shSmartViewsBar");
@@ -5408,7 +5411,7 @@ self.addEventListener("fetch", (e) => {
         const keys = Object.keys(cache);
         if (keys.length > 25) delete cache[keys[0]];
         localStorage.setItem(SH_EP_CACHE_KEY, JSON.stringify(cache));
-      } catch (_) {}
+      } catch (_) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", _); }
     };
     function _shUpdateCachedEpHint() {
       const hint = document.getElementById("shEpCachedHint");
@@ -5464,19 +5467,20 @@ self.addEventListener("fetch", (e) => {
         return;
       }
       if (e.target.closest("#shSaveSmartViewBtn")) {
-        const name = prompt("اكتب اسما قصيرا للفلتر المحفوظ:");
-        if (!name || !name.trim()) return;
-        const views = _shLoadSmartViews();
-        views.unshift({
-          name: name.trim().slice(0, 26),
-          status: state.statusFilter,
-          platform: state.platformFilter,
-          search: state.search.trim(),
-          sort: state.sort
+        window.shPromptDialog("اكتب اسما قصيرا للفلتر المحفوظ:", "", { title: "حفظ فلتر سريع", placeholder: "مثال: دراما غير مكتملة", okText: "حفظ" }).then((name) => {
+          if (!name || !name.trim()) return;
+          const views = _shLoadSmartViews();
+          views.unshift({
+            name: name.trim().slice(0, 26),
+            status: state.statusFilter,
+            platform: state.platformFilter,
+            search: state.search.trim(),
+            sort: state.sort
+          });
+          _shSaveSmartViews(views);
+          renderSmartViewsBar();
+          showToast(`تم حفظ الفلتر «${name.trim()}»`);
         });
-        _shSaveSmartViews(views);
-        renderSmartViewsBar();
-        showToast(`تم حفظ الفلتر «${name.trim()}»`);
         return;
       }
       if (e.target.closest("#shOpenCompareBtn")) {
@@ -5740,14 +5744,14 @@ self.addEventListener("fetch", (e) => {
     }
 
     function markVersionSeen() {
-      try { localStorage.setItem(VERSION_KEY, APP_VERSION); } catch (e) {}
+      try { localStorage.setItem(VERSION_KEY, APP_VERSION); } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
       document.getElementById("updateBanner")?.classList.remove("show");
     }
 
     function checkAppVersionBanner() {
       populateChangelogModal();
       let seen = "";
-      try { seen = localStorage.getItem(VERSION_KEY) || ""; } catch (e) {}
+      try { seen = localStorage.getItem(VERSION_KEY) || ""; } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageRead", e); }
       if (seen !== APP_VERSION) {
         const title = document.getElementById("updateBannerTitle");
         const sub = document.getElementById("updateBannerSub");
@@ -5816,7 +5820,7 @@ self.addEventListener("fetch", (e) => {
         const m = JSON.parse(localStorage.getItem(DELETED_KEY) || "{}") || {};
         m[k] = Date.now();
         localStorage.setItem(DELETED_KEY, JSON.stringify(m));
-      } catch (e) {}
+      } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
     }
     function clearDeletionTombstone(title) {
       const k = String(title || "").toLowerCase().trim();
@@ -5825,7 +5829,7 @@ self.addEventListener("fetch", (e) => {
         const m = JSON.parse(localStorage.getItem(DELETED_KEY) || "{}") || {};
         delete m[k];
         localStorage.setItem(DELETED_KEY, JSON.stringify(m));
-      } catch (e) {}
+      } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
     }
 
     function getAvailableNewEps(item) {
@@ -5946,7 +5950,7 @@ self.addEventListener("fetch", (e) => {
       const topPersonalShows = [...state.series].filter((s) => Number(s.personalRating) > 0).sort((a, b) => b.personalRating - a.personalRating).slice(0, 5);
 
       let histArr = [];
-      try { histArr = JSON.parse(localStorage.getItem("shashati_history_v1") || "[]") || []; } catch (e) {}
+      try { histArr = JSON.parse(localStorage.getItem("shashati_history_v1") || "[]") || []; } catch (e) { if (typeof window.shLogError === "function") window.shLogError("jsonParse", e); }
       const monthCounts = {};
       histArr.forEach((h) => {
         if (!h || !h.at) return;
@@ -6878,7 +6882,7 @@ self.addEventListener("fetch", (e) => {
             h.unshift({ id: "h_" + Date.now(), seriesId: s.id, title: s.title, season: Number(s.season) || 1, episode: s.episode, action: `حلقة ${s.episode} (موسم ${Number(s.season)||1})`, at: new Date().toISOString(), ts: Date.now() });
             localStorage.setItem("shashati_history_v1", JSON.stringify(h.slice(0, 250)));
           }
-        } catch (err) {}
+        } catch (err) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", err); }
         saveState();
         renderAll();
         if (typeof scheduleGistPush === "function") scheduleGistPush();
@@ -7426,7 +7430,7 @@ self.addEventListener("fetch", (e) => {
             const parsed = mvRaw ? JSON.parse(mvRaw) : [];
             if (Array.isArray(parsed)) mvArr = parsed;
           }
-        } catch (_) {}
+        } catch (_) { if (typeof window.shLogError === "function") window.shLogError("jsonParse", _); }
         matchesMovies = mvArr
           .filter((m) => m && window.shMatchesQuery(`${m.title || ""} ${m.originalTitle || ""} ${m.year || ""} ${m.director || ""} ${(m.genres || []).join(" ")} ${m.notes || ""}`, nq))
           .sort((a, b) => _shTitleScore(b.title, nq) - _shTitleScore(a.title, nq))
@@ -7622,7 +7626,7 @@ self.addEventListener("fetch", (e) => {
 
     // 10. Shareable Card Generator (Canvas PNG)
     async function generateShareCard() {
-      try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+      try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) { if (typeof window.shLogError === "function") window.shLogError("sync", e); }
       const mode = document.getElementById("shareCardMode")?.value || "top5";
       const fmt = document.getElementById("shareCardFormat")?.value || "square";
       const W = 1080, H = fmt === "story" ? 1920 : 1080;
@@ -7698,7 +7702,7 @@ self.addEventListener("fetch", (e) => {
         const cache = await caches.open("shashati-posters-v1");
         let ok = 0;
         await Promise.allSettled(covers.map(async (u) => {
-          try { await cache.add(new Request(u, { mode: "no-cors" })); ok++; } catch (e) {}
+          try { await cache.add(new Request(u, { mode: "no-cors" })); ok++; } catch (e) { if (typeof window.shLogError === "function") window.shLogError("sync", e); }
         }));
         showToast(`تم حفظ ${ok} غلافا بنجاح! مكتبتك جاهزة بدون إنترنت.`);
       } catch (e) {
@@ -7954,12 +7958,62 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Release v1.6.1: Live Search Filter inside Settings ===
-    document.getElementById("settingsQuickSearch")?.addEventListener("input", (e) => {
-      const q = (e.target.value || "").trim().toLowerCase();
-      document.querySelectorAll("#settingsModal .theme-card, #settingsModal .layout-card, #settingsModal .font-card").forEach((card) => {
-        if (!q) { card.style.display = ""; return; }
-        card.style.display = card.textContent.toLowerCase().includes(q) ? "" : "none";
+    const _sfv = document.getElementById("settingsFooterVer");
+    if (_sfv && typeof APP_VERSION !== "undefined") _sfv.textContent = "v" + APP_VERSION;
+    const _sqInp = document.getElementById("settingsQuickSearch");
+    const _applySettingsFilter = () => {
+      if (!_sqInp) return;
+      const q = (_sqInp.value || "").trim().toLowerCase();
+      const contentEl = document.querySelector("#settingsModal .settings-content");
+      const itemSel = ".theme-card, .layout-card, .layout-pick-card, .font-card, .settings-card, .toggle-row, .backup-option";
+      let activeMatches = 0;
+      document.querySelectorAll("#settingsModal .s-panel").forEach((panel) => {
+        const isActive = panel.classList.contains("active");
+        const items = panel.querySelectorAll(itemSel);
+        let panelShown = 0;
+        items.forEach((card) => {
+          const hit = !q || card.textContent.toLowerCase().includes(q);
+          card.style.display = hit ? "" : "none";
+          if (hit) panelShown++;
+        });
+        panel.querySelectorAll(".settings-section-head").forEach((head) => {
+          if (!q) { head.style.display = ""; return; }
+          let next = head.nextElementSibling;
+          let anyVisible = false;
+          while (next && !next.classList.contains("settings-section-head")) {
+            if (next.matches && next.matches(itemSel) && next.style.display !== "none") { anyVisible = true; break; }
+            if (next.querySelector && Array.from(next.querySelectorAll(itemSel)).some((c) => c.style.display !== "none")) { anyVisible = true; break; }
+            next = next.nextElementSibling;
+          }
+          head.style.display = anyVisible ? "" : "none";
+        });
+        if (isActive) activeMatches = panelShown;
       });
+      if (contentEl) {
+        let emptyEl = document.getElementById("shSettingsSearchEmpty");
+        if (!emptyEl) {
+          emptyEl = document.createElement("div");
+          emptyEl.id = "shSettingsSearchEmpty";
+          emptyEl.className = "sh-settings-empty";
+          contentEl.appendChild(emptyEl);
+        }
+        if (q && activeMatches === 0) {
+          emptyEl.textContent = `لا توجد إعدادات مطابقة لـ «${_sqInp.value.trim()}» في هذا التبويب`;
+          emptyEl.style.display = "block";
+        } else {
+          emptyEl.style.display = "none";
+        }
+      }
+    };
+    _sqInp?.addEventListener("input", _applySettingsFilter);
+    _sqInp?.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && _sqInp.value) {
+        e.preventDefault(); e.stopPropagation();
+        _sqInp.value = ""; _applySettingsFilter();
+      }
+    });
+    document.querySelectorAll("#settingsModal .s-tab").forEach((btn) => {
+      btn.addEventListener("click", () => setTimeout(_applySettingsFilter, 10));
     });
 
 
@@ -8213,12 +8267,12 @@ self.addEventListener("fetch", (e) => {
     function recordWatchStreak() {
       const today = new Date().toISOString().slice(0, 10);
       let data = { count: 0, lastDate: "" };
-      try { data = JSON.parse(localStorage.getItem(STREAK_KEY) || "{}") || data; } catch (e) {}
+      try { data = JSON.parse(localStorage.getItem(STREAK_KEY) || "{}") || data; } catch (e) { if (typeof window.shLogError === "function") window.shLogError("jsonParse", e); }
       if (data.lastDate === today) return data.count || 1;
       const y = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
       data.count = (data.lastDate === y) ? (Number(data.count) || 0) + 1 : 1;
       data.lastDate = today;
-      try { localStorage.setItem(STREAK_KEY, JSON.stringify(data)); } catch (e) {}
+      try { localStorage.setItem(STREAK_KEY, JSON.stringify(data)); } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
       return data.count;
     }
     function getWatchStreak() {
@@ -8257,7 +8311,7 @@ self.addEventListener("fetch", (e) => {
         const h = JSON.parse(localStorage.getItem(hk) || "[]");
         h.unshift({ id: s.id, title: s.title, season: Number(s.season) || 1, episode: s.episode, action: `حلقة ${s.episode} (موسم ${Number(s.season)||1})`, at: new Date().toISOString(), ts: Date.now() });
         localStorage.setItem(hk, JSON.stringify(h.slice(0, 120)));
-      } catch (e) {}
+      } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
       saveState();
       if (typeof scheduleGistPush === "function") scheduleGistPush();
       renderAll();
@@ -9170,7 +9224,7 @@ self.addEventListener("fetch", (e) => {
       } catch (e) { return new Set(); }
     }
     function saveUpReminders(set) {
-      try { localStorage.setItem(UP_REMINDERS_KEY, JSON.stringify([...set])); } catch (e) {}
+      try { localStorage.setItem(UP_REMINDERS_KEY, JSON.stringify([...set])); } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
       updateUpTabBadge();
     }
     function updateUpTabBadge() {
@@ -9897,7 +9951,7 @@ self.addEventListener("fetch", (e) => {
         const vw = e.target.closest("[data-up-view]");
         if (vw) {
           _upViewExtra.mode = vw.dataset.upView;
-          try { localStorage.setItem(UP_VIEW_KEY, _upViewExtra.mode); } catch (err) {}
+          try { localStorage.setItem(UP_VIEW_KEY, _upViewExtra.mode); } catch (err) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", err); }
           renderUpRadar();
           return;
         }
@@ -10066,7 +10120,7 @@ self.addEventListener("fetch", (e) => {
       }));
       found.sort((a, b) => a.days - b.days);
       saveState();
-      try { localStorage.setItem(NEXT_EPS_CACHE_KEY, JSON.stringify({ ts: Date.now(), items: found })); } catch (e) {}
+      try { localStorage.setItem(NEXT_EPS_CACHE_KEY, JSON.stringify({ ts: Date.now(), items: found })); } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
       renderActiveEpsList(found);
       if (subEl) subEl.textContent = found.length ? `تم العثور على ${found.length} حلقات قادمة قريبا` : "لا توجد حلقات جديدة مجدولة حاليا لمسلسلاتك النشطة.";
       updateNotifBell();
@@ -10581,7 +10635,7 @@ self.addEventListener("fetch", (e) => {
 
     function setNumeralSystem(sys) {
       const clean = sys === "eastern" ? "eastern" : "western";
-      try { localStorage.setItem(NUM_SYS_KEY, clean); } catch (e) {}
+      try { localStorage.setItem(NUM_SYS_KEY, clean); } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
       applyNumeralSystemToDOM(document.body);
       if (typeof renderUpRadar === "function" && document.getElementById("upcomingRadarPanel")?.style.display !== "none") {
         renderUpRadar();
@@ -10685,23 +10739,23 @@ self.addEventListener("fetch", (e) => {
         const d = loadMvDeletedMap();
         d[String(id)] = Date.now();
         localStorage.setItem(MV_DELETED_KEY, JSON.stringify(d));
-      } catch (e) {}
+      } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
     }
     function clearMvDeleted(id) {
       if (!id) return;
       try {
         const d = loadMvDeletedMap();
         if (d[String(id)]) { delete d[String(id)]; localStorage.setItem(MV_DELETED_KEY, JSON.stringify(d)); }
-      } catch (e) {}
+      } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
     }
     function saveMoviesStore(markDirty = true) {
-      try { localStorage.setItem(MOVIES_KEY, JSON.stringify(_mvState.movies)); } catch (e) {}
+      try { localStorage.setItem(MOVIES_KEY, JSON.stringify(_mvState.movies)); } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
       if (markDirty) {
         try {
           if (typeof prefs !== "undefined" && prefs.gistAutoSync && prefs.gistToken && typeof scheduleGistPush === "function") {
             scheduleGistPush();
           }
-        } catch (e) {}
+        } catch (e) { if (typeof window.shLogError === "function") window.shLogError("gist", e); }
       }
     }
     function mvStatusLabel(st) {
@@ -11672,7 +11726,7 @@ self.addEventListener("fetch", (e) => {
       const vw = e.target.closest("#mvViewSwitcher [data-mv-view]");
       if (vw) {
         _mvState.viewMode = vw.dataset.mvView;
-        try { localStorage.setItem(MV_VIEW_KEY, _mvState.viewMode); } catch (err) {}
+        try { localStorage.setItem(MV_VIEW_KEY, _mvState.viewMode); } catch (err) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", err); }
         syncMvViewButtons();
         if (_mvState.tab === "explore") renderMoviesExplore();
         else renderMoviesLibrary();
@@ -12096,7 +12150,7 @@ self.addEventListener("fetch", (e) => {
             const reg = await navigator.serviceWorker.getRegistration();
             if (reg && reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
           }
-        } catch (e) {}
+        } catch (e) { if (typeof window.shLogError === "function") window.shLogError("gist", e); }
         try {
           if ("caches" in window) {
             const keys = await caches.keys();
@@ -12143,7 +12197,7 @@ self.addEventListener("fetch", (e) => {
             const reg = await navigator.serviceWorker.getRegistration();
             if (reg) reg.update().catch(() => {});
           }
-        } catch (e) {}
+        } catch (e) { if (typeof window.shLogError === "function") window.shLogError("gist", e); }
         try {
           const rSw = await fetch("./sw.js?t=" + now, { cache: "no-store" });
           if (rSw.ok) {
@@ -12498,7 +12552,7 @@ self.addEventListener("fetch", (e) => {
       const topDir = Object.entries(dirMap).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
 
       let streak = 0;
-      try { const sk = JSON.parse(localStorage.getItem("shashati_streak_v1") || "{}") || {}; streak = Number(sk.count || 0); } catch (e) {}
+      try { const sk = JSON.parse(localStorage.getItem("shashati_streak_v1") || "{}") || {}; streak = Number(sk.count || 0); } catch (e) { if (typeof window.shLogError === "function") window.shLogError("jsonParse", e); }
       const annualGoal = Number((typeof prefs !== "undefined" && prefs.annualGoal) || 24);
       const goalPct = Math.min(100, Math.round(((sDone.length + mDone.length) / Math.max(1, annualGoal)) * 100));
 
@@ -12958,7 +13012,7 @@ self.addEventListener("fetch", (e) => {
       window.shFetchWithTimeout = function shFetchWithTimeout(url, options = {}, timeoutMs = 12000) {
         if (typeof AbortController === "undefined") return fetch(url, options);
         const ctrl = new AbortController();
-        const timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, timeoutMs);
+        const timer = setTimeout(() => { try { ctrl.abort(); } catch (e) { if (typeof window.shLogError === "function") window.shLogError("fetch", e); } }, timeoutMs);
         const merged = Object.assign({}, options, { signal: options.signal || ctrl.signal });
         return fetch(url, merged).finally(() => clearTimeout(timer));
       };
@@ -12990,7 +13044,7 @@ self.addEventListener("fetch", (e) => {
           const p = JSON.parse(rawPrefs);
           if (p && p.font) window.shEnsureFont(p.font);
         }
-      } catch (e) {}
+      } catch (e) { if (typeof window.shLogError === "function") window.shLogError("jsonParse", e); }
 
       // Load fonts lazily when user clicks a font card or opens Settings modal
       document.addEventListener("click", (e) => {
@@ -13024,7 +13078,7 @@ self.addEventListener("fetch", (e) => {
       };
       window.shClearErrorLog = function shClearErrorLog() {
         errLog.length = 0;
-        try { localStorage.removeItem("shashati_error_log_v1"); } catch (_) {}
+        try { localStorage.removeItem("shashati_error_log_v1"); } catch (_) { if (typeof window.shLogError === "function") window.shLogError("storageRemove", _); }
       };
       window.addEventListener("unhandledrejection", (ev) => {
         const reason = ev && ev.reason;
@@ -13102,7 +13156,7 @@ self.addEventListener("fetch", (e) => {
           if (!img.hasAttribute("loading")) img.setAttribute("loading", "lazy");
           if (!img.hasAttribute("decoding")) img.setAttribute("decoding", "async");
         });
-      } catch (e) {}
+      } catch (e) { if (typeof window.shLogError === "function") window.shLogError("sync", e); }
     })();
 
 
@@ -13143,7 +13197,7 @@ self.addEventListener("fetch", (e) => {
           try {
             const setter = window.shSafeStorage ? window.shSafeStorage.set.bind(window.shSafeStorage) : localStorage.setItem.bind(localStorage);
             setter(DS_KEY, val);
-          } catch (e) {}
+          } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
           if (dsToggle.checked) {
             applyDataSaver();
             if (typeof showToast === "function") showToast("تم تفعيل وضع توفير بيانات الصور (w342)");
@@ -13305,7 +13359,7 @@ self.addEventListener("fetch", (e) => {
           const setter = window.shSafeStorage ? window.shSafeStorage.set.bind(window.shSafeStorage) : localStorage.setItem.bind(localStorage);
           setter(BK_KEY, String(Date.now()));
           updateBackupHealth();
-        } catch (e) {}
+        } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
       };
       const updateBackupHealth = () => {
         const box = document.getElementById("shBackupHealth");
@@ -13315,7 +13369,7 @@ self.addEventListener("fetch", (e) => {
         try {
           const getter = window.shSafeStorage ? window.shSafeStorage.get.bind(window.shSafeStorage) : localStorage.getItem.bind(localStorage);
           ts = Number(getter(BK_KEY) || 0);
-        } catch (e) {}
+        } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageRead", e); }
         box.classList.remove("is-ok", "is-warn");
         if (!ts) {
           box.classList.add("is-warn");
@@ -13463,6 +13517,126 @@ self.addEventListener("fetch", (e) => {
               localStorage.setItem("cocoa_series_prefs_v1", JSON.stringify(p));
             }
           }
-        } catch (e) {}
+        } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
       }
     })();
+
+
+// === In-App Theme-Aware Confirm & Prompt Dialogs ===
+(function () {
+  function _runDialog(opts) {
+    return new Promise((resolve) => {
+      const modal = document.getElementById("shActionDialogModal");
+      const titleEl = document.getElementById("shActionDialogTitle");
+      const msgEl = document.getElementById("shActionDialogMsg");
+      const inpEl = document.getElementById("shActionDialogInput");
+      const okBtn = document.getElementById("shActionDialogOk");
+      const cancelBtn = document.getElementById("shActionDialogCancel");
+      const closeBtn = document.getElementById("shActionDialogClose");
+      if (!modal || !titleEl || !msgEl || !inpEl || !okBtn || !cancelBtn) {
+        resolve(opts.mode === "prompt" ? null : false);
+        return;
+      }
+      titleEl.textContent = opts.title || (opts.mode === "prompt" ? "إدخال قيمة" : "تأكيد الإجراء");
+      msgEl.textContent = opts.message || "";
+      okBtn.textContent = opts.okText || (opts.mode === "prompt" ? "حفظ" : "متابعة");
+      cancelBtn.textContent = opts.cancelText || "إلغاء";
+      if (opts.danger) {
+        okBtn.classList.add("is-danger");
+      } else {
+        okBtn.classList.remove("is-danger");
+      }
+      if (opts.mode === "prompt") {
+        inpEl.style.display = "block";
+        inpEl.value = opts.defaultValue || "";
+        inpEl.placeholder = opts.placeholder || "";
+      } else {
+        inpEl.style.display = "none";
+        inpEl.value = "";
+      }
+      let done = false;
+      const finish = (val) => {
+        if (done) return;
+        done = true;
+        modal.classList.remove("open");
+        okBtn.removeEventListener("click", onOk);
+        cancelBtn.removeEventListener("click", onCancel);
+        closeBtn?.removeEventListener("click", onCancel);
+        modal.removeEventListener("click", onBackdrop);
+        document.removeEventListener("keydown", onKey, true);
+        resolve(val);
+      };
+      const onOk = () => finish(opts.mode === "prompt" ? inpEl.value : true);
+      const onCancel = () => finish(opts.mode === "prompt" ? null : false);
+      const onBackdrop = (ev) => { if (ev.target === modal) onCancel(); };
+      const onKey = (ev) => {
+        if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); onCancel(); }
+        else if (ev.key === "Enter" && (opts.mode === "prompt" || document.activeElement !== cancelBtn)) {
+          ev.preventDefault(); ev.stopPropagation(); onOk();
+        }
+      };
+      okBtn.addEventListener("click", onOk);
+      cancelBtn.addEventListener("click", onCancel);
+      closeBtn?.addEventListener("click", onCancel);
+      modal.addEventListener("click", onBackdrop);
+      document.addEventListener("keydown", onKey, true);
+      modal.classList.add("open");
+      setTimeout(() => {
+        if (opts.mode === "prompt") { inpEl.focus(); inpEl.select(); }
+        else { okBtn.focus(); }
+      }, 30);
+    });
+  }
+  window.shConfirmDialog = (message, opts = {}) => _runDialog({ ...opts, mode: "confirm", message });
+  window.shPromptDialog = (message, defaultValue = "", opts = {}) => _runDialog({ ...opts, mode: "prompt", message, defaultValue });
+})();
+
+
+// === Batch 3: Local Backup Live Summary ===
+(function () {
+  function _fmtBackupTs(raw) {
+    const ts = Number(raw || 0);
+    if (!ts || !isFinite(ts)) return "لم تُسجل بعد";
+    const d = new Date(ts);
+    if (isNaN(d.getTime())) return "لم تُسجل بعد";
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+  window.shUpdateLocalBackupSummary = function () {
+    try {
+      const sEl = document.getElementById("shBakSeriesCount");
+      const mEl = document.getElementById("shBakMoviesCount");
+      const dEl = document.getElementById("shBakLastDate");
+      if (!sEl && !mEl && !dEl) return;
+      let seriesCount = 0;
+      if (typeof state !== "undefined" && Array.isArray(state.series)) {
+        seriesCount = state.series.length;
+      } else {
+        try {
+          const s = JSON.parse(localStorage.getItem("cocoa_series_tracker_v1") || "[]");
+          seriesCount = Array.isArray(s) ? s.length : 0;
+        } catch (_e) {}
+      }
+      let moviesCount = 0;
+      try {
+        const mv = JSON.parse(localStorage.getItem("shashati_movies_v1") || "[]");
+        moviesCount = Array.isArray(mv) ? mv.length : 0;
+      } catch (_e) {}
+      const lastTs = localStorage.getItem("shashati_last_backup_ts");
+      if (sEl) sEl.textContent = String(seriesCount);
+      if (mEl) mEl.textContent = String(moviesCount);
+      if (dEl) dEl.textContent = _fmtBackupTs(lastTs);
+    } catch (err) {
+      if (typeof window.shLogError === "function") window.shLogError("backupSummary", err);
+    }
+  };
+  document.addEventListener("click", (ev) => {
+    if (ev.target && ev.target.closest && ev.target.closest('[data-stab="local"], #settingsBtn, #openSettingsBtn, #liteSettingsBtn, #mappSettingsBtn')) {
+      setTimeout(window.shUpdateLocalBackupSummary, 30);
+    }
+    if (ev.target && ev.target.closest && ev.target.closest("#exportBtn, #exportAllBtn, #backupBtn, #shExportJsonBtn")) {
+      setTimeout(window.shUpdateLocalBackupSummary, 400);
+    }
+  });
+  setTimeout(window.shUpdateLocalBackupSummary, 120);
+})();
