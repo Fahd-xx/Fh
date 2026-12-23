@@ -257,6 +257,12 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     }
 
     function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+    window.shSafeUrl = function(raw) {
+      const u = String(raw || "").trim();
+      if (!u) return "";
+      if (/^(https?:\/\/|data:image\/|\.\/)/i.test(u)) return u;
+      return "";
+    };
     function getImdbUrl(item) { return (item.imdbId && /^tt\d+$/i.test(item.imdbId.trim())) ? `https://www.imdb.com/title/${item.imdbId.trim()}/` : `https://www.imdb.com/find/?q=${encodeURIComponent(item.title)}&s=tt&ttype=tv`; }
     function formatSE(item) { return `S${String(item.season||1).padStart(2,"0")} • E${String(item.episode||0).padStart(2,"0")}`; }
     function getInitials(title) {
@@ -1736,8 +1742,17 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     }
 
     function scheduleGistPush() {
+      if (typeof window.shSetSyncDot === "function") window.shSetSyncDot("pending", "تعديلات بانتظار المزامنة...");
       clearTimeout(gistPushTimer);
-      gistPushTimer = setTimeout(() => syncWithGist(true), 1800);
+      gistPushTimer = setTimeout(async () => {
+        try {
+          const ok = await syncWithGist(true);
+          if (typeof window.shSetSyncDot === "function") window.shSetSyncDot(ok === false ? "error" : "ok", ok === false ? "تعذرت المزامنة" : "تمت المزامنة");
+        } catch (err) {
+          if (typeof window.shLogError === "function") window.shLogError("gistPush", err);
+          if (typeof window.shSetSyncDot === "function") window.shSetSyncDot("error", "تعذرت المزامنة");
+        }
+      }, 1800);
     }
 
     document.getElementById("gistTestBtn").addEventListener("click", testGistConnection);
@@ -3367,7 +3382,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.32.1";
+      const swCode = `const CACHE_NAME = "shashati-v1.32.2";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -4741,10 +4756,11 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.32.1";
+    const APP_VERSION = "1.32.2";
     const APP_RELEASE_DATE = "2026-12-23";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
+      "إصلاحات الفحص الأمني والمنطقي (v1.32.2): إصلاح مسح سجل الأخطاء الفعلي في الذاكرة (shClearErrorLog)، ربط مؤشر حالة المزامنة بدالة Gist (scheduleGistPush)، توحيد theme_color في manifest.json إلى #101114، إضافة دالة تنقية الروابط (shSafeUrl) وسياسة Content-Security-Policy متوازنة، وتنظيف 23 كتلة CSS ميتة من الأنماط المحذوفة.",
       "صقل وتنسيق لوحة الإعدادات على الحاسوب (v1.32.1): عرض متوازن 740px، دمج البحث في سطر التبويبات، توحيد سطح البطاقات وإلغاء الإطارات المتداخلة والحدود القديمة، تحويل خيارات الرئيسية إلى شرائح أنيقة، توزيع الثيمات على 3 أعمدة مقروءة، وإظهار شريط المعاينة الحية داخل تبويب المظهر فقط.",
       "إعدادات الحاسوب (تصميم 4): نافذة عمود مركزي نحيف (660px) بتبويبات علوية مدمجة ومعاينة حية مصغّرة وشبكة ثيمات من 5 أعمدة مع إبقاء الشريط السفلي العائم للهاتف.",
       "المرحلة 1 (التتبع اليومي #1–#8): زر «بدء الموسم التالي»، أزرار +3 و+5 حلقات، عداد إعادة المشاهدة، ملاحظة مرتبطة بالحلقة الحالية، سبب التوقف، تقدير الوقت المتبقي، تقييمات تفصيلية اختيارية، وشارة «موسم قادم».",
@@ -4972,7 +4988,7 @@ self.addEventListener("fetch", (e) => {
         return;
       }
       if (e.target.closest("#shClearErrorLogBtn")) {
-        try { localStorage.removeItem("shashati_error_log_v1"); } catch (_) {}
+        if (typeof window.shClearErrorLog === "function") window.shClearErrorLog(); else { try { localStorage.removeItem("shashati_error_log_v1"); } catch (_) {} }
         const pre = document.getElementById("shErrorLogPre");
         if (pre) pre.textContent = "لا توجد أخطاء مسجلة.";
         showToast("تم مسح سجل الأخطاء");
@@ -13005,6 +13021,10 @@ self.addEventListener("fetch", (e) => {
       };
       window.shGetErrorLog = function shGetErrorLog() {
         return errLog.slice();
+      };
+      window.shClearErrorLog = function shClearErrorLog() {
+        errLog.length = 0;
+        try { localStorage.removeItem("shashati_error_log_v1"); } catch (_) {}
       };
       window.addEventListener("unhandledrejection", (ev) => {
         const reason = ev && ev.reason;

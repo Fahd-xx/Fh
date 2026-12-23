@@ -5861,23 +5861,12 @@
 
     /* === Release v1.8.0: Layout #3 — Editorial Cinema (Apple TV+) === */
     .cinema-layout-view { display: none; }
-    [data-layout="cinema"] .cinema-layout-view { display: block; margin-bottom: 34px; }
-    [data-layout="cinema"] .hero-section,
-    [data-layout="cinema"] .continue-shelf,
-    [data-layout="cinema"] .favorites-shelf { display: none !important; }
-    [data-layout="cinema"] header.topbar {
-      background: color-mix(in srgb, var(--bg-main) 58%, transparent) !important;
-      backdrop-filter: blur(22px) !important;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
-    }
-    [data-layout="cinema"] .layout-pick-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+
+
+
+
     @media (max-width: 780px) {
-      [data-layout="cinema"] .layout-pick-grid,
-      .layout-pick-grid {
-        grid-template-columns: 1fr !important;
-      }
+
     }
 
     .cinema-hero {
@@ -6053,11 +6042,7 @@
 
 
     /* === Release v1.9.0: Layout #4 (Apple TV Mobile) + Fixes === */
-    [data-layout="cinema"] .layout-pick-grid,
-    .layout-pick-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      gap: 10px !important;
-    }
+
     @media (max-width: 640px) {
       .layout-pick-grid { grid-template-columns: 1fr !important; }
     }
@@ -6073,35 +6058,9 @@
     }
 
     .mobile-app-view { display: none; }
-    [data-layout="mobile"] .mobile-app-view { display: none !important; }
-    [data-layout="mobile"] .hero-section,
-    [data-layout="mobile"] .continue-shelf,
-    [data-layout="mobile"] .favorites-shelf { display: none !important; }
-    [data-layout="mobile"] .mobile-bottom-nav {
-      display: grid !important;
-      position: fixed;
-      bottom: max(12px, env(safe-area-inset-bottom));
-      left: 12px;
-      right: 12px;
-      width: auto;
-      max-width: 520px;
-      margin-inline: auto;
-      transform: none;
-      height: 62px;
-      z-index: 65;
-      grid-template-columns: repeat(4, 1fr);
-      align-items: center;
-      padding: 4px 6px;
-      border-radius: 22px;
-      background: color-mix(in srgb, var(--bg-card) 88%, transparent);
-      border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--ui-hairline));
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    }
-    [data-layout="mobile"] body.modal-open .mobile-bottom-nav {
-      transform: translateY(24px);
-    }
+
+
+
 
     .mapp-greet {
       display: flex;
@@ -6428,9 +6387,7 @@
     .cw-title {
       unicode-bidi: isolate;
     }
-    [data-layout="mobile"] .sync-banner.done {
-      display: none !important;
-    }
+
     @media (max-width: 768px) {
       .container,
       main,
@@ -6439,12 +6396,7 @@
         max-width: 100% !important;
         box-sizing: border-box !important;
       }
-      [data-layout="mobile"] .app-header,
-      [data-layout="mobile"] header {
-        padding-top: 8px !important;
-        padding-bottom: 6px !important;
-        gap: 6px !important;
-      }
+
       .modal-backdrop {
         padding: 10px !important;
         box-sizing: border-box !important;
@@ -7490,21 +7442,9 @@
     }
 
     /* 3. Cinema Editorial */
-    [data-layout="cinema"] body.view-discover #discoverModal.discover-backdrop.open {
-      max-width: 1420px !important;
-      margin: 0 auto !important;
-      padding: 10px 24px 90px !important;
-    }
 
     /* 4. Mobile Native App */
-    [data-layout="mobile"] body.view-discover #discoverModal.discover-backdrop.open {
-      max-width: 100% !important;
-      padding: 8px 12px 106px !important;
-    }
-    [data-layout="mobile"] #navLibBtn,
-    [data-layout="mobile"] #openDiscoverBtn {
-      white-space: nowrap !important;
-    }
+
 
     /* 5. Lite Mode (Ultra-fast Discover inside Lite too) */
     [data-layout="lite"] body.view-discover header.topbar {
@@ -8137,10 +8077,6 @@
       [data-layout="studio"].view-discover.view-upcoming #discoverModal {
         margin-right: 244px !important;
       }
-    }
-    [data-layout="mobile"] body.view-discover.view-upcoming #upcomingRadarPanel,
-    body.view-discover.view-upcoming #upcomingRadarPanel {
-      padding-bottom: 108px;
     }
 
     /* Improved responsive header bar inside Upcoming Radar */
@@ -8949,13 +8885,6 @@
       body.view-movies #moviesViewSection,
       body.view-upcoming #upcomingRadarPanel,
       [data-layout="classic"] main.container,
-      [data-layout="cinema"] main.container,
-      [data-layout="studio"] main.container,
-      [data-layout="mobile"] main.container,
-      [data-layout="lite"] main.container {
-        overflow-x: clip;
-        padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important;
-      }
 
       /* Prevent iOS Safari awkward auto-zoom on input focus */
       input[type="text"], input[type="search"], input[type="number"],
@@ -9665,29 +9594,11 @@
       }
 
       /* Cinema mode: proportional hero & touch carousels */
-      [data-layout="cinema"] .cinema-layout-view {
-        margin-bottom: 20px !important;
-      }
-      [data-layout="cinema"] .cinema-hero-title,
-      [data-layout="cinema"] .cinema-layout-view h1,
-      [data-layout="cinema"] .cinema-layout-view h2 {
-        font-size: clamp(1.15rem, 4.8vw, 1.6rem) !important;
-        line-height: 1.3 !important;
-      }
-      [data-layout="cinema"] .cinema-row,
-      [data-layout="cinema"] .cinema-strip {
-        overflow-x: auto !important;
-        scroll-snap-type: x proximity !important;
-        -webkit-overflow-scrolling: touch !important;
-      }
+
+
 
       /* Mobile mode: crisp card spacing & single header rhythm */
-      [data-layout="mobile"] .mobile-app-view {
-        padding-bottom: 12px !important;
-      }
-      [data-layout="mobile"] .mobile-app-view .btn {
-        min-height: 38px !important;
-      }
+
 
       /* Studio mode: clean full-width spacing without sidebar */
       [data-layout="studio"] .library-toolbar,
