@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link id="shBaseFonts" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.39.0" />
+  <link rel="stylesheet" href="style.css?v=1.40.0" />
   <meta name="theme-color" content="#101114" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: http: data: blob:; font-src 'self' https://fonts.gstatic.com data:; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; connect-src 'self' https://api.tvmaze.com https://api.themoviedb.org https://api.github.com https://gist.githubusercontent.com;" />
 
@@ -418,6 +418,17 @@
         <div class="series-grid" id="seriesGrid"></div>
       </div>
       <div class="load-more-wrap" id="loadMoreWrap"></div>
+      <div class="sh-mobile-undo-bar sh-utility-dock" id="shMobileUndoBar" aria-label="أدوات التعديل والعرض السريع" hidden>
+        <div class="sh-util-info">
+          <strong class="sh-util-title">أدوات التعديل والعرض السريع</strong>
+          <span class="sh-util-desc">تراجع أو أعد آخر تعديلاتك على المسلسلات، أو خفّف سطوع الأغلفة لراحة العين ليلا.</span>
+        </div>
+        <div class="sh-util-actions">
+          <button type="button" class="sh-undo-pill" id="shUndoTouchBtn" aria-label="تراجع عن آخر تعديل" title="التراجع عن آخر تعديل في قائمة المسلسلات">↶ تراجع <span class="sh-undo-cnt" id="shUndoCnt">0</span></button>
+          <button type="button" class="sh-undo-pill" id="shRedoTouchBtn" aria-label="إعادة التعديل" title="إعادة التعديل الذي تراجعت عنه">↷ إعادة <span class="sh-undo-cnt" id="shRedoCnt">0</span></button>
+          <button type="button" class="sh-undo-pill sh-dim-pill" id="shNightDimQuickBtn" aria-label="تعتيم الأغلفة ليلا" title="يخفف سطوع أغلفة المسلسلات والأفلام لراحة العين ليلا">☾ تعتيم الأغلفة</button>
+        </div>
+      </div>
     </section>
   
     <!-- === v1.17.0: Dedicated Movies Section === -->
@@ -1146,7 +1157,7 @@
         </div>
       </div>
       <div class="settings-footer">
-        <span class="settings-footer-note">تُحفظ جميع التغييرات تلقائيا • الإصدار <strong id="settingsFooterVer">v1.39.0</strong></span>
+        <span class="settings-footer-note">تُحفظ جميع التغييرات تلقائيا • الإصدار <strong id="settingsFooterVer">v1.40.0</strong></span>
         <button type="button" class="btn btn-primary btn-sm" data-close="settingsModal" style="min-width:110px;">تم</button>
       </div>
     </div>
@@ -2133,6 +2144,9 @@
       <div class="modal-body" style="padding:16px 20px;">
         <div class="kbd-grid">
           <div class="kbd-row"><span>لوحة الأوامر السريعة</span><span class="kbd-key">Ctrl + K</span></div>
+          <div class="kbd-row"><span>التركيز الفوري على البحث</span><span class="kbd-key">/</span></div>
+          <div class="kbd-row"><span>التراجع عن آخر تعديل</span><span class="kbd-key">Ctrl + Z</span></div>
+          <div class="kbd-row"><span>إعادة التعديل</span><span class="kbd-key">Ctrl + Shift + Z</span></div>
           <div class="kbd-row"><span>سجل المشاهدة الزمني</span><span class="kbd-key">H</span></div>
           <div class="kbd-row"><span>ملخص السنة (Wrapped)</span><span class="kbd-key">W</span></div>
           <div class="kbd-row"><span>إحصائيات المكتبة</span><span class="kbd-key">A</span></div>
@@ -2220,7 +2234,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=1.39.0"></script>
+  <script src="app.js?v=1.40.0"></script>
   <div class="sh-update-banner" id="shUpdateBanner" role="status" aria-live="polite">
     <span class="sh-update-dot" aria-hidden="true"></span>
     <span class="sh-update-text" id="shUpdateText">يتوفر تحديث جديد لشاشتي</span>
@@ -2491,13 +2505,6 @@
         </div>
       </div>
     </div>
-  </div>
-
-
-  <div class="sh-mobile-undo-bar" id="shMobileUndoBar" aria-label="أزرار التراجع والإعادة" hidden>
-    <button type="button" class="sh-undo-pill" id="shUndoTouchBtn" aria-label="تراجع">↶ تراجع <span class="sh-undo-cnt" id="shUndoCnt">0</span></button>
-    <button type="button" class="sh-undo-pill" id="shRedoTouchBtn" aria-label="إعادة">↷ إعادة <span class="sh-undo-cnt" id="shRedoCnt">0</span></button>
-    <button type="button" class="sh-undo-pill sh-dim-pill" id="shNightDimQuickBtn" aria-label="وضع التركيز الليلي" title="تعتيم الأغلفة ليلا">☾</button>
   </div>
 </body>
 </html>
