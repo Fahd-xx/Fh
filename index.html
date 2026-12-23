@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link id="shBaseFonts" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.35.0" />
+  <link rel="stylesheet" href="style.css?v=1.36.0" />
   <meta name="theme-color" content="#101114" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: http: data: blob:; font-src 'self' https://fonts.gstatic.com data:; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; connect-src 'self' https://api.tvmaze.com https://api.themoviedb.org https://api.github.com https://gist.githubusercontent.com;" />
 
@@ -263,10 +263,16 @@
           <span class="lite-title">شاشتي</span>
           <span class="lite-pill">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
-            لايت
+            خفيف
           </span>
         </div>
         <div class="lite-top-actions">
+          <button type="button" class="lite-icon-btn" id="liteAddBtn" title="إضافة عمل" aria-label="إضافة عمل">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <button type="button" class="lite-icon-btn" id="liteExitBtn" title="العودة للنمط الكلاسيكي" aria-label="العودة للنمط الكلاسيكي">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </button>
           <button type="button" class="lite-icon-btn" id="liteSearchBtn" title="بحث سريع" aria-label="بحث سريع">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           </button>
@@ -276,16 +282,29 @@
         </div>
       </div>
       <div class="lite-sub" id="liteSub">وضع الأداء المخفف</div>
-      <div class="inline-mini-controls">
-        <input type="search" id="liteSearchInput" class="mini-search-inp" placeholder="ابحث في قائمتك..." autocomplete="off" />
+      <div class="lite-sticky-bar">
+      <div class="lite-media-switch" id="liteMediaSwitcher" role="tablist" aria-label="نوع المحتوى">
+        <button type="button" class="lite-media-btn active" data-lite-media="series" aria-pressed="true">مسلسلات</button>
+        <button type="button" class="lite-media-btn" data-lite-media="movies" aria-pressed="false">أفلام</button>
+      </div>
+      <div class="inline-mini-controls lite-controls-grid">
+        <div class="lite-search-box">
+          <input type="search" id="liteSearchInput" class="mini-search-inp" placeholder="ابحث في قائمتك..." autocomplete="off" />
+          <button type="button" class="lite-clear-btn" id="liteSearchClearBtn" aria-label="مسح البحث" title="مسح البحث" hidden>&times;</button>
+        </div>
+        <select id="litePlatformSelect" class="sort-select mini-sort-sel" aria-label="تصفية حسب المنصة">
+          <option value="ALL">كل المنصات</option>
+        </select>
         <select id="liteSortSelect" class="sort-select mini-sort-sel" aria-label="ترتيب">
-          <option value="updated">الأحدث تحديثا</option>
-          <option value="rating">الأعلى تقييما</option>
+          <option value="updated">الأحدث</option>
+          <option value="rating">التقييم</option>
           <option value="title">الاسم</option>
         </select>
       </div>
       <div class="lite-chips" id="liteChips" role="tablist" aria-label="تصفية سريعة"></div>
+      </div>
       <div class="lite-list" id="liteList"></div>
+      <button type="button" class="lite-scroll-top" id="liteScrollTopBtn" aria-label="العودة للأعلى" title="العودة للأعلى" hidden>↑</button>
     </section>
 
 <!-- v1.8.0: Experimental Layout #3 — Editorial Cinema (Apple TV+) -->
@@ -789,7 +808,7 @@
                 <p>عمود تنقل ثابت على اليمين يجمع الحالات والأقسام والمنصات (للحاسوب والشاشات الكبيرة).</p>
               </button>
               <button type="button" class="layout-pick-card" data-layout-pick="lite">
-                <div class="layout-pick-top"><span>الوضع الخفيف (لايت)</span><span class="badge" style="font-size:0.65rem; color:var(--accent);">أداء فائق</span></div>
+                <div class="layout-pick-top"><span>الوضع الخفيف</span><span class="badge" style="font-size:0.65rem; color:var(--accent);">أداء فائق</span></div>
                 <p>قائمة مدمجة سريعة جدا للأجهزة الضعيفة: دون ضبابية أو ظلال أو مؤثرات ثقيلة مع زر +1 مباشر.</p>
               </button>
             </div>
@@ -1116,7 +1135,7 @@
         </div>
       </div>
       <div class="settings-footer">
-        <span class="settings-footer-note">تُحفظ جميع التغييرات تلقائيا • الإصدار <strong id="settingsFooterVer">v1.35.0</strong></span>
+        <span class="settings-footer-note">تُحفظ جميع التغييرات تلقائيا • الإصدار <strong id="settingsFooterVer">v1.36.0</strong></span>
         <button type="button" class="btn btn-primary btn-sm" data-close="settingsModal" style="min-width:110px;">تم</button>
       </div>
     </div>
@@ -2190,7 +2209,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=1.35.0"></script>
+  <script src="app.js?v=1.36.0"></script>
   <div class="sh-update-banner" id="shUpdateBanner" role="status" aria-live="polite">
     <span class="sh-update-dot" aria-hidden="true"></span>
     <span class="sh-update-text" id="shUpdateText">يتوفر تحديث جديد لشاشتي</span>

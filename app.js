@@ -3460,7 +3460,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.35.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.36.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -4172,7 +4172,7 @@ self.addEventListener("fetch", (e) => {
         if (typeof renderLiteAppLayout === "function") renderLiteAppLayout();
         window.scrollTo({ top: 0, behavior: "smooth" });
         const modeToast = prefs.layout === "lite"
-          ? "تم تفعيل الوضع الخفيف (لايت)"
+          ? "تم تفعيل الوضع الخفيف"
           : prefs.layout === "studio"
             ? "تم تفعيل نمط استوديو العمود الجانبي"
             : "تم تفعيل النمط الكلاسيكي";
@@ -4846,10 +4846,11 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.35.0";
+    const APP_VERSION = "1.36.0";
     const APP_RELEASE_DATE = "2026-12-23";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
+      "صقل وضبط الوضع الخفيف للهاتف (v1.36.0): (1) إزالة كلمة «لايت» بالكامل واستبدالها بتعريب خالص («خفيف» / «الوضع الخفيف»)، وإضافة أزرار الإضافة السريعة والعودة للنمط الكلاسيكي وشريحة «متوقف» وشارة التقييم وشريط تقدّم دقيق بالحلقات الفعلية، (2) المرحلة 1: مبدّل سريع مسلسلات/أفلام داخل الوضع الخفيف مع زر تحويل فوري لحالة الفيلم، وتصفية ديناميكية حسب المنصة، وزر مسح البحث بلمسة واحدة، (3) المرحلة 2: إيماءات السحب الأفقي على صفوف المسلسلات (يسارا +1 / يمينا -1) مع حماية التمرير العمودي، وزر تراجع سريع (-1)، واهتزاز لمسي خفيف، (4) المرحلة 3: تثبيت شريط البحث والتصفية بالأعلى (Sticky) بتناغم مع الثيمات الستة والأوضاع الثلاثة، وزر الصعود للأعلى تلقائيا، وضبط المسافات وأحجام اللمس وهوامش safe-area-inset للشاشات الصغيرة.",
       "تصميم جديد وبنية ثيمات ثلاثية الأوضاع (v1.35.0): (1) إعادة تصميم شريط المنصات بأسلوب المؤشر السفلي الملون (التصميم 9) بإزالة الإطار الكبسولي واللمعة وإبراز المنصة النشطة بشريط 3px بلون شعارها وإصلاح نقطة Apple TV+ في الوضع النهاري، (2) إطلاق بنية ثيمات قابلة للتوسعة تدعم ثلاثة أوضاع لكل ثيم عبر مفتاح وضع الإضاءة (#colorModeSwitcher: ليلي / نهاري / OLED) مع ترحيل تلقائي آمن للثيمات القديمة، (3) إضافة 5 ثيمات جديدة متكاملة إلى جانب الكهرمان الافتراضي (اليشم الساحلي، الفولاذ القطبي، البنفسجي الملكي، النحاس الدافئ، الياقوتي المخملي) — إجمالي 6 ثيمات × 3 أوضاع في شبكة متناسقة 2×3.",
       "ترقية شاملة — الخطة الضخمة (v1.34.0): (1) المرحلة 1: نافذة الترتيب اليدوي بالسحب والإفلات (draggable) وأزرار رفع/خفض للجوال لقائمة «أتابعه حاليا»، وتصدير CSV كامل متوافق مع Excel بترميز UTF-8 BOM، (2) المرحلة 2: حاسبة الماراثون (#shBingeModal) لحساب الحلقات المتبقية والساعات والأيام وتاريخ الإنهاء المتوقع مع مقترح العمل التالي المشابه تلقائيا، (3) المرحلة 3: توحيد مفاتيح التفضيلات القديمة الثلاثة تحت shashati_prefs_v1 مع ترحيل آمن لمرة واحدة، ومعالجة جميع كتل catch الصامتة الـ 47 المتبقية (0 متبقية)، وإضافة مؤشر استهلاك localStorage داخل لوحة النسخ المحلي، (4) المرحلة 4: توزيع التقييمات البياني (1–10) للمسلسلات والأفلام مع تصفية ومتوسط، ومقارنة النشاط الأسبوعي بين هذا الأسبوع والأسبوع الماضي، وتنسيقات طباعة نظيفة (@media print) مع زر طباعة، (5) المرحلة 5: أزرار تراجع وإعادة لمسية عائمة للجوال (Undo/Redo)، ووضع تركيز ليلي لتعتيم الأغلفة لراحة العين، وتحسين تباين المظهرين الفاتحين (الورق الكريمي والمرمر الأزرق).",
       "ترقية معمارية وميزات كبرى (v1.33.0): (1) إصلاح آلية تحديث التطبيق المثبت في sw.js وapp.js باحترام ?v= في ملفات CSS/JS/JSON وإزالة skipWaiting القسري وتفعيل updateViaCache: none والفحص التلقائي عند العودة للتطبيق، (2) المرحلة 1: عزل كاش الحلقات في IndexedDB مع ترحيل تلقائي آمن، تزامن فوري بين التبويبات عبر BroadcastChannel، وإزالة آخر 20 معالج on*= مدمج، (3) المرحلة 2: سجل تراجع وإعادة من 10 خطوات (Undo/Redo) باختصاري Ctrl+Z وCtrl+Shift+Z، حبس التركيز (Focus Trap) داخل النوافذ المنبثقة، وتجميع إعادة الرسم بـ requestAnimationFrame، (4) المرحلة 3: نافذة «ماذا أشاهد الليلة؟» الذكية، لوحة «صحة المكتبة»، زر مشاركة أصلية (Web Share API)، واستيراد قوائم CSV من IMDb وLetterboxd وTrakt مع معاينة قبل الدمج.",
@@ -8622,13 +8623,87 @@ self.addEventListener("fetch", (e) => {
 
     // === v1.11.0: Lite Mode (Compact List) Controller ===
     let _liteFilter = "all";
+    let _liteMedia = "series";
+    let _litePlatform = "ALL";
+    function _liteGetMovies() {
+      try {
+        if (typeof _mvState !== "undefined" && Array.isArray(_mvState.movies)) return _mvState.movies;
+        const raw = JSON.parse(localStorage.getItem("shashati_movies_v1") || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch (e) {
+        if (typeof window.shLogError === "function") window.shLogError("liteMoviesRead", e);
+        return [];
+      }
+    }
+    function _liteSaveMovies(arr) {
+      try {
+        if (typeof _mvState !== "undefined" && Array.isArray(_mvState.movies)) _mvState.movies = arr;
+        localStorage.setItem("shashati_movies_v1", JSON.stringify(arr));
+        if (typeof window.shNotifyTabs === "function") window.shNotifyTabs("series");
+      } catch (e) {
+        if (typeof window.shLogError === "function") window.shLogError("liteMoviesSave", e);
+      }
+    }
     function renderLiteAppLayout() {
       if (document.documentElement.dataset.layout !== "lite") return;
       const subEl = document.getElementById("liteSub");
       const chipsEl = document.getElementById("liteChips");
       const listEl = document.getElementById("liteList");
+      const platSel = document.getElementById("litePlatformSelect");
+      const searchInp = document.getElementById("liteSearchInput");
+      const clearBtn = document.getElementById("liteSearchClearBtn");
       if (!chipsEl || !listEl) return;
 
+      // Sync media switcher buttons
+      document.querySelectorAll("[data-lite-media]").forEach((btn) => {
+        const active = btn.getAttribute("data-lite-media") === _liteMedia;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+
+      // Sync clear search button visibility
+      const _liteQ = (searchInp?.value || "").trim().toLowerCase();
+      if (clearBtn) {
+        clearBtn.hidden = !_liteQ;
+        if (!clearBtn._liteBound) {
+          clearBtn._liteBound = true;
+          clearBtn.addEventListener("click", () => {
+            if (searchInp) { searchInp.value = ""; searchInp.focus(); }
+            renderLiteAppLayout();
+          });
+        }
+      }
+
+      if (platSel && !platSel._liteBound) {
+        platSel._liteBound = true;
+        platSel.addEventListener("change", () => {
+          _litePlatform = platSel.value || "ALL";
+          renderLiteAppLayout();
+        });
+      }
+
+      const addBtn = document.getElementById("liteAddBtn");
+      if (addBtn && !addBtn._liteBound) {
+        addBtn._liteBound = true;
+        addBtn.addEventListener("click", () => {
+          const trigger = document.getElementById("openAddBtn") || document.getElementById("addSeriesBtn");
+          if (trigger) trigger.click();
+        });
+      }
+      const exitBtn = document.getElementById("liteExitBtn");
+      if (exitBtn && !exitBtn._liteBound) {
+        exitBtn._liteBound = true;
+        exitBtn.addEventListener("click", () => {
+          if (typeof applyLayoutMode === "function") applyLayoutMode("classic", true);
+          else {
+            prefs.layout = "classic";
+            document.documentElement.dataset.layout = "classic";
+            if (typeof savePrefs === "function") savePrefs();
+            if (typeof renderAll === "function") renderAll();
+          }
+          if (typeof showToast === "function") showToast("تم التبديل إلى النمط الكلاسيكي");
+        });
+      }
       const sBtn = document.getElementById("liteSearchBtn");
       if (sBtn && !sBtn._liteBound) {
         sBtn._liteBound = true;
@@ -8648,28 +8723,103 @@ self.addEventListener("fetch", (e) => {
         });
       }
 
+      const _liteSort = document.getElementById("liteSortSelect")?.value || "updated";
+
+      // Helper to populate dynamic platform dropdown
+      function _fillPlatSelect(items) {
+        if (!platSel) return;
+        const set = new Set();
+        items.forEach((it) => { if (it && it.platform && it.platform !== "Other") set.add(it.platform); });
+        const sorted = Array.from(set).sort((a, b) => a.localeCompare(b));
+        if (_litePlatform !== "ALL" && !set.has(_litePlatform)) _litePlatform = "ALL";
+        platSel.innerHTML = `<option value="ALL">كل المنصات</option>` + sorted.map((p) =>
+          `<option value="${esc(p)}"${_litePlatform === p ? " selected" : ""}>${esc(p)}</option>`
+        ).join("");
+      }
+
+      if (_liteMedia === "movies") {
+        const movies = _liteGetMovies();
+        _fillPlatSelect(movies);
+        const watched = movies.filter((m) => m.status === "watched" || m.status === "completed");
+        const planned = movies.filter((m) => m.status !== "watched" && m.status !== "completed");
+        if (subEl) subEl.textContent = `وضع الأداء المخفف • ${watched.length} مشاهد • ${planned.length} في الانتظار • ${movies.length} فيلم`;
+        if (!["all", "planned", "watched"].includes(_liteFilter)) _liteFilter = "all";
+
+        const mChips = [
+          ["all", "الكل", movies.length],
+          ["planned", "انتظار", planned.length],
+          ["watched", "شاهدته", watched.length]
+        ];
+        chipsEl.innerHTML = mChips.map(([k, lbl, n]) =>
+          `<button type="button" class="lite-chip ${_liteFilter === k ? "active" : ""}" data-lite-filter="${k}" aria-pressed="${_liteFilter === k ? "true" : "false"}">${esc(lbl)} <span class="lite-chip-n">(${n})</span></button>`
+        ).join("");
+
+        let mPool = _liteFilter === "watched" ? watched : (_liteFilter === "planned" ? planned : [...movies]);
+        if (_litePlatform !== "ALL") mPool = mPool.filter((m) => m.platform === _litePlatform);
+        if (_liteQ) {
+          mPool = mPool.filter((m) => window.shMatchesQuery(`${m.title || ""} ${m.platform || ""} ${m.year || ""} ${(m.genres || []).join(" ")} ${m.notes || ""}`, _liteQ));
+        }
+        if (_liteSort === "rating") mPool.sort((a, b) => (Number(b.personalRating || b.rating) || 0) - (Number(a.personalRating || a.rating) || 0));
+        else if (_liteSort === "title") mPool.sort((a, b) => String(a.title || "").localeCompare(String(b.title || "")));
+        else mPool.sort((a, b) => (Number(b.updatedAt || b.addedAt) || 0) - (Number(a.updatedAt || a.addedAt) || 0));
+
+        if (!mPool.length) {
+          listEl.innerHTML = `<div class="lite-empty">${(_liteQ || _litePlatform !== "ALL") ? "لا توجد أفلام مطابقة للتصفية." : "لا توجد أفلام في مكتبتك حاليا."}</div>`;
+          return;
+        }
+
+        listEl.innerHTML = mPool.map((m) => {
+          const done = m.status === "watched" || m.status === "completed";
+          const img = m.cover || m.poster || "";
+          const rateNum = Number(m.personalRating || m.rating) || 0;
+          const rateHtml = rateNum > 0 ? `<span class="lite-rate">★ ${rateNum.toFixed(1)}</span>` : "";
+          const metaParts = [done ? "تمت المشاهدة" : "في الانتظار"];
+          if (m.year) metaParts.push(m.year);
+          if (m.platform && m.platform !== "Other") metaParts.push(m.platform);
+          return `<div class="lite-row" data-lite-mv="${esc(m.id)}">
+            <div class="lite-thumb">
+              ${img ? `<img src="${esc(img)}" alt="${esc(m.title || "")}" loading="lazy" decoding="async" />` : `<div class="poster-fallback" style="height:100%;font-size:0.55rem;padding:2px;">${esc(m.title || "")}</div>`}
+            </div>
+            <div class="lite-info">
+              <div class="lite-row-head">
+                <div class="lite-row-title" dir="auto">${esc(m.title || "")}</div>
+                ${rateHtml}
+              </div>
+              <div class="lite-row-meta">${esc(metaParts.join(" • "))}</div>
+            </div>
+            <button type="button" class="lite-mv-toggle ${done ? "is-done" : ""}" data-lite-mv-toggle="${esc(m.id)}" aria-label="${done ? "إرجاع للانتظار" : "تحديد كمشاهد"}">${done ? "✓" : "○"}</button>
+          </div>`;
+        }).join("");
+        return;
+      }
+
+      // Series mode
+      _fillPlatSelect(state.series);
       const watching = state.series.filter((s) => s.status === "watching");
       const planned = state.series.filter((s) => s.status === "planned");
+      const paused = state.series.filter((s) => s.status === "paused");
       const completed = state.series.filter((s) => s.status === "completed");
-      if (subEl) subEl.textContent = `وضع الأداء المخفف • ${watching.length} نشط • ${state.series.length} إجمالي`;
+      if (subEl) subEl.textContent = `وضع الأداء المخفف • ${watching.length} نشط • ${paused.length} متوقف • ${state.series.length} إجمالي`;
+      if (!["all", "watching", "planned", "paused", "completed"].includes(_liteFilter)) _liteFilter = "all";
 
       const chipDefs = [
         ["all", "الكل", state.series.length],
-        ["watching", "أشاهد", watching.length],
-        ["planned", "مخطط", planned.length],
-        ["completed", "المكتملة", completed.length]
+        ["watching", "أتابعه", watching.length],
+        ["planned", "انتظار", planned.length],
+        ["paused", "متوقف", paused.length],
+        ["completed", "مكتمل", completed.length]
       ];
       chipsEl.innerHTML = chipDefs.map(([k, lbl, n]) =>
-        `<button type="button" class="lite-chip ${_liteFilter === k ? "active" : ""}" data-lite-filter="${k}">${esc(lbl)} <span class="lite-chip-n">(${n})</span></button>`
+        `<button type="button" class="lite-chip ${_liteFilter === k ? "active" : ""}" data-lite-filter="${k}" aria-pressed="${_liteFilter === k ? "true" : "false"}">${esc(lbl)} <span class="lite-chip-n">(${n})</span></button>`
       ).join("");
 
-      const _liteQ = (document.getElementById("liteSearchInput")?.value || "").trim().toLowerCase();
-      const _liteSort = document.getElementById("liteSortSelect")?.value || "updated";
       let pool = _liteFilter === "watching" ? watching
         : _liteFilter === "planned" ? planned
+        : _liteFilter === "paused" ? paused
         : _liteFilter === "completed" ? completed
-        : [...watching, ...planned, ...completed, ...state.series.filter((s) => s.status !== "watching" && s.status !== "planned" && s.status !== "completed")];
+        : [...watching, ...planned, ...paused, ...completed, ...state.series.filter((s) => s.status !== "watching" && s.status !== "planned" && s.status !== "paused" && s.status !== "completed")];
 
+      if (_litePlatform !== "ALL") pool = pool.filter((s) => s.platform === _litePlatform);
       if (_liteQ) {
         pool = pool.filter((s) => window.shMatchesQuery(`${s.title || ""} ${s.platform || ""} ${s.year || ""} ${(s.genres || []).join(" ")} ${(Array.isArray(s.tags)?s.tags.join(" "):s.tags||"")} ${s.notes || ""}`, _liteQ));
       }
@@ -8678,29 +8828,43 @@ self.addEventListener("fetch", (e) => {
       else pool = [...pool].sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
 
       if (!pool.length) {
-        listEl.innerHTML = `<div class="lite-empty">لا توجد مسلسلات في هذه القائمة حاليا.</div>`;
+        listEl.innerHTML = `<div class="lite-empty">${(_liteQ || _litePlatform !== "ALL") ? "لا توجد نتائج مطابقة للتصفية." : "لا توجد مسلسلات في هذه القائمة حاليا."}</div>`;
         return;
       }
 
       listEl.innerHTML = pool.map((s) => {
         const ep = Number(s.episode) || 0;
         const se = Number(s.season) || 1;
-        const totalEst = s.status === "completed" ? Math.max(ep, 1) : Math.max(ep + 2, 10);
-        const pct = s.status === "completed" ? 100 : Math.min(95, Math.round((ep / totalEst) * 100));
+        const realTotal = Number(s.totalEpisodes) || Number(s.seasonTotal) || 0;
+        const totalEst = s.status === "completed"
+          ? Math.max(ep, realTotal, 1)
+          : (realTotal > 0 ? Math.max(ep, realTotal) : Math.max(ep + 2, 10));
+        const pct = s.status === "completed" ? 100 : Math.min(98, Math.round((ep / totalEst) * 100));
+        const platStr = (s.platform && s.platform !== "Other") ? ` • ${s.platform}` : "";
+        const rateNum = Number(s.personalRating || s.rating) || 0;
+        const rateHtml = rateNum > 0 ? `<span class="lite-rate">★ ${rateNum.toFixed(1)}</span>` : "";
         const meta = s.status === "watching"
-          ? `الحلقة ${ep} • موسم ${se}${s.platform && s.platform !== "Other" ? " • " + s.platform : ""}`
+          ? `الحلقة ${ep} • موسم ${se}${platStr}`
           : s.status === "completed"
-            ? `مكتمل • ${ep ? ep + " حلقة" : "موسم " + se}${s.platform && s.platform !== "Other" ? " • " + s.platform : ""}`
-            : `في الانتظار${s.platform && s.platform !== "Other" ? " • " + s.platform : ""}`;
+            ? `مكتمل • ${ep ? ep + " حلقة" : "موسم " + se}${platStr}`
+            : s.status === "paused"
+              ? `متوقف مؤقتا • الحلقة ${ep}${platStr}`
+              : `في الانتظار${platStr}`;
         const rightAction = (s.status === "watching" || s.status === "planned" || s.status === "paused")
-          ? `<button type="button" class="lite-plus-btn" data-lite-plus="${esc(s.id)}" aria-label="إضافة حلقة">+1</button>`
-          : `<span class="lite-status-dot ${esc(s.status || "planned")}" title="${esc(s.status || "")}"></span>`;
+          ? `<div class="lite-row-actions">
+              <button type="button" class="lite-minus-btn" data-lite-minus="${esc(s.id)}" aria-label="إنقاص حلقة"${ep <= 0 ? " disabled" : ""}>-1</button>
+              <button type="button" class="lite-plus-btn" data-lite-plus="${esc(s.id)}" aria-label="إضافة حلقة">+1</button>
+            </div>`
+          : `<span class="lite-status-dot ${esc(s.status || "planned")}" title="مكتمل"></span>`;
         return `<div class="lite-row" data-cwopen="${esc(s.id)}">
           <div class="lite-thumb">
             ${s.cover ? `<img src="${esc(s.cover)}" alt="${esc(s.title)}" loading="lazy" decoding="async" />` : `<div class="poster-fallback" style="height:100%;font-size:0.55rem;padding:2px;">${esc(s.title)}</div>`}
           </div>
           <div class="lite-info">
-            <div class="lite-row-title" dir="auto">${esc(s.title)}</div>
+            <div class="lite-row-head">
+              <div class="lite-row-title" dir="auto">${esc(s.title)}</div>
+              ${rateHtml}
+            </div>
             <div class="lite-row-meta">${esc(meta)}</div>
             <div class="lite-bar-wrap">
               <div class="lite-bar"><div style="width:${pct}%"></div></div>
@@ -15130,3 +15294,150 @@ document.addEventListener("click", (e) => {
   const labels = { dark: "الوضع الليلي", light: "الوضع النهاري", oled: "وضع OLED الأسود" };
   if (typeof showToast === "function") showToast(`تم التبديل إلى ${labels[mode]}`);
 });
+// === Lite Mode Polish Phase 1 Events ===
+document.addEventListener("click", (e) => {
+  const t = e.target;
+  if (!t || !t.closest) return;
+  const mb = t.closest("[data-lite-media]");
+  if (mb) {
+    _liteMedia = mb.getAttribute("data-lite-media") === "movies" ? "movies" : "series";
+    _liteFilter = "all";
+    _litePlatform = "ALL";
+    renderLiteAppLayout();
+    return;
+  }
+  const mt = t.closest("[data-lite-mv-toggle]");
+  if (mt) {
+    e.stopPropagation();
+    const id = mt.getAttribute("data-lite-mv-toggle");
+    const movies = _liteGetMovies();
+    const mv = movies.find((x) => String(x.id) === String(id));
+    if (mv) {
+      const done = mv.status === "watched" || mv.status === "completed";
+      mv.status = done ? "planned" : "watched";
+      mv.updatedAt = Date.now();
+      _liteSaveMovies(movies);
+      renderLiteAppLayout();
+      if (typeof showToast === "function") showToast(done ? `أُعيد «${mv.title}» إلى قائمة الانتظار` : `تم تحديد «${mv.title}» كمشاهد`);
+    }
+  }
+});
+// === Lite Mode Polish Phase 2: -1 Quick Step, Haptics & Swipe Gestures ===
+(function () {
+  function _liteVibrate(ms) {
+    try { if (navigator && typeof navigator.vibrate === "function") navigator.vibrate(ms || 14); }
+    catch (e) { if (typeof window.shLogError === "function") window.shLogError("liteVibrate", e); }
+  }
+
+  function _liteAdjustEp(id, delta) {
+    if (typeof state === "undefined" || !Array.isArray(state.series)) return;
+    const s = state.series.find((x) => String(x.id) === String(id));
+    if (!s) return;
+    const cur = Number(s.episode) || 0;
+    const next = Math.max(0, cur + delta);
+    if (next === cur) return;
+    s.episode = next;
+    s.updatedAt = Date.now();
+    if (delta > 0 && (s.status === "planned" || s.status === "paused")) s.status = "watching";
+    if (typeof pushHistory === "function") pushHistory(s, delta > 0 ? "زيادة حلقة (+1)" : "تراجع حلقة (-1)");
+    if (typeof saveState === "function") saveState();
+    _liteVibrate(delta > 0 ? 16 : 10);
+    if (typeof renderLiteAppLayout === "function") renderLiteAppLayout();
+    const row = document.querySelector(`.lite-row[data-cwopen="${CSS.escape(String(id))}"]`);
+    if (row) {
+      row.classList.add("is-pulse");
+      setTimeout(() => row.classList.remove("is-pulse"), 260);
+    }
+    if (typeof showToast === "function") {
+      showToast(delta > 0 ? `تم تسجيل الحلقة ${next} من «${s.title}»` : `تم التراجع إلى الحلقة ${next} في «${s.title}»`);
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    const mBtn = t.closest("[data-lite-minus]");
+    if (mBtn) {
+      e.stopPropagation();
+      e.preventDefault();
+      if (!mBtn.disabled) _liteAdjustEp(mBtn.getAttribute("data-lite-minus"), -1);
+      return;
+    }
+    const pBtn = t.closest("[data-lite-plus]");
+    if (pBtn) _liteVibrate(14);
+    const mvBtn = t.closest("[data-lite-mv-toggle]");
+    if (mvBtn) _liteVibrate(12);
+  });
+
+  // Swipe gestures on .lite-row[data-cwopen]
+  let swipeRow = null;
+  let startX = 0, startY = 0, dx = 0, activeSwipe = false;
+
+  document.addEventListener("touchstart", (e) => {
+    if (document.documentElement.dataset.layout !== "lite") return;
+    const row = e.target && e.target.closest ? e.target.closest(".lite-row[data-cwopen]") : null;
+    if (!row || e.target.closest("button")) return;
+    const touch = e.touches && e.touches[0];
+    if (!touch) return;
+    swipeRow = row;
+    startX = touch.clientX;
+    startY = touch.clientY;
+    dx = 0;
+    activeSwipe = false;
+  }, { passive: true });
+
+  document.addEventListener("touchmove", (e) => {
+    if (!swipeRow) return;
+    const touch = e.touches && e.touches[0];
+    if (!touch) return;
+    const mx = touch.clientX - startX;
+    const my = touch.clientY - startY;
+    if (!activeSwipe) {
+      if (Math.abs(my) > Math.abs(mx) * 0.85 && Math.abs(my) > 10) {
+        swipeRow = null;
+        return;
+      }
+      if (Math.abs(mx) > 14) {
+        activeSwipe = true;
+        swipeRow.classList.add("is-swiping");
+      }
+    }
+    if (activeSwipe) {
+      dx = Math.max(-110, Math.min(110, mx));
+      swipeRow.style.transform = `translateX(${dx}px)`;
+      swipeRow.classList.toggle("is-swipe-plus", dx <= -36);
+      swipeRow.classList.toggle("is-swipe-minus", dx >= 36);
+    }
+  }, { passive: true });
+
+  document.addEventListener("touchend", () => {
+    if (!swipeRow) return;
+    const row = swipeRow;
+    const id = row.getAttribute("data-cwopen");
+    const finalDx = dx;
+    row.style.transform = "";
+    row.classList.remove("is-swiping", "is-swipe-plus", "is-swipe-minus");
+    swipeRow = null;
+    activeSwipe = false;
+    dx = 0;
+    if (Math.abs(finalDx) >= 68 && id) {
+      _liteAdjustEp(id, finalDx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
+})();
+// === Lite Mode Polish Phase 3: Auto Scroll-to-Top Button ===
+(function () {
+  function _syncLiteScrollTop() {
+    const btn = document.getElementById("liteScrollTopBtn");
+    if (!btn) return;
+    const isLite = document.documentElement.dataset.layout === "lite";
+    const y = window.scrollY || document.documentElement.scrollTop || 0;
+    btn.hidden = !(isLite && y > 320);
+  }
+  window.addEventListener("scroll", _syncLiteScrollTop, { passive: true });
+  document.addEventListener("click", (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest("#liteScrollTopBtn") : null;
+    if (btn) window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  _syncLiteScrollTop();
+})();

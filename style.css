@@ -1,4 +1,4 @@
-/* Shashati v1.35.0 — Optimized Stylesheet */
+/* Shashati v1.36.0 — Optimized Stylesheet */
 :root, [data-theme="cocoa"] {
 --bg-main: #181513;
 --bg-deep: #12100e;
@@ -10913,4 +10913,291 @@ body.sh-night-dim .hero-card:hover .hero-bg {
   --accent: #fb7185; --accent-hover: #fda4af; --accent-text: #000000; --accent-soft: rgba(251, 113, 133, 0.16);
   --orb1: transparent; --orb2: transparent;
   --text: var(--text-main); --card: var(--bg-card); --surface: var(--bg-deep);
+}
+/* === Lite Mode (الوضع الخفيف) Arabic Polish & 3-Mode Harmony === */
+.lite-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.lite-row-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lite-rate {
+  flex: 0 0 auto;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+}
+.lite-chip {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.lite-chip.active {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent-text, #111318) !important;
+  font-weight: 800 !important;
+}
+.lite-plus-btn {
+  min-width: 44px;
+  min-height: 36px;
+  font-variant-numeric: tabular-nums;
+  touch-action: manipulation;
+}
+[data-mode="light"] .lite-row {
+  background: var(--bg-card);
+  border-color: var(--border);
+}
+[data-mode="light"] .lite-pill {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: rgba(0, 0, 0, 0.08);
+}
+[data-mode="light"] .lite-icon-btn {
+  background: var(--bg-card);
+  border-color: var(--border);
+  color: var(--text-main);
+}
+[data-mode="oled"] .lite-row {
+  background: #0a0b0d;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+/* === Lite Mode Polish Phase 1: Media Switch, Clear Search & Platform Filter === */
+.lite-media-switch {
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  margin: 8px 0 8px;
+  border-radius: 10px;
+  background: rgba(128, 128, 128, 0.14);
+  width: 100%;
+  max-width: 240px;
+}
+.lite-media-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  touch-action: manipulation;
+}
+.lite-media-btn.active {
+  background: var(--accent);
+  color: var(--accent-text, #111318);
+}
+.lite-controls-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: 6px;
+  align-items: center;
+}
+@media (max-width: 480px) {
+  .lite-controls-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .lite-controls-grid .lite-search-box {
+    grid-column: 1 / -1;
+  }
+}
+.lite-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.lite-search-box .mini-search-inp {
+  width: 100%;
+  padding-inline-end: 30px;
+}
+.lite-clear-btn {
+  position: absolute;
+  inset-inline-end: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(128, 128, 128, 0.25);
+  color: var(--text-main);
+  font-size: 0.95rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+.lite-clear-btn[hidden] {
+  display: none !important;
+}
+.lite-mv-toggle {
+  min-width: 44px;
+  min-height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-deep);
+  color: var(--text-main);
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+  flex: 0 0 auto;
+}
+.lite-mv-toggle.is-done {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text, #111318);
+}
+/* === Lite Mode Polish Phase 2: Swipe Gestures, -1 Button & Haptic Feedback === */
+.lite-row {
+  position: relative;
+  touch-action: pan-y;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  will-change: transform;
+}
+.lite-row.is-swiping {
+  transition: none !important;
+}
+.lite-row.is-swipe-plus {
+  border-color: var(--accent) !important;
+  background: var(--accent-soft) !important;
+}
+.lite-row.is-swipe-minus {
+  border-color: rgba(239, 68, 68, 0.55) !important;
+}
+@keyframes litePulseOk {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.018); }
+  100% { transform: scale(1); }
+}
+.lite-row.is-pulse {
+  animation: litePulseOk 0.24s ease;
+}
+.lite-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+.lite-minus-btn {
+  min-width: 34px;
+  min-height: 36px;
+  padding: 0 7px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  touch-action: manipulation;
+  transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease;
+}
+.lite-minus-btn:active:not(:disabled) {
+  transform: scale(0.94);
+  background: rgba(239, 68, 68, 0.14);
+  color: var(--text-main);
+}
+.lite-minus-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+/* === Lite Mode Polish Phase 3: Sticky Bar, Scroll-to-Top & Mobile Precision === */
+.lite-app-view {
+  padding-top: max(10px, env(safe-area-inset-top));
+  padding-bottom: calc(92px + env(safe-area-inset-bottom));
+}
+.lite-sticky-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding: 6px 0 8px;
+  margin: 0 -2px 8px;
+  background: var(--header-bg, var(--bg-main));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-soft, var(--border));
+}
+[data-mode="oled"] .lite-sticky-bar {
+  background: rgba(0, 0, 0, 0.92);
+}
+.lite-scroll-top {
+  position: fixed;
+  inset-inline-end: 16px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 940;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--accent);
+  color: var(--accent-text, #111318);
+  font-size: 1.15rem;
+  font-weight: 900;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+  transition: transform 0.14s ease, opacity 0.18s ease;
+}
+.lite-scroll-top:active {
+  transform: scale(0.92);
+}
+.lite-scroll-top[hidden] {
+  display: none !important;
+}
+.lite-icon-btn {
+  min-width: 40px;
+  min-height: 40px;
+}
+.lite-thumb {
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--bg-deep);
+}
+.lite-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+@media (max-width: 420px) {
+  .lite-app-view {
+    padding-inline: 10px;
+  }
+  .lite-row {
+    gap: 9px;
+    padding: 9px;
+  }
+  .lite-plus-btn {
+    min-width: 44px;
+    min-height: 40px;
+  }
+  .lite-minus-btn {
+    min-width: 38px;
+    min-height: 40px;
+  }
+  .lite-chip {
+    min-height: 36px;
+    padding: 6px 11px;
+  }
 }
