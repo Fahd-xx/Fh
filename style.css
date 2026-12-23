@@ -4454,6 +4454,394 @@
       }
     }
 
+
+    /* === Desktop Settings Design 4: Centered Slim Column (660px) === */
+    @media (min-width: 769px) {
+      #settingsModal .modal-settings {
+        width: min(660px, 94vw) !important;
+        max-width: 660px !important;
+        max-height: 82vh !important;
+        border-radius: 16px !important;
+      }
+      #settingsModal .modal-head {
+        padding: 12px 18px !important;
+      }
+      #settingsModal .modal-title {
+        font-size: 0.98rem !important;
+      }
+      #settingsModal .settings-split {
+        display: flex !important;
+        flex-direction: column !important;
+        min-height: 0 !important;
+        max-height: calc(82vh - 58px) !important;
+        overflow: hidden !important;
+      }
+      #settingsModal .settings-nav {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex-wrap: wrap !important;
+        gap: 4px !important;
+        padding: 8px 14px !important;
+        border-left: none !important;
+        border-bottom: 1px solid var(--border) !important;
+        background: rgba(255, 255, 255, 0.015) !important;
+        overflow: visible !important;
+        flex-shrink: 0 !important;
+      }
+      #settingsModal .settings-search-box {
+        order: -1;
+        flex: 1 1 100%;
+        max-width: 100%;
+        margin: 0 0 6px 0 !important;
+        padding: 5px 10px !important;
+        border-radius: 9px !important;
+      }
+      #settingsModal .settings-search-box input {
+        font-size: 0.78rem !important;
+      }
+      #settingsModal .settings-nav .s-tab {
+        padding: 5px 11px !important;
+        font-size: 0.76rem !important;
+        border-radius: 999px !important;
+        gap: 6px !important;
+        border: 1px solid transparent !important;
+        box-shadow: none !important;
+      }
+      #settingsModal .settings-nav .s-tab svg {
+        width: 14px !important;
+        height: 14px !important;
+      }
+      #settingsModal .settings-nav .s-tab.active {
+        background: var(--accent-soft) !important;
+        color: var(--accent) !important;
+        border-color: color-mix(in srgb, var(--accent) 34%, transparent) !important;
+        box-shadow: none !important;
+      }
+      #settingsModal .settings-nav-spacer,
+      #settingsModal .settings-version {
+        display: none !important;
+      }
+      #settingsModal .settings-content {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        padding: 14px 18px 20px !important;
+      }
+      #settingsModal .sh-set-live-preview {
+        padding: 8px 12px !important;
+        margin-bottom: 12px !important;
+        border-radius: 11px !important;
+        gap: 10px !important;
+        box-shadow: none !important;
+      }
+      #settingsModal .sh-set-lp-poster {
+        width: 28px !important;
+        height: 40px !important;
+        border-radius: 5px !important;
+        font-size: 0 !important;
+        padding: 0 !important;
+      }
+      #settingsModal .sh-set-lp-title { font-size: 0.82rem !important; }
+      #settingsModal .sh-set-lp-meta { font-size: 0.68rem !important; }
+      #settingsModal .sh-set-lp-bar { margin-top: 4px !important; height: 3px !important; }
+      #settingsModal .settings-section-head {
+        margin-bottom: 8px !important;
+      }
+      #settingsModal .settings-section-head h4 {
+        font-size: 0.88rem !important;
+      }
+      #settingsModal .settings-card,
+      #settingsModal .toggle-row {
+        padding: 10px 12px !important;
+        border-radius: 11px !important;
+      }
+      #settingsModal .settings-card h4,
+      #settingsModal .toggle-row h4 {
+        font-size: 0.82rem !important;
+      }
+      #settingsModal .layout-picker-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 7px !important;
+      }
+      #settingsModal .layout-pick-card {
+        padding: 9px 10px !important;
+        border-radius: 10px !important;
+      }
+      #settingsModal .layout-pick-card p {
+        font-size: 0.68rem !important;
+        line-height: 1.35 !important;
+      }
+      #settingsModal .theme-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 7px !important;
+      }
+      #settingsModal .theme-card {
+        padding: 7px 6px !important;
+        border-radius: 9px !important;
+      }
+    }
+
+
+
+
+
+
+
+    /* === Phase 6: Home Shelf Toggles, Print Styles & Unified Slim Desktop Modals (#29, #33, #34) === */
+    body.sh-hide-hero .hero-section { display: none !important; }
+    body.sh-hide-continue .continue-shelf { display: none !important; }
+    body.sh-hide-umv .sh-unified-mv-strip { display: none !important; }
+    body.sh-hide-svbar .sh-smart-views-bar { display: none !important; }
+
+    @media (min-width: 769px) {
+      #editModal .modal,
+      #editModal .hybrid-modal,
+      #mvEditModal .modal {
+        max-width: 720px !important;
+        width: min(720px, 94vw) !important;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff !important;
+        color: #111 !important;
+        padding: 0 !important;
+      }
+      header.topbar,
+      .studio-sidebar,
+      .mobile-bottom-nav,
+      .hero-section,
+      .continue-shelf,
+      .sh-unified-mv-strip,
+      .sh-smart-views-bar,
+      .controls-row,
+      .platforms-shell,
+      .modal-backdrop,
+      .toast-container,
+      #shScrollTopFab,
+      .load-more-wrap,
+      .card-actions,
+      .fav-star-btn {
+        display: none !important;
+      }
+      .series-grid {
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 10px !important;
+      }
+      .series-grid .card {
+        background: #fff !important;
+        color: #111 !important;
+        border: 1px solid #ccc !important;
+        box-shadow: none !important;
+        break-inside: avoid !important;
+      }
+      .card-title, .card-meta { color: #111 !important; }
+    }
+
+    /* === Phase 5: Sync Dot, Dupes & Diagnostics (#24-#28, #32) === */
+    .sh-sync-dot {
+      width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+      flex-shrink: 0; background: #68d391; box-shadow: 0 0 0 2px rgba(104,211,145,0.22);
+      transition: background 0.2s ease;
+    }
+    .sh-sync-dot.is-pending { background: #e2b870; box-shadow: 0 0 0 2px rgba(226,184,112,0.25); }
+    .sh-sync-dot.is-error { background: #f56565; box-shadow: 0 0 0 2px rgba(245,101,101,0.25); }
+    .sh-dupe-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 10px; border-radius: 10px; background: var(--bg-deep);
+      border: 1px solid var(--border); margin-bottom: 6px; font-size: 0.78rem;
+    }
+    .sh-err-pre {
+      background: var(--bg-deep); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; font-size: 0.7rem; max-height: 260px; overflow: auto;
+      direction: ltr; text-align: left; white-space: pre-wrap; word-break: break-word;
+      color: var(--text-muted);
+    }
+
+    /* === Phase 4: Analytics Heatmap, Distribution Bars & Harvest PNG (#20-#23) === */
+    .sh-an-kpis {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px;
+    }
+    @media (max-width: 520px) { .sh-an-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .sh-an-kpi {
+      background: var(--bg-deep); border: 1px solid var(--border); border-radius: 11px;
+      padding: 9px 10px; text-align: center;
+    }
+    .sh-an-kpi strong { display: block; font-size: 1.05rem; color: var(--accent); font-weight: 800; }
+    .sh-an-kpi span { font-size: 0.68rem; color: var(--text-muted); }
+    .sh-an-sec {
+      font-size: 0.8rem; font-weight: 800; color: var(--text-main);
+      margin: 12px 0 6px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .sh-hm-grid {
+      display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px;
+      padding: 10px; border-radius: 11px; background: var(--bg-deep); border: 1px solid var(--border);
+    }
+    .sh-hm-cell {
+      aspect-ratio: 1; border-radius: 3px; background: rgba(255,255,255,0.06);
+    }
+    .sh-hm-cell.l1 { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+    .sh-hm-cell.l2 { background: color-mix(in srgb, var(--accent) 55%, transparent); }
+    .sh-hm-cell.l3 { background: color-mix(in srgb, var(--accent) 80%, transparent); }
+    .sh-hm-cell.l4 { background: var(--accent); }
+    .sh-bar-row {
+      display: grid; grid-template-columns: 92px 1fr 38px; align-items: center; gap: 8px;
+      font-size: 0.72rem; margin-bottom: 5px;
+    }
+    .sh-bar-track { height: 7px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .sh-bar-fill { height: 100%; border-radius: 99px; background: var(--accent); }
+    .sh-delta-box {
+      padding: 10px 12px; border-radius: 11px; background: var(--bg-deep);
+      border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--border));
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 0.78rem;
+    }
+
+    /* === Phase 3: Unified Movies Strip, Franchise, Timeline (#16-#19) === */
+    .sh-unified-mv-strip {
+      display: none; margin: 10px 0 18px; padding: 10px 12px;
+      border-radius: 14px; background: var(--bg-card); border: 1px solid var(--border);
+    }
+    .sh-unified-mv-strip.show { display: block; }
+    .sh-umv-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.78rem; font-weight: 800; color: var(--text-main); margin-bottom: 8px;
+    }
+    .sh-umv-track {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin;
+    }
+    .sh-umv-card {
+      flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
+      padding: 6px 10px 6px 8px; border-radius: 10px;
+      background: var(--bg-deep); border: 1px solid var(--border);
+      cursor: pointer; min-width: 175px; max-width: 240px;
+      font-family: inherit; color: var(--text-main); text-align: right;
+      transition: border-color 0.15s ease;
+    }
+    .sh-umv-card:hover { border-color: var(--accent); }
+    .sh-umv-card img { width: 32px; height: 46px; border-radius: 5px; object-fit: cover; flex-shrink: 0; }
+    .sh-umv-meta { min-width: 0; }
+    .sh-umv-meta strong { display: block; font-size: 0.76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sh-umv-meta span { font-size: 0.66rem; color: var(--accent); }
+    .sh-tl-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .sh-tl-year-grp { margin-bottom: 14px; }
+    .sh-tl-year-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.86rem; font-weight: 800; color: var(--accent);
+      padding-bottom: 4px; border-bottom: 1px solid var(--border); margin-bottom: 7px;
+    }
+    .sh-tl-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sh-tl-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 9px; border-radius: 8px; font-size: 0.74rem;
+      background: var(--bg-deep); border: 1px solid var(--border); color: var(--text-main);
+      cursor: pointer; font-family: inherit;
+    }
+    .sh-tl-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .sh-tl-chip i { font-style: normal; font-size: 0.62rem; color: var(--text-muted); }
+
+    /* === Phase 2: Smart Views, Compare Modal, Cached Ep Title (#9-#15) === */
+    .sh-smart-views-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      margin: 0 0 12px;
+    }
+    .sh-sv-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+      background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main);
+      cursor: pointer; font-family: inherit; transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .sh-sv-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .sh-sv-chip.is-save {
+      background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 38%, transparent);
+      color: var(--accent);
+    }
+    .sh-sv-del {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 14px; height: 14px; border-radius: 50%; font-size: 0.72rem;
+      color: var(--text-muted); margin-inline-start: 2px;
+    }
+    .sh-sv-del:hover { background: rgba(255,90,90,0.2); color: #ff7b7b; }
+    .sh-ep-cached-hint {
+      font-size: 0.68rem; color: var(--accent); margin-top: 4px;
+      display: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sh-ep-cached-hint.show { display: block; }
+    .sh-cmp-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;
+    }
+    @media (max-width: 560px) { .sh-cmp-grid { grid-template-columns: 1fr; } }
+    .sh-cmp-card {
+      background: var(--bg-deep); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; display: flex; flex-direction: column; gap: 7px; font-size: 0.78rem;
+    }
+    .sh-cmp-row {
+      display: flex; justify-content: space-between; gap: 8px;
+      border-bottom: 1px solid var(--border); padding-bottom: 4px;
+    }
+    .sh-cmp-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .sh-cmp-row span { color: var(--text-muted); }
+    .sh-cmp-row strong { color: var(--text-main); }
+    .sh-cmp-card.is-winner { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+
+    /* === Phase 1: Daily Tracking Widgets (#1-#8) === */
+    .sh-p1-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      margin-top: 8px;
+    }
+    .sh-p1-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+      color: var(--text-main); cursor: pointer; font-family: inherit;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .sh-p1-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .sh-p1-pill.is-accent { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 42%, transparent); color: var(--accent); }
+    .sh-rem-time {
+      margin-inline-start: auto; font-size: 0.7rem; font-weight: 700;
+      color: var(--accent); white-space: nowrap;
+    }
+    .sh-p1-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; margin-top: 8px; padding: 7px 10px; border-radius: 10px;
+      background: rgba(255,255,255,0.025); border: 1px solid var(--border);
+      font-size: 0.75rem;
+    }
+    .sh-p1-row select, .sh-p1-row input[type="text"], .sh-p1-row input[type="number"] {
+      background: var(--bg-deep); border: 1px solid var(--border); color: var(--text-main);
+      border-radius: 8px; padding: 4px 8px; font-family: inherit; font-size: 0.74rem; outline: none;
+    }
+    .sh-p1-row input[type="text"] { flex: 1; min-width: 140px; }
+    .sh-subrate-details {
+      margin-top: 8px; border: 1px solid var(--border); border-radius: 10px;
+      background: rgba(255,255,255,0.02); padding: 6px 10px;
+    }
+    .sh-subrate-details summary {
+      cursor: pointer; font-size: 0.74rem; font-weight: 700; color: var(--text-muted);
+      display: flex; align-items: center; justify-content: space-between; list-style: none;
+    }
+    .sh-subrate-details[open] summary { color: var(--accent); margin-bottom: 8px; }
+    .sh-subrate-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+    }
+    @media (max-width: 520px) { .sh-subrate-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .sh-subrate-cell label { display: block; font-size: 0.66rem; color: var(--text-muted); margin-bottom: 2px; }
+    .sh-subrate-cell input {
+      width: 100%; background: var(--bg-deep); border: 1px solid var(--border); color: var(--text-main);
+      border-radius: 7px; padding: 4px 6px; font-family: inherit; font-size: 0.74rem; text-align: center;
+    }
+    .sh-next-season-pill {
+      position: absolute; top: 34px; left: 8px; z-index: 3;
+      padding: 2px 7px; border-radius: 999px; font-size: 0.62rem; font-weight: 800;
+      background: rgba(123,228,149,0.2); color: #7be495;
+      border: 1px solid rgba(123,228,149,0.45); backdrop-filter: blur(8px);
+    }
+
     /* === Smart Search Polish === */
     mark.sh-hl {
       background: color-mix(in srgb, var(--accent) 28%, transparent);
