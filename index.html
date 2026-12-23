@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link id="shBaseFonts" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.31.0" />
+  <link rel="stylesheet" href="style.css?v=1.32.0" />
   <meta name="theme-color" content="#101114" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
@@ -118,6 +118,7 @@
         </button>
         <button id="openAddBtn" class="btn btn-primary btn-sm topbar-add-btn" type="button" title="إضافة مسلسل جديد (اختصار: N)">+ إضافة</button>
 
+        <span class="sh-sync-dot" id="shSyncStatusDot" title="حالة المزامنة: متصل" aria-label="حالة المزامنة"></span>
         <button id="openSettingsBtn" class="btn btn-sm topbar-icon-btn" type="button" title="الإعدادات والمظهر والنسخ الاحتياطي" aria-label="الإعدادات والمظهر">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
@@ -320,6 +321,7 @@
       <div class="hero-grid" id="heroGrid"></div>
     </section>
 
+    <div class="sh-unified-mv-strip" id="shUnifiedMvStrip" aria-label="أفلام قيد المتابعة"></div>
     <section class="continue-shelf" id="continueShelf">
       <div class="section-head">
         <div>
@@ -379,6 +381,7 @@
         <button type="button" class="smart-pill" data-smart="noted">لديها ملاحظات</button>
         <button type="button" class="smart-pill" data-smart="new_eps">حلقات جديدة متاحة</button>
       </div>
+      <div class="sh-smart-views-bar" id="shSmartViewsBar" aria-label="الفلاتر المحفوظة"></div>
       <div class="library-stage" id="libraryStage">
         <div class="series-grid" id="seriesGrid"></div>
       </div>
@@ -742,6 +745,15 @@
             <div class="settings-section-head">
               <h4>المظهر والألوان</h4>
             </div>
+            <div class="settings-card" style="margin-bottom:10px;">
+              <h4 style="margin-bottom:8px;">تخصيص أقسام الرئيسية</h4>
+              <div style="display:flex; flex-wrap:wrap; gap:10px; font-size:0.76rem;">
+                <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="shTogHero" checked /> البطل الرئيسي</label>
+                <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="shTogContinue" checked /> تابع المشاهدة</label>
+                <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="shTogUmv" checked /> شريط الأفلام</label>
+                <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="shTogSvbar" checked /> الفلاتر المحفوظة</label>
+              </div>
+            </div>
             <div class="toggle-row" style="margin-bottom:14px;">
               <div class="toggle-info">
                 <h4>مزامنة المظهر والخطوط بين الأجهزة</h4>
@@ -982,7 +994,16 @@
           <div class="s-panel" id="panel-library">
             <div class="settings-section-head">
               <h4>المكتبة والبيانات</h4>
-              <p>استيراد قوائم نصية جديدة أو إعادة ضبط البيانات الأولية.</p>
+            </div>
+            <div class="settings-card" style="margin-bottom:10px;">
+              <h4 style="margin-bottom:8px;">أدوات الصيانة والتشخيص</h4>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                <button type="button" class="btn btn-sm" id="shFindDupesBtn">كشف التكرارات</button>
+                <button type="button" class="btn btn-sm" id="shPurgeOldTrashBtn">تفريغ السلة الأقدم من 30 يوما</button>
+                <button type="button" class="btn btn-sm" id="shResetVisualPrefsBtn">إعادة ضبط المظهر فقط</button>
+                <button type="button" class="btn btn-sm" id="shOpenErrorLogBtn">سجل الأخطاء</button>
+              </div>
+              <div id="shTrashSizeHint" style="font-size:0.7rem;color:var(--text-muted);margin-top:6px;"></div>
             </div>
             <div class="backup-option" style="border-color:rgba(212,175,122,0.3);">
               <h4>فحص وتنظيف المكتبة</h4>
@@ -1615,6 +1636,51 @@
               <div class="hybrid-meter-wrap">
                 <div class="hybrid-meter-label" id="hybridMeterText">Season 1 • Episode 1</div>
                 <div class="progress-track" style="margin:0;"><div class="progress-fill" id="hybridMeterBar" style="width:40%;"></div></div>
+                <div class="sh-p1-bar">
+                  <button type="button" class="sh-p1-pill" data-sh-binge="3" title="تسجيل 3 حلقات دفعة واحدة">+3 حلقات</button>
+                  <button type="button" class="sh-p1-pill" data-sh-binge="5" title="تسجيل 5 حلقات دفعة واحدة">+5 حلقات</button>
+                  <button type="button" class="sh-p1-pill is-accent" id="shNextSeasonBtn" title="إكمال الموسم والانتقال للموسم التالي">بدء الموسم التالي</button>
+                  <span class="sh-rem-time" id="shRemainingTimeBadge" style="display:none;"></span>
+                </div>
+                <div class="sh-p1-row" id="shPauseReasonRow" style="display:none;">
+                  <span style="color:var(--text-muted);font-weight:700;">سبب التوقف</span>
+                  <select id="fPauseReason">
+                    <option value="">غير محدد</option>
+                    <option value="بانتظار موسم جديد">بانتظار موسم جديد</option>
+                    <option value="فقدت الاهتمام">فقدت الاهتمام</option>
+                    <option value="بطيء الإيقاع">بطيء الإيقاع</option>
+                    <option value="استراحة مؤقتة">استراحة مؤقتة</option>
+                    <option value="أخرى">أخرى</option>
+                  </select>
+                </div>
+                <div class="sh-p1-row" id="shRewatchRow">
+                  <span style="color:var(--text-muted);font-weight:700;">إعادة المشاهدة: <strong id="shRewatchCountLbl" style="color:var(--text-main);">0</strong></span>
+                  <div style="display:flex;gap:5px;">
+                    <button type="button" class="sh-p1-pill" id="shRewatchDecBtn" title="إنقاص عداد الإعادة">-</button>
+                    <button type="button" class="sh-p1-pill is-accent" id="shRewatchIncBtn" title="تسجيل إعادة مشاهدة جديدة">+ إعادة</button>
+                  </div>
+                </div>
+                <div class="sh-p1-row" id="shEpNoteRow">
+                  <span style="color:var(--text-muted);font-weight:700;white-space:nowrap;" id="shEpNoteLbl">ملاحظة ح1</span>
+                  <input type="text" id="fCurrentEpNote" placeholder="سطر سريع لهذه الحلقة (يُحفظ تلقائيا)..." maxlength="160" />
+                </div>
+                <div class="sh-ep-cached-hint" id="shEpCachedHint"></div>
+                <div class="sh-p1-row" id="shFranchiseRow">
+                  <span style="color:var(--text-muted);font-weight:700;white-space:nowrap;">سلسلة مرتبطة</span>
+                  <input type="text" id="fFranchise" placeholder="اسم السلسلة أو العالم المشترك (اختياري)..." maxlength="60" />
+                </div>
+                <details class="sh-subrate-details" id="shSubRatingsBox">
+                  <summary>
+                    <span>تقييم تفصيلي اختياري (القصة / التمثيل / الإخراج / النهاية)</span>
+                    <span id="shSubRateAvg" style="color:var(--accent);">—</span>
+                  </summary>
+                  <div class="sh-subrate-grid">
+                    <div class="sh-subrate-cell"><label for="fSrStory">القصة</label><input id="fSrStory" type="number" min="0" max="10" step="0.5" placeholder="0" /></div>
+                    <div class="sh-subrate-cell"><label for="fSrActing">التمثيل</label><input id="fSrActing" type="number" min="0" max="10" step="0.5" placeholder="0" /></div>
+                    <div class="sh-subrate-cell"><label for="fSrDir">الإخراج</label><input id="fSrDir" type="number" min="0" max="10" step="0.5" placeholder="0" /></div>
+                    <div class="sh-subrate-cell"><label for="fSrEnd">النهاية</label><input id="fSrEnd" type="number" min="0" max="10" step="0.5" placeholder="0" /></div>
+                  </div>
+                </details>
               </div>
             </div>
 
@@ -2078,7 +2144,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=1.31.0"></script>
+  <script src="app.js?v=1.32.0"></script>
   <div class="sh-update-banner" id="shUpdateBanner" role="status" aria-live="polite">
     <span class="sh-update-dot" aria-hidden="true"></span>
     <span class="sh-update-text" id="shUpdateText">يتوفر تحديث جديد لشاشتي</span>
@@ -2086,5 +2152,126 @@
     <button type="button" class="sh-update-dismiss" id="shUpdateDismissBtn" aria-label="إغلاق">&times;</button>
   </div>
   <button type="button" class="sh-top-fab" id="shScrollTopFab" aria-label="العودة للأعلى" title="العودة للأعلى">↑</button>
+
+  <!-- Phase 2 (#14): Compare Two Series Modal -->
+  <div class="modal-backdrop" id="shCompareModal" role="dialog" aria-modal="true" aria-label="مقارنة مسلسلين">
+    <div class="modal" style="max-width:620px; width:min(620px,94vw);">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title">مقارنة سريعة بين مسلسلين</div>
+          <div style="font-size:0.72rem;color:var(--text-muted);">قارن بين عملين في قائمة الانتظار أو مكتبتك لاختيار ما تبدأ به</div>
+        </div>
+        <button class="modal-close" type="button" data-close="shCompareModal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="modal-body" style="padding:14px 18px;">
+        <div class="sh-cmp-grid" style="margin-top:0;">
+          <select id="shCmpSelA" class="sort-select" style="width:100%;"></select>
+          <select id="shCmpSelB" class="sort-select" style="width:100%;"></select>
+        </div>
+        <div id="shCmpBody" class="sh-cmp-grid"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Phase 3 (#18): Quick Complete Movie with Rating -->
+  <div class="modal-backdrop" id="shQuickCompleteMovieModal" role="dialog" aria-modal="true" aria-label="إكمال الفيلم مع تقييم">
+    <div class="modal" style="max-width:420px; width:min(420px,92vw);">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="shQcmTitle">إكمال الفيلم</div>
+          <div style="font-size:0.72rem;color:var(--text-muted);">سجّل تقييمك وتاريخ المشاهدة في خطوة واحدة</div>
+        </div>
+        <button class="modal-close" type="button" data-close="shQuickCompleteMovieModal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="modal-body" style="padding:14px 18px; display:flex; flex-direction:column; gap:10px;">
+        <input type="hidden" id="shQcmMovieId" />
+        <label style="font-size:0.78rem;">تقييمك الشخصي (من 10)
+          <input type="number" id="shQcmRating" min="0" max="10" step="0.5" placeholder="مثال: 8.5" style="width:100%;margin-top:4px;padding:7px 10px;border-radius:9px;background:var(--bg-deep);border:1px solid var(--border);color:var(--text-main);" />
+        </label>
+        <label style="font-size:0.78rem;">تاريخ المشاهدة
+          <input type="date" id="shQcmDate" style="width:100%;margin-top:4px;padding:7px 10px;border-radius:9px;background:var(--bg-deep);border:1px solid var(--border);color:var(--text-main);" />
+        </label>
+        <button type="button" class="btn btn-primary" id="shQcmSaveBtn">حفظ كمكتمل</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 3 (#19): Unified Years Timeline Modal -->
+  <div class="modal-backdrop" id="shTimelineModal" role="dialog" aria-modal="true" aria-label="الجدول الزمني للسنوات">
+    <div class="modal" style="max-width:680px; width:min(680px,94vw); max-height:84vh; display:flex; flex-direction:column;">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title">الجدول الزمني للسنوات</div>
+          <div style="font-size:0.72rem;color:var(--text-muted);">المسلسلات والأفلام مرتبة حسب سنة الإصدار</div>
+        </div>
+        <button class="modal-close" type="button" data-close="shTimelineModal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="modal-body" style="padding:12px 16px; overflow-y:auto;">
+        <div class="sh-tl-tabs" id="shTlTabs">
+          <button type="button" class="sh-p1-pill is-accent" data-tl-filter="all">الكل</button>
+          <button type="button" class="sh-p1-pill" data-tl-filter="series">مسلسلات</button>
+          <button type="button" class="sh-p1-pill" data-tl-filter="movies">أفلام</button>
+        </div>
+        <div id="shTimelineBody"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Phase 4 (#20-#23): Analytics, Heatmap & Harvest PNG Modal -->
+  <div class="modal-backdrop" id="shAnalyticsModal" role="dialog" aria-modal="true" aria-label="إحصائياتي وحصاد شاشتي">
+    <div class="modal" style="max-width:680px; width:min(680px,94vw); max-height:86vh; display:flex; flex-direction:column;">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title">إحصائياتي وحصاد شاشتي</div>
+          <div style="font-size:0.72rem;color:var(--text-muted);">خريطة النشاط، توزيع المنصات، ومقارنة تقييمك بالجمهور</div>
+        </div>
+        <button class="modal-close" type="button" data-close="shAnalyticsModal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="modal-body" style="padding:14px 18px; overflow-y:auto;">
+        <div id="shAnalyticsBody"></div>
+        <div style="margin-top:14px; display:flex; justify-content:flex-end;">
+          <button type="button" class="btn btn-primary" id="shExportHarvestPngBtn">تصدير بطاقة حصاد شاشتي (PNG)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Phase 5 (#27): Duplicates Finder Modal -->
+  <div class="modal-backdrop" id="shDupesModal" role="dialog" aria-modal="true" aria-label="كاشف التكرارات">
+    <div class="modal" style="max-width:560px; width:min(560px,94vw); max-height:80vh; display:flex; flex-direction:column;">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title">كاشف التكرارات</div>
+          <div style="font-size:0.72rem;color:var(--text-muted);">يفحص المسلسلات والأفلام حسب الاسم المطبع ومعرف IMDb / TMDB</div>
+        </div>
+        <button class="modal-close" type="button" data-close="shDupesModal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="modal-body" style="padding:14px 18px; overflow-y:auto;" id="shDupesBody"></div>
+    </div>
+  </div>
+
+  <!-- Phase 5 (#32): Error Log Viewer Modal -->
+  <div class="modal-backdrop" id="shErrorLogModal" role="dialog" aria-modal="true" aria-label="سجل الأخطاء والتشخيص">
+    <div class="modal" style="max-width:580px; width:min(580px,94vw); max-height:80vh; display:flex; flex-direction:column;">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title">سجل الأخطاء والتشخيص</div>
+          <div style="font-size:0.72rem;color:var(--text-muted);">آخر الأخطاء المسجلة محليا لمساعدتك في تشخيص أي خلل</div>
+        </div>
+        <button class="modal-close" type="button" data-close="shErrorLogModal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="modal-body" style="padding:14px 18px; display:flex; flex-direction:column; gap:8px;">
+        <pre class="sh-err-pre" id="shErrorLogPre">لا توجد أخطاء مسجلة.</pre>
+        <div style="display:flex; justify-content:flex-end; gap:6px;">
+          <button type="button" class="btn btn-sm" id="shClearErrorLogBtn">مسح السجل</button>
+          <button type="button" class="btn btn-primary btn-sm" id="shCopyErrorLogBtn">نسخ السجل</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
