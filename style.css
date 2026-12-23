@@ -1,4 +1,4 @@
-/* Shashati v1.37.0 — Optimized Stylesheet */
+/* Shashati v1.38.0 — Optimized Stylesheet */
 :root, [data-theme="cocoa"] {
 --bg-main: #181513;
 --bg-deep: #12100e;
@@ -11778,4 +11778,231 @@ body.sh-kb-open .sh-mobile-undo-bar {
     inset-inline-end: 12px;
     bottom: calc(18px + env(safe-area-inset-bottom));
   }
+}
+/* === Fix: Studio Sidebar Layout & Drawer on Mobile (<= 900px) + 3-Mode Polish === */
+[data-mode="light"] [data-layout="studio"] .studio-sidebar,
+[data-mode="light"][data-layout="studio"] .studio-sidebar {
+  background: var(--bg-card) !important;
+  border-left-color: var(--border) !important;
+}
+[data-mode="light"][data-layout="studio"] .studio-nav-btn.active,
+[data-mode="light"][data-layout="studio"] .studio-status-btn.active {
+  background: var(--accent-soft) !important;
+  color: var(--text-main) !important;
+  border-right: 2px solid var(--accent) !important;
+}
+[data-mode="oled"][data-layout="studio"] .studio-sidebar {
+  background: #050608 !important;
+  border-left-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+@media (max-width: 900px) {
+  [data-layout="studio"] header.topbar,
+  [data-layout="studio"] .sync-banner,
+  [data-layout="studio"] main,
+  [data-layout="studio"] main.container,
+  [data-layout="studio"] #moviesViewSection,
+  [data-layout="studio"] #upcomingViewSection,
+  [data-layout="studio"] #discoverModal.discover-backdrop.open,
+  [data-layout="studio"] body.view-discover #discoverModal.discover-backdrop.open,
+  [data-layout="studio"] body.view-discover.view-upcoming #discoverModal,
+  [data-layout="studio"].view-discover #discoverModal,
+  html[data-layout="studio"] header.topbar,
+  html[data-layout="studio"] main.container {
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+    margin-inline-start: 0 !important;
+    margin-inline-end: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  [data-layout="studio"] header.topbar .brand {
+    display: inline-flex !important;
+  }
+
+  [data-layout="studio"] .studio-menu-toggle {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    flex: 0 0 auto !important;
+  }
+
+  /* Restore crisp off-canvas slide-in drawer (overrides legacy display:none !important) */
+  html[data-layout="studio"] .studio-sidebar,
+  body[data-layout="studio"] .studio-sidebar,
+  [data-layout="studio"] .studio-sidebar {
+    display: flex !important;
+    flex-direction: column !important;
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: auto !important;
+    width: min(296px, 84vw) !important;
+    max-width: 84vw !important;
+    z-index: 10060 !important;
+    padding: max(16px, env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom)) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    transform: translateX(108%) !important;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    box-shadow: -14px 0 36px rgba(0, 0, 0, 0.38) !important;
+  }
+
+  html[data-layout="studio"].studio-drawer-open .studio-sidebar,
+  body[data-layout="studio"].studio-drawer-open .studio-sidebar,
+  [data-layout="studio"].studio-drawer-open .studio-sidebar {
+    transform: translateX(0) !important;
+  }
+
+  [data-layout="studio"].studio-drawer-open .studio-drawer-backdrop {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 10050 !important;
+    background: rgba(0, 0, 0, 0.54) !important;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  [data-mode="light"][data-layout="studio"].studio-drawer-open .studio-drawer-backdrop {
+    background: rgba(15, 23, 42, 0.34) !important;
+  }
+
+  /* Keep filter controls accessible directly on phone in Studio mode */
+  [data-layout="studio"] .controls-row {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  [data-layout="studio"] .platforms-shell {
+    display: block !important;
+  }
+  [data-layout="studio"] .container {
+    padding: 0 12px !important;
+  }
+  [data-layout="studio"] .library-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+}
+/* === Mobile Plan #2 Phase 1: Studio Drawer Close Button === */
+.studio-drawer-close {
+  display: none;
+  margin-inline-start: auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 1.2rem;
+  line-height: 1;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: 0 0 auto;
+  touch-action: manipulation;
+}
+.studio-drawer-close:active {
+  transform: scale(0.94);
+}
+@media (max-width: 900px) {
+  .studio-drawer-close {
+    display: inline-flex;
+  }
+  .studio-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+}
+/* === Mobile Plan #2 Phases 2-5: Quick Filter Pill, Snap Rails, Form Comfort, Landscape & Focus === */
+.sh-mob-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px dashed var(--accent);
+  background: var(--accent-soft);
+  color: var(--text-main);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  touch-action: manipulation;
+}
+.sh-mob-reset-btn[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  /* Phase 3: Crisp horizontal snap rails for Continue Watching / Hero */
+  .hero-grid,
+  .continue-rail,
+  .cw-rail {
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+  .hero-grid > *,
+  .continue-rail > *,
+  .cw-rail > * {
+    scroll-snap-align: start;
+  }
+
+  /* Phase 4: Comfortable form & modal footer layout on 360px-420px phones */
+  .modal-body input[type="text"],
+  .modal-body input[type="search"],
+  .modal-body input[type="number"],
+  .modal-body input[type="url"],
+  .modal-body select,
+  .modal-body textarea {
+    font-size: 16px !important;
+  }
+  @media (max-width: 420px) {
+    .modal-foot {
+      gap: 8px !important;
+    }
+    .modal-foot .btn {
+      flex: 1 1 auto;
+      min-height: 42px;
+      justify-content: center;
+    }
+  }
+}
+
+/* Phase 5: Landscape phone comfort (<= 520px height) */
+@media (max-height: 520px) and (orientation: landscape) {
+  header.topbar,
+  .lite-sticky-bar {
+    position: static !important;
+  }
+  .modal-backdrop > .modal {
+    max-height: 94dvh !important;
+  }
+  .bottom-nav,
+  .mobile-bottom-nav,
+  #bottomNav {
+    padding-top: 4px !important;
+    padding-bottom: max(4px, env(safe-area-inset-bottom)) !important;
+  }
+}
+
+/* Phase 5: Crisp keyboard & touch focus-visible rings */
+.studio-nav-btn:focus-visible,
+.studio-status-btn:focus-visible,
+.studio-drawer-close:focus-visible,
+.studio-menu-toggle:focus-visible,
+.platform-chip:focus-visible,
+.tab-btn:focus-visible,
+.lite-chip:focus-visible,
+.lite-media-btn:focus-visible,
+.sh-qsheet-btn:focus-visible,
+.sh-p1-pill:focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px !important;
 }

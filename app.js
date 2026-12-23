@@ -3460,7 +3460,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.37.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.38.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -4846,10 +4846,11 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.37.0";
+    const APP_VERSION = "1.38.0";
     const APP_RELEASE_DATE = "2026-12-23";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
+      "إصلاح وضع ستوديو والخطة الضخمة الثانية للهواتف (v1.38.0): (1) إصلاح تعارض عرض العمود الجانبي لوضع ستوديو على الهاتف (<=900px) بإزالة الهامش الجانبي الخاطئ وإعادة الدرج المنزلق من اليمين وإظهار أشرطة الحالة والمنصات وشبكة عمودين متوازنة مع تباين كامل للأوضاع الثلاثة، (2) المرحلة 1: زر إغلاق واضح داخل رأس درج ستوديو (#studioDrawerCloseBtn)، إيماءة السحب من الحافة اليمنى لفتح الدرج والسحب لليمين لإغلاقه، وإغلاق تلقائي عند اختيار أي قسم، (3) المرحلة 2: زر مسح سريع للفلاتر النشطة (#shMobResetFiltersBtn) يظهر تلقائيا مع عداد الفلاتر، (4) المرحلة 3: تحسين محاذاة التمرير الأفقي (scroll-snap) في بطاقات «أكمل المشاهدة» والأفلام، (5) المرحلة 4: تحسين تجربة الإدخال والنماذج على شاشات 360px–420px ومنع تكبير iOS التلقائي بفرض 16px للحقول، (6) المرحلة 5: ضبط الوضع الأفقي للهاتف (Landscape) وتحسين وضوح مؤشر التركيز (:focus-visible) في القوائم والأزرار.",
       "ترقية شاملة لتجربة الهاتف وإصلاحات الواجهة (v1.37.0): (1) إصلاح خلفية نافذة المسلسل في الوضع النهاري ووضع OLED باستبدال التدرجات الداكنة الثابتة بأسطح ضبابية متكيفة، (2) إضافة تنسيقات CSS الكاملة المفقودة لأزرار +3 حلقات و+5 حلقات وبدء الموسم التالي وعدّاد إعادة المشاهدة (- / + إعادة) في جميع الأوضاع، (3) تحسين التنقل بالهاتف في جميع الأنماط: أشرطة منصات وحالات في صف واحد بالتمرير اللمسي، نوافذ سفلية أصلية (Bottom Sheets)، تبويبات إعدادات قابلة للتمرير، وزر صعود للأعلى شامل، (4) المرحلة 1: مقبض سحب بصري وإيماءة السحب للأسفل لإغلاق النوافذ السفلية، (5) المرحلة 2: قائمة إجراءات سريعة بالضغط المطوّل (#shQuickSheet) على بطاقات المسلسلات والأفلام في جميع الأنماط، (6) المرحلة 3: السحب للتحديث (#shPtrIndicator) ومؤشر حالة الاتصال (#shNetBanner)، (7) المرحلتان 4 و5: إخفاء الشريط السفلي والأزرار العائمة تلقائيا عند فتح لوحة مفاتيح الهاتف، وتحسين سرعة التمرير عبر content-visibility وتناسق الكثافة على شاشات 360px–430px.",
       "صقل وضبط الوضع الخفيف للهاتف (v1.36.0): (1) إزالة كلمة «لايت» بالكامل واستبدالها بتعريب خالص («خفيف» / «الوضع الخفيف»)، وإضافة أزرار الإضافة السريعة والعودة للنمط الكلاسيكي وشريحة «متوقف» وشارة التقييم وشريط تقدّم دقيق بالحلقات الفعلية، (2) المرحلة 1: مبدّل سريع مسلسلات/أفلام داخل الوضع الخفيف مع زر تحويل فوري لحالة الفيلم، وتصفية ديناميكية حسب المنصة، وزر مسح البحث بلمسة واحدة، (3) المرحلة 2: إيماءات السحب الأفقي على صفوف المسلسلات (يسارا +1 / يمينا -1) مع حماية التمرير العمودي، وزر تراجع سريع (-1)، واهتزاز لمسي خفيف، (4) المرحلة 3: تثبيت شريط البحث والتصفية بالأعلى (Sticky) بتناغم مع الثيمات الستة والأوضاع الثلاثة، وزر الصعود للأعلى تلقائيا، وضبط المسافات وأحجام اللمس وهوامش safe-area-inset للشاشات الصغيرة.",
       "تصميم جديد وبنية ثيمات ثلاثية الأوضاع (v1.35.0): (1) إعادة تصميم شريط المنصات بأسلوب المؤشر السفلي الملون (التصميم 9) بإزالة الإطار الكبسولي واللمعة وإبراز المنصة النشطة بشريط 3px بلون شعارها وإصلاح نقطة Apple TV+ في الوضع النهاري، (2) إطلاق بنية ثيمات قابلة للتوسعة تدعم ثلاثة أوضاع لكل ثيم عبر مفتاح وضع الإضاءة (#colorModeSwitcher: ليلي / نهاري / OLED) مع ترحيل تلقائي آمن للثيمات القديمة، (3) إضافة 5 ثيمات جديدة متكاملة إلى جانب الكهرمان الافتراضي (اليشم الساحلي، الفولاذ القطبي، البنفسجي الملكي، النحاس الدافئ، الياقوتي المخملي) — إجمالي 6 ثيمات × 3 أوضاع في شبكة متناسقة 2×3.",
@@ -15897,4 +15898,112 @@ document.addEventListener("click", (e) => {
   }
   document.addEventListener("focusin", () => setTimeout(_syncKb, 120));
   document.addEventListener("focusout", () => setTimeout(() => { document.body.classList.remove("sh-kb-open"); }, 120));
+})();
+// === Mobile Plan #2 Phase 1: Studio Drawer Swipe, Close Btn & Auto-Close ===
+(function () {
+  function _isMobStudio() {
+    return document.documentElement.dataset.layout === "studio" &&
+      window.matchMedia && window.matchMedia("(max-width: 900px)").matches;
+  }
+  function _setOpen(open) {
+    document.documentElement.classList.toggle("studio-drawer-open", Boolean(open));
+    document.body.classList.toggle("studio-drawer-open", Boolean(open));
+  }
+  function _isOpen() {
+    return document.documentElement.classList.contains("studio-drawer-open") ||
+      document.body.classList.contains("studio-drawer-open");
+  }
+
+  document.addEventListener("click", (e) => {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest("#studioDrawerCloseBtn") || t.closest(".studio-drawer-backdrop")) {
+      _setOpen(false);
+      return;
+    }
+    // Auto-close when selecting any nav/status/platform item inside sidebar on mobile
+    if (_isMobStudio() && _isOpen() && t.closest("#studioSidebar button:not(#studioDrawerCloseBtn)")) {
+      setTimeout(() => _setOpen(false), 120);
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && _isOpen()) _setOpen(false);
+  });
+
+  // Edge swipe: swipe left from right edge to open, swipe right on open drawer to close
+  let sx = 0, sy = 0, edgeMode = null; // "open" | "close" | null
+  document.addEventListener("touchstart", (e) => {
+    if (!_isMobStudio()) { edgeMode = null; return; }
+    if (document.querySelector(".modal-backdrop.open, .sh-qsheet-backdrop.open")) { edgeMode = null; return; }
+    const t = e.touches && e.touches[0];
+    if (!t) return;
+    sx = t.clientX;
+    sy = t.clientY;
+    if (_isOpen()) {
+      edgeMode = "close";
+    } else if (sx >= window.innerWidth - 28) {
+      edgeMode = "open";
+    } else {
+      edgeMode = null;
+    }
+  }, { passive: true });
+
+  document.addEventListener("touchend", (e) => {
+    if (!edgeMode) return;
+    const t = e.changedTouches && e.changedTouches[0];
+    if (!t) { edgeMode = null; return; }
+    const dx = t.clientX - sx;
+    const dy = t.clientY - sy;
+    if (Math.abs(dy) < Math.abs(dx) * 0.85) {
+      if (edgeMode === "open" && dx <= -58) _setOpen(true);
+      else if (edgeMode === "close" && dx >= 62) _setOpen(false);
+    }
+    edgeMode = null;
+  }, { passive: true });
+})();
+// === Mobile Plan #2 Phase 2: One-Tap Active Filters Reset Pill ===
+(function () {
+  function _ensureResetBtn() {
+    let btn = document.getElementById("shMobResetFiltersBtn");
+    if (!btn) {
+      const target = document.getElementById("platformStrip") || document.querySelector(".platforms-strip");
+      if (!target || !target.parentElement) return null;
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "shMobResetFiltersBtn";
+      btn.className = "sh-mob-reset-btn sh-no-print";
+      btn.hidden = true;
+      btn.addEventListener("click", () => {
+        if (typeof state !== "undefined") {
+          state.statusFilter = "all";
+          state.platformFilter = "ALL";
+          if ("searchQuery" in state) state.searchQuery = "";
+          if ("tagFilter" in state) state.tagFilter = "";
+        }
+        const sInp = document.getElementById("searchInput");
+        if (sInp) sInp.value = "";
+        if (typeof renderAll === "function") renderAll();
+        if (typeof showToast === "function") showToast("تم مسح جميع الفلاتر");
+        _sync();
+      });
+      target.parentElement.insertBefore(btn, target);
+    }
+    return btn;
+  }
+  function _sync() {
+    const btn = _ensureResetBtn();
+    if (!btn || typeof state === "undefined") return;
+    let cnt = 0;
+    if (state.statusFilter && state.statusFilter !== "all") cnt++;
+    if (state.platformFilter && state.platformFilter !== "ALL") cnt++;
+    const sInp = document.getElementById("searchInput");
+    if (sInp && sInp.value.trim()) cnt++;
+    btn.hidden = cnt === 0;
+    if (cnt > 0) btn.textContent = `مسح الفلاتر (${cnt})`;
+  }
+  document.addEventListener("click", () => setTimeout(_sync, 60));
+  document.addEventListener("input", () => setTimeout(_sync, 120));
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(_sync, 150));
+  else setTimeout(_sync, 150);
 })();
