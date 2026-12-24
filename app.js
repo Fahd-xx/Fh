@@ -1374,7 +1374,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         const y = window.scrollY || document.documentElement.scrollTop;
         const docH = document.documentElement.scrollHeight - window.innerHeight;
         const sp = document.getElementById("scrollProgress");
-        if (sp) sp.style.transform = `scaleX(${docH > 0 ? Math.min(1, y / docH) : 0})`;
+        if (sp) sp.style.transform = `scaleX(${docH > 0 ? Math.min(1, y / docH) : 0}, { passive: true })`;
         document.getElementById("topbar")?.classList.toggle("scrolled", y > 24);
       });
     }, { passive: true });
@@ -3698,7 +3698,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.41.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.42.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -4854,7 +4854,7 @@ self.addEventListener("fetch", (e) => {
     async function fetchFromTMDB(query) {
       if (!prefs.tmdbKey) return null;
       const url = `https://api.themoviedb.org/3/search/tv?api_key=${encodeURIComponent(prefs.tmdbKey)}&query=${encodeURIComponent(query)}&language=ar-SA`;
-      const res = await fetch(url);
+      const res = await fetchWithTimeout(url, 10000);
       if (!res.ok) throw new Error("tmdb_http_" + res.status);
       const data = await res.json();
       return (data.results && data.results[0]) || null;
@@ -5084,10 +5084,11 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.41.0";
+    const APP_VERSION = "1.42.0";
     const APP_RELEASE_DATE = "2026-12-23";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
+      "إصلاحات الفحص الشامل الثلاثي (v1.42.0): (1) المرحلة 1: تفعيل مفاتيح إخفاء أقسام الرئيسية الأربعة (.sh-hide-hero، .sh-hide-continue، .sh-hide-umv، .sh-hide-svbar)، وتوحيد عرض العمود الجانبي لوضع ستوديو (--studio-sidebar-w: 228px) لإلغاء فجوة الـ 16px، وإصلاح أمر تصدير النسخة الاحتياطية في Ctrl+K (#exportJsonBtn)، وتنظيف مراجع #topMovieSearchDrop و#shSearchOpsBar الميتة، وإضافة الفئات المفقودة (.btn-secondary، .btn-xs، .modal-actions، .mv-pane، .mv-insights-host، .is-pending، .is-error)، (2) المرحلة 2: تمرير fetchFromTMDB وطلبات المسلسلات والأفلام عبر fetchWithTimeout وتغليف 3 مواضع innerHTML متبقية بـ esc() وتحديث قيم الإصدار الثابتة في index.html، (3) المرحلة 3: إصلاح خطر التمرير الأفقي في .mv-cards-list على شاشات 360px وتحسين تباين الوضع النهاري في #settingsModal والشريط العلوي وشرائح المنصات وقائمة الفلاتر، (4) المرحلة 4: إضافة aria-label وinputmode لعشرات حقول الإدخال والأزرار الأيقونية ورفع أهداف اللمس على الهاتف إلى 36px+ ومنع تكبير iOS التلقائي على حقول password، وإضافة role=dialog لخلفيتي الدرج والفلاتر، (5) المرحلة 5: إزالة backdrop-filter الثقيل عن شارات البطاقات وتبسيط الظلال على الهاتف، وإضافة decoding=async/loading=lazy لصور الاقتراحات والبحث، (6) المرحلة 6: الفحص النهائي الشامل ورفع الإصدار إلى 1.42.0.",
       "ترقية البحث الذكي v3 وتوحيد القائمة المنسدلة (v1.41.0): (1) إصلاح تداخل قوائم البحث بحذف القائمة المكررة الميتة #topMovieSearchDrop وإزالة شريط الفلاتر المتعارض من الشريط العلوي ودمج المسلسلات والأفلام والفلاتر السريعة والاستكشاف الخارجي في قائمة واحدة موحدة #shMainSearchDrop، (2) المرحلة 1: قاموس مرادفات عربي/إنجليزي تلقائي للأنواع والمنصات (أكشن/Action، رعب/Horror، خيال علمي/Sci-Fi، نتفلكس/Netflix، ابل/Apple، ديزني/Disney...)، (3) المرحلة 2: فهم العبارات الطبيعية داخل البحث (فوق 8، اقل من 6، على نتفلكس، جاري/مكتمل/متوقف، قصيرة، والسنة) مع شارات توضّح ما فهمه البحث، (4) المرحلة 3: جلب اقتراحات حيّة تلقائية من TVmaze داخل القائمة المنسدلة عند قلة النتائج المحلية مع زر (+ إضافة) بلمسة واحدة، (5) المرحلة 4: شارة سبب التطابق (العنوان/المنصة/النوع/الوسم/الملاحظات/مطابقة تقريبية) وقسم (فتحتها مؤخرا) لآخر 4 أعمال، (6) المرحلة 5: تنظيف الكود القديم والفحص الشامل.",
       "تحسين شامل للهواتف والحواسيب وإصلاحات CSS (v1.40.0): (1) إصلاح 33 فئة CSS مفقودة عبر الأوضاع الثلاثة (ليلي/نهاري/OLED)، أبرزها شريط الفلاتر المحفوظة (.sh-smart-views-bar و.sh-sv-chip) ونوافذ مقارنة مسلسلين والجدول الزمني والإحصائيات والتقييمات الفرعية وشريط متابعة الأفلام الموحد، (2) نقل شريط التراجع والإعادة والتعتيم الليلي (#shMobileUndoBar) من موضعه العائم إلى بطاقة هادئة مدمجة أسفل الشبكة مع نص تعريفي واضح وتسمية صريحة لزر تعتيم الأغلفة، (3) المرحلة 1: خطوط عناوين متجاوبة (clamp) وكثافة شبكية متوازنة من 360px حتى شاشات 2K/4K (حد أقصى 1720px)، (4) المرحلة 2: توحيد هوامش safe-area-inset وطبقات z-index للعناصر العائمة وأزرار الصعود ورسائل Toast وشريط حالة الاتصال، (5) المرحلة 3: تحسين تحويم البطاقات للحاسوب وصف أدوات متوازن (>=1200px) وتوسيع نافذة اختصارات لوحة المفاتيح (/ وCtrl+Z وCtrl+Shift+Z)، (6) المراحل 4–6: تباين الأوضاع الثلاثة وثبات أبعاد الصور (CLS) ودعم prefers-reduced-motion والفحص الشامل.",
       "ترقية شاملة لمنظومة البحث الذكي (v1.39.0): (1) المرحلة 1: ترقية shNormSearch لتحويل الأرقام المشرقية والفارسية وتنظيف الترقيم والأحرف المخفية، وإضافة مطابقة تقريبية Damerau-Levenshtein داخل shFuzzyMatch، ودالة الترتيب الموزون حسب الصلة shScoreSearchMatch، وتمييز جميع الكلمات المتطابقة بمطابقة الهمزات والتاء المربوطة والألف المقصورة والتشكيل في shHighlightMatch، ورفع حد سجل البحث إلى 10 عناصر، (2) المرحلة 2: توحيد جميع حقول البحث (المستكشف المحلي، السجل، الإعدادات، الجوال، مكتبة الأفلام) على المحرك الموحد shMatchesQuery بدلا من includes الخام، وإضافة اختصار لوحة المفاتيح (/) للتركيز الفوري، (3) المرحلة 3: دعم عوامل البحث الثنائية اللغة (سنة:/year:، تقييم:/rating: بصيغة +، حالة:/status:، منصة:/platform:، وسم:/نوع:/genre:، مفضلة/fav) للمسلسلات والأفلام مع شريط شرائح الفلترة السريعة #shSearchOpsBar، (4) المرحلة 4: قائمة اقتراحات منسدلة فورية #shMainSearchDrop تعرض أحدث 10 عمليات بحث مع حذف فردي ومسح شامل وأفضل 5 نتائج بالبوستر والتنقل بلوحة المفاتيح، (5) المرحلة 5: تحصين بحث أرشيف TVmaze بإلغاء الطلبات القديمة عبر AbortController وحماية التسلسل وإزالة التكرار وذاكرة مؤقتة لمدة 10 دقائق، (6) المرحلة 6: بطاقة إنقاذ ذكية لحالات صفر نتائج تقترح أقرب عنوان (هل تقصد...؟) ومسح الفلاتر والبحث المباشر في أرشيف TVmaze أو استكشف الأفلام، (7) المرحلة 7: تحسين البحث على الهاتف (خط 16px لمنع تكبير iOS وتكييف القائمة مع لوحة المفاتيح وأهداف لمس مريحة) والفحص الشامل.",
@@ -5562,7 +5563,7 @@ self.addEventListener("fetch", (e) => {
       body.innerHTML = years.map((y) => `<div class="sh-tl-year-grp">
         <div class="sh-tl-year-hdr"><span>${y}</span><span>${byYear[y].length} عمل</span></div>
         <div class="sh-tl-list">${byYear[y].map((it) =>
-          `<button type="button" class="sh-tl-chip" data-tl-open-kind="${it.kind}" data-tl-open-id="${esc(it.id)}"><span dir="auto">${esc(it.title)}</span><i>${it.label}</i></button>`
+          `<button type="button" class="sh-tl-chip" data-tl-open-kind="${esc(it.kind)}" data-tl-open-id="${esc(it.id)}"><span dir="auto">${esc(it.title)}</span><i>${esc(it.label)}</i></button>`
         ).join("")}</div>
       </div>`).join("");
     }
@@ -7684,7 +7685,7 @@ self.addEventListener("fetch", (e) => {
       }
       wrap.innerHTML = `<div style="padding:20px;text-align:center;">
         <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:14px;">للتشغيل المباشر داخل التطبيق أضف مفتاح TMDB في الإعدادات، أو افتح الإعلان مباشرة على YouTube:</p>
-        <a class="btn btn-primary" href="${ytSearchUrl}" target="_blank" rel="noopener noreferrer">مشاهدة الإعلان على YouTube ↗</a>
+        <a class="btn btn-primary" href="${esc(ytSearchUrl)}" target="_blank" rel="noopener noreferrer">مشاهدة الإعلان على YouTube ↗</a>
       </div>`;
     }
     if (typeof openDiscoverDetail === "function") {
@@ -7722,7 +7723,7 @@ self.addEventListener("fetch", (e) => {
         { type: "action", badge: "أمر", label: "قسم الأفلام", sub: "مكتبة الأفلام واستكشاف TMDB", run: () => document.getElementById("navMoviesBtn")?.click() },
         { type: "action", badge: "أمر", label: "قادمة قريبا", sub: "الحلقات والمواسم والأفلام القادمة", run: () => document.getElementById("navUpcomingBtn")?.click() },
         { type: "action", badge: "أمر", label: "فتح المسلسلات", sub: "تصفح الأرشيف وصفوف السينما", run: () => document.getElementById("openDiscoverBtn")?.click() },
-        { type: "action", badge: "أمر", label: "تصدير نسخة احتياطية (JSON)", sub: "تنزيل بيانات مكتبتك فورا", run: () => document.getElementById("exportBtn")?.click() },
+        { type: "action", badge: "أمر", label: "تصدير نسخة احتياطية (JSON)", sub: "تنزيل بيانات مكتبتك فورا", run: () => document.getElementById("exportJsonBtn")?.click() },
         { type: "action", badge: "أمر", label: "تقويم الحلقات والرادار", sub: "مواعيد الحلقات والمواسم الجديدة", run: () => { renderReleaseCalendarList(); openModal("releaseCalModal"); } },
         { type: "action", badge: "أمر", label: "القوائم المخصصة", sub: "إنشاء وتنظيم قوائمك", run: () => { renderCollectionsManager(); openModal("collectionsModal"); } },
         { type: "action", badge: "أمر", label: "الساعات والأهداف السنوية", sub: "حاسبة وقت المشاهدة", run: () => openGoalsModal() },
@@ -8247,7 +8248,6 @@ self.addEventListener("fetch", (e) => {
       _libSi.value = "";
       state.search = "";
       syncLibClear();
-      const dd = document.getElementById("topMovieSearchDrop");
       if (dd) { dd.classList.remove("open"); dd.innerHTML = ""; }
       _libSi.focus();
       renderAll();
@@ -8255,10 +8255,8 @@ self.addEventListener("fetch", (e) => {
     _libSi?.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && _libSi.value.trim().length >= 2) {
         window.shAddRecentSearch(_libSi.value.trim());
-        const dd = document.getElementById("topMovieSearchDrop");
         if (dd) dd.classList.remove("open");
       } else if (e.key === "Escape") {
-        const dd = document.getElementById("topMovieSearchDrop");
         if (dd && dd.classList.contains("open")) { dd.classList.remove("open"); e.stopPropagation(); }
       }
     });
@@ -10289,7 +10287,7 @@ self.addEventListener("fetch", (e) => {
           });
           // Upcoming Movies from TMDB directly inside Upcoming Radar!
           const mvPages = [1, 2].map(async (pg) => {
-            const r = await fetch(`https://api.themoviedb.org/3/movie/upcoming?api_key=${encodeURIComponent(key)}&language=en-US&page=${pg}`);
+            const r = await fetchWithTimeout(`https://api.themoviedb.org/3/movie/upcoming?api_key=${encodeURIComponent(key)}&language=en-US&page=${pg}`);
             if (!r.ok) return;
             ((await r.json()).results || []).forEach((raw) => {
               const uid = "tm_mv_" + raw.id;
@@ -11818,11 +11816,11 @@ self.addEventListener("fetch", (e) => {
       if (btn) { btn.disabled = true; btn.textContent = "جاري الجلب..."; }
       try {
         if (key) {
-          const r = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(key)}&language=en-US&query=${encodeURIComponent(q)}`);
+          const r = await fetchWithTimeout(`https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(key)}&language=en-US&query=${encodeURIComponent(q)}`);
           const j = await r.json();
           const hit = (j.results || [])[0];
           if (hit) {
-            const dr = await fetch(`https://api.themoviedb.org/3/movie/${hit.id}?api_key=${encodeURIComponent(key)}&language=en-US&append_to_response=credits,external_ids`);
+            const dr = await fetchWithTimeout(`https://api.themoviedb.org/3/movie/${hit.id}?api_key=${encodeURIComponent(key)}&language=en-US&append_to_response=credits,external_ids`);
             const d = dr.ok ? await dr.json() : hit;
             const dir = (d.credits && Array.isArray(d.credits.crew)) ? (d.credits.crew.find((c) => c.job === "Director")?.name || "") : "";
             document.getElementById("mvTmdbId").value = d.id || "";
@@ -11896,14 +11894,14 @@ self.addEventListener("fetch", (e) => {
           return `<div class="mv-detail-section"><div class="mv-prov-head"><h4 style="margin:0;">أين يُعرض الفيلم</h4><div style="display:flex;gap:4px;">${regs.map(([c,l])=>`<button type="button" class="mv-reg-btn ${reg===c?"active":""}" data-mv-reg="${c}">${l}</button>`).join("")}</div></div>${inner || `<div style="font-size:0.8rem;color:var(--muted);">لا تتوفر منصات مسجلة في هذه الدولة حاليا.</div>`}</div>`;
         })();
         const simHtml = (Array.isArray(info.similar) && info.similar.length)
-          ? `<div class="mv-detail-section"><h4>أفلام مشابهة</h4><div class="mv-sim-strip">${info.similar.slice(0, 10).map((s) => `<div class="mv-sim-card" data-mv-sim-id="${s.id}">${s.poster ? `<img src="${esc(s.poster)}" alt="${esc(s.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-sh-img-err="hide" />` : ""}<div dir="auto">${esc(s.title)}</div></div>`).join("")}</div></div>`
+          ? `<div class="mv-detail-section"><h4>أفلام مشابهة</h4><div class="mv-sim-strip">${info.similar.slice(0, 10).map((s) => `<div class="mv-sim-card" data-mv-sim-id="${esc(s.id)}">${s.poster ? `<img src="${esc(s.poster)}" alt="${esc(s.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-sh-img-err="hide" />` : ""}<div dir="auto">${esc(s.title)}</div></div>`).join("")}</div></div>`
           : "";
         const galHtml = galAll.length
           ? `<div class="mv-detail-section"><h4>معرض صور الفيلم (${galAll.length})</h4><div class="mv-gal-strip">${galAll.slice(0, 18).map((g, gi) => `<div class="mv-gal-thumb ${g.kind === "poster" ? "is-poster" : "is-backdrop"}" data-mv-gal-idx="${gi}" title="اضغط للتكبير"><img src="${esc(g.thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>`).join("")}</div></div>`
           : "";
         const vids = Array.isArray(info.videosList) && info.videosList.length ? info.videosList : (info.yt ? [{ key: info.yt, name: "الإعلان الرسمي", type: "Trailer" }] : []);
         const vidChipsHtml = vids.length > 1
-          ? `<div class="mv-vid-chips">${vids.map((v, vi) => `<button type="button" class="mv-vid-chip" data-mv-vid-key="${esc(v.key)}" data-mv-vid-idx="${vi}">▶ ${esc(v.type === "Teaser" ? "تشويقي" : (v.type === "Trailer" ? "إعلان" : v.type))}${vi > 0 ? " " + (vi + 1) : ""}</button>`).join("")}</div>`
+          ? `<div class="mv-vid-chips">${vids.map((v, vi) => `<button type="button" class="mv-vid-chip" aria-label="تشغيل الفيديو" data-mv-vid-key="${esc(v.key)}" data-mv-vid-idx="${vi}">▶ ${esc(v.type === "Teaser" ? "تشويقي" : (v.type === "Trailer" ? "إعلان" : v.type))}${vi > 0 ? " " + (vi + 1) : ""}</button>`).join("")}</div>`
           : "";
         body.innerHTML = `${heroHtml}
           <div class="mv-detail-layout">
@@ -12002,12 +12000,12 @@ self.addEventListener("fetch", (e) => {
         if (!key) return;
         try {
           const dl = _mvState.dataLang || "en-US";
-          const r = await fetch(`https://api.themoviedb.org/3/movie/${item.tmdbId}?api_key=${encodeURIComponent(key)}&language=${encodeURIComponent(dl)}&append_to_response=credits,external_ids,videos,similar,images,watch/providers&include_image_language=en,null,ar`);
+          const r = await fetchWithTimeout(`https://api.themoviedb.org/3/movie/${item.tmdbId}?api_key=${encodeURIComponent(key)}&language=${encodeURIComponent(dl)}&append_to_response=credits,external_ids,videos,similar,images,watch/providers&include_image_language=en,null,ar`);
           if (r.ok) {
             const d = await r.json();
             if (dl === "ar-SA" && !String(d.overview || "").trim()) {
               try {
-                const er = await fetch(`https://api.themoviedb.org/3/movie/${item.tmdbId}?api_key=${encodeURIComponent(key)}&language=en-US`);
+                const er = await fetchWithTimeout(`https://api.themoviedb.org/3/movie/${item.tmdbId}?api_key=${encodeURIComponent(key)}&language=en-US`);
                 if (er.ok) { const ed = await er.json(); if (ed.overview) d.overview = ed.overview; }
               } catch (ee) { if (typeof window.shLogError === "function") window.shLogError("silentCatch", ee); }
             }
@@ -12458,7 +12456,7 @@ self.addEventListener("fetch", (e) => {
       let updated = 0;
       for (const m of targets) {
         try {
-          const r = await fetch(`https://api.themoviedb.org/3/movie/${encodeURIComponent(m.tmdbId)}?api_key=${encodeURIComponent(key)}&language=${encodeURIComponent(_mvState.dataLang || "en-US")}`);
+          const r = await fetchWithTimeout(`https://api.themoviedb.org/3/movie/${encodeURIComponent(m.tmdbId)}?api_key=${encodeURIComponent(key)}&language=${encodeURIComponent(_mvState.dataLang || "en-US")}`);
           if (r.ok) {
             const d = await r.json();
             if (!m.backdrop && d.backdrop_path) m.backdrop = `https://image.tmdb.org/t/p/w780${d.backdrop_path}`;
@@ -13362,7 +13360,7 @@ self.addEventListener("fetch", (e) => {
           requestAnimationFrame(() => {
             fab.classList.toggle("show", window.scrollY > 520);
             ticking = false;
-          });
+          }, { passive: true });
         }, { passive: true });
         fab.addEventListener("click", () => {
           window.scrollTo({ top: 0, behavior: "smooth" });
@@ -14639,7 +14637,7 @@ self.addEventListener("fetch", (e) => {
 
     const safePoster = (typeof window.shSafeUrl === "function") ? window.shSafeUrl(pick.poster) : pick.poster;
     resEl.innerHTML = `
-      ${safePoster ? `<img class="sh-tonight-poster" src="${_escHtml(safePoster)}" alt="${_escHtml(pick.title)}" data-sh-img-err="hide" />` : ""}
+      ${safePoster ? `<img class="sh-tonight-poster" loading="lazy" decoding="async" src="${_escHtml(safePoster)}" alt="${_escHtml(pick.title)}" data-sh-img-err="hide" />` : ""}
       <div class="sh-tonight-info">
         <div class="sh-tonight-reason">${_escHtml(pick.reason)}</div>
         <div class="sh-tonight-title">${_escHtml(pick.title)}</div>
@@ -16219,7 +16217,7 @@ document.addEventListener("click", (e) => {
     // === Smart Search Ops Chips Bar & '/' Shortcut (v1.38.x Search Plan Phases 2–3) ===
     (function initSearchOpsBarAndShortcut() {
       const inp = document.getElementById("searchInput");
-      const bar = document.getElementById("shSearchOpsBar");
+      const bar = null; /* merged into #shMainSearchDrop */
       if (inp && bar) {
         const syncBar = () => {
           const hasText = Boolean((inp.value || "").trim());
@@ -16449,7 +16447,7 @@ document.addEventListener("click", (e) => {
         let h = `<div class="sh-sd-sec-head"><span>اقتراحات حيّة من TVmaze</span></div>`;
         for (const it of items.slice(0, 3)) {
           const inLib = state.series.some((s) => window.shNormSearch(s.title) === window.shNormSearch(it.title));
-          const img = it.cover ? `<img class="sh-sd-thumb" src="${esc(it.cover)}" alt="" loading="lazy" />` : `<div class="sh-sd-thumb"></div>`;
+          const img = it.cover ? `<img class="sh-sd-thumb" decoding="async" src="${esc(it.cover)}" alt="" loading="lazy" />` : `<div class="sh-sd-thumb"></div>`;
           const key = String(it.tvmazeId || it.title);
           liveItemsMap.set(key, it);
           h += `<div class="sh-sd-item-wrap">
@@ -16516,7 +16514,7 @@ document.addEventListener("click", (e) => {
             html += `<div class="sh-sd-sec-head"><span>فتحتها مؤخرا</span></div>`;
             opened.forEach((s) => {
               const stLbl = (typeof STATUS_LABELS === "object" && STATUS_LABELS[s.status]?.label) || "";
-              const img = s.cover ? `<img class="sh-sd-thumb" src="${esc(s.cover)}" alt="" loading="lazy" />` : `<div class="sh-sd-thumb"></div>`;
+              const img = s.cover ? `<img class="sh-sd-thumb" decoding="async" src="${esc(s.cover)}" alt="" loading="lazy" />` : `<div class="sh-sd-thumb"></div>`;
               html += `<button type="button" class="sh-sd-item" role="option" data-sh-sd="open-series" data-sh-id="${esc(s.id)}">
                 ${img}
                 <div class="sh-sd-meta">
@@ -16552,7 +16550,7 @@ document.addEventListener("click", (e) => {
             sTop.forEach((s) => {
               const stLbl = (typeof STATUS_LABELS === "object" && STATUS_LABELS[s.status]?.label) || "";
               const reason = window.shExplainMatch(s, nq, usedFuzzy);
-              const img = s.cover ? `<img class="sh-sd-thumb" src="${esc(s.cover)}" alt="" loading="lazy" />` : `<div class="sh-sd-thumb"></div>`;
+              const img = s.cover ? `<img class="sh-sd-thumb" decoding="async" src="${esc(s.cover)}" alt="" loading="lazy" />` : `<div class="sh-sd-thumb"></div>`;
               html += `<button type="button" class="sh-sd-item" role="option" data-sh-sd="open-series" data-sh-id="${esc(s.id)}">
                 ${img}
                 <div class="sh-sd-meta">
@@ -16572,7 +16570,7 @@ document.addEventListener("click", (e) => {
             if (mTop.length) {
               html += `<div class="sh-sd-sec-head"><span>أفلام (${mHits.length})</span></div>`;
               mTop.forEach((m) => {
-                const img = m.poster ? `<img class="sh-sd-thumb" src="${esc(m.poster)}" alt="" loading="lazy" />` : `<div class="sh-sd-thumb"></div>`;
+                const img = m.poster ? `<img class="sh-sd-thumb" decoding="async" src="${esc(m.poster)}" alt="" loading="lazy" />` : `<div class="sh-sd-thumb"></div>`;
                 html += `<button type="button" class="sh-sd-item" role="option" data-sh-sd="open-movie" data-sh-id="${esc(m.id)}">
                   ${img}
                   <div class="sh-sd-meta">

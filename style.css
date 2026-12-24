@@ -12971,3 +12971,168 @@ html[data-mode="oled"] .sh-tl-chip {
   opacity: 0.7;
   cursor: default;
 }
+
+/* === Shashati v1.42.0 Full Audit Fix Pack === */
+
+/* Phase 1: Home-Section Visibility Toggles (Previously Missing!) */
+body.sh-hide-hero .hero,
+body.sh-hide-hero #heroSection,
+body.sh-hide-hero .hero-banner,
+body.sh-hide-hero .spotlight-hero {
+  display: none !important;
+}
+body.sh-hide-continue .continue-section,
+body.sh-hide-continue #continueSection,
+body.sh-hide-continue .continue-strip {
+  display: none !important;
+}
+body.sh-hide-umv #shUnifiedMvStrip,
+body.sh-hide-umv .sh-unified-mv-strip {
+  display: none !important;
+}
+body.sh-hide-svbar #shSmartViewsBar,
+body.sh-hide-svbar .sh-smart-views-bar {
+  display: none !important;
+}
+
+/* Phase 1: Unify Studio Sidebar Width (Eliminate 16px Discover Gap on Desktop >= 960px) */
+@media (min-width: 960px) {
+  [data-layout="studio"] {
+    --studio-sidebar-w: 228px;
+  }
+  [data-layout="studio"] .studio-sidebar {
+    width: var(--studio-sidebar-w) !important;
+  }
+  [data-layout="studio"] body.view-discover #discoverModal.discover-backdrop.open,
+  [data-layout="studio"] #discoverModal.discover-backdrop.open {
+    margin-right: var(--studio-sidebar-w) !important;
+  }
+}
+
+/* Phase 1: Missing Utility Classes */
+.btn-secondary {
+  background: var(--bg-surface, var(--surface-2, rgba(255, 255, 255, 0.06)));
+  border: 1px solid var(--border);
+  color: var(--text-main);
+}
+.btn-secondary:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn-xs {
+  padding: 4px 9px;
+  font-size: 0.72rem;
+  min-height: 28px;
+  border-radius: 8px;
+}
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+}
+.mv-pane {
+  width: 100%;
+  min-width: 0;
+}
+.mv-insights-host {
+  margin: 12px 0;
+  min-width: 0;
+}
+.is-pending {
+  opacity: 0.72;
+  pointer-events: none;
+}
+.is-error {
+  border-color: #ef4444 !important;
+}
+
+/* Phase 3: Fix 360px Horizontal Overflow on .mv-cards-list */
+.mv-cards-list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)) !important;
+}
+
+/* Phase 3: Light Mode Contrast Overrides for Previously Hard-Coded Dark Rules */
+html[data-mode="light"] #settingsModal .settings-nav {
+  background: var(--bg-surface, #f8fafc) !important;
+  border-color: var(--border, rgba(15, 23, 42, 0.14)) !important;
+}
+html[data-mode="light"] #settingsModal .modal-head,
+html[data-mode="light"] #settingsModal .settings-card,
+html[data-mode="light"] #settingsModal .layout-pick-card,
+html[data-mode="light"] #settingsModal .theme-card {
+  background: var(--bg-card, #ffffff) !important;
+  border-color: var(--border, rgba(15, 23, 42, 0.14)) !important;
+}
+html[data-mode="light"] .platform-chip,
+html[data-mode="light"] .d-genre-chip,
+html[data-mode="light"] .d-plat-chip,
+html[data-mode="light"] .d-toggle-pill,
+html[data-mode="light"] header.topbar .topbar-icon-btn,
+html[data-mode="light"] header.topbar .search-box input {
+  border-color: var(--border, rgba(15, 23, 42, 0.16)) !important;
+}
+html[data-mode="light"] [data-layout="studio"] .studio-sidebar {
+  border-left-color: var(--border, rgba(15, 23, 42, 0.14)) !important;
+}
+html[data-mode="light"] .modal {
+  border-color: var(--border, rgba(15, 23, 42, 0.16)) !important;
+}
+html[data-mode="light"] #discoverFiltersStack:not(.collapsed) {
+  background: var(--bg-card, #ffffff) !important;
+  border-color: var(--border, rgba(15, 23, 42, 0.16)) !important;
+}
+
+/* Phase 4: iOS Zoom Guard for Password Inputs + Mobile Touch Targets >= 36px */
+@media (max-width: 768px) {
+  input[type="password"],
+  #settingsModal input[type="password"] {
+    font-size: 16px !important;
+  }
+  .step-btn,
+  .h-step-btn,
+  .d-quick-add-btn,
+  .fav-star-btn,
+  .mapp-icon-pill,
+  .mapp-plus-btn,
+  .lite-clear-btn,
+  .lite-minus-btn,
+  .search-clear-btn,
+  .mv-quick-btn,
+  .up-bell-btn,
+  .sh-reorder-btns button,
+  header.topbar .topbar-icon-btn,
+  .dfs-sheet-close,
+  #shRewatchDecBtn,
+  .modal-close {
+    min-width: 36px !important;
+    min-height: 36px !important;
+  }
+  .sh-op-chip {
+    min-height: 36px !important;
+  }
+
+  /* Phase 5: Mobile Scroll Performance — Drop Heavy Blurs on Repeating Card Badges & Simplify Shadows */
+  .badge-platform,
+  .d-card-badge,
+  .d-rating-badge,
+  .d-rating-pill,
+  .d-plat-pill,
+  .d-match-pill,
+  .cin-rate-pill,
+  .mapp-hero-kicker,
+  .mapp-hero-plat,
+  .up-countdown-badge,
+  .up-bell-btn {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(15, 17, 22, 0.84) !important;
+  }
+  .mini-up-card,
+  .list-row,
+  .btn {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24) !important;
+  }
+}
