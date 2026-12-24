@@ -911,7 +911,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
               </div>
             </div>
             <div class="list-actions">
-              <button type="button" class="fav-star-inline ${item.favorite ? "active" : ""}" data-action="fav" data-id="${esc(item.id)}" title="مفضلة">${item.favorite ? "★" : "☆"}</button>
+              <button type="button" aria-label="إضافة أو إزالة من المفضلة" class="fav-star-inline ${item.favorite ? "active" : ""}" data-action="fav" data-id="${esc(item.id)}" title="مفضلة">${item.favorite ? "★" : "☆"}</button>
               ${item.personalRating ? `<span class="badge badge-personal" style="font-size:0.68rem;">★ ${Number(item.personalRating).toFixed(1)}</span>` : ""}
               <a class="imdb-link" data-imdb-slot="${esc(item.id)}" href="${esc(getImdbUrl(item))}" target="_blank" rel="noopener noreferrer">IMDb</a>
               <span class="badge ${st.cls}" style="font-size:0.68rem;">${st.label}</span>
@@ -936,7 +936,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
                 ${item.quality ? `<span class="quality-pill">${esc(item.quality)}</span>` : ""}
               </div>
               ${(item.status === "watching" && getAvailableNewEps(item) > 0) ? `<span class="new-ep-pill">+${getAvailableNewEps(item)} جديدة</span>` : ((item.status === "completed" || item.status === "paused") && window.shHasUpcomingSeason && window.shHasUpcomingSeason(item)) ? `<span class="sh-next-season-pill">موسم قادم</span>` : ""}
-              <button type="button" class="fav-star-btn ${item.favorite ? "active" : ""}" data-action="fav" data-id="${esc(item.id)}" title="مفضلة">${item.favorite ? "★" : "☆"}</button>
+              <button type="button" aria-label="إضافة أو إزالة من المفضلة" class="fav-star-btn ${item.favorite ? "active" : ""}" data-action="fav" data-id="${esc(item.id)}" title="مفضلة">${item.favorite ? "★" : "☆"}</button>
               ${item.personalRating ? `<span class="card-rating-pill" title="تقييمك الشخصي">★ ${Number(item.personalRating).toFixed(1)}</span>` : ""}
             </div>
             <div class="card-body">
@@ -1000,7 +1000,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     async function fetchMetadataForSeries(item, force = false) {
       if (!force && item.cover && item.imdbId) return false;
       try {
-        const res = await fetch(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(item.query || item.title)}`);
+        const res = await fetchWithTimeout(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(item.query || item.title)}`, 12000);
         if (!res.ok) return false;
         const data = await res.json();
         let changed = false;
@@ -1112,6 +1112,10 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         document.getElementById("navUpcomingBtn")?.classList.remove("active");
         document.body.classList.remove("view-upcoming");
         window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      if (id === "trailerModal") {
+        const fc = document.getElementById("trailerFrameContainer");
+        if (fc) fc.innerHTML = "";
       }
       if (id === "discoverDetailModal" && typeof clearTmdbTrailerBox === "function") clearTmdbTrailerBox();
     }
@@ -1311,7 +1315,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       statusEl.textContent = `جاري البحث عن "${q}"...`;
       listEl.innerHTML = "";
       try {
-        const res = await fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(q)}`);
+        const res = await fetchWithTimeout(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(q)}`, 12000);
         if (!res.ok) throw new Error();
         const data = await res.json();
         lookupResults = (Array.isArray(data) ? data : []).slice(0, 8).map((r) => r.show).filter(Boolean);
@@ -1729,7 +1733,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       if (!prefs.gistToken) { updateGistUi("أدخل رمز GitHub Token أولا", true); return; }
       updateGistUi("جاري اختبار الاتصال بـ GitHub...");
       try {
-        const res = await fetch("https://api.github.com/user", { headers: gistHeaders(false) });
+        const res = await fetchWithTimeout("https://api.github.com/user", 12000, null, { headers: gistHeaders(false) });
         if (!res.ok) {
           let errMsg = "";
           try { const j = await res.json(); errMsg = j.message || ""; } catch (_) { if (typeof window.shLogError === "function") window.shLogError("silentCatch", _); }
@@ -1752,7 +1756,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     async function findExistingShashatiGist() {
       if (!prefs.gistToken) return "";
       try {
-        const res = await fetch(`https://api.github.com/gists?per_page=50&_t=${Date.now()}`, {
+        const res = await fetchWithTimeout(`https://api.github.com/gists?per_page=50&_t=${Date.now()}`, 12000, null, {
           headers: gistHeaders(false),
           cache: "no-store"
         });
@@ -1785,7 +1789,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         return false;
       }
       try {
-        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(prefs.gistId)}?_t=${Date.now()}`, { headers: gistHeaders(false), cache: "no-store" });
+        const res = await fetchWithTimeout(`https://api.github.com/gists/${encodeURIComponent(prefs.gistId)}?_t=${Date.now()}`, 12000, null, { headers: gistHeaders(false), cache: "no-store" });
         if (!res.ok) {
           let errMsg = "";
           try { const j = await res.json(); errMsg = j.message || ""; } catch (_) { if (typeof window.shLogError === "function") window.shLogError("silentCatch", _); }
@@ -1802,7 +1806,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         }
         let rawContent = fileObj.content || "";
         if ((fileObj.truncated || !rawContent) && fileObj.raw_url) {
-          const rawRes = await fetch(fileObj.raw_url, { cache: "no-store" });
+          const rawRes = await fetchWithTimeout(fileObj.raw_url, 12000, null, { cache: "no-store" });
           if (rawRes.ok) rawContent = await rawRes.text();
         }
         if (!rawContent) {
@@ -1979,7 +1983,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
           ? `https://api.github.com/gists/${encodeURIComponent(prefs.gistId)}`
           : "https://api.github.com/gists";
         const method = prefs.gistId ? "PATCH" : "POST";
-        const res = await fetch(url, { method, headers: gistHeaders(true), body });
+        const res = await fetchWithTimeout(url, 15000, null, { method, headers: gistHeaders(true), body });
         if (!res.ok) {
           let errMsg = "";
           try { const j = await res.json(); errMsg = j.message || ""; } catch (_) { if (typeof window.shLogError === "function") window.shLogError("silentCatch", _); }
@@ -2081,7 +2085,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       try { localStorage.setItem("shashati_discover_dismissed", JSON.stringify(Array.from(set))); } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
     }
 
-    function fetchWithTimeout(url, ms = 12000, externalSignal = null) {
+    function fetchWithTimeout(url, ms = 12000, externalSignal = null, opts = null) {
       const controller = new AbortController();
       const onExtAbort = () => controller.abort();
       if (externalSignal) {
@@ -2089,7 +2093,8 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         else externalSignal.addEventListener("abort", onExtAbort, { once: true });
       }
       const timer = setTimeout(() => controller.abort(), ms);
-      return fetch(url, { signal: controller.signal }).finally(() => {
+      const reqOpts = Object.assign({}, opts || {}, { signal: controller.signal });
+      return fetch(url, reqOpts).finally(() => {
         clearTimeout(timer);
         if (externalSignal) externalSignal.removeEventListener("abort", onExtAbort);
       });
@@ -2099,7 +2104,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       if (!url) return;
       showToast("جاري تجهيز الصورة للتحميل...");
       try {
-        const res = await fetch(url, { mode: "cors" });
+        const res = await fetchWithTimeout(url, 12000, null, { mode: "cors" });
         if (!res.ok) throw new Error("http");
         const blob = await res.blob();
         const blobUrl = URL.createObjectURL(blob);
@@ -2411,7 +2416,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       if (item.rating > 0) metaParts.push(`<span class="discover-hero-rating">★ ${item.rating.toFixed(1)}</span>`);
       if (item.year) metaParts.push(`<span class="badge badge-ltr">${esc(item.year)}</span>`);
       if (item.platform && item.platform !== "Other") metaParts.push(`<span class="badge badge-ltr">${esc(item.platform)}</span>`);
-      if (item.genres.length) metaParts.push(`<span style="color:rgba(245,237,228,0.75);">${esc(item.genres.slice(0, 3).join(" • "))}</span>`);
+      if (item.genres.length) metaParts.push(`<span style="color:var(--sh-muted-light);">${esc(item.genres.slice(0, 3).join(" • "))}</span>`);
       document.getElementById("discoverHeroMeta").innerHTML = metaParts.join("");
       const synEl = document.getElementById("discoverHeroSynopsis");
       if (synEl) {
@@ -2531,7 +2536,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       grid.innerHTML = shownList.map((item) => {
         const inLib = isSeriesInLibrary(item.title);
         const imdbUrl = item.imdbId
-          ? `https://www.imdb.com/title/${item.imdbId}/`
+          ? `https://www.imdb.com/title/${encodeURIComponent(item.imdbId)}/`
           : `https://www.imdb.com/find/?q=${encodeURIComponent(item.title)}&s=tt&ttype=tv`;
         const posterHtml = item.coverFull
           ? `<img src="${esc(item.coverFull)}" alt="${esc(item.title)}" loading="lazy" decoding="async" />`
@@ -2547,8 +2552,8 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         const stObj = (typeof translateShowStatus === "function" && item.status) ? translateShowStatus(item.status) : null;
         const stPillHtml = stObj ? `<span class="d-status-mini ${stObj.cls}">${esc(stObj.text)}</span>` : "";
         const quickAddHtml = inLib
-          ? `<button type="button" class="d-quick-add-btn in-lib" data-dquickadd="${item.tvmazeId}" title="موجود في مكتبتك" disabled>✓</button>`
-          : `<button type="button" class="d-quick-add-btn" data-dquickadd="${item.tvmazeId}" data-dstatus="planned" title="إضافة سريعة إلى خطتي">+</button>`;
+          ? `<button type="button" aria-label="مضاف في مكتبتك" class="d-quick-add-btn in-lib" data-dquickadd="${item.tvmazeId}" title="موجود في مكتبتك" disabled>✓</button>`
+          : `<button type="button" aria-label="إضافة سريعة إلى مكتبتك" class="d-quick-add-btn" data-dquickadd="${item.tvmazeId}" data-dstatus="planned" title="إضافة سريعة إلى خطتي">+</button>`;
         return `<article class="d-card" data-dspot="${item.tvmazeId}">
           <div class="d-poster">
             ${posterHtml}
@@ -2556,7 +2561,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
             ${cdHtml}
             ${ratingHtml}
             ${platHtml}
-            <button type="button" class="d-dismiss-mini" data-ddismiss="${item.tvmazeId}" title="لا يهمني (إخفاء)">&times;</button>
+            <button type="button" class="d-dismiss-mini" aria-label="إخفاء العمل" data-ddismiss="${item.tvmazeId}" title="لا يهمني (إخفاء)">&times;</button>
           </div>
           <div class="d-body">
             <div class="d-title" title="${esc(item.title)}">${esc(item.title)}</div>
@@ -2837,7 +2842,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       if (detail.runtime) extraBadges.push(`<span class="badge">${detail.runtime} د</span>`);
       if (detail.language) extraBadges.push(`<span class="badge badge-ltr">${esc(detail.language)}</span>`);
       if (badgesEl && extraBadges.length) {
-        badgesEl.innerHTML += extraBadges.join("");
+        badgesEl.insertAdjacentHTML("beforeend", extraBadges.join(""));
       }
 
       const imgs = (detail._embedded && Array.isArray(detail._embedded.images)) ? detail._embedded.images : [];
@@ -2922,7 +2927,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
 
       const inLib = isSeriesInLibrary(item.title);
       const imdbUrl = item.imdbId
-        ? `https://www.imdb.com/title/${item.imdbId}/`
+        ? `https://www.imdb.com/title/${encodeURIComponent(item.imdbId)}/`
         : `https://www.imdb.com/find/?q=${encodeURIComponent(item.title)}&s=tt&ttype=tv`;
       const trailerUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(item.title + " " + (item.year || "") + " official trailer")}`;
 
@@ -3027,15 +3032,8 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     document.addEventListener("keydown", (e) => {
       const lbEl = document.getElementById("imageLightbox");
       if (lbEl && lbEl.classList.contains("open")) {
-        if (e.key === "Escape") { closeLightbox(); return; }
         if (e.key === "ArrowLeft") { stepLightbox(1); return; }
         if (e.key === "ArrowRight") { stepLightbox(-1); return; }
-      }
-      if (e.key === "Escape") {
-        const dd = document.getElementById("discoverDetailModal");
-        if (dd && dd.classList.contains("open")) { closeModal("discoverDetailModal"); return; }
-        const dm = document.getElementById("discoverModal");
-        if (dm && dm.classList.contains("open")) closeModal("discoverModal");
       }
     });
 
@@ -3570,10 +3568,22 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
 
     // === Buttons & Global Delegation for New Features ===
     document.getElementById("openStatsBtn")?.addEventListener("click", () => {
+      const uBtn = document.getElementById("openUnifiedStatsBtn");
+      if (uBtn && document.getElementById("unifiedStatsModal")) {
+        uBtn.click();
+        return;
+      }
       renderStatsModal();
       openModal("statsModal");
     });
     document.getElementById("openCalendarBtn")?.addEventListener("click", () => {
+      const rc = document.getElementById("releaseCalModal");
+      if (rc) {
+        openModal("releaseCalModal");
+        const weekBtn = rc.querySelector('[data-caltab="week"]');
+        if (weekBtn) weekBtn.click();
+        return;
+      }
       openModal("calendarModal");
       loadWeeklyCalendar(false);
     });
@@ -3687,7 +3697,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         dir: "rtl",
         lang: "ar",
         background_color: "#16110e",
-        theme_color: "#e2b870",
+        theme_color: "#101114",
         icons: [
           { src: "./icon-192.png", sizes: "192x192", type: "image/png", purpose: "any maskable" },
           { src: "./icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }
@@ -3698,7 +3708,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.42.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.43.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -4025,13 +4035,13 @@ self.addEventListener("fetch", (e) => {
       const val = (document.getElementById("pinSetupInput")?.value || "").trim();
       if (!/^\d{4,6}$/.test(val)) { showToast("أدخل رمزا مكونا من 4 إلى 6 أرقام فقط"); return; }
       const h = await hashPin(val);
-      localStorage.setItem(PIN_KEY, h);
+      try { localStorage.setItem(PIN_KEY, h); } catch (e) { window.shLogError?.("pinSave", e); }
       document.getElementById("pinSetupInput").value = "";
       updatePinSettingsUi();
       showToast("تم تفعيل قفل رمز المرور بنجاح");
     });
     document.getElementById("pinRemoveBtn")?.addEventListener("click", () => {
-      localStorage.removeItem(PIN_KEY);
+      try { localStorage.removeItem(PIN_KEY); } catch (e) { window.shLogError?.("pinRemove", e); }
       updatePinSettingsUi();
       showToast("تمت إزالة قفل رمز المرور");
     });
@@ -4574,9 +4584,9 @@ self.addEventListener("fetch", (e) => {
       renderHistoryModal();
       openModal("historyModal");
     });
-    document.getElementById("historySearchInput")?.addEventListener("input", renderHistoryModal);
+    (() => { let _ht = null; document.getElementById("historySearchInput")?.addEventListener("input", () => { clearTimeout(_ht); _ht = setTimeout(renderHistoryModal, 120); }); })();
     document.getElementById("historyClearBtn")?.addEventListener("click", () => {
-      localStorage.removeItem(HISTORY_KEY);
+      try { localStorage.removeItem(HISTORY_KEY); } catch (e) { window.shLogError?.("historyClear", e); }
       renderHistoryModal();
       showToast("تم مسح سجل المشاهدة");
     });
@@ -4882,7 +4892,7 @@ self.addEventListener("fetch", (e) => {
       const st = document.getElementById("tmdbStatusText");
       if (!k) { if (st) st.textContent = "أدخل مفتاح TMDB أولا."; return; }
       try {
-        const res = await fetch(`https://api.themoviedb.org/3/configuration?api_key=${encodeURIComponent(k)}`);
+        const res = await fetchWithTimeout(`https://api.themoviedb.org/3/configuration?api_key=${encodeURIComponent(k)}`, 12000);
         if (!res.ok) throw new Error("bad");
         prefs.tmdbKey = k; savePrefs();
         if (st) st.textContent = "الاتصال بـ TMDB ناجح!";
@@ -5044,11 +5054,7 @@ self.addEventListener("fetch", (e) => {
     });
     advBackdrop?.addEventListener("click", closeAdvSheet);
     advCloseBtn?.addEventListener("click", closeAdvSheet);
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && window.innerWidth <= 768 && advStack && !advStack.classList.contains("collapsed")) {
-        closeAdvSheet();
-      }
-    });
+
     window.addEventListener("resize", () => {
       if (window.innerWidth > 768 && advBackdrop) {
         advBackdrop.classList.remove("open");
@@ -5084,10 +5090,11 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.42.0";
-    const APP_RELEASE_DATE = "2026-12-23";
+    const APP_VERSION = "1.43.0";
+    const APP_RELEASE_DATE = "2026-12-24";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
+      "إصلاحات الجولات التدقيقية المتعمقة 2 و3 و4 (v1.43.0): (1) التفاعلات والتوجيه وإدارة Escape: توحيد initEscapeStack() (LIFO) في طور الفقاعة مع stopImmediatePropagation() واستثناء #shActionDialogModal، وتصحيح معرف درج الفلاتر (#discoverFiltersStack) وحالة درج ستوديو (studio-drawer-open)، وتفريغ trailerFrameContainer عند إغلاق trailerModal مع حارس سباق _trailerReqId، ومنع تداخل حوارات _runDialog() المتزامنة، وحذف 5 مستمعات Escape مكررة، وتصحيح محدد تبويب التقويم ([data-caltab=week]) عند توجيه #openCalendarBtn إلى #releaseCalModal، وإعادة توجيه shRenderPhase4Analytics إلى #unifiedStatsModal .modal-body وتوجيه #openStatsBtn إليها، (2) الشبكة والأمان والتنظيف: تمرير جميع طلبات fetch() الـ 29 المتبقية عبر fetchWithTimeout()، وتوسيع fetchWithTimeout لقبول opts الكاملة، وتغليف كتابات localStorage المتبقية، وحماية روابط storeUrl بـ shSafeUrl() وترميز imdbId وتحويل detail.runtime عبر Number()، وتهريب قيم shRenderEmptyState، وحذف أجسام الدوال الميتة (renderCinemaLayout وrenderMobileAppLayout ومستمع #mbnCmdBtn)، وإصلاح خطأ null في loadMoviesExplore، (3) التنسيقات والأوضاع الثلاثة والتجاوب: إصلاح .d-rating-pill و.d-quick-add-btn، وإصلاح تراجع تباين شارات الجوال في الوضع الفاتح (--badge-bg-solid مع استثناء .d-match-pill والحالات الدلالية)، وإخراج @media (max-width: 420px) المتداخل، وتوحيد تسلسل @media تنازليا (780px حتى 420px)، واستبدال جميع إزاحات الشريط الجانبي 244px بـ var(--studio-sidebar-w, 228px)، وتوحيد var(--muted) إلى var(--text-muted)، وتحسين تباين الوضع الفاتح وOLED للشريط العلوي وشريط تمرير الإعدادات والظلال والألوان المضمنة، (4) إمكانية الوصول والأداء وPWA: إضافة aria-label وinputmode وautocomplete لعشرات الحقول والأزرار الديناميكية، وتوسيع أهداف اللمس (.step-btn إلى 36px و::after تحت pointer: coarse)، وإضافة حلقات :focus-visible لـ 5 مجموعات حقول، وتطبيق debounce على #cmdKInput و#historySearchInput و_sqInp، وفصل أيقونات manifest.json بين any وmaskable ومزامنة theme_color، وتوحيد مصطلح «إحصائيات».",
       "إصلاحات الفحص الشامل الثلاثي (v1.42.0): (1) المرحلة 1: تفعيل مفاتيح إخفاء أقسام الرئيسية الأربعة (.sh-hide-hero، .sh-hide-continue، .sh-hide-umv، .sh-hide-svbar)، وتوحيد عرض العمود الجانبي لوضع ستوديو (--studio-sidebar-w: 228px) لإلغاء فجوة الـ 16px، وإصلاح أمر تصدير النسخة الاحتياطية في Ctrl+K (#exportJsonBtn)، وتنظيف مراجع #topMovieSearchDrop و#shSearchOpsBar الميتة، وإضافة الفئات المفقودة (.btn-secondary، .btn-xs، .modal-actions، .mv-pane، .mv-insights-host، .is-pending، .is-error)، (2) المرحلة 2: تمرير fetchFromTMDB وطلبات المسلسلات والأفلام عبر fetchWithTimeout وتغليف 3 مواضع innerHTML متبقية بـ esc() وتحديث قيم الإصدار الثابتة في index.html، (3) المرحلة 3: إصلاح خطر التمرير الأفقي في .mv-cards-list على شاشات 360px وتحسين تباين الوضع النهاري في #settingsModal والشريط العلوي وشرائح المنصات وقائمة الفلاتر، (4) المرحلة 4: إضافة aria-label وinputmode لعشرات حقول الإدخال والأزرار الأيقونية ورفع أهداف اللمس على الهاتف إلى 36px+ ومنع تكبير iOS التلقائي على حقول password، وإضافة role=dialog لخلفيتي الدرج والفلاتر، (5) المرحلة 5: إزالة backdrop-filter الثقيل عن شارات البطاقات وتبسيط الظلال على الهاتف، وإضافة decoding=async/loading=lazy لصور الاقتراحات والبحث، (6) المرحلة 6: الفحص النهائي الشامل ورفع الإصدار إلى 1.42.0.",
       "ترقية البحث الذكي v3 وتوحيد القائمة المنسدلة (v1.41.0): (1) إصلاح تداخل قوائم البحث بحذف القائمة المكررة الميتة #topMovieSearchDrop وإزالة شريط الفلاتر المتعارض من الشريط العلوي ودمج المسلسلات والأفلام والفلاتر السريعة والاستكشاف الخارجي في قائمة واحدة موحدة #shMainSearchDrop، (2) المرحلة 1: قاموس مرادفات عربي/إنجليزي تلقائي للأنواع والمنصات (أكشن/Action، رعب/Horror، خيال علمي/Sci-Fi، نتفلكس/Netflix، ابل/Apple، ديزني/Disney...)، (3) المرحلة 2: فهم العبارات الطبيعية داخل البحث (فوق 8، اقل من 6، على نتفلكس، جاري/مكتمل/متوقف، قصيرة، والسنة) مع شارات توضّح ما فهمه البحث، (4) المرحلة 3: جلب اقتراحات حيّة تلقائية من TVmaze داخل القائمة المنسدلة عند قلة النتائج المحلية مع زر (+ إضافة) بلمسة واحدة، (5) المرحلة 4: شارة سبب التطابق (العنوان/المنصة/النوع/الوسم/الملاحظات/مطابقة تقريبية) وقسم (فتحتها مؤخرا) لآخر 4 أعمال، (6) المرحلة 5: تنظيف الكود القديم والفحص الشامل.",
       "تحسين شامل للهواتف والحواسيب وإصلاحات CSS (v1.40.0): (1) إصلاح 33 فئة CSS مفقودة عبر الأوضاع الثلاثة (ليلي/نهاري/OLED)، أبرزها شريط الفلاتر المحفوظة (.sh-smart-views-bar و.sh-sv-chip) ونوافذ مقارنة مسلسلين والجدول الزمني والإحصائيات والتقييمات الفرعية وشريط متابعة الأفلام الموحد، (2) نقل شريط التراجع والإعادة والتعتيم الليلي (#shMobileUndoBar) من موضعه العائم إلى بطاقة هادئة مدمجة أسفل الشبكة مع نص تعريفي واضح وتسمية صريحة لزر تعتيم الأغلفة، (3) المرحلة 1: خطوط عناوين متجاوبة (clamp) وكثافة شبكية متوازنة من 360px حتى شاشات 2K/4K (حد أقصى 1720px)، (4) المرحلة 2: توحيد هوامش safe-area-inset وطبقات z-index للعناصر العائمة وأزرار الصعود ورسائل Toast وشريط حالة الاتصال، (5) المرحلة 3: تحسين تحويم البطاقات للحاسوب وصف أدوات متوازن (>=1200px) وتوسيع نافذة اختصارات لوحة المفاتيح (/ وCtrl+Z وCtrl+Shift+Z)، (6) المراحل 4–6: تباين الأوضاع الثلاثة وثبات أبعاد الصور (CLS) ودعم prefers-reduced-motion والفحص الشامل.",
@@ -6233,7 +6240,7 @@ self.addEventListener("fetch", (e) => {
       const sNum = Math.max(1, Number(document.getElementById("hSeasonToolSelect")?.value) || 1);
       showToast("جاري جلب حلقات الموسم من TVmaze...");
       try {
-        const res = await fetch(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(item.title)}&embed=episodes`);
+        const res = await fetchWithTimeout(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(item.title)}&embed=episodes`, 12000);
         if (!res.ok) throw new Error("http");
         const data = await res.json();
         const eps = (data._embedded && Array.isArray(data._embedded.episodes)) ? data._embedded.episodes : [];
@@ -6636,7 +6643,7 @@ self.addEventListener("fetch", (e) => {
       if (discoverState.yearFilter && discoverState.yearFilter !== "ALL") chips.push({ key: "year", label: discoverState.yearFilter });
       if (Number(discoverState.minRating) > 0) chips.push({ key: "rating", label: `${discoverState.minRating}+` });
       if (discoverState.query) chips.push({ key: "query", label: discoverState.query });
-      wrap.innerHTML = chips.map((c) => `<button type="button" class="d-active-chip" data-clear-dfilter="${c.key}">${esc(c.label)} ×</button>`).join("");
+      wrap.innerHTML = chips.map((c) => `<button type="button" aria-label="إزالة الفلتر" class="d-active-chip" data-clear-dfilter="${c.key}">${esc(c.label)} ×</button>`).join("");
       if (resetBtn) resetBtn.style.display = chips.length ? "inline-flex" : "none";
     }
 
@@ -6833,16 +6840,7 @@ self.addEventListener("fetch", (e) => {
       discBackdrop?.scrollTo({ top: 0, behavior: "smooth" });
     });
 
-    // Escape closes Discover smoothly when no child modal is open
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && discBackdrop?.classList.contains("open")) {
-        const childOpen = document.querySelector("#discoverDetailModal.open, #imageLightbox.open");
-        if (!childOpen) {
-          discBackdrop.classList.remove("open");
-          document.body.style.overflow = "";
-        }
-      }
-    });
+
 
 
     // === Release v1.3.0: 24h Discover IDB Cache + Per-Device Theme Toggle + Auto TMDB Arabic Synopsis ===
@@ -6960,7 +6958,7 @@ self.addEventListener("fetch", (e) => {
     function buildDiscoverCardMarkup(item) {
       const inLib = isSeriesInLibrary(item.title);
       const imdbUrl = item.imdbId
-        ? `https://www.imdb.com/title/${item.imdbId}/`
+        ? `https://www.imdb.com/title/${encodeURIComponent(item.imdbId)}/`
         : `https://www.imdb.com/find/?q=${encodeURIComponent(item.title)}&s=tt&ttype=tv`;
       const posterHtml = item.coverFull
         ? `<img src="${esc(item.coverFull)}" alt="${esc(item.title)}" loading="lazy" decoding="async" />`
@@ -6972,8 +6970,8 @@ self.addEventListener("fetch", (e) => {
       const stObj = (typeof translateShowStatus === "function" && item.status) ? translateShowStatus(item.status) : null;
       const stPillHtml = stObj ? `<span class="d-status-mini ${stObj.cls}">${esc(stObj.text)}</span>` : "";
       const quickAddHtml = inLib
-        ? `<button type="button" class="d-quick-add-btn in-lib" data-dquickadd="${item.tvmazeId}" title="موجود في مكتبتك" disabled>✓</button>`
-        : `<button type="button" class="d-quick-add-btn" data-dquickadd="${item.tvmazeId}" data-dstatus="planned" title="إضافة سريعة إلى خطتي">+</button>`;
+        ? `<button type="button" aria-label="مضاف في مكتبتك" class="d-quick-add-btn in-lib" data-dquickadd="${item.tvmazeId}" title="موجود في مكتبتك" disabled>✓</button>`
+        : `<button type="button" aria-label="إضافة سريعة إلى مكتبتك" class="d-quick-add-btn" data-dquickadd="${item.tvmazeId}" data-dstatus="planned" title="إضافة سريعة إلى خطتي">+</button>`;
       const btnHtml = inLib
         ? `<div class="d-in-lib">في مكتبتك ✓</div>`
         : `<button type="button" class="btn btn-primary btn-sm d-add-btn" data-dadd="${item.tvmazeId}" data-dstatus="planned">+ إضافة</button>`;
@@ -6984,7 +6982,7 @@ self.addEventListener("fetch", (e) => {
           ${cdHtml}
           ${ratingHtml}
           ${platHtml}
-          <button type="button" class="d-dismiss-mini" data-ddismiss="${item.tvmazeId}" title="لا يهمني (إخفاء)">&times;</button>
+          <button type="button" class="d-dismiss-mini" aria-label="إخفاء العمل" data-ddismiss="${item.tvmazeId}" title="لا يهمني (إخفاء)">&times;</button>
         </div>
         <div class="d-body">
           <div class="d-title" title="${esc(item.title)}">${esc(item.title)}</div>
@@ -7048,8 +7046,8 @@ self.addEventListener("fetch", (e) => {
           <div class="d-cinema-row-head">
             <div class="d-cinema-row-title">${esc(sec.title)} <span class="d-cinema-row-count">(${sec.items.length})</span></div>
             <div class="d-cinema-row-nav">
-              <button type="button" class="d-row-arrow" data-rowscroll="dtrack-${sec.id}" data-dir="right" aria-label="السابق"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
-              <button type="button" class="d-row-arrow" data-rowscroll="dtrack-${sec.id}" data-dir="left" aria-label="التالي"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+              <button type="button" aria-label="تمرير القائمة" class="d-row-arrow" data-rowscroll="dtrack-${sec.id}" data-dir="right" aria-label="السابق"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+              <button type="button" aria-label="تمرير القائمة" class="d-row-arrow" data-rowscroll="dtrack-${sec.id}" data-dir="left" aria-label="التالي"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
             </div>
           </div>
           <div class="d-cinema-track" id="dtrack-${sec.id}">
@@ -7341,15 +7339,15 @@ self.addEventListener("fetch", (e) => {
           ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">` + c.ids.map((id) => {
               const s = state.series.find((x) => String(x.id) === String(id));
               if (!s) return "";
-              return `<span style="display:inline-flex;align-items:center;gap:5px;font-size:0.72rem;padding:3px 8px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,0.04);">${esc(s.title)}<button type="button" data-colremove="${esc(c.id)}|${esc(id)}" style="border:none;background:transparent;color:#fca5a5;cursor:pointer;padding:0;font-weight:800;line-height:1;" title="إزالة من القائمة">&times;</button></span>`;
+              return `<span style="display:inline-flex;align-items:center;gap:5px;font-size:0.72rem;padding:3px 8px;border-radius:999px;border:1px solid var(--border);background:var(--sh-subtle-overlay);">${esc(s.title)}<button type="button" data-colremove="${esc(c.id)}|${esc(id)}" style="border:none;background:transparent;color:var(--sh-danger-text);cursor:pointer;padding:0;font-weight:800;line-height:1;" title="إزالة من القائمة">&times;</button></span>`;
             }).join("") + `</div>`
           : "";
-        return `<div style="border:1px solid var(--border);border-radius:12px;padding:12px;background:rgba(255,255,255,0.02);">
+        return `<div style="border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--sh-subtle-card);">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
             <strong>${esc(c.name)} (${c.ids.length} مسلسل)</strong>
             <div style="display:flex;gap:6px;">
               <button type="button" class="btn btn-sm" data-colrename="${esc(c.id)}">تعديل الاسم</button>
-              <button type="button" class="btn btn-sm" data-coldel="${esc(c.id)}" style="color:#fca5a5;">حذف</button>
+              <button type="button" class="btn btn-sm" data-coldel="${esc(c.id)}" style="color:var(--sh-danger-text);">حذف</button>
             </div>
           </div>
           <select class="sort-select" style="width:100%;" data-coladd="${esc(c.id)}">
@@ -7496,7 +7494,7 @@ self.addEventListener("fetch", (e) => {
       let foundNew = 0;
       for (const s of targets) {
         try {
-          const r = await fetch(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(s.title)}&embed=nextepisode`);
+          const r = await fetchWithTimeout(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(s.title)}&embed=nextepisode`, 10000);
           if (!r.ok) continue;
           const d = await r.json();
           const ne = d._embedded?.nextepisode;
@@ -7575,14 +7573,14 @@ self.addEventListener("fetch", (e) => {
           sec.innerHTML = `<div class="d-cinema-row-head">
               <div class="d-cinema-row-title">لك خصيصا — توافق مع ذوقك <span class="d-cinema-row-count">(${candidates.length})</span></div>
               <div class="d-cinema-row-nav">
-                <button type="button" class="d-row-arrow" data-rowscroll="dtrack-foryou" data-dir="right">›</button>
-                <button type="button" class="d-row-arrow" data-rowscroll="dtrack-foryou" data-dir="left">‹</button>
+                <button type="button" aria-label="تمرير القائمة" class="d-row-arrow" data-rowscroll="dtrack-foryou" data-dir="right">›</button>
+                <button type="button" aria-label="تمرير القائمة" class="d-row-arrow" data-rowscroll="dtrack-foryou" data-dir="left">‹</button>
               </div>
             </div>
             <div class="d-cinema-track" id="dtrack-foryou">
               ${candidates.map((item) => {
                 const html = buildDiscoverCardMarkup(item);
-                return html.replace('<button type="button" class="d-dismiss-mini"', `<div class="d-match-pill">توافق ${item._match}%</div><button type="button" class="d-dismiss-mini"`);
+                return html.replace('<button type="button" class="d-dismiss-mini" aria-label="إخفاء العمل"', `<div class="d-match-pill">توافق ${item._match}%</div><button type="button" class="d-dismiss-mini" aria-label="إخفاء العمل"`);
               }).join("")}
             </div>`;
           wrap.prepend(sec);
@@ -7637,7 +7635,7 @@ self.addEventListener("fetch", (e) => {
           castSec.style.display = "block";
           castStrip.innerHTML = Array.from({length: 6}).map(() => `<div style="flex:0 0 92px;text-align:center;"><div class="shimmer-block" style="width:72px;height:72px;border-radius:50%;margin:0 auto 6px;"></div><div class="shimmer-block" style="height:10px;width:70%;margin:0 auto;"></div></div>`).join("");
           try {
-            const r = await fetch(`https://api.tvmaze.com/shows/${item.tvmazeId}/cast`);
+            const r = await fetchWithTimeout(`https://api.tvmaze.com/shows/${item.tvmazeId}/cast`, 10000);
             if (r.ok) {
               cast = (await r.json()).slice(0, 12);
               _castCache.set(item.tvmazeId, cast);
@@ -7661,7 +7659,9 @@ self.addEventListener("fetch", (e) => {
         }
       }
     }
+    let _trailerReqId = 0;
     async function openTrailerModal(title) {
+      const _tReq = ++_trailerReqId;
       document.getElementById("trailerModalTitle").textContent = `الإعلان الرسمي — ${title}`;
       const wrap = document.getElementById("trailerFrameContainer");
       const ytSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(title + " official trailer")}`;
@@ -7671,11 +7671,12 @@ self.addEventListener("fetch", (e) => {
         try {
           const hit = await fetchFromTMDB(title);
           if (hit && hit.id) {
-            const vr = await fetch(`https://api.themoviedb.org/3/tv/${hit.id}/videos?api_key=${encodeURIComponent(prefs.tmdbKey)}`);
+            const vr = await fetchWithTimeout(`https://api.themoviedb.org/3/tv/${hit.id}/videos?api_key=${encodeURIComponent(prefs.tmdbKey)}`, 12000);
             if (vr.ok) {
               const vd = await vr.json();
               const tr = (vd.results || []).find((v) => v.site === "YouTube" && (v.type === "Trailer" || v.type === "Teaser")) || (vd.results || []).find((v) => v.site === "YouTube");
               if (tr && tr.key) {
+                if (_tReq !== _trailerReqId || !document.getElementById("trailerModal")?.classList.contains("open")) return;
                 wrap.innerHTML = `<div class="trailer-frame-wrap"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(tr.key)}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
                 return;
               }
@@ -7877,7 +7878,7 @@ self.addEventListener("fetch", (e) => {
       openModal("cmdKModal");
       setTimeout(() => document.getElementById("cmdKInput")?.focus(), 80);
     });
-    document.getElementById("cmdKInput")?.addEventListener("input", (e) => renderCmdK(e.target.value));
+    let _cmdKT = null; document.getElementById("cmdKInput")?.addEventListener("input", (e) => { clearTimeout(_cmdKT); const v = e.target.value; _cmdKT = setTimeout(() => renderCmdK(v), 120); });
     document.getElementById("cmdKList")?.addEventListener("click", (e) => {
       if (e.target.closest("#cmdkRecentClearBtn")) {
         e.stopPropagation();
@@ -7958,7 +7959,7 @@ self.addEventListener("fetch", (e) => {
       }
       saveState();
       renderAll();
-      if (res) res.innerHTML = `<strong style="color:#6ee7b7;">تم بنجاح!</strong> تمت إضافة <strong>${added}</strong> مسلسلا جديدا، وتخطي <strong>${skipped}</strong> مكررا.`;
+      if (res) res.innerHTML = `<strong style="color:var(--sh-mint-text);">تم بنجاح!</strong> تمت إضافة <strong>${added}</strong> مسلسلا جديدا، وتخطي <strong>${skipped}</strong> مكررا.`;
       showToast(`تم استيراد ${added} مسلسلا من CSV`);
     });
 
@@ -8114,7 +8115,7 @@ self.addEventListener("fetch", (e) => {
           const w = document.createElement("span");
           w.id = "ddStatusPickerWrap";
           w.style.cssText = "display:inline-flex;gap:6px;align-items:center;";
-          w.innerHTML = `<select id="ddStatusSelect" class="sort-select" style="padding:5px 8px;font-size:0.75rem;">
+          w.innerHTML = `<select id="ddStatusSelect" aria-label="حالة المشاهدة" class="sort-select" style="padding:5px 8px;font-size:0.75rem;">
               <option value="planned">في خطتي</option>
               <option value="watching">أشاهده الآن</option>
               <option value="completed">مكتمل</option>
@@ -8178,23 +8179,7 @@ self.addEventListener("fetch", (e) => {
     });
     document.getElementById("cmdKInput")?.addEventListener("input", () => { _cmdKActiveIdx = 0; syncCmdKActive(); });
 
-    // Clean LIFO Escape key handler for v1.5.x modals
-    document.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape") return;
-      const order = ["trailerModal", "cmdKModal", "shareCardModal", "csvImportModal", "goalsModal", "collectionsModal", "releaseCalModal"];
-      for (const id of order) {
-        const el = document.getElementById(id);
-        if (el && el.classList.contains("open")) {
-          e.stopPropagation();
-          closeModal(id);
-          if (id === "trailerModal") {
-            const fc = document.getElementById("trailerFrameContainer");
-            if (fc) fc.innerHTML = "";
-          }
-          return;
-        }
-      }
-    }, true);
+
 
 
     // === Fluid UX Polish JS: Discover Search Clear & Shortcuts (?) ===
@@ -8222,9 +8207,6 @@ self.addEventListener("fetch", (e) => {
       if (e.key === "?") {
         e.preventDefault();
         openModal("shortcutsModal");
-      } else if (e.key === "Escape") {
-        const sm = document.getElementById("shortcutsModal");
-        if (sm && sm.classList.contains("open")) { e.stopPropagation(); closeModal("shortcutsModal"); }
       }
     });
 
@@ -8340,7 +8322,7 @@ self.addEventListener("fetch", (e) => {
         }
       }
     };
-    _sqInp?.addEventListener("input", _applySettingsFilter);
+    (() => { let _st = null; _sqInp?.addEventListener("input", () => { clearTimeout(_st); _st = setTimeout(_applySettingsFilter, 120); }); })();
     _sqInp?.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && _sqInp.value) {
         e.preventDefault(); e.stopPropagation();
@@ -8505,83 +8487,7 @@ self.addEventListener("fetch", (e) => {
       return merged.filter((s) => { if (seen.has(s.id)) return false; seen.add(s.id); return true; }).slice(0, 12);
     }
 
-    function renderCinemaLayout() {
-      if (document.documentElement.dataset.layout !== "cinema") return;
-      const pool = getCinemaFeaturedPool();
-      if (!pool.length) return;
-      _cinemaHeroIdx = _cinemaHeroIdx % pool.length;
-      const feat = pool[_cinemaHeroIdx];
-
-      const bg = document.getElementById("cinemaHeroBg");
-      if (bg) bg.style.backgroundImage = feat.cover ? `url("${feat.cover}")` : "none";
-      const tEl = document.getElementById("cinemaHeroTitle");
-      if (tEl) tEl.textContent = feat.title;
-      const stLabels = { watching: "أشاهده الآن", planned: "في خطتي", completed: "مكتمل", paused: "موقوف" };
-      const mEl = document.getElementById("cinemaHeroMeta");
-      if (mEl) {
-        const parts = [];
-        const r = Number(feat.personalRating || feat.rating || 0);
-        if (r > 0) parts.push(`★ ${r.toFixed(1)}`);
-        if (feat.platform && feat.platform !== "Other") parts.push(feat.platform);
-        if (feat.year) parts.push(feat.year);
-        parts.push(`الموسم ${Number(feat.season)||1} • الحلقة ${Number(feat.episode)||0}`);
-        parts.push(stLabels[feat.status] || feat.status);
-        mEl.textContent = parts.join("  •  ");
-      }
-      const subEl = document.getElementById("cinemaHeroSub");
-      if (subEl) subEl.textContent = feat.notes ? String(feat.notes).slice(0, 150) : "اضغط لمتابعة المشاهدة أو عرض تفاصيل الحلقات والتقييم.";
-      const pWrap = document.getElementById("cinemaHeroProgress");
-      if (pWrap) {
-        const curE = Number(feat.episode) || 0;
-        const pct = feat.status === "completed" ? 100 : Math.min(96, Math.round((curE / Math.max(curE + 2, 10)) * 100));
-        pWrap.innerHTML = `<div style="width:${pct}%"></div>`;
-      }
-
-      const plusBtn = document.getElementById("cinemaHeroPlusBtn");
-      if (plusBtn) plusBtn.onclick = () => {
-        const prevEp = Number(feat.episode) || 0;
-        feat.episode = prevEp + 1;
-        feat.status = "watching";
-        feat.updatedAt = Date.now();
-        saveState();
-        renderAll();
-        showToast(`تم تسجيل الحلقة ${feat.episode} من ${feat.title}`, "تراجع", () => {
-          feat.episode = prevEp; saveState(); renderAll();
-        });
-      };
-      const openBtn = document.getElementById("cinemaHeroOpenBtn");
-      if (openBtn) openBtn.onclick = () => { if (typeof openEditModal === "function") openEditModal(feat.id); };
-      const nextBtn = document.getElementById("cinemaHeroNextBtn");
-      if (nextBtn) nextBtn.onclick = () => { _cinemaHeroIdx = (_cinemaHeroIdx + 1) % pool.length; renderCinemaLayout(); };
-
-      const shelvesEl = document.getElementById("cinemaShelves");
-      if (!shelvesEl) return;
-      const sections = [
-        { title: "أتابعها الآن", items: state.series.filter((s) => s.status === "watching").slice(0, 18) },
-        { title: "الأعلى تقييما في مكتبتي", items: [...state.series].sort((a, b) => (Number(b.personalRating || b.rating) || 0) - (Number(a.personalRating || a.rating) || 0)).slice(0, 18) },
-        { title: "مختارات قائمة الانتظار", items: state.series.filter((s) => s.status === "planned").slice(0, 18) },
-        { title: "المكتملة والمفضلة", items: state.series.filter((s) => s.favorite || s.status === "completed").slice(0, 18) }
-      ].filter((sec) => sec.items.length > 0);
-
-      shelvesEl.innerHTML = sections.map((sec) => `
-        <section>
-          <div class="cin-shelf-head"><div class="cin-shelf-title">${esc(sec.title)}</div></div>
-          <div class="cin-shelf-track">
-            ${sec.items.map((s) => {
-              const r = Number(s.personalRating || s.rating || 0);
-              return `<div class="cin-poster-card" data-cwopen="${esc(s.id)}">
-                <div class="cin-poster-frame">
-                  ${s.cover ? `<img decoding="async" src="${esc(s.cover)}" alt="${esc(s.title)}" loading="lazy" />` : `<div class="poster-fallback" style="height:100%;font-size:0.7rem;">${esc(s.title)}</div>`}
-                  ${r > 0 ? `<div class="cin-rate-pill">★ ${r.toFixed(1)}</div>` : ""}
-                </div>
-                <div class="cin-card-title" title="${esc(s.title)}">${esc(s.title)}</div>
-                <div class="cin-card-meta">${esc(s.platform || "")} • م${Number(s.season)||1} ح${Number(s.episode)||0}</div>
-              </div>`;
-            }).join("")}
-          </div>
-        </section>
-      `).join("");
-    }
+    function renderCinemaLayout() {}
 
     const _origRenderAllV180 = renderAll;
     renderAll = function() {
@@ -8681,156 +8587,7 @@ self.addEventListener("fetch", (e) => {
       </div>`;
     }
 
-    function renderMobileAppLayout() { return;
-      const hr = new Date().getHours();
-      const greetTitle = document.getElementById("mappGreetTitle");
-      if (greetTitle) greetTitle.textContent = hr < 12 ? "صباح الخير" : (hr < 18 ? "مساء النور" : "مساء الخير");
-
-      const streakEl = document.getElementById("mappStreakPill");
-      const streak = getWatchStreak();
-      if (streakEl) streakEl.textContent = streak > 0 ? `سلسلة ${streak} أيام` : "ابدأ سلسلتك اليوم";
-
-      const pickBtn = document.getElementById("mappPickBtn");
-      if (pickBtn) {
-        pickBtn.onclick = () => {
-          const trigger = document.getElementById("openPickerBtn");
-          if (trigger) trigger.click();
-        };
-      }
-
-      const watchingAll = state.series.filter((s) => s.status === "watching");
-      const plannedAll = state.series.filter((s) => s.status === "planned");
-      const completedAll = state.series.filter((s) => s.status === "completed");
-      const topAll = [...state.series].sort((a, b) => (Number(b.personalRating || b.rating) || 0) - (Number(a.personalRating || a.rating) || 0));
-
-      const subEl = document.getElementById("mappGreetSub");
-      if (subEl) subEl.textContent = `${watchingAll.length} مسلسلات نشطة • ${state.series.length} في مكتبتك`;
-
-      const pool = (typeof getCinemaFeaturedPool === "function" ? getCinemaFeaturedPool() : state.series.filter((s) => s.cover).slice(0, 10)).slice(0, 8);
-      if (pool.length) {
-        _mappIdx = ((_mappIdx % pool.length) + pool.length) % pool.length;
-        const feat = pool[_mappIdx];
-        const bg = document.getElementById("mappHeroBg");
-        if (bg) {
-          if (_mappLastHeroId !== feat.id) {
-            if (_mappSwapTimer) clearTimeout(_mappSwapTimer);
-            const targetCover = feat.cover ? `url("${feat.cover}")` : "none";
-            bg.classList.add("swapping");
-            _mappSwapTimer = setTimeout(() => {
-              bg.style.backgroundImage = targetCover;
-              bg.classList.remove("swapping");
-              _mappSwapTimer = null;
-            }, 90);
-            _mappLastHeroId = feat.id;
-          } else {
-            bg.style.backgroundImage = feat.cover ? `url("${feat.cover}")` : "none";
-          }
-        }
-        const kickerEl = document.getElementById("mappHeroKicker");
-        if (kickerEl) kickerEl.textContent = feat.status === "watching" ? "أبرز ما تتابعه" : (feat.status === "planned" ? "في قائمة الانتظار" : "مختار من مكتبتك");
-        const platEl = document.getElementById("mappHeroPlat");
-        if (platEl) {
-          if (feat.platform && feat.platform !== "Other") {
-            platEl.textContent = feat.platform;
-            platEl.style.display = "inline-flex";
-          } else {
-            platEl.style.display = "none";
-          }
-        }
-        const tEl = document.getElementById("mappHeroTitle");
-        if (tEl) tEl.textContent = feat.title;
-        const mEl = document.getElementById("mappHeroMeta");
-        if (mEl) {
-          const r = Number(feat.personalRating || feat.rating || 0);
-          mEl.textContent = `${r > 0 ? "★ " + r.toFixed(1) + " • " : ""}موسم ${Number(feat.season)||1} • حلقة ${Number(feat.episode)||0}`;
-        }
-        const curE = Number(feat.episode) || 0;
-        const pct = feat.status === "completed" ? 100 : Math.min(95, Math.round((curE / Math.max(curE + 2, 10)) * 100));
-        const bf = document.getElementById("mappHeroBarFill");
-        if (bf) bf.style.width = pct + "%";
-
-        const plusBtn = document.getElementById("mappHeroPlusBtn");
-        if (plusBtn) plusBtn.onclick = () => logMobileEpisodePlus(feat);
-        const openBtn = document.getElementById("mappHeroOpenBtn");
-        if (openBtn) openBtn.onclick = () => { if (typeof openEditModal === "function") openEditModal(feat.id); };
-        const nextBtn = document.getElementById("mappHeroNextBtn");
-        if (nextBtn) nextBtn.onclick = () => { _mappIdx = (_mappIdx + 1) % pool.length; renderMobileAppLayout(); };
-
-        const dots = document.getElementById("mappHeroDots");
-        if (dots) {
-          dots.innerHTML = pool.length > 1
-            ? pool.map((_, i) => `<button type="button" class="mapp-hero-dot ${i === _mappIdx ? "active" : ""}" data-mapp-dot="${i}" aria-label="عرض ${i + 1}"></button>`).join("")
-            : "";
-        }
-
-        const hero = document.getElementById("mappHero");
-        if (hero && !hero._mappSwipeBound) {
-          hero._mappSwipeBound = true;
-          hero.addEventListener("touchstart", (e) => {
-            if (e.touches && e.touches[0]) _mappTouchStartX = e.touches[0].clientX;
-          }, { passive: true });
-          hero.addEventListener("touchend", (e) => {
-            if (_mappTouchStartX == null || !e.changedTouches || !e.changedTouches[0]) return;
-            const dx = e.changedTouches[0].clientX - _mappTouchStartX;
-            _mappTouchStartX = null;
-            if (Math.abs(dx) < 42) return;
-            _mappIdx = dx < 0 ? _mappIdx + 1 : _mappIdx - 1;
-            renderMobileAppLayout();
-          }, { passive: true });
-        }
-      }
-
-      const chipsEl = document.getElementById("mappChips");
-      if (chipsEl) {
-        const chipDefs = [
-          ["all", "الكل", state.series.length],
-          ["watching", "أتابعها", watchingAll.length],
-          ["planned", "الانتظار", plannedAll.length],
-          ["completed", "مكتملة", completedAll.length],
-          ["top", "الأعلى تقييما", topAll.slice(0, 15).length]
-        ];
-        chipsEl.innerHTML = chipDefs.map(([k, lbl, n]) =>
-          `<button type="button" class="mapp-chip ${_mappFilter === k ? "active" : ""}" data-mapp-filter="${k}">${esc(lbl)}<span class="mapp-chip-n">${n}</span></button>`
-        ).join("");
-      }
-
-      const shelves = document.getElementById("mappShelves");
-      if (!shelves) return;
-
-      const mkRow = (title, items, filterKey, ranked = false) => items.length ? `
-        <div>
-          <div class="mapp-shelf-head">
-            <span class="mapp-shelf-title-wrap">${esc(title)} <span class="mapp-shelf-count">${items.length}</span></span>
-            ${filterKey ? `<button type="button" class="mapp-shelf-more" data-mapp-filter="${filterKey}">عرض الكل</button>` : ""}
-          </div>
-          <div class="mapp-track">
-            ${items.map((s, idx) => mappCardHtml(s, { rank: ranked ? idx : null })).join("")}
-          </div>
-        </div>` : "";
-
-      if (_mappFilter === "all") {
-        shelves.innerHTML =
-          mkRow("تابع المشاهدة", watchingAll.slice(0, 14), "watching") +
-          mkRow("الأكثر تميزا في مكتبتي", topAll.slice(0, 10), "top", true) +
-          mkRow("جاهز لقائمة الانتظار", plannedAll.slice(0, 14), "planned");
-      } else {
-        const mapData = {
-          watching: ["أتابعها حاليا", watchingAll],
-          planned: ["قائمة الانتظار", plannedAll],
-          completed: ["الأعمال المكتملة", completedAll],
-          top: ["الأعلى تقييما في مكتبتي", topAll.slice(0, 15)]
-        };
-        const [heading, list] = mapData[_mappFilter] || ["مكتبتي", state.series];
-        shelves.innerHTML = `
-          <div>
-            <div class="mapp-shelf-head">
-              <span class="mapp-shelf-title-wrap">${esc(heading)} <span class="mapp-shelf-count">${list.length}</span></span>
-              <button type="button" class="mapp-shelf-more" data-mapp-filter="all">العودة للرفوف</button>
-            </div>
-            ${list.length ? `<div class="mapp-mini-grid">${list.map((s, idx) => mappCardHtml(s, { rank: _mappFilter === "top" ? idx : null })).join("")}</div>` : `<div class="mapp-empty">لا توجد أعمال في هذه الفئة حاليا.</div>`}
-          </div>`;
-      }
-    }
+    function renderMobileAppLayout() {}
 
     document.addEventListener("click", (e) => {
       const dot = e.target.closest("[data-mapp-dot]");
@@ -9272,8 +9029,8 @@ self.addEventListener("fetch", (e) => {
           return `<article class="d-card" data-tmdb-open="${it.id}" style="cursor:pointer;">
             <div class="d-poster">
               ${poster ? `<img src="${esc(poster)}" alt="${esc(primary)}" loading="lazy" decoding="async" />` : `<div class="poster-fallback">${esc(primary)}</div>`}
-              ${rating > 0 ? `<div class="d-rating">★ ${rating.toFixed(1)}</div>` : ""}
-              ${inLib ? `<div class="tmdb-inlib-badge">✓ في مكتبتك</div>` : `<button type="button" class="d-quick-add" data-tmdb-add="${it.id}" title="إضافة سريعة لقائمة الانتظار" aria-label="إضافة سريعة">+</button>`}
+              ${rating > 0 ? `<div class="d-rating-pill">★ ${rating.toFixed(1)}</div>` : ""}
+              ${inLib ? `<div class="tmdb-inlib-badge">✓ في مكتبتك</div>` : `<button type="button" aria-label="إضافة سريعة إلى مكتبتك" class="d-quick-add-btn" aria-label="إضافة سريعة لقائمة المشاهدة" data-tmdb-add="${it.id}" title="إضافة سريعة لقائمة الانتظار" aria-label="إضافة سريعة">+</button>`}
             </div>
             <div class="d-body">
               <h4 class="d-title" dir="auto">${esc(primary)}</h4>
@@ -9331,7 +9088,7 @@ self.addEventListener("fetch", (e) => {
       _tmdbCatState.loading = true;
       renderTmdbCatalogGrid();
       try {
-        const res = await fetch(tmdbBuildUrl(targetPage));
+        const res = await fetchWithTimeout(tmdbBuildUrl(targetPage), 12000);
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         const results = Array.isArray(data.results) ? data.results : [];
@@ -9604,7 +9361,7 @@ self.addEventListener("fetch", (e) => {
         applyDetails(_tmdbDetailCache.get(cacheKey));
         return;
       }
-      fetch(`https://api.themoviedb.org/3/tv/${encodeURIComponent(it.id)}?api_key=${encodeURIComponent(key)}&language=en-US&append_to_response=external_ids,videos,images,credits,similar,translations&include_image_language=en,null,ja,ar`)
+      fetchWithTimeout(`https://api.themoviedb.org/3/tv/${encodeURIComponent(it.id)}?api_key=${encodeURIComponent(key)}&language=en-US&append_to_response=external_ids,videos,images,credits,similar,translations&include_image_language=en,null,ja,ar`, 12000)
         .then((r) => r.ok ? r.json() : null)
         .then((d) => {
           if (d) {
@@ -10260,14 +10017,14 @@ self.addEventListener("fetch", (e) => {
             });
           };
           const tvPages = [1, 2, 3].map(async (pg) => {
-            const r = await fetch(`https://api.themoviedb.org/3/discover/tv?api_key=${encodeURIComponent(key)}&language=en-US&sort_by=popularity.desc&first_air_date.gte=${todayStr}&first_air_date.lte=${endDate}&page=${pg}`);
+            const r = await fetchWithTimeout(`https://api.themoviedb.org/3/discover/tv?api_key=${encodeURIComponent(key)}&language=en-US&sort_by=popularity.desc&first_air_date.gte=${todayStr}&first_air_date.lte=${endDate}&page=${pg}`, 12000);
             if (!r.ok) return;
             ((await r.json()).results || []).forEach((raw) => pushTmdbTv(raw, "TMDB", true));
           });
           // Returning / airing soon seasons within next 30 days
           const soonEnd = new Date(today.getTime() + 30 * 86400000).toISOString().slice(0, 10);
           const retPages = [1, 2].map(async (pg) => {
-            const r = await fetch(`https://api.themoviedb.org/3/discover/tv?api_key=${encodeURIComponent(key)}&language=en-US&sort_by=popularity.desc&air_date.gte=${todayStr}&air_date.lte=${soonEnd}&first_air_date.lte=${todayStr}&page=${pg}`);
+            const r = await fetchWithTimeout(`https://api.themoviedb.org/3/discover/tv?api_key=${encodeURIComponent(key)}&language=en-US&sort_by=popularity.desc&air_date.gte=${todayStr}&air_date.lte=${soonEnd}&first_air_date.lte=${todayStr}&page=${pg}`, 12000);
             if (!r.ok) return;
             ((await r.json()).results || []).forEach((raw) => {
               const uid = "tmdb_" + raw.id;
@@ -10311,7 +10068,7 @@ self.addEventListener("fetch", (e) => {
           await Promise.all([...tvPages, ...retPages, ...mvPages]);
           const platReqs = plats.map(async ([name, ids]) => {
             const u = `https://api.themoviedb.org/3/discover/tv?api_key=${encodeURIComponent(key)}&language=en-US&with_networks=${encodeURIComponent(ids)}&sort_by=first_air_date.asc&first_air_date.gte=${todayStr}&first_air_date.lte=${endDate}&page=1`;
-            const r = await fetch(u);
+            const r = await fetchWithTimeout(u, 12000);
             if (!r.ok) return;
             ((await r.json()).results || []).slice(0, 12).forEach((raw) => {
               const uid = "tmdb_" + raw.id;
@@ -10352,7 +10109,7 @@ self.addEventListener("fetch", (e) => {
           const offsets = [0, 1, 2, 3, 5, 7, 10, 14, 21, 30];
           const fetches = offsets.map(async (off) => {
             const dt = new Date(today.getTime() + off * 86400000).toISOString().slice(0, 10);
-            const r = await fetch(`https://api.tvmaze.com/schedule/web?date=${dt}`);
+            const r = await fetchWithTimeout(`https://api.tvmaze.com/schedule/web?date=${dt}`, 12000);
             if (!r.ok) return [];
             return await r.json();
           });
@@ -10588,7 +10345,7 @@ self.addEventListener("fetch", (e) => {
         try {
           let tid = s.tmdbId;
           if (!tid) {
-            const sr = await fetch(`https://api.themoviedb.org/3/search/tv?api_key=${encodeURIComponent(key)}&language=en-US&query=${encodeURIComponent(s.title || "")}`);
+            const sr = await fetchWithTimeout(`https://api.themoviedb.org/3/search/tv?api_key=${encodeURIComponent(key)}&language=en-US&query=${encodeURIComponent(s.title || "")}`, 12000);
             if (!sr.ok) return;
             const sd = await sr.json();
             if (sd.results && sd.results[0]) {
@@ -10597,7 +10354,7 @@ self.addEventListener("fetch", (e) => {
             }
           }
           if (!tid) return;
-          const dr = await fetch(`https://api.themoviedb.org/3/tv/${encodeURIComponent(tid)}?api_key=${encodeURIComponent(key)}&language=en-US`);
+          const dr = await fetchWithTimeout(`https://api.themoviedb.org/3/tv/${encodeURIComponent(tid)}?api_key=${encodeURIComponent(key)}&language=en-US`, 12000);
           if (!dr.ok) return;
           const d = await dr.json();
           const ne = d.next_episode_to_air;
@@ -10791,11 +10548,11 @@ self.addEventListener("fetch", (e) => {
       const btn = document.getElementById("tmdbAutoFillBtn");
       btn.disabled = true; btn.textContent = "جاري الجلب...";
       try {
-        const sr = await fetch(`https://api.themoviedb.org/3/search/tv?api_key=${encodeURIComponent(key)}&language=en-US&query=${encodeURIComponent(q)}`);
+        const sr = await fetchWithTimeout(`https://api.themoviedb.org/3/search/tv?api_key=${encodeURIComponent(key)}&language=en-US&query=${encodeURIComponent(q)}`, 12000);
         const sd = await sr.json();
         const hit = sd.results && sd.results[0];
         if (!hit) { showToast("لم يتم العثور على المسلسل في TMDB"); return; }
-        const dr = await fetch(`https://api.themoviedb.org/3/tv/${hit.id}?api_key=${encodeURIComponent(key)}&language=en-US&append_to_response=external_ids,translations`);
+        const dr = await fetchWithTimeout(`https://api.themoviedb.org/3/tv/${hit.id}?api_key=${encodeURIComponent(key)}&language=en-US&append_to_response=external_ids,translations`, 12000);
         const d = await dr.json();
         const item = getCurrentEditingItem();
         if (d.poster_path && document.getElementById("fCover")) document.getElementById("fCover").value = `https://image.tmdb.org/t/p/w500${d.poster_path}`;
@@ -11301,7 +11058,7 @@ self.addEventListener("fetch", (e) => {
                 <option value="completed" ${m.status === "completed" ? "selected" : ""}>مكتمل</option>
                 <option value="dropped" ${m.status === "dropped" ? "selected" : ""}>متوقف</option>
               </select>
-              <button type="button" class="mv-inline-del" data-mv-inline-del="${esc(id)}" title="حذف الفيلم">&times;</button>
+              <button type="button" class="mv-inline-del" aria-label="حذف الفيلم" data-mv-inline-del="${esc(id)}" title="حذف الفيلم">&times;</button>
             </div>` : ""}
           </div>
         </article>`;
@@ -11320,7 +11077,7 @@ self.addEventListener("fetch", (e) => {
             <div class="mv-hcard-meta">
               ${m.year ? `<span>${esc(m.year)}</span>` : ""}
               ${m.runtime ? `<span>• ${esc(m.runtime)} د</span>` : ""}
-              ${rate > 0 ? `<span style="color:#f5c518; font-weight:700;">★ ${rate.toFixed(1)}</span>` : ""}
+              ${rate > 0 ? `<span style="color:var(--sh-imdb-gold); font-weight:700;">★ ${rate.toFixed(1)}</span>` : ""}
               ${m.genre ? `<span>• ${esc(m.genre)}</span>` : ""}
               ${!isExplore ? `<span>• ${esc(mvStatusLabel(m.status))}</span>` : ""}
             </div>
@@ -11335,7 +11092,7 @@ self.addEventListener("fetch", (e) => {
                     <option value="dropped" ${m.status === "dropped" ? "selected" : ""}>متوقف</option>
                   </select>
                   <button type="button" class="btn btn-sm" data-mv-edit-open="${esc(id)}" data-sh-stop="1">تعديل</button>
-                  <button type="button" class="mv-inline-del" data-mv-inline-del="${esc(id)}" data-sh-stop="1" title="حذف الفيلم">حذف</button>`}
+                  <button type="button" class="mv-inline-del" aria-label="حذف الفيلم" data-mv-inline-del="${esc(id)}" data-sh-stop="1" title="حذف الفيلم">حذف</button>`}
             </div>
           </div>
         </article>`;
@@ -11364,7 +11121,7 @@ self.addEventListener("fetch", (e) => {
                 <option value="completed" ${m.status === "completed" ? "selected" : ""}>مكتمل</option>
                 <option value="dropped" ${m.status === "dropped" ? "selected" : ""}>متوقف</option>
               </select>
-              <button type="button" class="mv-inline-del" data-mv-inline-del="${esc(id)}" title="حذف الفيلم">&times;</button>
+              <button type="button" class="mv-inline-del" aria-label="حذف الفيلم" data-mv-inline-del="${esc(id)}" title="حذف الفيلم">&times;</button>
             </div>` : ""}
           </div>
         </article>`;
@@ -11415,7 +11172,7 @@ self.addEventListener("fetch", (e) => {
           ${m.poster ? `<img loading="lazy" decoding="async" src="${esc(m.poster)}" alt="" referrerpolicy="no-referrer" data-sh-img-err="hide" />` : ""}
           <div style="min-width:0;">
             <div style="font-size:0.84rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" dir="auto">${esc(m.title)}</div>
-            <div style="font-size:0.74rem;color:var(--muted);">${esc(m.releaseDate)}</div>
+            <div style="font-size:0.74rem;color:var(--text-muted);">${esc(m.releaseDate)}</div>
             <div class="mv-up-days">${days === 0 ? "يصدر اليوم" : `متبقي ${days} يوم`}</div>
           </div>
         </div>`;
@@ -11526,7 +11283,7 @@ self.addEventListener("fetch", (e) => {
                 ${spot.year ? `<span>${esc(spot.year)}</span>` : ""}
                 ${spot.genre ? `<span>${esc(spot.genre)}</span>` : ""}
                 ${spot.runtime ? `<span>${esc(spot.runtime)} دقيقة</span>` : ""}
-                ${spot.rating > 0 ? `<span style="color:#f5c518; font-weight:700;">★ ${Number(spot.rating).toFixed(1)}</span>` : ""}
+                ${spot.rating > 0 ? `<span style="color:var(--sh-imdb-gold); font-weight:700;">★ ${Number(spot.rating).toFixed(1)}</span>` : ""}
               </div>
               ${spot.overview ? `<p class="mv-spot-desc" dir="auto">${esc(spot.overview)}</p>` : ""}
               <div class="mv-spot-actions">
@@ -11627,7 +11384,7 @@ self.addEventListener("fetch", (e) => {
         try {
           let url = "";
           if (_mvState.personId) {
-            const pr = await fetch(`https://api.themoviedb.org/3/person/${encodeURIComponent(_mvState.personId)}/movie_credits?api_key=${encodeURIComponent(key)}&language=en-US`);
+            const pr = await fetchWithTimeout(`https://api.themoviedb.org/3/person/${encodeURIComponent(_mvState.personId)}/movie_credits?api_key=${encodeURIComponent(key)}&language=en-US`, 12000);
             if (pr.ok) {
               const pj = await pr.json();
               const combined = [...(pj.cast || []), ...(pj.crew || []).filter((c) => c.job === "Director")];
@@ -11687,8 +11444,8 @@ self.addEventListener("fetch", (e) => {
             }
             url = `https://api.themoviedb.org/3/discover/movie?${p.toString()}`;
           }
-          const r = url ? await fetch(url) : null;
-          if (r.ok) {
+          const r = url ? await fetchWithTimeout(url, 12000) : null;
+          if (r && r.ok) {
             const j = await r.json();
             totalPages = Math.min(Number(j.total_pages || 1), 20);
             items = (j.results || []).filter((x) => x && x.title).map((raw) => ({
@@ -11737,7 +11494,7 @@ self.addEventListener("fetch", (e) => {
             animation: "animated adventure movie"
           };
           const term = q || termMap[cat] || "movie";
-          const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=movie&entity=movie&limit=28&country=US`);
+          const r = await fetchWithTimeout(`https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=movie&entity=movie&limit=28&country=US`, 12000);
           if (r.ok) {
             const j = await r.json();
             items = (j.results || []).filter((x) => x && x.trackName).map((raw) => {
@@ -11838,7 +11595,7 @@ self.addEventListener("fetch", (e) => {
           }
         }
         // Fallback: iTunes Movies API
-        const ir = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=movie&entity=movie&limit=1&country=US`);
+        const ir = await fetchWithTimeout(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=movie&entity=movie&limit=1&country=US`, 12000);
         const ij = await ir.json();
         const it = (ij.results || [])[0];
         if (!it) { showToast("لم يُعثر على الفيلم"); return; }
@@ -11891,7 +11648,7 @@ self.addEventListener("fetch", (e) => {
           const regs = [["SA","السعودية"],["AE","الإمارات"],["EG","مصر"],["US","أمريكا"]];
           const grp = (lbl, arr) => (Array.isArray(arr) && arr.length) ? `<div class="mv-prov-group"><div class="mv-prov-lbl">${lbl}</div><div class="mv-prov-strip">${arr.slice(0,8).map((x)=>`<span class="mv-prov-chip" title="${esc(x.provider_name)}">${x.logo_path ? `<img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w45${esc(x.logo_path)}" alt="" referrerpolicy="no-referrer" />` : ""}${esc(x.provider_name)}</span>`).join("")}</div></div>` : "";
           const inner = data ? (grp("بث مباشر", data.flatrate) + grp("استئجار", data.rent) + grp("شراء", data.buy)) : "";
-          return `<div class="mv-detail-section"><div class="mv-prov-head"><h4 style="margin:0;">أين يُعرض الفيلم</h4><div style="display:flex;gap:4px;">${regs.map(([c,l])=>`<button type="button" class="mv-reg-btn ${reg===c?"active":""}" data-mv-reg="${c}">${l}</button>`).join("")}</div></div>${inner || `<div style="font-size:0.8rem;color:var(--muted);">لا تتوفر منصات مسجلة في هذه الدولة حاليا.</div>`}</div>`;
+          return `<div class="mv-detail-section"><div class="mv-prov-head"><h4 style="margin:0;">أين يُعرض الفيلم</h4><div style="display:flex;gap:4px;">${regs.map(([c,l])=>`<button type="button" class="mv-reg-btn ${reg===c?"active":""}" data-mv-reg="${c}">${l}</button>`).join("")}</div></div>${inner || `<div style="font-size:0.8rem;color:var(--text-muted);">لا تتوفر منصات مسجلة في هذه الدولة حاليا.</div>`}</div>`;
         })();
         const simHtml = (Array.isArray(info.similar) && info.similar.length)
           ? `<div class="mv-detail-section"><h4>أفلام مشابهة</h4><div class="mv-sim-strip">${info.similar.slice(0, 10).map((s) => `<div class="mv-sim-card" data-mv-sim-id="${esc(s.id)}">${s.poster ? `<img src="${esc(s.poster)}" alt="${esc(s.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-sh-img-err="hide" />` : ""}<div dir="auto">${esc(s.title)}</div></div>`).join("")}</div></div>`
@@ -11913,7 +11670,7 @@ self.addEventListener("fetch", (e) => {
                 ${info.releaseDate ? `<span>${esc(info.releaseDate)}</span>` : (info.year ? `<span>${esc(info.year)}</span>` : "")}
                 ${info.runtime ? `<span>${esc(info.runtime)} دقيقة</span>` : ""}
                 ${info.genre ? `<span>${esc(info.genre)}</span>` : ""}
-                ${info.rating > 0 ? `<span style="color:#f5c518;">★ ${Number(info.rating).toFixed(1)}</span>` : ""}
+                ${info.rating > 0 ? `<span style="color:var(--sh-imdb-gold);">★ ${Number(info.rating).toFixed(1)}</span>` : ""}
                 ${info.director ? `<span class="${info.directorId ? "mv-dir-pill" : ""}" ${info.directorId ? `data-mv-person-id="${info.directorId}" data-mv-person-name="${esc(info.director)}" title="اضغط لعرض أفلام المخرج"` : ""}>المخرج: ${esc(info.director)}</span>` : ""}
               </div>
               <p class="mv-detail-overview" dir="auto">${esc(info.overview || "لا تتوفر نبذة حاليا.")}</p>
@@ -11924,7 +11681,7 @@ self.addEventListener("fetch", (e) => {
                 ${info.imdb ? `<a class="btn btn-sm" href="https://www.imdb.com/title/${encodeURIComponent(info.imdb)}/" target="_blank" rel="noopener">IMDb ↗</a>` : ""}
                 <a class="btn btn-sm" href="${gUrl}" target="_blank" rel="noopener">بحث غوغل ↗</a>
                 <button type="button" class="btn btn-sm" id="mvCopyLinkBtn">نسخ الرابط</button>
-                ${info.storeUrl ? `<a class="btn btn-sm" href="${esc(info.storeUrl)}" target="_blank" rel="noopener">صفحة الفيلم ↗</a>` : ""}
+                ${info.storeUrl ? `<a class="btn btn-sm" href="${esc(window.shSafeUrl ? window.shSafeUrl(info.storeUrl) : info.storeUrl)}" target="_blank" rel="noopener">صفحة الفيلم ↗</a>` : ""}
               </div>
               ${vidChipsHtml}
               <div id="mvTrailerSlot"></div>
@@ -12028,7 +11785,7 @@ self.addEventListener("fetch", (e) => {
             let collection = null;
             if (d.belongs_to_collection && d.belongs_to_collection.id) {
               try {
-                const cr = await fetch(`https://api.themoviedb.org/3/collection/${d.belongs_to_collection.id}?api_key=${encodeURIComponent(key)}&language=en-US`);
+                const cr = await fetchWithTimeout(`https://api.themoviedb.org/3/collection/${d.belongs_to_collection.id}?api_key=${encodeURIComponent(key)}&language=en-US`, 12000);
                 if (cr.ok) {
                   const cj = await cr.json();
                   collection = {
@@ -12400,8 +12157,7 @@ self.addEventListener("fetch", (e) => {
     document.addEventListener("keydown", (e) => {
       const lb = document.getElementById("mvImgLightbox");
       if (!lb || lb.style.display === "none") return;
-      if (e.key === "Escape") closeMvImgLightbox();
-      else if (e.key === "ArrowLeft") document.getElementById("mvLbNextBtn")?.click();
+      if (e.key === "ArrowLeft") document.getElementById("mvLbNextBtn")?.click();
       else if (e.key === "ArrowRight") document.getElementById("mvLbPrevBtn")?.click();
     });
     document.getElementById("mvExploreLang")?.addEventListener("change", (e) => {
@@ -12676,7 +12432,7 @@ self.addEventListener("fetch", (e) => {
           }
         } catch (e) { if (typeof window.shLogError === "function") window.shLogError("gist", e); }
         try {
-          const rSw = await fetch("./sw.js?t=" + now, { cache: "no-store" });
+          const rSw = await fetchWithTimeout("./sw.js?t=" + now, 10000, null, { cache: "no-store" });
           if (rSw.ok) {
             const swTxt = await rSw.text();
             const m = swTxt.match(/CACHE_NAME\s*=\s*["']([^"']+)["']/);
@@ -12690,7 +12446,7 @@ self.addEventListener("fetch", (e) => {
           }
         } catch (e) { if (typeof window.shLogError === "function") window.shLogError("silentCatch", e); }
         try {
-          const rIdx = await fetch("./index.html?t=" + now, { cache: "no-store" });
+          const rIdx = await fetchWithTimeout("./index.html?t=" + now, 10000, null, { cache: "no-store" });
           if (rIdx.ok) {
             const idxTxt = await rIdx.text();
             const sig = simpleHash(idxTxt);
@@ -12754,7 +12510,7 @@ self.addEventListener("fetch", (e) => {
         </div>
         <div class="mv-insight-card">
           <h4>أكثر السنوات في مكتبتك</h4>
-          ${topYears.length ? topYears.map(([y, c]) => `<div class="mv-bar-row"><span class="lbl">${esc(y)}</span><div class="mv-bar-track"><div class="mv-bar-fill" style="width:${(c / maxY) * 100}%; background:#60a5fa;"></div></div><span class="mv-bar-cnt">${c}</span></div>`).join("") : `<div style="font-size:0.78rem;color:var(--muted);">أضف سنوات الإصدار لإظهار الرسم.</div>`}
+          ${topYears.length ? topYears.map(([y, c]) => `<div class="mv-bar-row"><span class="lbl">${esc(y)}</span><div class="mv-bar-track"><div class="mv-bar-fill" style="width:${(c / maxY) * 100}%; background:#60a5fa;"></div></div><span class="mv-bar-cnt">${c}</span></div>`).join("") : `<div style="font-size:0.78rem;color:var(--text-muted);">أضف سنوات الإصدار لإظهار الرسم.</div>`}
         </div>
         <div class="mv-insight-card">
           <h4>توزيع حالات مكتبة الأفلام</h4>
@@ -12791,7 +12547,7 @@ self.addEventListener("fetch", (e) => {
           ${m.poster ? `<img loading="lazy" decoding="async" src="${esc(m.poster)}" alt="${esc(m.title)}" referrerpolicy="no-referrer" data-sh-img-err="hide" />` : ""}
           <div style="min-width:0;">
             <div style="font-size:0.84rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" dir="auto">${esc(m.title)}</div>
-            <div style="font-size:0.74rem;color:var(--muted);">${esc(m.releaseDate)}</div>
+            <div style="font-size:0.74rem;color:var(--text-muted);">${esc(m.releaseDate)}</div>
             <div class="mv-up-days">${days === 0 ? "يصدر اليوم" : `متبقي ${days} يوم`}</div>
           </div>
         </div>`;
@@ -12823,8 +12579,8 @@ self.addEventListener("fetch", (e) => {
         return;
       }
       body.innerHTML = entries.map(([name, c]) => `<div class="mv-list-mgr-row">
-        <input type="text" class="mv-search" data-mv-lm-input="${esc(name)}" value="${esc(name)}" />
-        <span style="font-size:0.78rem;color:var(--muted);white-space:nowrap;">${c} فيلم</span>
+        <input type="text" class="mv-search" aria-label="إدخال تقييم أو مدة الفيلم" data-mv-lm-input="${esc(name)}" value="${esc(name)}" />
+        <span style="font-size:0.78rem;color:var(--text-muted);white-space:nowrap;">${c} فيلم</span>
         <button type="button" class="btn btn-sm btn-primary" data-mv-lm-rename="${esc(name)}">إعادة تسمية</button>
         <button type="button" class="btn btn-sm mv-inline-del" data-mv-lm-remove="${esc(name)}">حذف القائمة</button>
       </div>`).join("");
@@ -13065,9 +12821,9 @@ self.addEventListener("fetch", (e) => {
         <div class="mv-insights-grid">
           <div class="mv-insight-card"><h4>أبرز مسلسل</h4><div style="font-weight:700;" dir="auto">${st.topSeries ? esc(st.topSeries.title) : "—"}</div></div>
           <div class="mv-insight-card"><h4>أبرز فيلم</h4><div style="font-weight:700;" dir="auto">${st.topMovie ? esc(st.topMovie.title) : "—"}</div></div>
-          <div class="mv-insight-card"><h4>التقدم نحو الهدف السنوي (${st.goalPct}%)</h4><div class="mv-bar-track" style="height:10px;"><div class="mv-bar-fill" style="width:${st.goalPct}%;background:#facc15;"></div></div><div style="font-size:0.76rem;color:var(--muted);margin-top:5px;">${st.sDone.length + st.mDone.length} من ${st.annualGoal} عملا مكتملا</div></div>
+          <div class="mv-insight-card"><h4>التقدم نحو الهدف السنوي (${st.goalPct}%)</h4><div class="mv-bar-track" style="height:10px;"><div class="mv-bar-fill" style="width:${st.goalPct}%;background:#facc15;"></div></div><div style="font-size:0.76rem;color:var(--text-muted);margin-top:5px;">${st.sDone.length + st.mDone.length} من ${st.annualGoal} عملا مكتملا</div></div>
         </div>
-        ${st.topDir ? `<div style="font-size:0.84rem;color:var(--muted);margin-top:6px;">أكثر مخرج مشاهدة في مكتبة أفلامك: <strong style="color:var(--text);">${esc(st.topDir)}</strong></div>` : ""}
+        ${st.topDir ? `<div style="font-size:0.84rem;color:var(--text-muted);margin-top:6px;">أكثر مخرج مشاهدة في مكتبة أفلامك: <strong style="color:var(--text);">${esc(st.topDir)}</strong></div>` : ""}
         <div class="us-actions">
           <button type="button" class="btn btn-primary btn-sm" id="usDownloadWrappedBtn">تنزيل بطاقة الملخص الشاملة (PNG)</button>
         </div>`;
@@ -13782,24 +13538,61 @@ self.addEventListener("fetch", (e) => {
     })();
 
 
-    /* === Global Escape Priority Stack (Topmost Overlay First) === */
+    /* === Global Escape Priority Stack (Unified LIFO Across All Overlays) === */
     (function initEscapeStack() {
       document.addEventListener("keydown", (e) => {
-        if (e.key !== "Escape") return;
+        if (e.key !== "Escape" || e.defaultPrevented) return;
+        const actionDlg = document.getElementById("shActionDialogModal");
+        if (actionDlg && actionDlg.classList.contains("open")) return;
         const mvLb = document.getElementById("mvImgLightbox");
-        if (mvLb && mvLb.classList.contains("open")) {
+        if (mvLb && (mvLb.classList.contains("open") || (mvLb.style && mvLb.style.display && mvLb.style.display !== "none"))) {
           document.getElementById("mvLbCloseBtn")?.click();
-          e.stopPropagation();
+          e.stopImmediatePropagation();
           return;
         }
         const imgLb = document.getElementById("imageLightbox");
         if (imgLb && imgLb.classList.contains("open")) {
-          imgLb.classList.remove("open");
-          imgLb.style.display = "none";
-          e.stopPropagation();
+          if (typeof closeLightbox === "function") closeLightbox();
+          else if (typeof closeModal === "function") closeModal("imageLightbox");
+          else imgLb.classList.remove("open");
+          e.stopImmediatePropagation();
           return;
         }
-      }, true);
+        const qsheet = document.querySelector(".sh-qsheet-backdrop.open");
+        if (qsheet) {
+          qsheet.classList.remove("open");
+          e.stopImmediatePropagation();
+          return;
+        }
+        const df = document.getElementById("discoverFiltersBackdrop");
+        if (df && df.classList.contains("open")) {
+          df.classList.remove("open");
+          document.getElementById("discoverFiltersStack")?.classList.remove("open");
+          e.stopImmediatePropagation();
+          return;
+        }
+        const openModals = [...document.querySelectorAll(".modal-backdrop.open, .discover-backdrop.open")].filter((el) => el.id && el.id !== "pinLockOverlay" && el.id !== "shActionDialogModal");
+        if (openModals.length) {
+          openModals.sort((a, b) => (parseInt(getComputedStyle(a).zIndex) || 0) - (parseInt(getComputedStyle(b).zIndex) || 0));
+          const top = openModals[openModals.length - 1];
+          if (typeof closeModal === "function") closeModal(top.id);
+          else top.classList.remove("open");
+          e.stopImmediatePropagation();
+          return;
+        }
+        const adv = document.getElementById("discoverFiltersStack");
+        if (window.innerWidth <= 768 && adv && !adv.classList.contains("collapsed")) {
+          if (typeof closeAdvSheet === "function") closeAdvSheet();
+          else adv.classList.add("collapsed");
+          e.stopImmediatePropagation();
+          return;
+        }
+        if (document.documentElement.classList.contains("studio-drawer-open") || document.body.classList.contains("studio-drawer-open")) {
+          document.getElementById("studioDrawerCloseBtn")?.click();
+          e.stopImmediatePropagation();
+          return;
+        }
+      }, false);
     })();
 
 
@@ -13814,11 +13607,12 @@ self.addEventListener("fetch", (e) => {
         const desc = opts.desc || "";
         const btnText = opts.btnText || "";
         const btnId = opts.btnId || "";
+        const _e = (v) => (typeof esc === "function" ? esc(String(v ?? "")) : String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
         return `<div class="sh-state-card">
-          <span style="font-size:1.8rem;" aria-hidden="true">${icon}</span>
-          <strong>${title}</strong>
-          ${desc ? `<p>${desc}</p>` : ""}
-          ${btnText ? `<button type="button" class="btn btn-sm btn-primary"${btnId ? ` id="${btnId}"` : ""}>${btnText}</button>` : ""}
+          <span style="font-size:1.8rem;" aria-hidden="true">${_e(icon)}</span>
+          <strong>${_e(title)}</strong>
+          ${desc ? `<p>${_e(desc)}</p>` : ""}
+          ${btnText ? `<button type="button" class="btn btn-sm btn-primary"${btnId ? ` id="${_e(btnId)}"` : ""}>${_e(btnText)}</button>` : ""}
         </div>`;
       };
 
@@ -14014,7 +13808,9 @@ self.addEventListener("fetch", (e) => {
 
 // === In-App Theme-Aware Confirm & Prompt Dialogs ===
 (function () {
+  let _activeDialogCancel = null;
   function _runDialog(opts) {
+    if (typeof _activeDialogCancel === "function") { try { _activeDialogCancel(); } catch (e) {} _activeDialogCancel = null; }
     return new Promise((resolve) => {
       const modal = document.getElementById("shActionDialogModal");
       const titleEl = document.getElementById("shActionDialogTitle");
@@ -14048,6 +13844,7 @@ self.addEventListener("fetch", (e) => {
       const finish = (val) => {
         if (done) return;
         done = true;
+        if (_activeDialogCancel === onCancel) _activeDialogCancel = null;
         modal.classList.remove("open");
         okBtn.removeEventListener("click", onOk);
         cancelBtn.removeEventListener("click", onCancel);
@@ -14070,6 +13867,7 @@ self.addEventListener("fetch", (e) => {
       closeBtn?.addEventListener("click", onCancel);
       modal.addEventListener("click", onBackdrop);
       document.addEventListener("keydown", onKey, true);
+      _activeDialogCancel = onCancel;
       modal.classList.add("open");
       setTimeout(() => {
         if (opts.mode === "prompt") { inpEl.focus(); inpEl.select(); }
@@ -15260,7 +15058,7 @@ self.addEventListener("fetch", (e) => {
   }
 
   window.shRenderPhase4Analytics = function () {
-    const body = document.getElementById("statsModalBody");
+    const body = document.querySelector("#unifiedStatsModal .modal-body") || document.getElementById("statsModalBody");
     if (!body) return;
     let root = document.getElementById("shPhase4Analytics");
     if (!root) {
@@ -15359,8 +15157,8 @@ self.addEventListener("fetch", (e) => {
       window.print();
       return;
     }
-    if (t.closest("#openStatsBtn")) {
-      setTimeout(window.shRenderPhase4Analytics, 20);
+    if (t.closest("#openStatsBtn") || t.closest("#openUnifiedStatsBtn")) {
+      setTimeout(window.shRenderPhase4Analytics, 40);
     }
   });
 })();
@@ -16090,7 +15888,7 @@ document.addEventListener("click", (e) => {
   function _isMobile() {
     return window.matchMedia && window.matchMedia("(max-width: 768px)").matches;
   }
-  function _syncKb() {
+  function _syncKb() { return; /* unified in syncKb() */
     if (!_isMobile()) { document.body.classList.remove("sh-kb-open"); return; }
     const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
     if (vh > _baseH) _baseH = vh;

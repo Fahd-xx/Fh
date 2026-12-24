@@ -2942,7 +2942,7 @@ overflow-y: auto;
 [data-layout="studio"] header.topbar,
 [data-layout="studio"] .sync-banner,
 [data-layout="studio"] main.container {
-margin-right: 244px;
+margin-right: var(--studio-sidebar-w, 228px);
 }
 [data-layout="studio"] header.topbar .brand {
 display: none;
@@ -7109,7 +7109,7 @@ padding: 10px 20px 84px !important;
 }
 @media (min-width: 960px) {
 [data-layout="studio"] body.view-discover #discoverModal.discover-backdrop.open {
-margin-right: 244px !important;
+margin-right: var(--studio-sidebar-w, 228px) !important;
 margin-left: 0 !important;
 width: auto !important;
 max-width: none !important;
@@ -7707,7 +7707,7 @@ display: none;
 @media (min-width: 960px) {
 [data-layout="studio"] body.view-discover.view-upcoming #discoverModal,
 [data-layout="studio"].view-discover.view-upcoming #discoverModal {
-margin-right: 244px !important;
+margin-right: var(--studio-sidebar-w, 228px) !important;
 }
 }
 .up-radar-controls {
@@ -11963,15 +11963,15 @@ body.sh-kb-open .sh-mobile-undo-bar {
   .modal-body textarea {
     font-size: 16px !important;
   }
-  @media (max-width: 420px) {
-    .modal-foot {
-      gap: 8px !important;
-    }
-    .modal-foot .btn {
-      flex: 1 1 auto;
-      min-height: 42px;
-      justify-content: center;
-    }
+}
+@media (max-width: 420px) {
+  .modal-foot {
+    gap: 8px !important;
+  }
+  .modal-foot .btn {
+    flex: 1 1 auto;
+    min-height: 42px;
+    justify-content: center;
   }
 }
 
@@ -13116,23 +13116,312 @@ html[data-mode="light"] #discoverFiltersStack:not(.collapsed) {
 
   /* Phase 5: Mobile Scroll Performance — Drop Heavy Blurs on Repeating Card Badges & Simplify Shadows */
   .badge-platform,
-  .d-card-badge,
+  .d-card-badge:not(.d-card-badge-cr),
   .d-rating-badge,
   .d-rating-pill,
   .d-plat-pill,
-  .d-match-pill,
   .cin-rate-pill,
   .mapp-hero-kicker,
   .mapp-hero-plat,
-  .up-countdown-badge,
-  .up-bell-btn {
+  .up-countdown-badge:not(.soon):not(.today),
+  .up-bell-btn:not(.active) {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    background: rgba(15, 17, 22, 0.84) !important;
+    background: var(--badge-bg-solid, rgba(15, 17, 22, 0.86)) !important;
+  }
+  .d-match-pill {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
   .mini-up-card,
   .list-row,
   .btn {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24) !important;
   }
+}
+
+/* === Deep Follow-Up Audit Fixes (Unreleased on v1.42.0) === */
+:root {
+  --badge-bg-solid: rgba(15, 17, 22, 0.86);
+}
+html[data-mode="light"] {
+  --badge-bg-solid: rgba(255, 255, 255, 0.92);
+}
+html[data-mode="oled"] {
+  --badge-bg-solid: rgba(8, 8, 10, 0.94);
+}
+
+/* Light Mode Overrides for Previously Hard-Coded White-Alpha !important Surfaces */
+html[data-mode="light"] .d-genre-chip,
+html[data-mode="light"] .d-plat-chip,
+html[data-mode="light"] .d-toggle-pill,
+html[data-mode="light"] .discover-filters-stack .sort-select,
+html[data-mode="light"] header.topbar .search-box input,
+html[data-mode="light"] header.topbar .topbar-icon-btn,
+html[data-mode="light"] #settingsModal .font-card,
+html[data-mode="light"] #settingsModal .backup-option {
+  background: var(--bg-surface, #f1f5f9) !important;
+  border-color: var(--border, rgba(15, 23, 42, 0.16)) !important;
+  color: var(--text-main, #0f172a) !important;
+}
+html[data-mode="light"] .d-genre-chip:hover,
+html[data-mode="light"] .d-plat-chip:hover,
+html[data-mode="light"] header.topbar .topbar-icon-btn:hover {
+  background: color-mix(in srgb, var(--accent) 12%, #ffffff) !important;
+}
+
+/* Expanded OLED Mode Coverage */
+html[data-mode="oled"] #settingsModal .modal,
+html[data-mode="oled"] #settingsModal .settings-card,
+html[data-mode="oled"] #settingsModal .font-card,
+html[data-mode="oled"] #settingsModal .backup-option,
+html[data-mode="oled"] .discover-filters-stack,
+html[data-mode="oled"] .mobile-bottom-nav,
+html[data-mode="oled"] .series-card,
+html[data-mode="oled"] .d-card {
+  background: #050507 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+html[data-mode="oled"] .d-genre-chip,
+html[data-mode="oled"] .d-plat-chip,
+html[data-mode="oled"] .d-toggle-pill {
+  background: #0d0d10 !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* Unified Landscape Phone Rule (500px + 520px merged) */
+@media (max-height: 520px) and (orientation: landscape) {
+  #mobileBottomNav {
+    height: 46px !important;
+    padding-bottom: 2px !important;
+  }
+}
+
+/* Performance: content-visibility on remaining long-list cards */
+.card,
+.mapp-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 280px;
+}
+
+/* Expanded Hit Area for Tiny Controls on Touch Devices */
+@media (pointer: coarse) {
+  .sh-sv-del,
+  .search-clear-btn,
+  .lite-clear-btn,
+  .mapp-rank-pill,
+  .rw-step {
+    position: relative;
+  }
+  .sh-sv-del::after,
+  .search-clear-btn::after,
+  .lite-clear-btn::after,
+  .mapp-rank-pill::after,
+  .rw-step::after {
+    content: "";
+    position: absolute;
+    inset: -9px;
+  }
+}
+
+/* === Round-3 Fixes: Light/OLED Semantic Colors, Cascade Order & Tap Targets === */
+:root {
+  --sh-imdb-gold: #f5c518;
+  --sh-mint-text: #6ee7b7;
+  --sh-danger-text: #fca5a5;
+  --sh-subtle-overlay: rgba(255, 255, 255, 0.04);
+  --sh-subtle-card: rgba(255, 255, 255, 0.02);
+  --sh-muted-light: rgba(245, 237, 228, 0.78);
+}
+html[data-mode="light"] {
+  --sh-imdb-gold: #b45309;
+  --sh-mint-text: #047857;
+  --sh-danger-text: #be123c;
+  --sh-subtle-overlay: rgba(15, 23, 42, 0.05);
+  --sh-subtle-card: rgba(15, 23, 42, 0.03);
+  --sh-muted-light: #475569;
+}
+@media (max-width: 768px) {
+  html[data-mode="light"] .d-rating-pill,
+  html[data-mode="light"] .cin-rate-pill {
+    color: #92400e !important;
+    border-color: rgba(15, 23, 42, 0.14) !important;
+  }
+  html[data-mode="light"] .d-plat-pill,
+  html[data-mode="light"] .mapp-hero-plat,
+  html[data-mode="light"] .up-countdown-badge:not(.soon):not(.today),
+  html[data-mode="light"] .up-bell-btn:not(.active) {
+    color: #0f172a !important;
+    border-color: rgba(15, 23, 42, 0.16) !important;
+  }
+  html[data-mode="light"] .badge-platform,
+  html[data-mode="light"] .d-card-badge:not(.d-card-badge-cr),
+  html[data-mode="light"] .d-rating-badge,
+  html[data-mode="light"] .mapp-hero-kicker {
+    color: #0f172a !important;
+    border-color: rgba(15, 23, 42, 0.14) !important;
+  }
+}
+
+/* Phase 4: Tap-target comfort expansion (invisible hit area via ::after where appropriate) */
+.search-clear-btn,
+.lite-clear-btn,
+.rw-step,
+.mapp-plus-btn,
+.step-btn,
+.fav-star-btn,
+.up-bell-btn,
+.sh-reorder-btns button {
+  position: relative;
+}
+@media (pointer: coarse) {
+  .search-clear-btn::after,
+  .lite-clear-btn::after,
+  .rw-step::after,
+  .mapp-plus-btn::after,
+  .fav-star-btn::after,
+  .up-bell-btn::after,
+  .sh-reorder-btns button::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+  }
+  .bulk-check {
+    min-width: 28px;
+    min-height: 28px;
+  }
+}
+
+/* Phase 3: Descending cascade normalization for previously inverted breakpoints */
+@media (max-width: 780px) {
+  .theme-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .settings-split {
+    grid-template-columns: 1fr !important;
+    max-height: calc(88vh - 64px) !important;
+  }
+  .settings-nav {
+    flex-direction: row !important;
+    border-left: none !important;
+  }
+}
+@media (max-width: 768px) {
+  .discover-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .step-btn {
+    min-width: 36px !important;
+  }
+  .up-cal-cell {
+    min-height: 46px !important;
+  }
+  .series-card {
+    content-visibility: visible !important;
+  }
+  header.topbar {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--bg-card) !important;
+  }
+}
+@media (max-width: 680px) {
+  .discover-hero-poster {
+    width: 108px !important;
+    min-width: 108px !important;
+  }
+}
+@media (max-width: 640px) {
+  .discover-hero-poster {
+    width: 96px !important;
+    min-width: 96px !important;
+  }
+  .discover-hero-inner {
+    gap: 12px !important;
+  }
+  .step-btn {
+    min-width: 36px !important;
+  }
+  .step-btn.plus {
+    font-size: 0.85rem !important;
+    padding: 0 11px !important;
+  }
+  header.topbar .topbar-add-btn {
+    padding: 0 11px !important;
+  }
+  .up-cal-cell {
+    min-height: 48px !important;
+  }
+  .platforms-strip {
+    flex-wrap: nowrap !important;
+  }
+}
+@media (max-width: 420px) {
+  .modal-head {
+    padding: 12px 14px !important;
+  }
+  .modal-body {
+    padding: 12px 14px !important;
+  }
+}
+
+/* === Round-4 Fixes: Light/OLED Contrast, Tap Targets & Focus-Visible === */
+html[data-mode="light"] #settingsModal .settings-content {
+  scrollbar-color: rgba(15, 23, 42, 0.24) transparent !important;
+}
+html[data-mode="light"] .discover-filters-stack .sort-select:hover,
+html[data-mode="light"] header.topbar .search-box input:focus {
+  background: color-mix(in srgb, var(--accent) 10%, #ffffff) !important;
+}
+html[data-mode="light"] [data-layout="studio"] .studio-nav-btn.active {
+  background: rgba(15, 23, 42, 0.06) !important;
+}
+html[data-mode="light"] [data-layout="studio"] .d-card:hover {
+  border-color: rgba(15, 23, 42, 0.22) !important;
+}
+@media (max-width: 768px) {
+  html[data-mode="light"] .mini-up-card,
+  html[data-mode="light"] .list-row,
+  html[data-mode="light"] .btn {
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important;
+  }
+  html[data-mode="oled"] header.topbar {
+    background: #000000 !important;
+  }
+}
+@media (pointer: coarse) {
+  .step-btn::after,
+  .topbar-dot-btn::after,
+  .fav-star-inline::after,
+  .h-step-btn::after,
+  .d-quick-add-btn::after,
+  .d-row-arrow::after,
+  .mv-quick-btn::after,
+  #settingsModal .modal-close::after,
+  .view-btn::after,
+  .btn-xs::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+  .topbar-dot-btn,
+  .fav-star-inline,
+  .h-step-btn,
+  .d-quick-add-btn,
+  .d-row-arrow,
+  .mv-quick-btn,
+  #settingsModal .modal-close,
+  .view-btn,
+  .btn-xs {
+    position: relative;
+  }
+}
+.search-box input:focus-visible,
+.sort-select:focus-visible,
+.cmdk-input:focus-visible,
+.settings-search-box input:focus-visible,
+.num-stepper input:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent, #d4af7a) 72%, transparent) !important;
+  outline-offset: 2px;
 }

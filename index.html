@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link id="shBaseFonts" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.42.0" />
+  <link rel="stylesheet" href="style.css?v=1.43.0" />
   <meta name="theme-color" content="#101114" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: http: data: blob:; font-src 'self' https://fonts.gstatic.com data:; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; connect-src 'self' https://api.tvmaze.com https://api.themoviedb.org https://api.github.com https://gist.githubusercontent.com;" />
 
@@ -55,7 +55,7 @@
       <button type="button" class="studio-nav-btn" data-studio-click="openCalendarBtn"><span>حلقات هذا الأسبوع</span></button>
       <button type="button" class="studio-nav-btn" data-studio-click="openStatsBtn"><span>إحصائيات المكتبة</span></button>
       <button type="button" class="studio-nav-btn" data-studio-click="openCompareBtn"><span>مقارنة المسلسلات</span></button>
-      <button type="button" class="studio-nav-btn" data-studio-click="openUnifiedStatsBtn"><span>الإحصاءات الشاملة</span></button>
+      <button type="button" class="studio-nav-btn" data-studio-click="openUnifiedStatsBtn"><span>الإحصائيات الشاملة</span></button>
       <button type="button" class="studio-nav-btn" data-studio-click="openWrappedBtn"><span>ملخص السنة</span></button>
       <button type="button" class="studio-nav-btn" data-studio-click="openPickerBtn"><span>اقتراح من قائمتي</span></button>
       <button type="button" class="studio-nav-btn" data-studio-click="openHistoryBtn"><span>سجل المشاهدة</span></button>
@@ -158,8 +158,8 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="21"></line><rect x="3" y="6" width="6" height="12" rx="1"></rect><rect x="15" y="6" width="6" height="12" rx="1"></rect></svg>
               <span>مقارنة المسلسلات</span>
             </button>
-            <button id="openUnifiedStatsBtn" class="btn btn-sm" type="button" title="لوحة الإحصاءات الشاملة للمسلسلات والأفلام معا">الإحصاءات الشاملة</button>
-            <button id="openWrappedBtn" class="btn btn-sm" type="button" title="ملخص السنة والإحصاءات المتقدمة (اختصار: W)">
+            <button id="openUnifiedStatsBtn" class="btn btn-sm" type="button" title="لوحة الإحصائيات الشاملة للمسلسلات والأفلام معا">الإحصائيات الشاملة</button>
+            <button id="openWrappedBtn" class="btn btn-sm" type="button" title="ملخص السنة والإحصائيات المتقدمة (اختصار: W)">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"></path><path d="M18 20V4"></path><path d="M6 20v-4"></path></svg>
               <span>ملخص السنة (Wrapped)</span>
             </button>
@@ -457,7 +457,7 @@
             <option value="completed">مكتمل</option>
             <option value="dropped">متوقف</option>
           </select>
-          <input type="text" id="mvBatchListInput" class="mv-search" style="max-width:170px;" placeholder="نقل لقائمة..." list="mvCustomListOpts" />
+          <input type="text" aria-label="اسم القائمة لنقل الأفلام" autocomplete="off" id="mvBatchListInput" class="mv-search" style="max-width:170px;" placeholder="نقل لقائمة..." list="mvCustomListOpts" />
           <button type="button" class="btn btn-sm" id="mvBatchMoveListBtn">نقل</button>
           <button type="button" class="btn btn-sm mv-inline-del" id="mvBatchDeleteBtn">حذف المحدد</button>
           <button type="button" class="btn btn-sm" id="mvBatchCancelBtn">إلغاء</button>
@@ -482,16 +482,16 @@
             <input type="file" aria-label="اختيار ملف JSON للأفلام" id="mvImportFileInput" accept=".json,application/json" style="display:none;" />
             <button type="button" class="btn btn-sm" id="mvRefreshMetaBtn" title="استكمال الخلفيات وتواريخ الإصدار والمدة للأفلام القديمة من TMDB">تحديث البيانات الناقصة</button>
             <input type="search" aria-label="البحث في مكتبة أفلامك" inputmode="search" id="mvSearchInput" class="mv-search" placeholder="ابحث في أفلامك..." autocomplete="off" />
-            <select id="mvRuntimeFilter" class="sort-select" title="تصفية حسب مدة الفيلم">
+            <select aria-label="تصفية حسب مدة الفيلم" id="mvRuntimeFilter" class="sort-select" title="تصفية حسب مدة الفيلم">
               <option value="all">كل المدد</option>
               <option value="short">قصير (&lt; 90 د)</option>
               <option value="medium">متوسط (90–140 د)</option>
               <option value="long">طويل (&gt; 140 د)</option>
             </select>
-            <select id="mvListFilter" class="sort-select" title="تصفية حسب القائمة المخصصة">
+            <select aria-label="تصفية حسب قائمة الأفلام" id="mvListFilter" class="sort-select" title="تصفية حسب القائمة المخصصة">
               <option value="all">كل القوائم</option>
             </select>
-            <select id="mvSortSelect" class="sort-select" title="ترتيب الأفلام">
+            <select aria-label="ترتيب مكتبة الأفلام" id="mvSortSelect" class="sort-select" title="ترتيب الأفلام">
               <option value="recent">الأحدث إضافة</option>
               <option value="rating">الأعلى تقييما</option>
               <option value="year">الأحدث إصدارا</option>
@@ -523,13 +523,13 @@
             <button type="button" class="mv-chip" data-mv-cat="animation">رسوم متحركة</button>
           </div>
           <div class="mv-controls">
-            <select id="mvExploreSort" class="sort-select" title="ترتيب أفلام TMDB">
+            <select aria-label="ترتيب استكشاف الأفلام" id="mvExploreSort" class="sort-select" title="ترتيب أفلام TMDB">
               <option value="primary_release_date.desc">الأحدث إصدارا</option>
               <option value="popularity.desc">الأكثر رواجا</option>
               <option value="vote_average.desc">الأعلى تقييما</option>
               <option value="vote_count.desc">الأكثر تصويتا</option>
             </select>
-            <select id="mvExploreLang" class="sort-select" title="تصفية حسب لغة الفيلم">
+            <select aria-label="لغة الأفلام" id="mvExploreLang" class="sort-select" title="تصفية حسب لغة الفيلم">
               <option value="ALL">كل اللغات</option>
               <option value="en">الإنكليزية</option>
               <option value="ar">العربية</option>
@@ -538,17 +538,17 @@
               <option value="fr">الفرنسية</option>
               <option value="es">الإسبانية</option>
             </select>
-            <select id="mvExploreMinRating" class="sort-select" title="الحد الأدنى لتقييم TMDB">
+            <select aria-label="الحد الأدنى لتقييم الفيلم" id="mvExploreMinRating" class="sort-select" title="الحد الأدنى لتقييم TMDB">
               <option value="0">كل التقييمات</option>
               <option value="6">تقييم +6</option>
               <option value="7">تقييم +7</option>
               <option value="8">تقييم +8</option>
             </select>
-            <select id="mvDataLangSelect" class="sort-select" title="لغة عناوين ونبذ TMDB">
+            <select aria-label="لغة بيانات الأفلام" id="mvDataLangSelect" class="sort-select" title="لغة عناوين ونبذ TMDB">
               <option value="en-US">عرض: EN</option>
               <option value="ar-SA">عرض: AR</option>
             </select>
-            <select id="mvExploreYear" class="sort-select" title="تصفية حسب سنة الإصدار">
+            <select aria-label="سنة الفيلم" id="mvExploreYear" class="sort-select" title="تصفية حسب سنة الإصدار">
               <option value="ALL">كل السنوات</option>
               <option value="2026">2026</option>
               <option value="2025">2025</option>
@@ -577,7 +577,7 @@
         </div>
         <div class="modal-body">
           <div class="mv-autofill-row">
-            <input type="text" id="mvAutoQuery" placeholder="اكتب اسم الفيلم للبحث والتعبئة من TMDB..." />
+            <input type="text" aria-label="اسم الفيلم للتعبئة التلقائية" autocomplete="off" id="mvAutoQuery" placeholder="اكتب اسم الفيلم للبحث والتعبئة من TMDB..." />
             <button type="button" class="btn btn-sm btn-primary" id="mvAutoFillBtn">جلب من TMDB</button>
           </div>
           <div class="form-grid">
@@ -637,7 +637,7 @@
             </div>
             <div class="field full">
               <label for="mvPosterInput">رابط البوستر (اختياري)</label>
-              <input inputmode="url" id="mvPosterInput" class="ltr" type="url" placeholder="https://image.tmdb.org/..." />
+              <input inputmode="url" autocomplete="off" id="mvPosterInput" class="ltr" type="url" placeholder="https://image.tmdb.org/..." />
             </div>
             <div class="field full">
               <label for="mvOverviewInput">نبذة أو ملاحظات</label>
@@ -649,7 +649,7 @@
           <input type="hidden" id="mvGlobalRating" />
           <input type="hidden" id="mvOrigTitle" />
           <div class="modal-actions" style="display:flex; justify-content:space-between; gap:10px; margin-top:14px;">
-            <button type="button" class="btn btn-sm" id="mvDeleteBtn" style="display:none; color:#ff6b81; border-color:rgba(255,107,129,0.4);">حذف الفيلم</button>
+            <button type="button" class="btn btn-sm" id="mvDeleteBtn" style="display:none; color:var(--rose, #ff6b81); border-color:color-mix(in srgb, var(--rose, #ff6b81) 42%, transparent);">حذف الفيلم</button>
             <div style="display:flex; gap:8px; margin-right:auto;">
               <button type="button" class="btn btn-sm" data-close="movieEditModal">إلغاء</button>
               <button type="button" class="btn btn-primary btn-sm" id="mvSaveBtn">حفظ الفيلم</button>
@@ -674,7 +674,7 @@
     <div class="modal-backdrop" id="unifiedStatsModal" role="dialog" aria-modal="true" aria-labelledby="unifiedStatsTitle">
       <div class="modal modal-wide">
         <div class="modal-head">
-          <div class="modal-title" id="unifiedStatsTitle">الإحصاءات الشاملة (المسلسلات + الأفلام)</div>
+          <div class="modal-title" id="unifiedStatsTitle">الإحصائيات الشاملة (المسلسلات + الأفلام)</div>
           <button class="modal-close" type="button" data-close="unifiedStatsModal" aria-label="إغلاق">&times;</button>
         </div>
         <div class="modal-body" id="unifiedStatsBody"></div>
@@ -704,7 +704,7 @@
       </div>
       <div class="mv-img-lb-stage">
         <button type="button" class="mv-lb-nav prev" id="mvLbPrevBtn" aria-label="الصورة السابقة">›</button>
-        <img id="mvLbImg" src="" alt="" decoding="async" referrerpolicy="no-referrer" />
+        <img id="mvLbImg" src="" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
         <button type="button" class="mv-lb-nav next" id="mvLbNextBtn" aria-label="الصورة التالية">‹</button>
       </div>
     </div>
@@ -752,7 +752,7 @@
           </button>
           <div class="settings-nav-spacer"></div>
           <div class="settings-version">
-            <strong style="color:var(--text-main); display:block;">شاشتي <span id="settingsAppVer" dir="ltr" style="color:var(--accent);">v1.42.0</span></strong>
+            <strong style="color:var(--text-main); display:block;">شاشتي <span id="settingsAppVer" dir="ltr" style="color:var(--accent);">v1.43.0</span></strong>
             حفظ محلي ومزامنة GitHub Gist خاصة
             <button type="button" class="settings-ver-btn" id="openChangelogBtn">سجل التحديثات</button>
           </div>
@@ -765,7 +765,7 @@
             <div class="sh-set-lp-body">
               <div class="sh-set-lp-kicker">
                 <span>معاينة حية للمظهر</span>
-                <span class="sh-set-lp-pill" id="shLpVerPill" dir="ltr">v1.42.0</span>
+                <span class="sh-set-lp-pill" id="shLpVerPill" dir="ltr">v1.43.0</span>
               </div>
               <div class="sh-set-lp-title" id="shLpThemeName">الكهرمان الليلي</div>
               <div class="sh-set-lp-meta" id="shLpMeta">النمط الكلاسيكي • Cairo • الحلقة 5 من 8</div>
@@ -887,7 +887,7 @@
               <h4>المزامنة السحابية (GitHub Gist)</h4>
               <p>مزامنة سلسة بين الهاتف والحاسوب بدمج ذكي يمنع تعارض الحلقات، وتعمل على فايرفوكس وجميع المتصفحات.</p>
             </div>
-            <div class="backup-option" style="border-color:rgba(207,163,106,0.32);">
+            <div class="backup-option" style="border-color:color-mix(in srgb, var(--accent, #cfa36a) 32%, transparent);">
               <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
                 <h4>حالة الاتصال بـ GitHub Gist</h4>
                 <span id="gistBadge" class="badge" style="font-size:0.7rem;">غير متصل</span>
@@ -940,7 +940,7 @@
               <h4>قالب رابط بحث/مشاهدة مخصص (اختياري)</h4>
               <p>استخدم <code>{title}</code> مكان اسم المسلسل ليظهر زر فتح مباشر داخل كل مسلسل. مثال: <code>https://www.google.com/search?q={title}+watch</code></p>
               <div class="field full">
-                <input id="customWatchUrlInput" class="ltr" type="url" placeholder="https://...{title}..." />
+                <input aria-label="رابط مشاهدة مخصص" inputmode="url" autocomplete="off" id="customWatchUrlInput" class="ltr" type="url" placeholder="https://...{title}..." />
               </div>
               <div style="display:flex; gap:8px; margin-top:6px;">
                 <button type="button" class="btn btn-primary btn-sm" id="customWatchSaveBtn">حفظ الرابط</button>
@@ -1026,7 +1026,7 @@
               </div>
             </div>
 
-            <div class="backup-option" style="border-color:rgba(212,175,122,0.28);">
+            <div class="backup-option" style="border-color:color-mix(in srgb, var(--accent, #d4af7a) 28%, transparent);">
               <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
                 <h4>صحة التخزين المحلي والتخزين الدائم</h4>
                 <span class="badge" id="storagePersistBadge">جاري الفحص...</span>
@@ -1053,7 +1053,7 @@
               <h4>تشفير النسخة الاحتياطية المحلية (AES-GCM)</h4>
               <p>صدّر نسخة JSON مشفرة بكلمة مرور عبر <code>Web Crypto API</code> قبل حفظها على جهاز مشترك، واستعدها بنفس الكلمة.</p>
               <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                <input id="encBackupPassword" class="ltr" type="password" placeholder="كلمة مرور التشفير..." autocomplete="off" style="flex:1; min-width:160px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:10px; padding:7px 11px; font-family:inherit; font-size:0.8rem;" />
+                <input aria-label="كلمة مرور التشفير" id="encBackupPassword" class="ltr" type="password" placeholder="كلمة مرور التشفير..." autocomplete="off" style="flex:1; min-width:160px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:10px; padding:7px 11px; font-family:inherit; font-size:0.8rem;" />
                 <button type="button" class="btn btn-primary btn-sm" id="exportEncBtn">تصدير مشفر</button>
                 <input type="file" aria-label="اختيار ملف نسخة احتياطية مشفّرة" id="importEncInput" accept=".json,.enc" style="display:none;" />
                 <button type="button" class="btn btn-sm" id="importEncBtn">استيراد مشفر</button>
@@ -1082,7 +1082,7 @@
               </div>
               <div id="shTrashSizeHint" style="font-size:0.7rem;color:var(--text-muted);margin-top:6px;"></div>
             </div>
-            <div class="backup-option" style="border-color:rgba(212,175,122,0.3);">
+            <div class="backup-option" style="border-color:color-mix(in srgb, var(--accent, #d4af7a) 30%, transparent);">
               <h4>فحص وتنظيف المكتبة</h4>
               <p>يكشف التكرارات والنواقص (أغلفة، منصات، سنوات، تقييمات) ويتيح إصلاحها بنقرة واحدة.</p>
               <div class="diag-grid" id="diagGrid"></div>
@@ -1131,14 +1131,14 @@
               </div>
               <p>يحمي مكتبتك وملاحظاتك الشخصية على الأجهزة المشتركة برمز من 4 إلى 6 أرقام (يُحفظ كهاش SHA-256 محليا).</p>
               <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                <input id="pinSetupInput" class="ltr" type="password" inputmode="numeric" maxlength="6" placeholder="4 إلى 6 أرقام" style="width:140px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:10px; padding:7px 10px; font-family:inherit;" />
+                <input aria-label="رمز القفل" autocomplete="off" id="pinSetupInput" class="ltr" type="password" inputmode="numeric" maxlength="6" placeholder="4 إلى 6 أرقام" style="width:140px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:10px; padding:7px 10px; font-family:inherit;" />
                 <button type="button" class="btn btn-primary btn-sm" id="pinSaveBtn">تفعيل / تغيير الرمز</button>
                 <button type="button" class="btn btn-sm" id="pinLockNowBtn" style="display:none;">قفل الآن</button>
                 <button type="button" class="btn btn-sm" id="pinRemoveBtn" style="display:none; color:var(--rose);">إزالة القفل</button>
               </div>
             </div>
 
-            <div class="backup-option" style="border-color:rgba(207,137,128,0.28);">
+            <div class="backup-option" style="border-color:color-mix(in srgb, var(--rose, #cf8980) 28%, transparent);">
               <h4 style="color:var(--rose);">إعادة ضبط البيانات الأولية</h4>
               <p>يعيد القائمة الأصلية (179 مسلسلا) مع مسح التعديلات المحلية.</p>
               <div><button type="button" class="btn btn-sm" id="resetDataBtn" style="color:var(--rose);">إعادة التعيين</button></div>
@@ -1147,7 +1147,7 @@
         </div>
       </div>
       <div class="settings-footer">
-        <span class="settings-footer-note">تُحفظ جميع التغييرات تلقائيا • الإصدار <strong id="settingsFooterVer">v1.42.0</strong></span>
+        <span class="settings-footer-note">تُحفظ جميع التغييرات تلقائيا • الإصدار <strong id="settingsFooterVer">v1.43.0</strong></span>
         <button type="button" class="btn btn-primary btn-sm" data-close="settingsModal" style="min-width:110px;">تم</button>
       </div>
     </div>
@@ -1264,14 +1264,14 @@
               <option value="2020-2023">2020 – 2023</option>
               <option value="older">أقدم من 2020</option>
             </select>
-            <select id="discoverStatusSelect" class="sort-select" title="تصفية حسب حالة العرض">
+            <select aria-label="حالة المسلسل في المستكشف" id="discoverStatusSelect" class="sort-select" title="تصفية حسب حالة العرض">
               <option value="ALL">كل الحالات</option>
               <option value="Running">مستمر</option>
               <option value="Ended">منتهي</option>
               <option value="In Development">قيد الإنتاج</option>
               <option value="To Be Determined">غير محدد</option>
             </select>
-            <select id="discoverLangSelect" class="sort-select" title="تصفية حسب اللغة">
+            <select aria-label="لغة المسلسل في المستكشف" id="discoverLangSelect" class="sort-select" title="تصفية حسب اللغة">
               <option value="ALL">كل اللغات</option>
               <option value="English">الإنكليزية</option>
               <option value="Japanese">اليابانية</option>
@@ -1335,7 +1335,7 @@
                 <span>صفوف البث</span>
               </button>
             </div>
-            <select id="upRadarSort" class="sort-select" title="ترتيب الإصدارات القادمة">
+            <select aria-label="ترتيب رادار القادمة" id="upRadarSort" class="sort-select" title="ترتيب الإصدارات القادمة">
               <option value="soonest">الأقرب موعدا</option>
               <option value="popularity">الأكثر ترقبا ورواجا</option>
               <option value="rating">الأعلى تقييما</option>
@@ -1375,7 +1375,7 @@
             <button type="button" class="mood-chip" data-mood="doc">وثائقيات ملهمة</button>
           </div>
           <div class="tmdb-controls-bar">
-            <select id="tmdbCatSort" class="sort-select" title="الترتيب">
+            <select aria-label="ترتيب كتالوج TMDB" id="tmdbCatSort" class="sort-select" title="الترتيب">
               <option value="popularity.desc">الأكثر رواجا</option>
               <option value="first_air_date.desc">الأحدث إصدارا</option>
               <option value="first_air_date.asc">الأقدم أولا (الكلاسيكيات)</option>
@@ -1383,7 +1383,7 @@
               <option value="vote_count.desc">الأكثر تصويتا</option>
               <option value="name.asc">الاسم (A-Z)</option>
             </select>
-            <select id="tmdbCatGenre" class="sort-select" title="التصنيف">
+            <select aria-label="نوع العمل في TMDB" id="tmdbCatGenre" class="sort-select" title="التصنيف">
               <option value="">كل التصنيفات</option>
               <option value="18">دراما</option>
               <option value="10765">خيال علمي وفانتازيا</option>
@@ -1396,14 +1396,14 @@
               <option value="10751">عائلي</option>
               <option value="10768">حرب وسياسة</option>
             </select>
-            <select id="tmdbCatStatus" class="sort-select" title="الحالة">
+            <select aria-label="حالة العمل في TMDB" id="tmdbCatStatus" class="sort-select" title="الحالة">
               <option value="">كل الحالات</option>
               <option value="0">مستمر</option>
               <option value="2">قيد الإنتاج</option>
               <option value="3">منتهي</option>
               <option value="4">ملغي</option>
             </select>
-            <select id="tmdbCatLang" class="sort-select" title="اللغة الأصلية">
+            <select aria-label="لغة العمل في TMDB" id="tmdbCatLang" class="sort-select" title="اللغة الأصلية">
               <option value="">كل اللغات</option>
               <option value="en">الإنكليزية</option>
               <option value="ja">اليابانية</option>
@@ -1412,7 +1412,7 @@
               <option value="ar">العربية</option>
               <option value="fr">الفرنسية</option>
             </select>
-            <select id="tmdbCatEra" class="sort-select" title="الفترة الزمنية">
+            <select aria-label="حقبة الإصدار في TMDB" id="tmdbCatEra" class="sort-select" title="الفترة الزمنية">
               <option value="">جميع السنوات</option>
               <option value="2024-2026">2024 – 2026</option>
               <option value="2020-2023">2020 – 2023</option>
@@ -1503,7 +1503,7 @@
       <div class="lb-dock-info">
         <div class="lb-title" id="lbTitle"></div>
         <div class="lb-dock-badges">
-          <span class="lb-badge" id="lbTypeBadge" style="color:var(--accent,#e2b870); border-color:rgba(212,175,122,0.35);"></span>
+          <span class="lb-badge" id="lbTypeBadge" style="color:var(--accent,#e2b870); border-color:color-mix(in srgb, var(--accent, #d4af7a) 35%, transparent);"></span>
           <span class="lb-badge" id="lbResBadge"></span>
         </div>
       </div>
@@ -1570,7 +1570,7 @@
       <div class="modal-body" style="gap:16px;">
         <div class="compare-pickers">
           <select aria-label="المسلسل الأول للمقارنة" id="cmpSel1" class="sort-select"></select>
-          <select id="cmpSel2" class="sort-select"></select>
+          <select id="cmpSel2" class="sort-select" aria-label="اختيار المسلسل الثاني للمقارنة"></select>
           <select aria-label="المسلسل الثالث للمقارنة" id="cmpSel3" class="sort-select"></select>
         </div>
         <div class="compare-grid" id="compareGrid"></div>
@@ -1697,7 +1697,7 @@
                   <span class="hybrid-stepper-label">الموسم</span>
                   <div class="hybrid-stepper">
                     <button type="button" class="h-step-btn" id="hSeasonDec" aria-label="إنقاص موسم">-</button>
-                    <input inputmode="numeric" id="fSeason" class="h-step-val" type="number" min="1" max="99" value="1" required />
+                    <input inputmode="numeric" aria-label="رقم الموسم" id="fSeason" class="h-step-val" type="number" min="1" max="99" value="1" required />
                     <button type="button" class="h-step-btn" id="hSeasonInc" aria-label="زيادة موسم">+</button>
                   </div>
                 </div>
@@ -1705,7 +1705,7 @@
                   <span class="hybrid-stepper-label">الحلقة</span>
                   <div class="hybrid-stepper">
                     <button type="button" class="h-step-btn" id="hEpDec" aria-label="إنقاص حلقة">-</button>
-                    <input inputmode="numeric" id="fEpisode" class="h-step-val" type="number" min="0" max="999" value="1" required />
+                    <input inputmode="numeric" aria-label="رقم الحلقة" id="fEpisode" class="h-step-val" type="number" min="0" max="999" value="1" required />
                     <button type="button" class="h-step-btn" id="hEpInc" aria-label="زيادة حلقة">+</button>
                   </div>
                 </div>
@@ -1739,12 +1739,12 @@
                 </div>
                 <div class="sh-p1-row" id="shEpNoteRow">
                   <span style="color:var(--text-muted);font-weight:700;white-space:nowrap;" id="shEpNoteLbl">ملاحظة ح1</span>
-                  <input type="text" id="fCurrentEpNote" placeholder="سطر سريع لهذه الحلقة (يُحفظ تلقائيا)..." maxlength="160" />
+                  <input type="text" aria-label="ملاحظة الحلقة الحالية" autocomplete="off" id="fCurrentEpNote" placeholder="سطر سريع لهذه الحلقة (يُحفظ تلقائيا)..." maxlength="160" />
                 </div>
                 <div class="sh-ep-cached-hint" id="shEpCachedHint"></div>
                 <div class="sh-p1-row" id="shFranchiseRow">
                   <span style="color:var(--text-muted);font-weight:700;white-space:nowrap;">سلسلة مرتبطة</span>
-                  <input type="text" id="fFranchise" placeholder="اسم السلسلة أو العالم المشترك (اختياري)..." maxlength="60" />
+                  <input type="text" aria-label="السلسلة المرتبطة" autocomplete="off" id="fFranchise" placeholder="اسم السلسلة أو العالم المشترك (اختياري)..." maxlength="60" />
                 </div>
                 <details class="sh-subrate-details" id="shSubRatingsBox">
                   <summary>
@@ -1752,10 +1752,10 @@
                     <span id="shSubRateAvg" style="color:var(--accent);">—</span>
                   </summary>
                   <div class="sh-subrate-grid">
-                    <div class="sh-subrate-cell"><label for="fSrStory">القصة</label><input id="fSrStory" type="number" min="0" max="10" step="0.5" placeholder="0" /></div>
-                    <div class="sh-subrate-cell"><label for="fSrActing">التمثيل</label><input id="fSrActing" type="number" min="0" max="10" step="0.5" placeholder="0" /></div>
-                    <div class="sh-subrate-cell"><label for="fSrDir">الإخراج</label><input id="fSrDir" type="number" min="0" max="10" step="0.5" placeholder="0" /></div>
-                    <div class="sh-subrate-cell"><label for="fSrEnd">النهاية</label><input id="fSrEnd" type="number" min="0" max="10" step="0.5" placeholder="0" /></div>
+                    <div class="sh-subrate-cell"><label for="fSrStory">القصة</label><input inputmode="decimal" autocomplete="off" id="fSrStory" type="number" min="0" max="10" step="0.5" placeholder="0" /></div>
+                    <div class="sh-subrate-cell"><label for="fSrActing">التمثيل</label><input inputmode="decimal" autocomplete="off" id="fSrActing" type="number" min="0" max="10" step="0.5" placeholder="0" /></div>
+                    <div class="sh-subrate-cell"><label for="fSrDir">الإخراج</label><input inputmode="decimal" autocomplete="off" id="fSrDir" type="number" min="0" max="10" step="0.5" placeholder="0" /></div>
+                    <div class="sh-subrate-cell"><label for="fSrEnd">النهاية</label><input inputmode="decimal" autocomplete="off" id="fSrEnd" type="number" min="0" max="10" step="0.5" placeholder="0" /></div>
                   </div>
                 </details>
               </div>
@@ -1784,17 +1784,17 @@
                 <strong style="font-size:0.8rem;">قائمة الحلقات وملاحظات الموسم</strong>
                 <div style="display:flex; align-items:center; gap:6px;">
                   <label for="hSeasonToolSelect" style="font-size:0.72rem; color:var(--text-muted);">الموسم:</label>
-                  <input id="hSeasonToolSelect" type="number" min="1" max="99" value="1" class="ltr" style="width:52px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:8px; padding:3px 6px; font-size:0.76rem; text-align:center;" />
+                  <input inputmode="numeric" autocomplete="off" aria-label="رقم الموسم للتعديل" id="hSeasonToolSelect" type="number" min="1" max="99" value="1" class="ltr" style="width:52px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:8px; padding:3px 6px; font-size:0.76rem; text-align:center;" />
                   <span style="margin-inline-start:6px; font-size:0.74rem; color:var(--text-muted);">تقييم الموسم:</span>
-                  <input id="hSeasonRatingInput" type="number" min="0" max="10" step="0.5" placeholder="—" class="ltr" style="width:54px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:8px; padding:3px 6px; font-size:0.76rem; text-align:center;" />
+                  <input aria-label="تقييم الموسم" inputmode="decimal" autocomplete="off" id="hSeasonRatingInput" type="number" min="0" max="10" step="0.5" placeholder="—" class="ltr" style="width:54px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:8px; padding:3px 6px; font-size:0.76rem; text-align:center;" />
                   <label for="hSeasonEpCount" style="font-size:0.72rem; color:var(--text-muted);">عددها:</label>
-                  <input id="hSeasonEpCount" type="number" min="1" max="40" value="10" class="ltr" style="width:52px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:8px; padding:3px 6px; font-size:0.76rem; text-align:center;" />
+                  <input inputmode="numeric" autocomplete="off" aria-label="عدد حلقات الموسم" id="hSeasonEpCount" type="number" min="1" max="40" value="10" class="ltr" style="width:52px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:8px; padding:3px 6px; font-size:0.76rem; text-align:center;" />
                   <button type="button" class="btn btn-sm" id="hFetchSeasonEpsBtn" style="padding:3px 8px; font-size:0.7rem;">جلب من TVmaze</button>
                   <button type="button" class="btn btn-sm" id="hMarkSeasonAllBtn" style="padding:3px 8px; font-size:0.7rem;">تحديد الكل</button>
                 </div>
               </div>
               <div class="ep-checklist-grid" id="epChecklistGrid"></div>
-              <textarea id="fSeasonNote" rows="2" placeholder="ملاحظة خاصة بهذا الموسم فقط..." style="width:100%; margin-top:8px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:9px; padding:7px 10px; font-family:inherit; font-size:0.78rem;"></textarea>
+              <textarea aria-label="ملاحظة الموسم" id="fSeasonNote" rows="2" placeholder="ملاحظة خاصة بهذا الموسم فقط..." style="width:100%; margin-top:8px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:9px; padding:7px 10px; font-family:inherit; font-size:0.78rem;"></textarea>
             </div>
 
             <div class="field">
@@ -1812,7 +1812,7 @@
               </div>
             </div>
             <div class="season-note-row">
-              <input type="text" id="hSeasonNoteInput" placeholder="ملاحظة خاصة بالموسم المحدد حاليا..." autocomplete="off" />
+              <input type="text" aria-label="ملاحظة سريعة للموسم" id="hSeasonNoteInput" placeholder="ملاحظة خاصة بالموسم المحدد حاليا..." autocomplete="off" />
             </div>
 
             <div class="hybrid-accordion" id="hybridAccordion">
@@ -1842,12 +1842,12 @@
                     </select>
                   </div>
                   <div class="field"><label for="fRating">التقييم العام IMDb/TVmaze (من 10)</label><input inputmode="decimal" id="fRating" class="ltr" type="number" min="0" max="10" step="0.1" value="0" /></div>
-                  <div class="field"><label for="fYear">السنة</label><input id="fYear" class="ltr" type="text" /></div>
+                  <div class="field"><label for="fYear">السنة</label><input inputmode="numeric" autocomplete="off" id="fYear" class="ltr" type="text" /></div>
                   <div class="field"><label for="fQuality">الجودة</label>
                     <select id="fQuality"><option value="">غير محدد</option><option value="4K">4K</option><option value="1080p">1080p</option><option value="720p">720p</option><option value="SD">SD</option></select>
                   </div>
                   <div class="field full"><label for="fImdb">معرف IMDb (مثل tt33204276)</label><input id="fImdb" class="ltr" type="text" placeholder="tt11280740" /></div>
-                  <div class="field full"><label for="fCover">رابط صورة الغلاف</label><input inputmode="url" id="fCover" class="ltr" type="url" placeholder="https://..." /></div>
+                  <div class="field full"><label for="fCover">رابط صورة الغلاف</label><input inputmode="url" autocomplete="off" id="fCover" class="ltr" type="url" placeholder="https://..." /></div>
                 </div>
               </div>
             </div>
@@ -1855,7 +1855,7 @@
         </div>
 
         <div class="hybrid-footer">
-          <button type="button" class="btn btn-sm" id="deleteSeriesBtn" style="color:var(--rose); border-color:rgba(207,137,128,0.34); display:none;">حذف المسلسل</button>
+          <button type="button" class="btn btn-sm" id="deleteSeriesBtn" style="color:var(--rose); border-color:color-mix(in srgb, var(--rose, #cf8980) 34%, transparent); display:none;">حذف المسلسل</button>
           <div style="display:flex; gap:8px; margin-right:auto;">
             <button type="button" class="btn" data-close="editModal">إلغاء</button>
             <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
@@ -1878,10 +1878,10 @@
       <option value="paused">متوقف مؤقتا</option>
     </select>
     <button type="button" class="btn btn-sm btn-primary" id="bulkApplyStatusBtn">تطبيق الحالة</button>
-    <input type="text" id="bulkTagInput" placeholder="وسم جديد..." style="width:110px;" />
+    <input type="text" aria-label="وسم جماعي" autocomplete="off" id="bulkTagInput" placeholder="وسم جديد..." style="width:110px;" />
     <button type="button" class="btn btn-sm" id="bulkApplyTagBtn">إضافة وسم</button>
     <button type="button" class="btn btn-sm" id="bulkFavBtn">★ مفضلة</button>
-    <button type="button" class="btn btn-sm" id="bulkDeleteBtn" style="color:var(--rose); border-color:rgba(207,137,128,0.4);">حذف</button>
+    <button type="button" class="btn btn-sm" id="bulkDeleteBtn" style="color:var(--rose); border-color:color-mix(in srgb, var(--rose, #cf8980) 40%, transparent);">حذف</button>
   </div>
 
   <!-- Watch History Modal -->
@@ -1895,7 +1895,7 @@
         <button class="modal-close" type="button" data-close="historyModal" aria-label="إغلاق">&times;</button>
       </div>
       <div style="display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:12px;">
-        <input aria-label="البحث في سجل المشاهدة" inputmode="search" id="historySearchInput" type="search" placeholder="ابحث في السجل..." style="flex:1; min-width:180px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:10px; padding:7px 11px; font-family:inherit; font-size:0.82rem;" />
+        <input aria-label="البحث في سجل المشاهدة" inputmode="search" autocomplete="off" id="historySearchInput" type="search" placeholder="ابحث في السجل..." style="flex:1; min-width:180px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:10px; padding:7px 11px; font-family:inherit; font-size:0.82rem;" />
         <button type="button" class="btn btn-sm" id="historyClearBtn" style="color:var(--rose);">مسح السجل</button>
       </div>
       <div class="history-list" id="historyList"></div>
@@ -1925,7 +1925,7 @@
         <div>
           <div class="modal-title" id="changelogModalTitle">ما الجديد في شاشتي</div>
           <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
-            <span class="changelog-ver-pill" id="changelogVerPill">v1.42.0</span>
+            <span class="changelog-ver-pill" id="changelogVerPill">v1.43.0</span>
             <span style="font-size:0.75rem; color:var(--text-muted);" id="changelogDateText"></span>
           </div>
         </div>
@@ -1946,7 +1946,7 @@
     <div class="modal" style="max-width:720px;">
       <div class="modal-head">
         <div>
-          <div class="modal-title" id="wrappedModalTitle">ملخص السنة والإحصاءات المتقدمة (Wrapped)</div>
+          <div class="modal-title" id="wrappedModalTitle">ملخص السنة والإحصائيات المتقدمة (Wrapped)</div>
           <button type="button" class="btn btn-primary btn-sm" id="wrappedUnifiedPngBtn" style="margin-right:auto;margin-left:10px;">بطاقة شاملة (مسلسلات + أفلام)</button>
           <div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">تحليل مباشر لمكتبتك وساعات المشاهدة وتقييماتك</div>
         </div>
@@ -1967,11 +1967,11 @@
         <button class="modal-close" type="button" data-close="pickerModal" aria-label="إغلاق">&times;</button>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-        <select id="pickerSourceSelect" class="sort-select" title="مصدر الاقتراح">
+        <select aria-label="مصدر الاقتراح" id="pickerSourceSelect" class="sort-select" title="مصدر الاقتراح">
           <option value="planned">قائمة الانتظار</option>
           <option value="discover">أحدث أعمال المستكشف</option>
         </select>
-        <select id="pickerEraSelect" class="sort-select" title="حداثة العمل">
+        <select aria-label="الفترة الزمنية للاقتراح" id="pickerEraSelect" class="sort-select" title="حداثة العمل">
           <option value="2023">حديثة جدا (2023+)</option>
           <option value="2020">حديثة (2020+)</option>
           <option value="ALL">أي سنة</option>
@@ -1996,7 +1996,7 @@
   <!-- v1.5.0: Command Palette (Ctrl+K) -->
   <div class="modal-backdrop" id="cmdKModal" role="dialog" aria-modal="true" aria-label="لوحة الأوامر السريعة">
     <div class="modal cmdk-modal">
-      <input type="search" inputmode="search" id="cmdKInput" class="cmdk-input" placeholder="ابحث عن مسلسل، أو نفّذ أمرا (تقويم، أهداف، مستكشف، مظهر)..." autocomplete="off" />
+      <input type="search" inputmode="search" aria-label="البحث في لوحة الأوامر" id="cmdKInput" class="cmdk-input" placeholder="ابحث عن مسلسل، أو نفّذ أمرا (تقويم، أهداف، مستكشف، مظهر)..." autocomplete="off" />
       <div class="cmdk-list" id="cmdKList"></div>
     </div>
   </div>
@@ -2030,7 +2030,7 @@
       </div>
       <div class="modal-body" style="padding:16px 20px;">
         <div style="display:flex; gap:8px; margin-bottom:14px;">
-          <input type="text" id="newColNameInput" class="discover-search" style="flex:1;" placeholder="مثال: رمضان 2027، للمشاهدة مع العائلة..." />
+          <input type="text" aria-label="اسم القائمة المخصصة الجديدة" autocomplete="off" id="newColNameInput" class="discover-search" style="flex:1;" placeholder="مثال: رمضان 2027، للمشاهدة مع العائلة..." />
           <button type="button" class="btn btn-primary btn-sm" id="createColBtn">إنشاء قائمة</button>
         </div>
         <div id="collectionsManagerList" style="display:flex; flex-direction:column; gap:10px; max-height:55vh; overflow-y:auto;"></div>
@@ -2224,7 +2224,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=1.42.0"></script>
+  <script src="app.js?v=1.43.0"></script>
   <div class="sh-update-banner" id="shUpdateBanner" role="status" aria-live="polite">
     <span class="sh-update-dot" aria-hidden="true"></span>
     <span class="sh-update-text" id="shUpdateText">يتوفر تحديث جديد لشاشتي</span>
@@ -2246,7 +2246,7 @@
       <div class="modal-body" style="padding:14px 18px;">
         <div class="sh-cmp-grid" style="margin-top:0;">
           <select aria-label="العمل الأول للمقارنة" id="shCmpSelA" class="sort-select" style="width:100%;"></select>
-          <select id="shCmpSelB" class="sort-select" style="width:100%;"></select>
+          <select id="shCmpSelB" class="sort-select" style="width:100%;" aria-label="اختيار العمل الثاني للمقارنة"></select>
         </div>
         <div id="shCmpBody" class="sh-cmp-grid"></div>
       </div>
@@ -2393,7 +2393,7 @@
             <option value="planned">في قائمة الانتظار فقط</option>
             <option value="all">كل المكتبة</option>
           </select>
-          <input type="text" id="shTonightMood" placeholder="تصنيف أو مزاج (اختياري)..." autocomplete="off" />
+          <input type="text" aria-label="مزاج المشاهدة الليلة" id="shTonightMood" placeholder="تصنيف أو مزاج (اختياري)..." autocomplete="off" />
         </div>
         <div id="shTonightResult" class="sh-tonight-card"></div>
         <div class="sh-p3-actions">
