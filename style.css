@@ -13425,3 +13425,155 @@ html[data-mode="light"] [data-layout="studio"] .d-card:hover {
   outline: 2px solid color-mix(in srgb, var(--accent, #d4af7a) 72%, transparent) !important;
   outline-offset: 2px;
 }
+
+/* === v1.44.0 Mobile Experience Mega Plan (Phases 1–6) === */
+:root {
+  --sh-mob-nav-h: 64px;
+  --sh-ease-sheet: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Phase 1: Consistent bottom-sheet visual grabber & smooth open/close easing */
+@media (max-width: 768px) {
+  .modal-backdrop > .modal {
+    transition: transform 0.28s var(--sh-ease-sheet), opacity 0.24s ease;
+  }
+  .modal-backdrop.open > .modal.is-sheet-dragging {
+    transition: none !important;
+  }
+  #editModal.open > .modal::before,
+  #discoverDetailModal.open > .modal::before,
+  #movieDetailModal.open > .modal::before,
+  #settingsModal.open > .modal::before,
+  #unifiedStatsModal.open > .modal::before,
+  #releaseCalModal.open > .modal::before {
+    content: "";
+    display: block;
+    width: 42px;
+    height: 4px;
+    border-radius: 999px;
+    margin: 8px auto 2px;
+    background: rgba(255, 255, 255, 0.26);
+    flex-shrink: 0;
+  }
+  html[data-mode="light"] #editModal.open > .modal::before,
+  html[data-mode="light"] #discoverDetailModal.open > .modal::before,
+  html[data-mode="light"] #movieDetailModal.open > .modal::before,
+  html[data-mode="light"] #settingsModal.open > .modal::before,
+  html[data-mode="light"] #unifiedStatsModal.open > .modal::before,
+  html[data-mode="light"] #releaseCalModal.open > .modal::before {
+    background: rgba(15, 23, 42, 0.24);
+  }
+  .mobile-bottom-nav {
+    padding-bottom: max(6px, env(safe-area-inset-bottom, 0px)) !important;
+    min-height: var(--sh-mob-nav-h);
+  }
+  .mobile-bottom-nav .mbn-item.active {
+    position: relative;
+  }
+  .mobile-bottom-nav .mbn-item.active::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    inset-inline: 28%;
+    height: 2.5px;
+    border-radius: 999px;
+    background: var(--accent, #22d3ee);
+  }
+  /* Phase 5: Keep Toast & Undo above bottom navigation bar */
+  .toast,
+  #toast {
+    bottom: calc(var(--sh-mob-nav-h) + env(safe-area-inset-bottom, 0px) + 12px) !important;
+  }
+}
+
+/* Phase 2: Studio Mobile (<= 900px) smooth rails & balanced 2-col 10px grid */
+@media (max-width: 900px) {
+  .status-bar,
+  .platforms-strip,
+  .sh-smart-views-bar,
+  .mv-status-bar {
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .status-bar::-webkit-scrollbar,
+  .platforms-strip::-webkit-scrollbar,
+  .sh-smart-views-bar::-webkit-scrollbar,
+  .mv-status-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .status-bar > *,
+  .platforms-strip > *,
+  .sh-smart-views-bar > * {
+    scroll-snap-align: start;
+  }
+  [data-layout="studio"] .series-grid,
+  [data-layout="studio"] .mv-grid {
+    gap: 10px !important;
+  }
+  .series-card .poster-wrap img,
+  .d-card img,
+  .mv-card img {
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+  }
+}
+
+/* Phase 3: Lite row crisp swipe feedback */
+.lite-row.is-swiping {
+  transition: none !important;
+  will-change: transform;
+}
+.lite-row.is-swipe-plus {
+  box-shadow: inset -4px 0 0 #10b981;
+}
+.lite-row.is-swipe-minus {
+  box-shadow: inset 4px 0 0 #f59e0b;
+}
+
+/* Phase 4: True OLED black mobile chrome & Light Mode contrast polish */
+@media (max-width: 768px) {
+  html[data-mode="oled"] .mobile-bottom-nav,
+  html[data-mode="oled"] .sh-qsheet,
+  html[data-mode="oled"] [data-layout="studio"] .studio-sidebar {
+    background: #000000 !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+  }
+  html[data-mode="light"] .mobile-bottom-nav,
+  html[data-mode="light"] .sh-qsheet {
+    background: rgba(255, 255, 255, 0.96) !important;
+    border-color: rgba(15, 23, 42, 0.12) !important;
+    color: #0f172a !important;
+  }
+}
+
+/* Phase 4: Landscape phone comfort (<= 520px height) */
+@media (max-height: 520px) and (orientation: landscape) {
+  .modal-backdrop > .modal {
+    max-height: 92vh !important;
+    overflow-y: auto !important;
+  }
+  .mobile-bottom-nav {
+    --sh-mob-nav-h: 50px;
+    min-height: 50px;
+  }
+}
+
+/* Phase 5 & 6: Smooth reduced motion & off-screen scroll performance */
+@media (max-width: 768px) {
+  .card,
+  .mapp-card,
+  .lite-row {
+    contain-intrinsic-size: 0 280px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal-backdrop > .modal,
+  .lite-row,
+  .series-card,
+  .d-card,
+  .mobile-bottom-nav .mbn-item {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

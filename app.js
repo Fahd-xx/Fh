@@ -1081,10 +1081,38 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       renderPlatforms();
     }
 
+    window.__shPopClosing = false;
+    window.__shModalHistDepth = 0;
+    window.addEventListener("popstate", () => {
+      if (document.documentElement.classList.contains("studio-drawer-open") || document.body.classList.contains("studio-drawer-open")) {
+        document.getElementById("studioDrawerCloseBtn")?.click();
+        return;
+      }
+      const qsheet = document.querySelector(".sh-qsheet-backdrop.open");
+      if (qsheet) {
+        qsheet.classList.remove("open");
+        return;
+      }
+      const openModals = [...document.querySelectorAll(".modal-backdrop.open, .discover-backdrop.open")].filter((el) => el.id && el.id !== "pinLockOverlay");
+      if (openModals.length) {
+        openModals.sort((a, b) => (parseInt(getComputedStyle(a).zIndex) || 0) - (parseInt(getComputedStyle(b).zIndex) || 0));
+        const top = openModals[openModals.length - 1];
+        window.__shPopClosing = true;
+        if (window.__shModalHistDepth > 0) window.__shModalHistDepth--;
+        try { closeModal(top.id); } finally { window.__shPopClosing = false; }
+      }
+    });
     function openModal(id) {
       const el = document.getElementById(id);
       if (!el) return;
+      const wasOpen = el.classList.contains("open");
       el.classList.add("open");
+      if (!wasOpen && id !== "pinLockOverlay" && id !== "shActionDialogModal" && typeof history !== "undefined" && history.pushState) {
+        try {
+          history.pushState({ shModal: id }, "");
+          window.__shModalHistDepth = (window.__shModalHistDepth || 0) + 1;
+        } catch (e) {}
+      }
       if (id === "discoverModal") {
         document.body.classList.add("view-discover");
         document.getElementById("mbnDiscoverBtn")?.classList.add("active");
@@ -1479,9 +1507,9 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         const action = actEl.dataset.action, id = actEl.dataset.id;
         const item = state.series.find((s) => s.id === id); if (!item) return;
         if (action === "spotlight") { state.heroId = id; renderHero(); return; }
-        if (action === "inc") { e.stopPropagation(); const _prevEp = Number(item.episode)||0; const _prevSt = item.status; const _prevOrd = item.sourceOrder; item.episode = _prevEp + 1; const moved = (item.status === "planned" || item.status === "paused"); if (moved) { item.status = "watching"; if (typeof pushHistory === "function") pushHistory(item, "نقل تلقائي إلى أتابعه حاليا"); } item.sourceOrder = Date.now(); saveState(); renderAll(); showToast(moved ? `نُقل «${item.title}» إلى أتابعه حاليا — ${formatSE(item)}` : `${item.title} — ${formatSE(item)}`, "تراجع", () => { item.episode = _prevEp; item.status = _prevSt; item.sourceOrder = _prevOrd; saveState(); renderAll(); showToast(`تم التراجع عن تعديل «${item.title}»`); }); return; }
-        if (action === "dec") { e.stopPropagation(); const _prevEp = Number(item.episode)||0; const _prevUp = item.updatedAt; if (_prevEp <= 0) return; item.episode = Math.max(0, _prevEp - 1); item.updatedAt = Date.now(); saveState(); renderAll(); showToast(`${item.title} — ${formatSE(item)}`, "تراجع", () => { item.episode = _prevEp; if (_prevUp !== undefined) item.updatedAt = _prevUp; else delete item.updatedAt; saveState(); renderAll(); }); return; }
-        if (action === "complete") { e.stopPropagation(); const _prevSt = item.status; const _prevOrd = item.sourceOrder; const _prevUp = item.updatedAt; item.status = "completed"; item.sourceOrder = Date.now(); item.updatedAt = Date.now(); saveState(); renderAll(); showToast(`تم تحديد «${item.title}» كمكتمل`, "تراجع", () => { item.status = _prevSt; item.sourceOrder = _prevOrd; if (_prevUp !== undefined) item.updatedAt = _prevUp; else delete item.updatedAt; saveState(); renderAll(); }); return; }
+        if (action === "inc") { e.stopPropagation(); const _prevEp = Number(item.episode)||0; const _prevSt = item.status; const _prevOrd = item.sourceOrder; item.episode = _prevEp + 1; const moved = (item.status === "planned" || item.status === "paused"); if (moved) { item.status = "watching"; if (typeof pushHistory === "function") pushHistory(item, "نقل تلقائي إلى أتابعه حاليا"); } const _now = Date.now(); item.sourceOrder = _now; item.updatedAt = _now; saveState(); renderAll(); showToast(moved ? `نُقل «${item.title}» إلى أتابعه حاليا — ${formatSE(item)}` : `${item.title} — ${formatSE(item)}`, "تراجع", () => { const _uNow = Date.now(); item.episode = _prevEp; item.status = _prevSt; item.sourceOrder = _uNow; item.updatedAt = _uNow; saveState(); renderAll(); showToast(`تم التراجع عن تعديل «${item.title}»`); }); return; }
+        if (action === "dec") { e.stopPropagation(); const _prevEp = Number(item.episode)||0; const _prevUp = item.updatedAt; if (_prevEp <= 0) return; const _dNow = Date.now(); item.episode = Math.max(0, _prevEp - 1); item.updatedAt = _dNow; item.sourceOrder = _dNow; saveState(); renderAll(); showToast(`${item.title} — ${formatSE(item)}`, "تراجع", () => { const _uNow = Date.now(); item.episode = _prevEp; item.updatedAt = _uNow; item.sourceOrder = _uNow; saveState(); renderAll(); }); return; }
+        if (action === "complete") { e.stopPropagation(); const _prevSt = item.status; const _prevOrd = item.sourceOrder; const _prevUp = item.updatedAt; const _cNow = Date.now(); item.status = "completed"; item.sourceOrder = _cNow; item.updatedAt = _cNow; saveState(); renderAll(); showToast(`تم تحديد «${item.title}» كمكتمل`, "تراجع", () => { const _uNow = Date.now(); item.status = _prevSt; item.sourceOrder = _uNow; item.updatedAt = _uNow; saveState(); renderAll(); }); return; }
         if (action === "edit") { openEditModal(id); return; }
       }
 
@@ -1682,10 +1710,11 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         const cur = map.get(key);
         const curProg = (Number(cur.season) || 1) * 10000 + (Number(cur.episode) || 0);
         const newProg = (Number(item.season) || 1) * 10000 + (Number(item.episode) || 0);
-        const curTime = Number(cur.sourceOrder) || 0;
-        const newTime = Number(item.sourceOrder) || 0;
-        const winner = (newProg > curProg || (newProg === curProg && newTime >= curTime)) ? item : cur;
+        const curTime = Math.max(Number(cur.updatedAt) || 0, Number(cur.sourceOrder) || 0);
+        const newTime = Math.max(Number(item.updatedAt) || 0, Number(item.sourceOrder) || 0);
+        const winner = (newTime > curTime || (newTime === curTime && newProg >= curProg)) ? item : cur;
         const other = winner === item ? cur : item;
+        const sameTs = (newTime === curTime);
         map.set(key, {
           ...other,
           ...winner,
@@ -1697,9 +1726,11 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
           quality: winner.quality || other.quality || "",
           rating: Number(winner.rating) || Number(other.rating) || 0,
           personalRating: Number(winner.personalRating) || Number(other.personalRating) || 0,
-          favorite: Boolean(winner.favorite || other.favorite),
+          favorite: winner.favorite !== undefined ? Boolean(winner.favorite) : Boolean(other.favorite),
           tags: Array.from(new Set([...(Array.isArray(other.tags) ? other.tags : []), ...(Array.isArray(winner.tags) ? winner.tags : [])])),
-          watchedEpisodes: { ...(other.watchedEpisodes || {}), ...(winner.watchedEpisodes || {}) },
+          watchedEpisodes: sameTs
+            ? { ...(other.watchedEpisodes || {}), ...(winner.watchedEpisodes || {}) }
+            : (winner.watchedEpisodes ? { ...winner.watchedEpisodes } : { ...(other.watchedEpisodes || {}) }),
           seasonNotes: { ...(other.seasonNotes || {}), ...(winner.seasonNotes || {}) },
           platform: (winner.platform && winner.platform !== "Other") ? winner.platform : (other.platform || "Other"),
           genres: (Array.isArray(winner.genres) && winner.genres.length) ? winner.genres : (other.genres || [])
@@ -1834,7 +1865,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
           state.series = state.series.filter((s) => {
             const k = String(s.title || "").toLowerCase().trim();
             const delAt = Number(mergedDel[k]) || 0;
-            return !(delAt > 0 && delAt > (Number(s.sourceOrder) || 0));
+            return !(delAt > 0 && delAt > Math.max(Number(s.updatedAt) || 0, Number(s.sourceOrder) || 0));
           });
         } catch (e) { if (typeof window.shLogError === "function") window.shLogError("silentCatch", e); }
         window.__lastGistMergeStats = { local: localBeforeMerge, remote: remoteList.length, merged: state.series.length };
@@ -3345,6 +3376,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         if (item.totalEpisodes > 0 && curEp >= item.totalEpisodes && item.status === "watching") {
           showToast(`وصلت لآخر حلقة (${curEp}/${item.totalEpisodes}) في هذا الموسم!`, "تحويل لمكتمل", () => {
             item.status = "completed";
+            item.updatedAt = Date.now(); item.sourceOrder = Date.now();
             document.getElementById("fStatus").value = "completed";
             saveState(); renderAll(); openEditModal(id);
             showToast(`تم تحويل "${item.title}" إلى مكتمل`);
@@ -3615,11 +3647,13 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       if (ci) {
         const item = state.series.find((s) => s.id === ci.dataset.calInc);
         if (!item) return;
+        const _calNow = Date.now();
         item.episode = (Number(item.episode) || 0) + 1;
+        item.updatedAt = _calNow;
+        item.sourceOrder = _calNow;
         const movedCal = (item.status === "planned" || item.status === "paused");
         if (movedCal) {
           item.status = "watching";
-          item.sourceOrder = Date.now();
           if (typeof pushHistory === "function") pushHistory(item, "نقل تلقائي إلى أتابعه حاليا");
         }
         saveState(); renderAll();
@@ -3708,7 +3742,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.43.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.44.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
@@ -4777,6 +4811,8 @@ self.addEventListener("fetch", (e) => {
         const _km = /^S(\d+)E(\d+)$/.exec(key);
         if (_km) {
           const _s = Number(_km[1]), _e = Number(_km[2]);
+          item.updatedAt = Date.now();
+          item.sourceOrder = Date.now();
           if (_s > (Number(item.season) || 1) || (_s === (Number(item.season) || 1) && _e > (Number(item.episode) || 0))) {
             item.season = _s;
             item.episode = _e;
@@ -4813,6 +4849,8 @@ self.addEventListener("fetch", (e) => {
       item.watchedEpisodes = item.watchedEpisodes && typeof item.watchedEpisodes === "object" ? item.watchedEpisodes : {};
       for (let i = 1; i <= epCount; i++) item.watchedEpisodes[`S${sNum}E${i}`] = true;
       let movedAll = false;
+      item.updatedAt = Date.now();
+      item.sourceOrder = Date.now();
       if (sNum > (Number(item.season) || 1) || (sNum === (Number(item.season) || 1) && epCount > (Number(item.episode) || 0))) {
         item.season = sNum;
         item.episode = epCount;
@@ -5090,10 +5128,11 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.43.0";
-    const APP_RELEASE_DATE = "2026-12-24";
+    const APP_VERSION = "1.44.0";
+    const APP_RELEASE_DATE = "2026-12-25";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
+      "الخطة الضخمة للهاتف وأيقونة اليشم القطبي وإصلاح المزامنة (v1.44.0): (1) إصلاح مزامنة المسلسلات مع GitHub Gist: تحويل smartMergeSeries إلى قاعدة الأحدث زمنا يفوز (Last-Write-Wins عبر Math.max(updatedAt, sourceOrder)) لمنع رجوع عدد الحلقات للأعلى أو عودة المسلسل من قائمة الانتظار إلى أتابعه، ومنع دمج watchedEpisodes فوق نسخة أحدث، وحفظ إزالة المفضلة، وتحديث updatedAt وsourceOrder في 13 موضعا لتعديل الحلقات والحالة والتراجع، (2) المرحلة 1 (التنقل السفلي والإيماءات): إصلاح إيماءة السحب للأسفل لإغلاق نافذة المسلسل بالمكتبة (#editModal) والمستكشف (#discoverDetailModal) على الهاتف أسوة بالأفلام، وإضافة مقبض سحب بصري (Grabber) أعلى النوافذ السفلية، وربط زر الرجوع في الهاتف (history.pushState / popstate) لإغلاق النافذة المفتوحة بدلا من الخروج من التطبيق، (3) المرحلتان 2 و3 (ستوديو والكلاسيكي والخفيف): تفعيل scroll-snap وإخفاء أشرطة التمرير في شرائط الحالة والمنصات، وموازنة شبكة العمودين (10px) بنسب صور ثابتة 2/3، وصقل إيماءات السحب وحركة الشريط العلوي عند التمرير، (4) المراحل 4 و5 و6 (الأوضاع الثلاثة والمتعة والأداء): تحسين تباين الوضع الفاتح وسواد OLED الخالص (#000000) في الشريط السفلي والعلوي وقائمة الإجراءات السريعة، ورفع رسائل Toast/Undo فوق شريط التنقل السفلي بمسافة safe-area-inset، وإضافة منحنيات حركة ناعمة مع احترام prefers-reduced-motion، وتحسين التمرير عبر content-visibility وcontain-intrinsic-size، (5) المرحلة 7 (الأيقونة الجديدة): اعتماد أيقونة «اليشم القطبي» الحديثة وتحديث icon-192.png وicon-512.png ومزامنة theme_color في manifest.json.",
       "إصلاحات الجولات التدقيقية المتعمقة 2 و3 و4 (v1.43.0): (1) التفاعلات والتوجيه وإدارة Escape: توحيد initEscapeStack() (LIFO) في طور الفقاعة مع stopImmediatePropagation() واستثناء #shActionDialogModal، وتصحيح معرف درج الفلاتر (#discoverFiltersStack) وحالة درج ستوديو (studio-drawer-open)، وتفريغ trailerFrameContainer عند إغلاق trailerModal مع حارس سباق _trailerReqId، ومنع تداخل حوارات _runDialog() المتزامنة، وحذف 5 مستمعات Escape مكررة، وتصحيح محدد تبويب التقويم ([data-caltab=week]) عند توجيه #openCalendarBtn إلى #releaseCalModal، وإعادة توجيه shRenderPhase4Analytics إلى #unifiedStatsModal .modal-body وتوجيه #openStatsBtn إليها، (2) الشبكة والأمان والتنظيف: تمرير جميع طلبات fetch() الـ 29 المتبقية عبر fetchWithTimeout()، وتوسيع fetchWithTimeout لقبول opts الكاملة، وتغليف كتابات localStorage المتبقية، وحماية روابط storeUrl بـ shSafeUrl() وترميز imdbId وتحويل detail.runtime عبر Number()، وتهريب قيم shRenderEmptyState، وحذف أجسام الدوال الميتة (renderCinemaLayout وrenderMobileAppLayout ومستمع #mbnCmdBtn)، وإصلاح خطأ null في loadMoviesExplore، (3) التنسيقات والأوضاع الثلاثة والتجاوب: إصلاح .d-rating-pill و.d-quick-add-btn، وإصلاح تراجع تباين شارات الجوال في الوضع الفاتح (--badge-bg-solid مع استثناء .d-match-pill والحالات الدلالية)، وإخراج @media (max-width: 420px) المتداخل، وتوحيد تسلسل @media تنازليا (780px حتى 420px)، واستبدال جميع إزاحات الشريط الجانبي 244px بـ var(--studio-sidebar-w, 228px)، وتوحيد var(--muted) إلى var(--text-muted)، وتحسين تباين الوضع الفاتح وOLED للشريط العلوي وشريط تمرير الإعدادات والظلال والألوان المضمنة، (4) إمكانية الوصول والأداء وPWA: إضافة aria-label وinputmode وautocomplete لعشرات الحقول والأزرار الديناميكية، وتوسيع أهداف اللمس (.step-btn إلى 36px و::after تحت pointer: coarse)، وإضافة حلقات :focus-visible لـ 5 مجموعات حقول، وتطبيق debounce على #cmdKInput و#historySearchInput و_sqInp، وفصل أيقونات manifest.json بين any وmaskable ومزامنة theme_color، وتوحيد مصطلح «إحصائيات».",
       "إصلاحات الفحص الشامل الثلاثي (v1.42.0): (1) المرحلة 1: تفعيل مفاتيح إخفاء أقسام الرئيسية الأربعة (.sh-hide-hero، .sh-hide-continue، .sh-hide-umv، .sh-hide-svbar)، وتوحيد عرض العمود الجانبي لوضع ستوديو (--studio-sidebar-w: 228px) لإلغاء فجوة الـ 16px، وإصلاح أمر تصدير النسخة الاحتياطية في Ctrl+K (#exportJsonBtn)، وتنظيف مراجع #topMovieSearchDrop و#shSearchOpsBar الميتة، وإضافة الفئات المفقودة (.btn-secondary، .btn-xs، .modal-actions، .mv-pane، .mv-insights-host، .is-pending، .is-error)، (2) المرحلة 2: تمرير fetchFromTMDB وطلبات المسلسلات والأفلام عبر fetchWithTimeout وتغليف 3 مواضع innerHTML متبقية بـ esc() وتحديث قيم الإصدار الثابتة في index.html، (3) المرحلة 3: إصلاح خطر التمرير الأفقي في .mv-cards-list على شاشات 360px وتحسين تباين الوضع النهاري في #settingsModal والشريط العلوي وشرائح المنصات وقائمة الفلاتر، (4) المرحلة 4: إضافة aria-label وinputmode لعشرات حقول الإدخال والأزرار الأيقونية ورفع أهداف اللمس على الهاتف إلى 36px+ ومنع تكبير iOS التلقائي على حقول password، وإضافة role=dialog لخلفيتي الدرج والفلاتر، (5) المرحلة 5: إزالة backdrop-filter الثقيل عن شارات البطاقات وتبسيط الظلال على الهاتف، وإضافة decoding=async/loading=lazy لصور الاقتراحات والبحث، (6) المرحلة 6: الفحص النهائي الشامل ورفع الإصدار إلى 1.42.0.",
       "ترقية البحث الذكي v3 وتوحيد القائمة المنسدلة (v1.41.0): (1) إصلاح تداخل قوائم البحث بحذف القائمة المكررة الميتة #topMovieSearchDrop وإزالة شريط الفلاتر المتعارض من الشريط العلوي ودمج المسلسلات والأفلام والفلاتر السريعة والاستكشاف الخارجي في قائمة واحدة موحدة #shMainSearchDrop، (2) المرحلة 1: قاموس مرادفات عربي/إنجليزي تلقائي للأنواع والمنصات (أكشن/Action، رعب/Horror، خيال علمي/Sci-Fi، نتفلكس/Netflix، ابل/Apple، ديزني/Disney...)، (3) المرحلة 2: فهم العبارات الطبيعية داخل البحث (فوق 8، اقل من 6، على نتفلكس، جاري/مكتمل/متوقف، قصيرة، والسنة) مع شارات توضّح ما فهمه البحث، (4) المرحلة 3: جلب اقتراحات حيّة تلقائية من TVmaze داخل القائمة المنسدلة عند قلة النتائج المحلية مع زر (+ إضافة) بلمسة واحدة، (5) المرحلة 4: شارة سبب التطابق (العنوان/المنصة/النوع/الوسم/الملاحظات/مطابقة تقريبية) وقسم (فتحتها مؤخرا) لآخر 4 أعمال، (6) المرحلة 5: تنظيف الكود القديم والفحص الشامل.",
@@ -6370,8 +6409,10 @@ self.addEventListener("fetch", (e) => {
           </div>
         </div>`;
       document.getElementById("pickerStartBtn")?.addEventListener("click", () => {
+        const _pkNow = Date.now();
         pick.status = "watching";
-        pick.sourceOrder = Date.now();
+        pick.sourceOrder = _pkNow;
+        pick.updatedAt = _pkNow;
         pushHistory(pick, "بدء المشاهدة من المُختار الذكي");
         saveState(); closeModal("pickerModal"); renderAll();
         showToast(`بدأ الآن: ${pick.title}`);
@@ -7211,7 +7252,9 @@ self.addEventListener("fetch", (e) => {
           s.sourceOrder = Date.now();
           if (typeof pushHistory === "function") pushHistory(s, "نقل تلقائي إلى أتابعه حاليا");
         }
-        s.updatedAt = Date.now();
+        const _cwNow = Date.now();
+        s.updatedAt = _cwNow;
+        s.sourceOrder = _cwNow;
         try {
           const h = JSON.parse(localStorage.getItem("shashati_history_v1") || "[]");
           if (Array.isArray(h)) {
@@ -8545,7 +8588,9 @@ self.addEventListener("fetch", (e) => {
         s.sourceOrder = Date.now();
         if (typeof pushHistory === "function") pushHistory(s, "نقل تلقائي إلى أتابعه حاليا");
       }
-      s.updatedAt = Date.now();
+      const _ltNow = Date.now();
+      s.updatedAt = _ltNow;
+      s.sourceOrder = _ltNow;
       if (typeof recordWatchStreak === "function") recordWatchStreak();
       try {
         const hk = "shashati_history_v1";
@@ -15342,8 +15387,10 @@ document.addEventListener("click", (e) => {
     const cur = Number(s.episode) || 0;
     const next = Math.max(0, cur + delta);
     if (next === cur) return;
+    const _swNow = Date.now();
     s.episode = next;
-    s.updatedAt = Date.now();
+    s.updatedAt = _swNow;
+    s.sourceOrder = _swNow;
     if (delta > 0 && (s.status === "planned" || s.status === "paused")) s.status = "watching";
     if (typeof pushHistory === "function") pushHistory(s, delta > 0 ? "زيادة حلقة (+1)" : "تراجع حلقة (-1)");
     if (typeof saveState === "function") saveState();
@@ -15496,13 +15543,23 @@ document.addEventListener("click", (e) => {
     if (!_isMobile()) return;
     const t = e.target;
     if (!t || !t.closest) return;
-    // Do not hijack button/input/select taps inside header
-    if (t.closest("button, input, select, textarea, a")) return;
-    const head = t.closest(".modal-backdrop.open > .modal > .modal-head");
-    const bd = head ? head.closest(".modal-backdrop.open") : null;
-    if (!bd) return;
+    // Do not hijack button/input/select taps inside header/modal
+    if (t.closest("button, input, select, textarea, a, label")) return;
+    const bd = t.closest(".modal-backdrop.open");
+    if (!bd || bd.id === "pinLockOverlay" || bd.id === "shActionDialogModal") return;
     const m = bd.querySelector(":scope > .modal");
     if (!m) return;
+    // Allow drag from any modal header OR from top of #editModal / #discoverDetailModal / scrolled-to-top modal body
+    const inHeader = Boolean(t.closest(".modal-head, .hybrid-top-row, .hybrid-poster-col, .dd-top, .dd-poster-wrap"));
+    if (!inHeader) {
+      const scroller = t.closest(".modal-body, .modal-hybrid, .dd-modal, .modal") || m;
+      if (scroller && scroller.scrollTop > 2) return;
+      if (m.scrollTop > 2) return;
+      // Only start body-swipe from top 220px of the visible modal to avoid fighting inner scrolling
+      const rect = m.getBoundingClientRect();
+      const firstTouch = e.touches && e.touches[0];
+      if (!firstTouch || (firstTouch.clientY - rect.top) > 220) return;
+    }
     const touch = e.touches && e.touches[0];
     if (!touch) return;
     backdrop = bd;
@@ -15692,8 +15749,10 @@ document.addEventListener("click", (e) => {
     if (kind === "series") {
       if (act === "ep-plus" || act === "ep-minus") {
         const delta = act === "ep-plus" ? 1 : -1;
+        const _qsNow = Date.now();
         item.episode = Math.max(0, (Number(item.episode) || 0) + delta);
-        item.updatedAt = Date.now();
+        item.updatedAt = _qsNow;
+        item.sourceOrder = _qsNow;
         if (delta > 0 && (item.status === "planned" || item.status === "paused")) item.status = "watching";
         if (typeof pushHistory === "function") pushHistory(item, delta > 0 ? "زيادة حلقة (+1)" : "تراجع حلقة (-1)");
         if (typeof saveState === "function") saveState();
@@ -15701,15 +15760,19 @@ document.addEventListener("click", (e) => {
         if (typeof renderLiteAppLayout === "function") renderLiteAppLayout();
         if (typeof showToast === "function") showToast(`الحلقة الحالية من «${item.title}»: ${item.episode}`);
       } else if (act === "toggle-done") {
+        const _qdNow = Date.now();
         item.status = item.status === "completed" ? "watching" : "completed";
-        item.updatedAt = Date.now();
+        item.updatedAt = _qdNow;
+        item.sourceOrder = _qdNow;
         if (typeof saveState === "function") saveState();
         if (typeof renderAll === "function") renderAll();
         if (typeof renderLiteAppLayout === "function") renderLiteAppLayout();
         if (typeof showToast === "function") showToast(item.status === "completed" ? `اكتمل «${item.title}»` : `أُعيد «${item.title}» إلى أتابعه`);
       } else if (act === "pause") {
+        const _qpNow = Date.now();
         item.status = "paused";
-        item.updatedAt = Date.now();
+        item.updatedAt = _qpNow;
+        item.sourceOrder = _qpNow;
         if (typeof saveState === "function") saveState();
         if (typeof renderAll === "function") renderAll();
         if (typeof renderLiteAppLayout === "function") renderLiteAppLayout();
