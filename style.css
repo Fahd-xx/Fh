@@ -1,4 +1,4 @@
-/* Shashati v1.48.0 — Consolidated Stylesheet */
+/* Shashati v1.49.0 — Consolidated Stylesheet */
 :root, [data-theme="cocoa"] {
 --bg-main: #181513;
 --bg-deep: #12100e;
@@ -14771,4 +14771,86 @@ html[data-mode="oled"] .sh-skel-card {
 }
 html[data-mode="oled"] .series-card {
   border-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+/* Shashati: TMDB prompt banner & TVmaze cast/next-episode chips */
+.mv-tmdb-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: var(--sh-card-radius, 14px);
+  background: var(--surface-2, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  color: var(--text, #f5f5f7);
+}
+.mv-tmdb-prompt-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 220px;
+  flex: 1;
+}
+.mv-tmdb-prompt-copy strong {
+  font-size: 0.92rem;
+  color: var(--accent, #c49a6c);
+}
+.mv-tmdb-prompt-copy span {
+  font-size: 0.82rem;
+  color: var(--muted, #a1a1aa);
+  line-height: 1.45;
+}
+.dd-next-ep {
+  background: color-mix(in srgb, var(--accent, #c49a6c) 20%, transparent);
+  color: var(--accent, #c49a6c);
+  border-color: color-mix(in srgb, var(--accent, #c49a6c) 45%, transparent);
+}
+.dd-cast-section {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+}
+.dd-cast-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted, #a1a1aa);
+  margin-bottom: 6px;
+}
+.dd-cast-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dd-cast-chip {
+  font-size: 0.78rem;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--surface-2, rgba(255, 255, 255, 0.06));
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+  color: var(--text, #f5f5f7);
+}
+.dd-cast-chip small {
+  color: var(--muted, #a1a1aa);
+  font-size: 0.72rem;
+}
+
+/* Shashati v1.49.0: Light & OLED contrast for TMDB prompt & cast/episode badges */
+[data-mode="light"] .mv-tmdb-prompt,
+[data-mode="light"] .dd-cast-chip {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #18181b;
+}
+[data-mode="light"] .mv-tmdb-prompt-copy span,
+[data-mode="light"] .dd-cast-title,
+[data-mode="light"] .dd-cast-chip small {
+  color: #52525b;
+}
+[data-mode="oled"] .mv-tmdb-prompt,
+[data-mode="oled"] .dd-cast-chip {
+  background: #0a0a0c;
+  border-color: rgba(255, 255, 255, 0.16);
 }

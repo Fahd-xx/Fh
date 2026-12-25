@@ -1,4 +1,4 @@
-const CACHE_NAME = "shashati-v1.48.0";
+const CACHE_NAME = "shashati-v1.49.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 const BYPASS_API_HOSTS = new Set([
@@ -6,11 +6,17 @@ const BYPASS_API_HOSTS = new Set([
   "gist.githubusercontent.com",
   "api.themoviedb.org",
   "api.tvmaze.com",
-  "itunes.apple.com"
+  "itunes.apple.com",
+  "www.omdbapi.com"
 ]);
 const ALLOWED_OPAQUE_IMG_HOSTS = new Set([
   "image.tmdb.org",
-  "static.tvmaze.com"
+  "static.tvmaze.com",
+  "is1-ssl.mzstatic.com",
+  "is2-ssl.mzstatic.com",
+  "is3-ssl.mzstatic.com",
+  "is4-ssl.mzstatic.com",
+  "is5-ssl.mzstatic.com"
 ]);
 
 self.addEventListener("install", (e) => {

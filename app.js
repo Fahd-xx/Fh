@@ -120,8 +120,9 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
 
     const INITIAL_SERIES = [];
 
-    let prefs = { theme: "cocoa", font: "Cairo", fontScale: "1", autoBackupOnClose: false, gistToken: "", gistId: "", gistAutoSync: false, gistLastSync: "", tmdbKey: "", customWatchUrl: "", prefsUpdatedAt: 0, syncAppearance: false };
+    let prefs = { theme: "cocoa", font: "Cairo", fontScale: "1", autoBackupOnClose: false, gistToken: "", gistId: "", gistAutoSync: false, gistLastSync: "", tmdbKey: "", omdbKey: "", customWatchUrl: "", prefsUpdatedAt: 0, syncAppearance: false };
     function getTmdbKey() { return (typeof prefs !== "undefined" && prefs && prefs.tmdbKey ? String(prefs.tmdbKey) : "").trim(); }
+    function getOmdbKey() { return (typeof prefs !== "undefined" && prefs && prefs.omdbKey ? String(prefs.omdbKey) : "").trim(); }
     let state = {
       series: [], statusFilter: "all", platformFilter: "ALL", search: "",
       sort: "recent", viewMode: "grid", heroId: null, visibleCount: 24,
@@ -3016,7 +3017,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
 
       if (!detail) {
         try {
-          const res = await fetchWithTimeout(`https://api.tvmaze.com/shows/${item.tvmazeId}?embed[]=seasons&embed[]=images`, 10000);
+          const res = await fetchWithTimeout(`https://api.tvmaze.com/shows/${item.tvmazeId}?embed[]=seasons&embed[]=images&embed[]=cast&embed[]=nextepisode&embed[]=previousepisode`, 10000);
           if (res.ok) {
             detail = await res.json();
             discoverState.detailCache.set(item.tvmazeId, detail);
@@ -3034,8 +3035,30 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       if (seasons.length > 0) extraBadges.push(`<span class="badge">${seasons.length} ${seasons.length === 1 ? "موسم" : "مواسم"}</span>`);
       if (detail.runtime) extraBadges.push(`<span class="badge">${detail.runtime} د</span>`);
       if (detail.language) extraBadges.push(`<span class="badge badge-ltr">${esc(detail.language)}</span>`);
+      const nextEp = detail._embedded && detail._embedded.nextepisode;
+      const prevEp = detail._embedded && detail._embedded.previousepisode;
+      if (nextEp && nextEp.airdate) {
+        extraBadges.push(`<span class="badge dd-next-ep">الحلقة القادمة: ${esc(nextEp.airdate)}</span>`);
+      } else if (prevEp && prevEp.airdate) {
+        extraBadges.push(`<span class="badge">آخر حلقة: ${esc(prevEp.airdate)}</span>`);
+      }
       if (badgesEl && extraBadges.length) {
         badgesEl.insertAdjacentHTML("beforeend", extraBadges.join(""));
+      }
+      const castList = (detail._embedded && Array.isArray(detail._embedded.cast)) ? detail._embedded.cast.slice(0, 8) : [];
+      const ddBody = badgesEl ? badgesEl.closest(".dd-body, .modal-body, #discoverDetailBody") : null;
+      const existingCast = document.getElementById("ddCastSection");
+      if (existingCast) existingCast.remove();
+      if (castList.length && badgesEl && badgesEl.parentElement) {
+        const castHtml = castList.map((c) => {
+          const pName = c && c.person && c.person.name ? String(c.person.name) : "";
+          const cName = c && c.character && c.character.name ? String(c.character.name) : "";
+          if (!pName) return "";
+          return `<span class="dd-cast-chip">${esc(pName)}${cName ? ` <small>(${esc(cName)})</small>` : ""}</span>`;
+        }).filter(Boolean).join("");
+        if (castHtml) {
+          badgesEl.insertAdjacentHTML("afterend", `<div id="ddCastSection" class="dd-cast-section"><div class="dd-cast-title">طاقم التمثيل</div><div class="dd-cast-chips">${castHtml}</div></div>`);
+        }
       }
 
       const imgs = (detail._embedded && Array.isArray(detail._embedded.images)) ? detail._embedded.images : [];
@@ -3901,7 +3924,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.48.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.49.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 const BYPASS_API_HOSTS = new Set([
@@ -3909,11 +3932,17 @@ const BYPASS_API_HOSTS = new Set([
   "gist.githubusercontent.com",
   "api.themoviedb.org",
   "api.tvmaze.com",
-  "itunes.apple.com"
+  "itunes.apple.com",
+  "www.omdbapi.com"
 ]);
 const ALLOWED_OPAQUE_IMG_HOSTS = new Set([
   "image.tmdb.org",
-  "static.tvmaze.com"
+  "static.tvmaze.com",
+  "is1-ssl.mzstatic.com",
+  "is2-ssl.mzstatic.com",
+  "is3-ssl.mzstatic.com",
+  "is4-ssl.mzstatic.com",
+  "is5-ssl.mzstatic.com"
 ]);
 
 self.addEventListener("install", (e) => {
@@ -5248,6 +5277,50 @@ self.addEventListener("fetch", (e) => {
         if (st) st.textContent = "تعذر الاتصال بـ TMDB — تحقق من صحة المفتاح.";
       }
     });
+    document.getElementById("omdbKeyInput") && (document.getElementById("omdbKeyInput").value = prefs.omdbKey || "");
+    document.getElementById("omdbSaveBtn")?.addEventListener("click", () => {
+      prefs.omdbKey = (document.getElementById("omdbKeyInput")?.value || "").trim();
+      savePrefs();
+      const st = document.getElementById("omdbStatusText");
+      if (st) st.textContent = prefs.omdbKey ? "تم حفظ مفتاح OMDb محليا بنجاح." : "تم مسح المفتاح.";
+      showToast(prefs.omdbKey ? "تم حفظ مفتاح OMDb" : "تم مسح مفتاح OMDb");
+    });
+    document.getElementById("omdbClearBtn")?.addEventListener("click", () => {
+      prefs.omdbKey = "";
+      if (document.getElementById("omdbKeyInput")) document.getElementById("omdbKeyInput").value = "";
+      savePrefs();
+      const st = document.getElementById("omdbStatusText");
+      if (st) st.textContent = "تمت إزالة مفتاح OMDb.";
+    });
+    document.getElementById("omdbTestBtn")?.addEventListener("click", async () => {
+      const k = (document.getElementById("omdbKeyInput")?.value || prefs.omdbKey || "").trim();
+      const st = document.getElementById("omdbStatusText");
+      if (!k) { if (st) st.textContent = "أدخل مفتاح OMDb أولا."; return; }
+      try {
+        const res = await fetchWithTimeout(`https://www.omdbapi.com/?apikey=${encodeURIComponent(k)}&t=Inception`, 12000);
+        const j = await res.json();
+        if (!res.ok || !j || j.Response === "False") throw new Error("bad");
+        prefs.omdbKey = k; savePrefs();
+        if (st) st.textContent = "الاتصال بـ OMDb ناجح!";
+        showToast("تم التحقق من مفتاح OMDb");
+      } catch (err) {
+        if (st) st.textContent = "تعذر الاتصال بـ OMDb — تحقق من صحة المفتاح.";
+      }
+    });
+    document.getElementById("mvTmdbPromptOpenBtn")?.addEventListener("click", () => {
+      if (typeof openSettingsModal === "function") openSettingsModal();
+      else {
+        const sm = document.getElementById("settingsModal");
+        if (sm) sm.classList.add("open");
+      }
+      setTimeout(() => {
+        const ti = document.getElementById("tmdbKeyInput");
+        if (ti) {
+          ti.scrollIntoView({ behavior: "smooth", block: "center" });
+          ti.focus();
+        }
+      }, 180);
+    });
     document.getElementById("hybridTmdbBtn")?.addEventListener("click", async () => {
       const id = document.getElementById("fId").value;
       const item = state.series.find((s) => s.id === id);
@@ -5281,6 +5354,8 @@ self.addEventListener("fetch", (e) => {
     document.getElementById("openSettingsBtn")?.addEventListener("click", () => {
       const ti = document.getElementById("tmdbKeyInput");
       if (ti) ti.value = prefs.tmdbKey || "";
+      const oi = document.getElementById("omdbKeyInput");
+      if (oi) oi.value = prefs.omdbKey || "";
     });
 
 
@@ -5440,10 +5515,11 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.48.0";
+    const APP_VERSION = "1.49.0";
     const APP_RELEASE_DATE = "2026-12-25";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
+      "إغناء محتوى الأفلام والمسلسلات والتحصين الأمني وتنظيف المراجع (v1.49.0): (1) إغناء المحتوى: ترقية TVmaze (بدون مفتاح) لجلب طاقم التمثيل والحلقة القادمة/السابقة في تفاصيل المسلسل، وتحسين بديل iTunes Movies باستعلامات أنظف وسنة ديناميكية وترقيم صفحات وتخزين صور mzstatic.com في عامل الخدمة، وإضافة دعم مفتاح OMDb المجاني في الإعدادات لجلب تقييمات ومعرف IMDb، وإضافة شريط إرشادي ذكي لإضافة مفتاح TMDB في استكشاف الأفلام مع رسائل حالة أوضح عند تعثر الاتصال، (2) الأمان وتنظيف الكود: تعتيم معامل apikey= داخل سجل الأخطاء shLogError لمنع تسرب مفاتيح OMDb، وحذف مراجع DOM الميتة غير المستخدمة (addSeriesBtn وmappSearchInput/mappSortSelect/mappShelves)، (3) التصميم والتباين: تحسين تباين شريط تنبيه TMDB وشارات الحلقة القادمة وطاقم التمثيل عبر الأوضاع الداكن والفاتح وOLED وتحديث ترويسة style.css ورفع الكاش إلى shashati-v1.49.0.",
       "الإصلاح الشامل لتدقيق الكود والأمان والتباين (v1.48.0): (1) إصلاحات الأمان والخصوصية: إضافة https://itunes.apple.com إلى CSP connect-src وBYPASS_API_HOSTS في عامل الخدمة لاستعادة بديل الأفلام المجاني، وإصلاح إخفاء حقل رمز المرور الحالي (inputType: password) في نافذة التحقق عند تغيير أو إزالة قفل PIN، والحفاظ على رسالة الحظر المؤقت أثناء القفل، وتمرير غلاف نافذة التعديل عبر shSafeImgUrl()، وتوسيع تعتيم shLogError() ليشمل token/access_token/ghp_/github_pat_، (2) إصلاحات الميزات والبيانات: إصلاح زر التعديل داخل المعاينة السريعة لتمرير item.id، وإصلاح فتح المعاينة بالضغط المطول على البطاقات (data-bulk-id)، وإصلاح قراءة رقم الحلقة (s.episode) في تصدير CSV و4 مواضع أخرى، وإضافة فحص الأحدث زمنا عند التحميل من IndexedDB، ومنع عودة تقييمات المواسم والوسوم المحذوفة عند المزامنة في smartMergeSeries() مع معالجة null في التقييم، وحفظ إعداد gridDensity في النسخ الاحتياطي وIndexedDB، وإضافة حارس منع تكرار التغليف لعداد التغييرات غير المتزامنة، وإعادة طي أرشيف ما الجديد عند مسح البحث، (3) إصلاحات التصميم وإمكانية الوصول وPWA: تحديث ترويسة style.css وتوحيد المتغيرات غير المعرفة وإصلاح فجوة درج ستوديو بين 901px و959px وتحسين تباين الوضع الفاتح وOLED وتوحيد ارتفاع landscape على dvh وإزالة src الفارغة من صور المعاينة وتحويل role=tablist غير المكتمل إلى role=group ومواءمة theme_color وbackground_color مع سمة obsidian_amber (#101114) وانتظار Promise.all عند تقليم ذاكرة الملصقات.",
       "إعادة تصميم لوحة الإعدادات وإصلاح الشريط السفلي للهاتف (v1.47.0): (1) إعادة تصميم لوحة الإعدادات على الحاسب والهاتف: عمود تنقل جانبي مرتب يمينا مع شريحة نشطة بلون التمييز وشريط بحث مستدير ومعاينة حية مدمجة وبطاقات إعدادات متوازنة تدعم الأوضاع الثلاثة (داكن/فاتح/OLED)، وتحويلها على الهاتف إلى نافذة سفلية بشريط تبويبات أفقي قابل للتمرير (scroll-snap) وأهداف لمس مريحة وشريط سفلي مثبت يحترم safe-area-inset-bottom، (2) إصلاح الشريط السفلي للهاتف (.mobile-bottom-nav): تثبيته ملاصقا لحافة الشاشة السفلية لمنع ظهور البطاقات أسفله، وموازنة الحشوة الداخلية حول الزر النشط، وإزالة الخط العلوي الزائد (.mbn-btn.active::after) ليبدو الشريط أكثر صفاء واتساقا.",
       "تحسين التصميم وتجربة الاستخدام الشاملة (v1.46.0): (1) إعادة تصميم قائمة ما الجديد (تصميم 1): بطاقة بارزة للإصدار الحالي بوسوم ملونة (أمان/واجهة/مزامنة/أداء) وأرشيف أكورديون مطوي للإصدارات السابقة مع حقل بحث وتصفية فوري يفتح الإصدار المطابق تلقائيا، (2) تبسيط نافذة التعديل وتقليص ارتفاعها: طي قسم أدوات وملاحظات الموسم داخل أكورديون أنيق قابل للفتح عند الحاجة للحفاظ على سرعة تعديل الحلقة والحالة، (3) تحسينات واجهة البطاقات والشريط العلوي: توحيد نصف قطر البطاقات عبر جميع الأوضاع وتقليل الشارات فوق الغلاف لشارتين كحد أقصى وتوازن الشريط العلوي للشاشات المتوسطة (960px-1280px) وإضافة أداة التحميل الهيكلي الموحدة (Skeleton)، (4) مميزات استخدام يومية جديدة: إضافة زر تبديل كثافة الشبكة مباشرة (مضغوط/متوازن/واسع) مع الحفظ التلقائي، ورف «جلسة مشاهدة الليلة» (20/45/90 دقيقة) لاقتراح أعمال نشطة مع زر +1 حلقة فوري، ومعاينة سريعة (Quick Glance) بالضغط المطول على البطاقة، وشارة عدد التعديلات غير المتزامنة بجانب زر GitHub Gist.",
@@ -9174,7 +9250,7 @@ self.addEventListener("fetch", (e) => {
       if (addBtn && !addBtn._liteBound) {
         addBtn._liteBound = true;
         addBtn.addEventListener("click", () => {
-          const trigger = document.getElementById("openAddBtn") || document.getElementById("addSeriesBtn");
+          const trigger = document.getElementById("openAddBtn");
           if (trigger) trigger.click();
         });
       }
@@ -11176,35 +11252,6 @@ self.addEventListener("fetch", (e) => {
     let _liteSearchT = null;
     document.getElementById("liteSearchInput")?.addEventListener("input", () => { clearTimeout(_liteSearchT); _liteSearchT = setTimeout(() => { if (typeof renderLiteAppLayout === "function") renderLiteAppLayout(); }, 160); });
     document.getElementById("liteSortSelect")?.addEventListener("change", () => { if (typeof renderLiteAppLayout === "function") renderLiteAppLayout(); });
-    let _mappSearchT = null;
-    document.getElementById("mappSearchInput")?.addEventListener("input", (e) => {
-      const q = e.target.value.trim();
-      clearTimeout(_mappSearchT);
-      _mappSearchT = setTimeout(() => {
-        const shelves = document.getElementById("mappShelves");
-        if (!shelves || typeof mappCardHtml !== "function") return;
-        if (!q) return;
-        const { ops, text } = _shParseQueryOps(q);
-        const nq = window.shNormSearch(text);
-        const pool = ops.length ? state.series.filter((s) => _shMatchOps(s, ops)) : state.series;
-        let hits = nq ? pool.filter((s) => window.shMatchesQuery(_shSeriesHaystack(s), nq)) : pool;
-        if (nq && !hits.length && nq.length >= 3) hits = pool.filter((s) => window.shFuzzyMatch(_shSeriesHaystack(s), nq));
-        if (nq) hits.sort((a, b) => window.shScoreSearchMatch(b, nq) - window.shScoreSearchMatch(a, nq));
-        shelves.innerHTML = `<div><div class="mapp-shelf-head"><span class="mapp-shelf-title-wrap">نتائج البحث <span class="mapp-shelf-count">${hits.length}</span></span></div>${hits.length ? `<div class="mapp-mini-grid">${hits.map((s) => mappCardHtml(s)).join("")}</div>` : `<div class="mapp-empty">لا توجد نتائج مطابقة.</div>`}</div>`;
-      }, 160);
-    });
-    document.getElementById("mappSortSelect")?.addEventListener("change", (e) => {
-      const v = e.target.value;
-      const shelves = document.getElementById("mappShelves");
-      if (!shelves || typeof mappCardHtml !== "function") return;
-      if (v === "updated") return;
-      const sorted = [...state.series].sort((a, b) =>
-        v === "rating"
-          ? (Number(b.personalRating || b.rating) || 0) - (Number(a.personalRating || a.rating) || 0)
-          : String(a.title || "").localeCompare(String(b.title || ""))
-      ).slice(0, 30);
-      shelves.innerHTML = `<div><div class="mapp-shelf-head"><span class="mapp-shelf-title-wrap">${v === "rating" ? "الأعلى تقييما" : "مرتبة أبجديا"} <span class="mapp-shelf-count">${sorted.length}</span></span></div><div class="mapp-mini-grid">${sorted.map((s, i) => mappCardHtml(s, { rank: v === "rating" ? i : null })).join("")}</div></div>`;
-    });
 
     // (8) Mood Discovery Bar inside TMDB Originals Catalog
     document.addEventListener("click", (e) => {
@@ -11779,6 +11826,10 @@ self.addEventListener("fetch", (e) => {
       if (sub && _mvState.exploreSource) {
         sub.textContent = `مكتبتك الشخصية للأفلام • المصدر الحالي: ${_mvState.exploreSource}`;
       }
+      const tmdbPrompt = document.getElementById("mvTmdbPromptBanner");
+      if (tmdbPrompt) {
+        tmdbPrompt.style.display = getTmdbKey() ? "none" : "flex";
+      }
       if (!_mvState.exploreItems.length) {
         host.innerHTML = `<div class="mv-empty">لا توجد نتائج مطابقة حاليا. جرّب كلمة بحث أخرى أو تصنيفا مختلفا.</div>`;
         renderMoviesSpotlight([], new Set());
@@ -11947,33 +11998,36 @@ self.addEventListener("fetch", (e) => {
         } catch (e) { if (typeof window.shLogError === "function") window.shLogError("silentCatch", e); }
       }
 
-      // 2. Key-free fallback: iTunes Movies API
-      if (!items.length && !append) {
+      // 2. Key-free fallback: improved iTunes Movies API with cleaner queries & paging
+      if (!items.length && (!append || !getTmdbKey())) {
         try {
+          const curYr = String(new Date().getFullYear());
           const termMap = {
-            all: "2026 movie",
-            latest: "2026 movie",
-            popular: "action movie",
-            top_rated: "best drama movie",
-            now_playing: "thriller movie",
-            upcoming: "new movie",
-            scifi: "sci-fi movie",
-            thriller: "mystery thriller movie",
-            drama: "award drama movie",
-            action: "action blockbuster movie",
-            adventure: "adventure movie",
-            comedy: "comedy movie",
-            horror: "horror movie",
-            romance: "romance movie",
-            documentary: "documentary movie",
-            animation: "animated adventure movie"
+            all: curYr,
+            latest: curYr,
+            popular: "feature film",
+            top_rated: "classic",
+            now_playing: curYr,
+            upcoming: String(new Date().getFullYear() + 1),
+            scifi: "Sci-Fi",
+            thriller: "Thriller",
+            drama: "Drama",
+            action: "Action",
+            adventure: "Adventure",
+            comedy: "Comedy",
+            horror: "Horror",
+            romance: "Romance",
+            documentary: "Documentary",
+            animation: "Kids & Family"
           };
-          const term = q || termMap[cat] || "movie";
-          const r = await fetchWithTimeout(`https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=movie&entity=movie&limit=28&country=US`, 12000);
+          const term = q || (year && year !== "ALL" && year !== "older" && year !== "2020-2023" ? year : termMap[cat] || "movie");
+          const limit = Math.min(200, Math.max(40, page * 40));
+          const r = await fetchWithTimeout(`https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=movie&entity=movie&limit=${limit}&country=US`, 12000);
           if (r.ok) {
             const j = await r.json();
-            items = (j.results || []).filter((x) => x && x.trackName).map((raw) => {
-              const poster = raw.artworkUrl100 ? String(raw.artworkUrl100).replace("100x100bb", "600x900bb") : "";
+            let mapped = (j.results || []).filter((x) => x && x.trackName).map((raw) => {
+              const rawPoster = raw.artworkUrl100 ? String(raw.artworkUrl100).replace("100x100bb", "600x900bb") : "";
+              const poster = typeof window.shSafeImgUrl === "function" ? window.shSafeImgUrl(rawPoster) : rawPoster;
               const mins = raw.trackTimeMillis ? Math.round(raw.trackTimeMillis / 60000) : "";
               return {
                 uid: "it_" + raw.trackId,
@@ -11992,14 +12046,35 @@ self.addEventListener("fetch", (e) => {
                 backdrop: poster,
                 overview: raw.longDescription || raw.shortDescription || "",
                 imdbId: "",
-                storeUrl: raw.trackViewUrl || "",
+                storeUrl: typeof window.shSafeNavUrl === "function" ? window.shSafeNavUrl(raw.trackViewUrl || "") : (raw.trackViewUrl || ""),
                 sourceLabel: "iTunes Movies",
                 raw
               };
             });
-            _mvState.exploreSource = "iTunes Movies (بدون مفتاح)";
+            if (year && year !== "ALL" && mapped.length) {
+              const yFiltered = mapped.filter((m) => {
+                const y = Number(m.year) || 0;
+                if (year === "older") return y > 0 && y < 2020;
+                if (year === "2020-2023") return y >= 2020 && y <= 2023;
+                return m.year === year;
+              });
+              if (yFiltered.length) mapped = yFiltered;
+            }
+            if (append) {
+              const prevUids = new Set(_mvState.exploreItems.map((x) => x.uid));
+              items = mapped.filter((x) => !prevUids.has(x.uid)).slice(0, 40);
+            } else {
+              items = mapped.slice(0, 40);
+            }
+            totalPages = mapped.length >= limit && limit < 200 ? page + 1 : page;
+            _mvState.exploreSource = "iTunes Movies (بديل بدون مفتاح)";
+          } else {
+            _mvState.exploreSource = "iTunes Movies (تعذر الاتصال)";
           }
-        } catch (e) { if (typeof window.shLogError === "function") window.shLogError("silentCatch", e); }
+        } catch (e) {
+          if (typeof window.shLogError === "function") window.shLogError("itunesExplore", e);
+          _mvState.exploreSource = "تعذر جلب البيانات من iTunes — تحقق من الاتصال أو أضف مفتاح TMDB";
+        }
       }
 
       if (items.length) _mvExploreCache.set(cacheKey, { items, source: _mvState.exploreSource, totalPages });
@@ -12069,7 +12144,32 @@ self.addEventListener("fetch", (e) => {
             return;
           }
         }
-        // Fallback: iTunes Movies API
+        // Fallback 1: OMDb API (IMDb ratings & metadata when key is configured)
+        const omdbKey = getOmdbKey();
+        if (omdbKey) {
+          try {
+            const or = await fetchWithTimeout(`https://www.omdbapi.com/?apikey=${encodeURIComponent(omdbKey)}&t=${encodeURIComponent(q)}&plot=full`, 12000);
+            const od = await or.json();
+            if (or.ok && od && od.Response !== "False") {
+              document.getElementById("mvTitleInput").value = od.Title || "";
+              document.getElementById("mvYearInput").value = od.Year ? String(od.Year).slice(0, 4) : "";
+              const rm = parseInt(String(od.Runtime || ""), 10);
+              document.getElementById("mvRuntimeInput").value = Number.isFinite(rm) && rm > 0 ? rm : "";
+              document.getElementById("mvGlobalRating").value = od.imdbRating && od.imdbRating !== "N/A" ? od.imdbRating : "";
+              document.getElementById("mvImdbInput").value = od.imdbID && od.imdbID !== "N/A" ? od.imdbID : "";
+              document.getElementById("mvDirectorInput").value = od.Director && od.Director !== "N/A" ? od.Director : "";
+              document.getElementById("mvPosterInput").value = od.Poster && od.Poster !== "N/A" ? od.Poster : "";
+              if (!document.getElementById("mvOverviewInput").value.trim() && od.Plot && od.Plot !== "N/A") {
+                document.getElementById("mvOverviewInput").value = od.Plot;
+              }
+              showToast("تم جلب بيانات الفيلم وتقييم IMDb من OMDb");
+              return;
+            } else if (od && od.Error && /invalid api key|limit/i.test(String(od.Error))) {
+              showToast("تحقق من صلاحية مفتاح OMDb أو الحصة اليومية");
+            }
+          } catch (oe) { if (typeof window.shLogError === "function") window.shLogError("omdbFetch", oe); }
+        }
+        // Fallback 2: iTunes Movies API
         const ir = await fetchWithTimeout(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=movie&entity=movie&limit=1&country=US`, 12000);
         const ij = await ir.json();
         const it = (ij.results || [])[0];
@@ -13801,7 +13901,7 @@ self.addEventListener("fetch", (e) => {
       window.shLogError = function shLogError(scope, err) {
         const rawMsg = (err && (err.message || String(err))) || "Unknown error";
         const msg = String(rawMsg)
-          .replace(/(api_key=)[^&\s]+/gi, "$1[REDACTED]")
+          .replace(/((?:api_key|apikey)=)[^&\s]+/gi, "$1[REDACTED]")
           .replace(/(Bearer\s+)[^\s]+/gi, "$1[REDACTED]")
           .replace(/((?:access_)?token=)[^&\s]+/gi, "$1[REDACTED]")
           .replace(/\b(?:gh[pousr]_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+)\b/g, "[REDACTED]");

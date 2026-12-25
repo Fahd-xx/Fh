@@ -7,9 +7,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link id="shBaseFonts" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.48.0" />
+  <link rel="stylesheet" href="style.css?v=1.49.0" />
   <meta name="theme-color" content="#101114" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://api.tvmaze.com https://api.themoviedb.org https://api.github.com https://gist.githubusercontent.com https://itunes.apple.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://api.tvmaze.com https://api.themoviedb.org https://api.github.com https://gist.githubusercontent.com https://itunes.apple.com https://www.omdbapi.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com;" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
 
   <link rel="manifest" href="manifest.json" />
@@ -525,6 +525,13 @@
 
       <!-- Explore Movies Tab (TMDB + key-free iTunes Movies fallback) -->
       <div class="mv-pane" id="mvExplorePane">
+        <div id="mvTmdbPromptBanner" class="mv-tmdb-prompt" style="display:none;">
+          <div class="mv-tmdb-prompt-copy">
+            <strong>محتوى محدود عبر بديل iTunes</strong>
+            <span>أضف مفتاح TMDB المجاني من الإعدادات للحصول على نبذات عربية، تقييمات، طاقم تمثيل، عروض تشويقية، وقوائم حقيقية.</span>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="mvTmdbPromptOpenBtn">إضافة مفتاح TMDB</button>
+        </div>
         <div class="mv-spotlight-host" id="mvSpotlightHost"></div>
         <div id="mvPersonBanner" class="mv-person-banner" style="display:none;"></div>
         <div class="mv-toolbar">
@@ -955,6 +962,20 @@
                 <button type="button" class="btn btn-primary btn-sm" id="tmdbSaveBtn">حفظ المفتاح</button>
                 <button type="button" class="btn btn-sm" id="tmdbTestBtn">اختبار الاتصال</button>
                 <button type="button" class="btn btn-sm" id="tmdbClearBtn">إزالة</button>
+              </div>
+            </div>
+            <div class="backup-option" style="margin-top:14px;">
+              <h4>مصدر تقييمات إضافي: OMDb API (اختياري)</h4>
+              <p>يُستخدم لجلب تقييمات IMDb ومعرفها وبيانات الأفلام الاحتياطية (1000 طلب مجاني يوميا). يُحفظ مفتاحك محليا فقط ولا يُصدَّر ضمن النسخ الاحتياطية.</p>
+              <div class="field full">
+                <label for="omdbKeyInput">OMDb API Key</label>
+                <input id="omdbKeyInput" class="ltr" type="password" placeholder="ألصق مفتاح OMDb هنا..." autocomplete="off" />
+              </div>
+              <div id="omdbStatusText" class="linked-status"></div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+                <button type="button" class="btn btn-primary btn-sm" id="omdbSaveBtn">حفظ المفتاح</button>
+                <button type="button" class="btn btn-sm" id="omdbTestBtn">اختبار الاتصال</button>
+                <button type="button" class="btn btn-sm" id="omdbClearBtn">إزالة</button>
               </div>
             </div>
             <div class="backup-option" style="margin-top:14px;">
@@ -2268,7 +2289,7 @@
       </div>
     </div>
   </div>
-  <script defer src="app.js?v=1.48.0"></script>
+  <script defer src="app.js?v=1.49.0"></script>
   <div class="sh-update-banner" id="shUpdateBanner" role="status" aria-live="polite">
     <span class="sh-update-dot" aria-hidden="true"></span>
     <span class="sh-update-text" id="shUpdateText">يتوفر تحديث جديد لشاشتي</span>
