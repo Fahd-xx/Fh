@@ -1,11 +1,12 @@
-const CACHE_NAME = "shashati-v1.47.0";
+const CACHE_NAME = "shashati-v1.48.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 const BYPASS_API_HOSTS = new Set([
   "api.github.com",
   "gist.githubusercontent.com",
   "api.themoviedb.org",
-  "api.tvmaze.com"
+  "api.tvmaze.com",
+  "itunes.apple.com"
 ]);
 const ALLOWED_OPAQUE_IMG_HOSTS = new Set([
   "image.tmdb.org",
@@ -104,7 +105,7 @@ self.addEventListener("fetch", (e) => {
             if (res && ((res.ok && res.type !== "opaque") || allowOpaque)) {
               pCache.put(req, res.clone()).then(() => {
                 pCache.keys().then((keys) => {
-                  if (keys.length > 280) keys.slice(0, keys.length - 280).forEach((k) => pCache.delete(k));
+                  if (keys.length > 280) return Promise.all(keys.slice(0, keys.length - 280).map((k) => pCache.delete(k)));
                 }).catch(() => {});
               }).catch(() => {});
             }

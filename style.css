@@ -1,4 +1,4 @@
-/* Shashati v1.38.0 — Optimized Stylesheet */
+/* Shashati v1.48.0 — Consolidated Stylesheet */
 :root, [data-theme="cocoa"] {
 --bg-main: #181513;
 --bg-deep: #12100e;
@@ -14431,137 +14431,182 @@ html[data-mode="light"] .cl-search-input {
 }
 
 /* === v1.47.0 Settings Panel Redesign (Desktop Rail + Mobile Bottom Sheet) === */
-#settingsModal > .modal {
+#settingsModal > .modal,
+#settingsModal .modal-settings {
+  width: min(980px, 95vw) !important;
+  max-width: 980px !important;
+  height: min(86vh, 760px) !important;
+  max-height: 86vh !important;
   border-radius: 22px !important;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  max-height: min(88vh, 780px);
-  border: 1px solid var(--border, rgba(255,255,255,0.08));
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  border: 1px solid var(--border, rgba(255,255,255,0.08)) !important;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55) !important;
 }
 #settingsModal .modal-head {
-  padding: 16px 20px !important;
-  border-bottom: 1px solid var(--border, rgba(255,255,255,0.07));
-  gap: 12px;
-  align-items: center;
+  flex-shrink: 0 !important;
+  padding: 15px 20px !important;
+  border-bottom: 1px solid var(--border, rgba(255,255,255,0.08)) !important;
+  gap: 12px !important;
+  align-items: center !important;
 }
 #settingsQuickSearch {
-  height: 38px !important;
+  height: 36px !important;
   border-radius: 999px !important;
   padding-inline: 14px !important;
-  background: var(--bg-elevated, rgba(255,255,255,0.05)) !important;
-  border: 1px solid var(--border, rgba(255,255,255,0.1)) !important;
+  background: transparent !important;
+  border: 0 !important;
   font-size: 0.84rem !important;
-  transition: border-color 0.16s ease, background 0.16s ease;
-}
-#settingsQuickSearch:focus {
-  outline: none;
-  border-color: var(--accent) !important;
 }
 #settingsModal .settings-split {
-  display: grid;
-  grid-template-columns: 228px minmax(0, 1fr);
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: hidden;
+  display: grid !important;
+  grid-template-columns: 228px minmax(0, 1fr) !important;
+  flex-direction: unset !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  position: relative !important;
 }
 #settingsModal .settings-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  position: static !important;
+  inset: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  flex-wrap: nowrap !important;
+  width: 228px !important;
+  max-width: none !important;
+  margin: 0 !important;
+  gap: 6px !important;
   padding: 16px 12px !important;
-  background: var(--bg-elevated, rgba(255,255,255,0.025));
-  border-inline-end: 1px solid var(--border, rgba(255,255,255,0.07));
-  overflow-y: auto;
+  background: var(--bg-elevated, rgba(255,255,255,0.025)) !important;
+  border: 0 !important;
+  border-inline-end: 1px solid var(--border, rgba(255,255,255,0.08)) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  flex-shrink: 0 !important;
 }
 #settingsModal .settings-nav .s-tab {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 44px;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-height: 44px !important;
+  flex: 0 0 auto !important;
   padding: 10px 13px !important;
   border-radius: 12px !important;
-  border: 0 !important;
-  background: transparent;
-  color: var(--text-muted);
-  font-family: inherit;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--text-muted) !important;
+  font-family: inherit !important;
   font-size: 0.85rem !important;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-  text-align: right;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  transition: background 0.15s ease, color 0.15s ease !important;
+  text-align: right !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
 }
 #settingsModal .settings-nav .s-tab:hover {
-  background: rgba(255,255,255,0.05);
-  color: var(--text-main);
+  background: rgba(255,255,255,0.05) !important;
+  color: var(--text-main) !important;
 }
 #settingsModal .settings-nav .s-tab.active {
   background: var(--accent-soft, rgba(245, 158, 11, 0.16)) !important;
   color: var(--accent) !important;
+  border-color: color-mix(in srgb, var(--accent) 34%, transparent) !important;
 }
 #settingsModal .settings-nav .s-tab svg {
-  flex-shrink: 0;
-  opacity: 0.88;
+  width: 17px !important;
+  height: 17px !important;
+  flex-shrink: 0 !important;
+  opacity: 0.9 !important;
+}
+#settingsModal .settings-nav-spacer {
+  display: block !important;
+  flex: 1 1 auto !important;
 }
 #settingsModal .settings-version {
-  margin-top: 8px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--bg-card, rgba(255,255,255,0.035));
-  font-size: 0.74rem;
-  color: var(--text-muted);
+  display: block !important;
+  margin-top: 8px !important;
+  padding: 11px 12px !important;
+  border-radius: 12px !important;
+  background: var(--bg-card, rgba(255,255,255,0.035)) !important;
+  border: 1px solid var(--border, rgba(255,255,255,0.07)) !important;
+  font-size: 0.74rem !important;
+  line-height: 1.5 !important;
+  color: var(--text-muted) !important;
 }
 #settingsModal .settings-content {
-  padding: 18px 22px !important;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain !important;
+  padding: 18px 22px 24px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
 }
 #settingsModal .sh-set-live-preview {
+  flex-shrink: 0 !important;
+  min-height: auto !important;
+  height: auto !important;
+  overflow: visible !important;
+  margin-bottom: 2px !important;
   border-radius: 16px !important;
   padding: 14px !important;
   background: var(--bg-elevated, rgba(255,255,255,0.04)) !important;
-  border: 1px solid var(--border, rgba(255,255,255,0.08)) !important;
+  border: 1px solid var(--border, rgba(255,255,255,0.09)) !important;
 }
 #settingsModal .settings-card,
 #settingsModal .setting-group,
 #settingsModal .s-section {
+  flex-shrink: 0 !important;
   border-radius: 16px !important;
   padding: 15px 16px !important;
   background: var(--bg-elevated, rgba(255,255,255,0.035));
   border: 1px solid var(--border, rgba(255,255,255,0.07));
 }
 #settingsModal .settings-footer {
-  padding: 11px 20px !important;
-  border-top: 1px solid var(--border, rgba(255,255,255,0.07));
-  background: color-mix(in srgb, var(--bg-card) 92%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  flex-shrink: 0 !important;
+  padding: 12px 20px !important;
+  border-top: 1px solid var(--border, rgba(255,255,255,0.08)) !important;
+  background: color-mix(in srgb, var(--bg-card) 94%, transparent) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
 }
 #settingsModal .settings-footer-note {
-  font-size: 0.78rem;
-  color: var(--text-muted);
+  font-size: 0.78rem !important;
+  color: var(--text-muted) !important;
 }
 
 /* Light & OLED refinements */
-html[data-mode="light"] #settingsModal > .modal {
+html[data-mode="light"] #settingsModal > .modal,
+html[data-mode="light"] #settingsModal .modal-settings {
   background: #f8fafc !important;
-  border-color: rgba(15, 23, 42, 0.12);
+  border-color: rgba(15, 23, 42, 0.12) !important;
 }
 html[data-mode="light"] #settingsModal .settings-nav {
-  background: #ffffff;
-  border-inline-end-color: rgba(15, 23, 42, 0.08);
+  background: #ffffff !important;
+  border-inline-end-color: rgba(15, 23, 42, 0.08) !important;
 }
 html[data-mode="light"] #settingsModal .settings-nav .s-tab:hover {
-  background: rgba(15, 23, 42, 0.05);
+  background: rgba(15, 23, 42, 0.05) !important;
 }
 html[data-mode="light"] #settingsModal .settings-card,
 html[data-mode="light"] #settingsModal .setting-group,
@@ -14571,19 +14616,17 @@ html[data-mode="light"] #settingsModal .settings-version {
   background: #ffffff !important;
   border-color: rgba(15, 23, 42, 0.09) !important;
 }
-html[data-mode="light"] #settingsQuickSearch {
-  background: #f1f5f9 !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
-}
-html[data-mode="oled"] #settingsModal > .modal {
+html[data-mode="oled"] #settingsModal > .modal,
+html[data-mode="oled"] #settingsModal .modal-settings {
   background: #000000 !important;
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.12) !important;
 }
 html[data-mode="oled"] #settingsModal .settings-nav,
 html[data-mode="oled"] #settingsModal .settings-card,
 html[data-mode="oled"] #settingsModal .setting-group,
 html[data-mode="oled"] #settingsModal .s-section,
-html[data-mode="oled"] #settingsModal .sh-set-live-preview {
+html[data-mode="oled"] #settingsModal .sh-set-live-preview,
+html[data-mode="oled"] #settingsModal .settings-version {
   background: #0a0a0a !important;
 }
 
@@ -14593,9 +14636,11 @@ html[data-mode="oled"] #settingsModal .sh-set-live-preview {
     align-items: flex-end !important;
     padding: 0 !important;
   }
-  #settingsModal > .modal {
+  #settingsModal > .modal,
+  #settingsModal .modal-settings {
     width: 100% !important;
     max-width: 100% !important;
+    height: 92dvh !important;
     max-height: 92dvh !important;
     border-radius: 22px 22px 0 0 !important;
     border-inline: 0 !important;
@@ -14607,11 +14652,13 @@ html[data-mode="oled"] #settingsModal .sh-set-live-preview {
   #settingsModal .settings-split {
     display: flex !important;
     flex-direction: column !important;
-    overflow: hidden;
+    overflow: hidden !important;
   }
   #settingsModal .settings-nav {
+    position: static !important;
     flex-direction: row !important;
     align-items: center !important;
+    width: 100% !important;
     gap: 6px !important;
     padding: 8px 12px !important;
     border-inline-end: 0 !important;
@@ -14620,7 +14667,7 @@ html[data-mode="oled"] #settingsModal .sh-set-live-preview {
     overflow-y: hidden !important;
     scroll-snap-type: x proximity;
     scrollbar-width: none;
-    flex-shrink: 0;
+    flex-shrink: 0 !important;
   }
   #settingsModal .settings-nav::-webkit-scrollbar {
     display: none;
@@ -14641,10 +14688,87 @@ html[data-mode="oled"] #settingsModal .sh-set-live-preview {
   }
   #settingsModal .settings-content {
     padding: 14px !important;
-    flex: 1 1 auto;
-    min-height: 0;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
   }
   #settingsModal .settings-footer {
     padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
   }
+}
+
+/* === v1.48.0 Full Audit Fixes (Studio Drawer Gap, Light/OLED Contrast, Token Aliases, Landscape) === */
+
+/* Undefined CSS custom property aliases mapped safely to canonical tokens */
+:root {
+  --bg-surface: var(--bg-card);
+  --surface-1: var(--bg-card);
+  --surface-2: var(--bg-elevated, rgba(255, 255, 255, 0.06));
+  --muted: var(--text-muted);
+  --card-bg: var(--bg-card);
+  --accent-ink: var(--accent-text, #111827);
+  --bg-base: var(--bg-main);
+  --sh-card-radius: 14px;
+}
+
+/* Fix Studio drawer dead zone (901px - 959px): restore off-canvas drawer instead of display:none */
+@media (max-width: 959px) {
+  [data-layout="studio"] .studio-sidebar {
+    display: flex !important;
+  }
+}
+
+/* Standardize keyboard-open hide animation on mobileBottomNav */
+@media (max-width: 768px) {
+  body.sh-kb-open #mobileBottomNav,
+  body.sh-kb-open .mobile-bottom-nav {
+    display: grid !important;
+    transform: translateY(140%) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
+
+/* Unified landscape height & dvh modal sizing */
+@media (max-height: 520px) and (orientation: landscape) {
+  .modal-backdrop > .modal {
+    max-height: 94dvh !important;
+  }
+  #mobileBottomNav,
+  .mobile-bottom-nav {
+    --sh-mob-nav-h: 48px;
+    min-height: 48px !important;
+    padding-top: 4px !important;
+    padding-bottom: max(4px, env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* Light-mode contrast fixes for changelog tags, series-card, Quick Glance, and Skeleton */
+html[data-mode="light"] .cl-cat-tag.sec { color: #047857 !important; background: rgba(16, 185, 129, 0.14) !important; }
+html[data-mode="light"] .cl-cat-tag.sync { color: #0369a1 !important; background: rgba(14, 165, 233, 0.14) !important; }
+html[data-mode="light"] .cl-cat-tag.perf { color: #b45309 !important; background: rgba(245, 158, 11, 0.16) !important; }
+html[data-mode="light"] .series-card {
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+html[data-mode="light"] .series-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, rgba(15, 23, 42, 0.2)) !important;
+}
+html[data-mode="light"] .qg-modal {
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+html[data-mode="light"] .sh-skel-card {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+html[data-mode="light"] .cl-acc-head:hover {
+  background: rgba(15, 23, 42, 0.04) !important;
+}
+
+/* OLED consistency */
+html[data-mode="oled"] .qg-modal,
+html[data-mode="oled"] .sh-skel-card {
+  background: #0a0a0a !important;
+}
+html[data-mode="oled"] .series-card {
+  border-color: rgba(255, 255, 255, 0.09) !important;
 }

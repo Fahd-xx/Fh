@@ -1,13 +1,14 @@
 {
   "name": "شاشتي — متتبع المسلسلات",
   "short_name": "شاشتي",
+  "id": "./",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "dir": "rtl",
   "lang": "ar",
-  "background_color": "#0b141a",
-  "theme_color": "#0b141a",
+  "background_color": "#101114",
+  "theme_color": "#101114",
   "icons": [
     {
       "src": "./icon-192.png",

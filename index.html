@@ -7,9 +7,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link id="shBaseFonts" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.47.0" />
-  <meta name="theme-color" content="#0b141a" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://api.tvmaze.com https://api.themoviedb.org https://api.github.com https://gist.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com;" />
+  <link rel="stylesheet" href="style.css?v=1.48.0" />
+  <meta name="theme-color" content="#101114" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://api.tvmaze.com https://api.themoviedb.org https://api.github.com https://gist.githubusercontent.com https://itunes.apple.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com;" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
 
   <link rel="manifest" href="manifest.json" />
@@ -287,7 +287,7 @@
       </div>
       <div class="lite-sub" id="liteSub">وضع الأداء المخفف</div>
       <div class="lite-sticky-bar">
-      <div class="lite-media-switch" id="liteMediaSwitcher" role="tablist" aria-label="نوع المحتوى">
+      <div class="lite-media-switch" id="liteMediaSwitcher" role="group" aria-label="نوع المحتوى">
         <button type="button" class="lite-media-btn active" data-lite-media="series" aria-pressed="true">مسلسلات</button>
         <button type="button" class="lite-media-btn" data-lite-media="movies" aria-pressed="false">أفلام</button>
       </div>
@@ -305,7 +305,7 @@
           <option value="title">الاسم</option>
         </select>
       </div>
-      <div class="lite-chips" id="liteChips" role="tablist" aria-label="تصفية سريعة"></div>
+      <div class="lite-chips" id="liteChips" role="group" aria-label="تصفية سريعة"></div>
       </div>
       <div class="lite-list" id="liteList"></div>
       <button type="button" class="lite-scroll-top" id="liteScrollTopBtn" aria-label="العودة للأعلى" title="العودة للأعلى" hidden>↑</button>
@@ -450,11 +450,11 @@
           <p id="mvHeadSub">مكتبتك الشخصية للأفلام مع استكشاف فوري وعرض متعدد الأنماط</p>
         </div>
         <div class="movies-head-actions">
-          <div class="movies-subtabs" role="tablist" aria-label="أقسام الأفلام">
+          <div class="movies-subtabs" role="group" aria-label="أقسام الأفلام">
             <button type="button" class="mv-subtab" data-mv-tab="library">أفلامي</button>
             <button type="button" class="mv-subtab active" data-mv-tab="explore">استكشف الأفلام</button>
           </div>
-          <div class="mv-view-switcher" id="mvViewSwitcher" role="tablist" aria-label="طريقة عرض الأفلام">
+          <div class="mv-view-switcher" id="mvViewSwitcher" role="group" aria-label="طريقة عرض الأفلام">
             <button type="button" class="mv-view-btn active" data-mv-view="grid" title="شبكة البوسترات">شبكة</button>
             <button type="button" class="mv-view-btn" data-mv-view="cards" title="بطاقات تفصيلية">بطاقات</button>
             <button type="button" class="mv-view-btn" data-mv-view="rows" title="صفوف السينما">صفوف</button>
@@ -725,7 +725,7 @@
       </div>
       <div class="mv-img-lb-stage">
         <button type="button" class="mv-lb-nav prev" id="mvLbPrevBtn" aria-label="الصورة السابقة">›</button>
-        <img id="mvLbImg" src="" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+        <img id="mvLbImg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
         <button type="button" class="mv-lb-nav next" id="mvLbNextBtn" aria-label="الصورة التالية">‹</button>
       </div>
     </div>
@@ -773,7 +773,7 @@
           </button>
           <div class="settings-nav-spacer"></div>
           <div class="settings-version">
-            <strong style="color:var(--text-main); display:block;">شاشتي <span id="settingsAppVer" dir="ltr" style="color:var(--accent);">v1.47.0</span></strong>
+            <strong style="color:var(--text-main); display:block;">شاشتي <span id="settingsAppVer" dir="ltr" style="color:var(--accent);">v1.48.0</span></strong>
             حفظ محلي ومزامنة GitHub Gist خاصة
             <button type="button" class="settings-ver-btn" id="openChangelogBtn">سجل التحديثات</button>
           </div>
@@ -786,7 +786,7 @@
             <div class="sh-set-lp-body">
               <div class="sh-set-lp-kicker">
                 <span>معاينة حية للمظهر</span>
-                <span class="sh-set-lp-pill" id="shLpVerPill" dir="ltr">v1.47.0</span>
+                <span class="sh-set-lp-pill" id="shLpVerPill" dir="ltr">v1.48.0</span>
               </div>
               <div class="sh-set-lp-title" id="shLpThemeName">الكهرمان الليلي</div>
               <div class="sh-set-lp-meta" id="shLpMeta">النمط الكلاسيكي • Cairo • الحلقة 5 من 8</div>
@@ -1168,7 +1168,7 @@
         </div>
       </div>
       <div class="settings-footer">
-        <span class="settings-footer-note">تُحفظ جميع التغييرات تلقائيا • الإصدار <strong id="settingsFooterVer">v1.47.0</strong></span>
+        <span class="settings-footer-note">تُحفظ جميع التغييرات تلقائيا • الإصدار <strong id="settingsFooterVer">v1.48.0</strong></span>
         <button type="button" class="btn btn-primary btn-sm" data-close="settingsModal" style="min-width:110px;">تم</button>
       </div>
     </div>
@@ -1338,7 +1338,7 @@
             <span class="up-radar-sub" id="upRadarSub">جاري تجهيز جدول العروض القادمة...</span>
           </div>
           <div class="up-radar-controls">
-            <div class="up-view-switcher" id="upViewSwitcher" role="tablist" aria-label="طريقة عرض القادمة قريبا">
+            <div class="up-view-switcher" id="upViewSwitcher" role="group" aria-label="طريقة عرض القادمة قريبا">
               <button type="button" class="up-view-btn active" data-up-view="timeline" title="الخط الزمني للعروض المرتقبة">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
                 <span>الخط الزمني</span>
@@ -1366,15 +1366,15 @@
         </div>
         <div class="up-week-summary" id="upWeekSummary" style="display:none;"></div>
         <div class="up-filter-bar">
-          <div class="up-type-chips" id="upTypeChips" role="tablist" aria-label="نوع العمل">
+          <div class="up-type-chips" id="upTypeChips" role="group" aria-label="نوع العمل">
             <button type="button" class="up-chip active" data-up-type="all">الكل</button>
             <button type="button" class="up-chip" data-up-type="tv">مسلسلات</button>
             <button type="button" class="up-chip" data-up-type="movie">أفلام</button>
           </div>
           <input type="search" aria-label="البحث في القادمة قريبا" inputmode="search" id="upSearchInput" class="mv-search" style="min-width:190px;max-width:280px;" placeholder="ابحث في القادمة قريبا..." autocomplete="off" />
         </div>
-        <div class="up-time-chips" id="upTimeChips" role="tablist" aria-label="المدة الزمنية"></div>
-        <div class="tmdb-plat-dock" id="upPlatDock" role="tablist" aria-label="المنصة"></div>
+        <div class="up-time-chips" id="upTimeChips" role="group" aria-label="المدة الزمنية"></div>
+        <div class="tmdb-plat-dock" id="upPlatDock" role="group" aria-label="المنصة"></div>
         <div id="upMoviesHost" class="mv-upcoming-strip" style="display:none; margin-bottom:14px;"></div>
         <div class="up-radar-views-host" id="upRadarGrid"></div>
       </section>
@@ -1386,7 +1386,7 @@
         </div>
 
         <div id="tmdbCatBody">
-          <div class="tmdb-plat-dock" id="tmdbPlatDock" role="tablist" aria-label="اختر المنصة"></div>
+          <div class="tmdb-plat-dock" id="tmdbPlatDock" role="group" aria-label="اختر المنصة"></div>
           <div class="tmdb-mood-bar" id="tmdbMoodBar" role="group" aria-label="اكتشاف حسب المزاج">
             <button type="button" class="mood-chip" data-mood="short">قصير وممتع</button>
             <button type="button" class="mood-chip" data-mood="thriller">مشوق ومثير</button>
@@ -1517,7 +1517,7 @@
     </div>
     <div class="lb-stage" id="lbStage">
       <button type="button" class="lb-nav lb-prev" id="lbPrevBtn" aria-label="الصورة السابقة" dir="ltr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
-      <img loading="lazy" class="lb-img" id="lbImg" src="" alt="" decoding="async" />
+      <img loading="lazy" class="lb-img" id="lbImg" alt="" decoding="async" />
       <button type="button" class="lb-nav lb-next" id="lbNextBtn" aria-label="الصورة التالية" dir="ltr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
     </div>
     <div class="lb-dock" id="lbDock">
@@ -1658,7 +1658,7 @@
           <!-- Right Showcase Column -->
           <div class="hybrid-poster-col">
             <div class="hybrid-poster-frame" id="hybridPosterFrame">
-              <img decoding="async" loading="lazy" id="previewImg" src="" alt="" />
+              <img decoding="async" loading="lazy" id="previewImg" alt="" />
               <div id="previewFallback" class="poster-fallback" style="display:none;">
                 <div class="poster-fallback-title" id="previewFbTitle"></div>
                 <div class="poster-fallback-ep" id="previewFbEp"></div>
@@ -1948,7 +1948,7 @@
         <div>
           <div class="modal-title" id="changelogModalTitle">ما الجديد في شاشتي</div>
           <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
-            <span class="changelog-ver-pill" id="changelogVerPill">v1.47.0</span>
+            <span class="changelog-ver-pill" id="changelogVerPill">v1.48.0</span>
             <span style="font-size:0.75rem; color:var(--text-muted);" id="changelogDateText"></span>
           </div>
         </div>
@@ -2268,7 +2268,7 @@
       </div>
     </div>
   </div>
-  <script defer src="app.js?v=1.47.0"></script>
+  <script defer src="app.js?v=1.48.0"></script>
   <div class="sh-update-banner" id="shUpdateBanner" role="status" aria-live="polite">
     <span class="sh-update-dot" aria-hidden="true"></span>
     <span class="sh-update-text" id="shUpdateText">يتوفر تحديث جديد لشاشتي</span>
