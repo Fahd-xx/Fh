@@ -1,4 +1,4 @@
-/* Shashati v1.49.0 — Consolidated Stylesheet */
+/* Shashati v1.50.0 — Consolidated Stylesheet */
 :root, [data-theme="cocoa"] {
 --bg-main: #181513;
 --bg-deep: #12100e;
@@ -705,7 +705,7 @@ overflow: hidden !important;
 overscroll-behavior: none !important;
 }
 .modal-backdrop {
-position: fixed; inset: 0; z-index: 80; background: rgba(10, 8, 6, 0.72);
+position: fixed; inset: 0; z-index: 1200; background: rgba(10, 8, 6, 0.72);
 backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; padding: 20px;
 opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
 overscroll-behavior: contain; touch-action: none;
@@ -1122,7 +1122,7 @@ flex-wrap: wrap;
 .hybrid-title { font-size: 1.35rem; }
 .hybrid-footer { padding: 12px 18px; }
 }
-@media (max-width: 960px) {
+@media (max-width: 959px) {
 .hero-grid { grid-template-columns: 1fr; }
 .hero-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 }
@@ -1251,7 +1251,7 @@ min-width: 0;
 width: 38px;
 height: 38px;
 border-radius: 12px;
-background: linear-gradient(135deg, var(--accent), rgba(212, 175, 122, 0.45));
+background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, transparent));
 color: var(--accent-text);
 display: grid;
 place-items: center;
@@ -2609,7 +2609,7 @@ flex-wrap: wrap;
 .pin-overlay {
 position: fixed;
 inset: 0;
-z-index: 2000;
+z-index: 12000;
 background: var(--bg-main, #181513);
 display: none;
 align-items: center;
@@ -2854,7 +2854,7 @@ flex-wrap: nowrap;
 padding: 9px 16px;
 box-shadow: 0 8px 22px rgba(212, 175, 122, 0.28);
 }
-@media (max-width: 960px) {
+@media (max-width: 959px) {
 #imageLightbox .lb-dock {
 grid-template-columns: 1fr;
 gap: 10px;
@@ -4901,7 +4901,7 @@ background: rgba(255, 255, 255, 0.075) !important;
 }
 .d-genre-chip.active,
 .d-plat-chip.active {
-color: #16110e !important;
+color: var(--accent-text, #16110e) !important;
 background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 78%, #fff)) !important;
 border-color: transparent !important;
 font-weight: 800 !important;
@@ -6544,7 +6544,7 @@ flex-shrink: 0;
 }
 .lite-plus-btn:active {
 background: var(--accent);
-color: #16110e;
+color: var(--accent-text, #16110e);
 }
 .lite-status-dot {
 width: 10px;
@@ -6571,7 +6571,7 @@ color: var(--accent) !important;
 }
 .tmdb-orig-tab.active {
 background: var(--accent) !important;
-color: #16110e !important;
+color: var(--accent-text, #16110e) !important;
 }
 .tmdb-cat-panel {
 display: flex;
@@ -8754,7 +8754,7 @@ background: #facc15;
 .up-cal-cell { position: relative; }
 .sh-update-banner {
 position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-z-index: 10070; display: none; align-items: center; gap: 12px;
+z-index: 10030; display: none; align-items: center; gap: 12px;
 padding: 10px 14px 10px 12px; border-radius: 999px;
 background: rgba(20, 23, 38, 0.96);
 border: 1px solid rgba(145, 168, 255, 0.45);
@@ -9623,7 +9623,7 @@ color: var(--text-muted);
 --header-bg: rgba(18, 16, 17, 0.84); --border: rgba(255, 255, 255, 0.09); --border-soft: rgba(255, 255, 255, 0.05);
 --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 --text-main: #f5f0f0; --text-muted: #a6999b; --text-dim: #75686b;
---accent: #f43f5e; --accent-hover: #fb7185; --accent-text: #fff5f6; --accent-soft: rgba(244, 63, 94, 0.16);
+--accent: #f43f5e; --accent-hover: #fb7185; --accent-text: #18060a; --accent-soft: rgba(244, 63, 94, 0.16);
 --orb1: rgba(244, 63, 94, 0.16); --orb2: rgba(190, 24, 93, 0.1);
 --text: var(--text-main); --card: var(--bg-card); --surface: var(--bg-deep);
 }
@@ -10692,7 +10692,7 @@ body.sh-night-dim .hero-card:hover .hero-bg {
   color: var(--text-main) !important;
   opacity: 1 !important;
 }
-[data-mode="light"] .platforms-strip .platform-chip {
+[data-mode="light"] .platforms-strip .platform-chip:not(.active) {
   background: rgba(15, 23, 42, 0.045) !important;
   color: #334155 !important;
 }
@@ -10708,7 +10708,7 @@ body.sh-night-dim .hero-card:hover .hero-bg {
 [data-mode="light"] .platforms-strip .platform-chip[data-platform="Apple TV+"] .plat-dot {
   background: #475569 !important;
 }
-[data-mode="oled"] .platforms-strip .platform-chip {
+[data-mode="oled"] .platforms-strip .platform-chip:not(.active) {
   background: #0d0e11 !important;
   border-color: rgba(255, 255, 255, 0.07) !important;
 }
@@ -11147,10 +11147,10 @@ body.sh-night-dim .hero-card:hover .hero-bg {
   position: relative;
   touch-action: pan-y;
   transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-  will-change: transform;
 }
 .lite-row.is-swiping {
   transition: none !important;
+  will-change: transform;
 }
 .lite-row.is-swipe-plus {
   border-color: var(--accent) !important;
@@ -12839,7 +12839,11 @@ mark.sh-hl {
 #shGlobalScrollTop,
 #liteScrollTopBtn {
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  z-index: 940;
+  z-index: 72;
+}
+[data-layout="lite"] #liteScrollTopBtn {
+  bottom: calc(var(--sh-mob-nav-h, 64px) + env(safe-area-inset-bottom, 0px) + 14px);
+  box-shadow: none !important;
 }
 @media (max-width: 900px) {
   #shGlobalScrollTop,
@@ -12931,9 +12935,9 @@ html[data-mode="oled"] .sh-main-search-drop {
   background: #0a0a0c;
   border-color: rgba(255, 255, 255, 0.14);
 }
-html[data-mode="oled"] .sh-sv-chip,
-html[data-mode="oled"] .sh-op-chip,
-html[data-mode="oled"] .sh-tl-chip {
+html[data-mode="oled"] .sh-sv-chip:not(.active),
+html[data-mode="oled"] .sh-op-chip:not(.active),
+html[data-mode="oled"] .sh-tl-chip:not(.active) {
   background: #111114;
   border-color: rgba(255, 255, 255, 0.16);
 }
@@ -13244,9 +13248,9 @@ html[data-mode="oled"] {
 }
 
 /* Light Mode Overrides for Previously Hard-Coded White-Alpha !important Surfaces */
-html[data-mode="light"] .d-genre-chip,
-html[data-mode="light"] .d-plat-chip,
-html[data-mode="light"] .d-toggle-pill,
+html[data-mode="light"] .d-genre-chip:not(.active),
+html[data-mode="light"] .d-plat-chip:not(.active),
+html[data-mode="light"] .d-toggle-pill:not(.active),
 html[data-mode="light"] .discover-filters-stack .sort-select,
 html[data-mode="light"] header.topbar .search-box input,
 html[data-mode="light"] header.topbar .topbar-icon-btn,
@@ -13273,11 +13277,22 @@ html[data-mode="oled"] .d-card {
   background: #050507 !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
 }
-html[data-mode="oled"] .d-genre-chip,
-html[data-mode="oled"] .d-plat-chip,
-html[data-mode="oled"] .d-toggle-pill {
+html[data-mode="oled"] .d-genre-chip:not(.active),
+html[data-mode="oled"] .d-plat-chip:not(.active),
+html[data-mode="oled"] .d-toggle-pill:not(.active) {
   background: #0d0d10 !important;
   border-color: rgba(255, 255, 255, 0.16) !important;
+}
+html[data-mode="oled"] .d-genre-chip.active,
+html[data-mode="oled"] .d-plat-chip.active {
+  color: #16110e !important;
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 78%, #fff)) !important;
+  border-color: color-mix(in srgb, var(--accent) 85%, #fff) !important;
+}
+html[data-mode="oled"] .d-genre-chip.active .d-chip-cnt,
+html[data-mode="oled"] .d-plat-chip.active .d-chip-cnt {
+  color: #16110e !important;
+  background: rgba(22, 17, 14, 0.18) !important;
 }
 
 /* Unified Landscape Phone Rule (500px + 520px merged) */
@@ -13300,14 +13315,12 @@ html[data-mode="oled"] .d-toggle-pill {
 @media (pointer: coarse) {
   .sh-sv-del,
   .search-clear-btn,
-  .lite-clear-btn,
   .mapp-rank-pill,
   .rw-step {
     position: relative;
   }
   .sh-sv-del::after,
   .search-clear-btn::after,
-  .lite-clear-btn::after,
   .mapp-rank-pill::after,
   .rw-step::after {
     content: "";
@@ -13357,7 +13370,6 @@ html[data-mode="light"] {
 
 /* Phase 4: Tap-target comfort expansion (invisible hit area via ::after where appropriate) */
 .search-clear-btn,
-.lite-clear-btn,
 .rw-step,
 .mapp-plus-btn,
 .step-btn,
@@ -13368,7 +13380,6 @@ html[data-mode="light"] {
 }
 @media (pointer: coarse) {
   .search-clear-btn::after,
-  .lite-clear-btn::after,
   .rw-step::after,
   .mapp-plus-btn::after,
   .fav-star-btn::after,
@@ -13639,8 +13650,7 @@ html[data-mode="light"] [data-layout="studio"] .d-card:hover {
 /* Phase 5 & 6: Smooth reduced motion & off-screen scroll performance */
 @media (max-width: 768px) {
   .card,
-  .mapp-card,
-  .lite-row {
+  .mapp-card {
     contain-intrinsic-size: auto 280px;
   }
 }
@@ -13789,7 +13799,7 @@ html[data-mode="light"] [data-layout="studio"] .d-card:hover {
 /* 1. Widen Lite Mode on desktop viewports so it uses screen space comfortably */
 @media (min-width: 960px) {
   [data-layout="lite"] .lite-app-view {
-    max-width: 960px;
+    max-width: 959px;
     padding-inline: 20px;
   }
 }
@@ -14853,4 +14863,187 @@ html[data-mode="oled"] .series-card {
 [data-mode="oled"] .dd-cast-chip {
   background: #0a0a0c;
   border-color: rgba(255, 255, 255, 0.16);
+}
+
+/* === Shashati v1.49.0 Lite & Mobile Audit Fixes === */
+.lite-clear-btn {
+  position: absolute !important;
+  inset-inline-end: 6px;
+}
+@media (pointer: coarse) {
+  .lite-clear-btn::after {
+    content: "";
+    position: absolute;
+    inset: -11px;
+  }
+}
+/* Ensure floating FAB & undo bar never cover open modals */
+.sh-top-fab,
+.sh-global-scroll-top,
+.lite-scroll-top {
+  z-index: 72;
+}
+.sh-mobile-undo-bar {
+  z-index: 75;
+}
+/* Touch targets >= 44px in Lite Mode */
+.lite-icon-btn {
+  min-width: 44px !important;
+  min-height: 44px !important;
+}
+.lite-minus-btn,
+.lite-mv-toggle {
+  min-width: 44px !important;
+  min-height: 44px !important;
+}
+@media (max-width: 430px) {
+  .lite-scroll-top,
+  .sh-global-scroll-top {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+}
+/* Contrast fixes: Lite chips/pills & active counts */
+.lite-chip.active .lite-chip-n {
+  opacity: 1 !important;
+}
+html[data-mode="light"] .lite-pill,
+html[data-mode="light"] .lite-rate {
+  color: #92400e !important;
+}
+html[data-mode="dark"] .search-box input::placeholder,
+html[data-mode="oled"] .search-box input::placeholder {
+  color: #8b95a5 !important;
+}
+/* Strip redundant blur/shadow inside Lite Mode */
+[data-layout="lite"] .lite-sticky-bar {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* Unified landscape bottom nav height */
+@media (max-height: 520px) and (orientation: landscape) {
+  :root {
+    --sh-mob-nav-h: 56px;
+  }
+  #mobileBottomNav {
+    min-height: 54px !important;
+    height: auto !important;
+  }
+}
+
+/* === Theme: Shashati Aurora (Default — matches icon-512.png) === */
+[data-theme="shashati_aurora"],
+[data-theme="shashati_aurora"][data-mode="dark"] {
+  --bg-main: #0c141b;
+  --bg-deep: #070d12;
+  --bg-card: #131f2a;
+  --bg-card-hover: #192a39;
+  --bg-elevated: #1e3142;
+  --header-bg: rgba(12, 20, 27, 0.86);
+  --border: rgba(98, 217, 235, 0.14);
+  --border-soft: rgba(98, 217, 235, 0.07);
+  --inner-highlight: inset 0 1px 0 rgba(98, 217, 235, 0.1);
+  --text-main: #eef7f9;
+  --text-muted: #9eb7c2;
+  --text-dim: #88a0ae;
+  --accent: #2eceb0;
+  --accent-2: #18bfda;
+  --accent-hover: #49e0c3;
+  --accent-text: #041918;
+  --accent-soft: rgba(46, 206, 176, 0.16);
+  --orb1: rgba(46, 206, 176, 0.16);
+  --orb2: rgba(24, 191, 218, 0.12);
+  --text: var(--text-main);
+  --card: var(--bg-card);
+  --surface: var(--bg-deep);
+}
+[data-theme="shashati_aurora"][data-mode="light"] {
+  --bg-main: #f3fafb;
+  --bg-deep: #e6f2f5;
+  --bg-card: #ffffff;
+  --bg-card-hover: #eef7f9;
+  --bg-elevated: #ffffff;
+  --header-bg: rgba(243, 250, 251, 0.88);
+  --border: rgba(12, 74, 86, 0.14);
+  --border-soft: rgba(12, 74, 86, 0.07);
+  --text-main: #0c1f28;
+  --text-muted: #3d5d6b;
+  --text-dim: #53717f;
+  --accent: #0f766e;
+  --accent-2: #0369a1;
+  --accent-hover: #0a5f59;
+  --accent-text: #ffffff;
+  --accent-soft: rgba(11, 138, 135, 0.12);
+  --orb1: rgba(46, 206, 176, 0.14);
+  --orb2: rgba(24, 191, 218, 0.1);
+  --text: var(--text-main);
+  --card: var(--bg-card);
+  --surface: var(--bg-deep);
+}
+[data-theme="shashati_aurora"][data-mode="oled"] {
+  --bg-main: #000000;
+  --bg-deep: #000000;
+  --bg-card: #081016;
+  --bg-card-hover: #0d1821;
+  --bg-elevated: #11202c;
+  --header-bg: rgba(0, 0, 0, 0.92);
+  --border: rgba(46, 206, 176, 0.18);
+  --border-soft: rgba(46, 206, 176, 0.08);
+  --text-main: #f0f9fa;
+  --text-muted: #9ab5c0;
+  --text-dim: #819aa7;
+  --accent: #2eceb0;
+  --accent-2: #18bfda;
+  --accent-hover: #49e0c3;
+  --accent-text: #041918;
+  --accent-soft: rgba(46, 206, 176, 0.18);
+  --orb1: rgba(46, 206, 176, 0.08);
+  --orb2: rgba(24, 191, 218, 0.06);
+  --text: var(--text-main);
+  --card: var(--bg-card);
+  --surface: var(--bg-deep);
+}
+[data-theme="shashati_aurora"] .btn-primary,
+[data-theme="shashati_aurora"] .d-genre-chip.active,
+[data-theme="shashati_aurora"] .d-plat-chip.active,
+[data-theme="shashati_aurora"] .lite-chip.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2, #18bfda)) !important;
+  color: var(--accent-text, #041918) !important;
+  border-color: transparent !important;
+}
+/* Real App Icon inside Header Brand Box */
+.brand-icon.brand-icon-img {
+  padding: 0 !important;
+  overflow: hidden;
+  background: var(--bg-deep, #0d161d);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.brand-app-icon {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: inherit;
+}
+
+/* === Shashati v1.50.0 Design & Contrast Polish === */
+[data-mode="light"] .dd-next-ep {
+  color: color-mix(in srgb, var(--accent) 78%, #000);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+}
+[data-mode="light"] .mv-tmdb-prompt-copy strong {
+  color: color-mix(in srgb, var(--accent) 85%, #000);
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  :root {
+    --sh-mob-nav-h: 54px;
+  }
+  #mobileBottomNav {
+    min-height: 54px;
+    height: auto;
+  }
 }

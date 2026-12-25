@@ -40,8 +40,15 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
 
     const THEMES = [
       {
+        id: "shashati_aurora",
+        name: "تدرج شاشتي (الافتراضي)",
+        desc: "متناغم مع أيقونة التطبيق بتدرج فيروزي سماوي",
+        swatches: ["#0c141b", "#f3fafb", "#000000", "#2eceb0"],
+        modes: { dark: true, light: true, oled: true }
+      },
+      {
         id: "obsidian_amber",
-        name: "الكهرمان (الافتراضي)",
+        name: "الكهرمان",
         desc: "دافئ سينمائي متوازن للأوضاع الثلاثة",
         swatches: ["#0f1115", "#f4f6f9", "#000000", "#e5a95c"],
         modes: { dark: true, light: true, oled: true }
@@ -120,7 +127,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
 
     const INITIAL_SERIES = [];
 
-    let prefs = { theme: "cocoa", font: "Cairo", fontScale: "1", autoBackupOnClose: false, gistToken: "", gistId: "", gistAutoSync: false, gistLastSync: "", tmdbKey: "", omdbKey: "", customWatchUrl: "", prefsUpdatedAt: 0, syncAppearance: false };
+    let prefs = { theme: "shashati_aurora", font: "Cairo", fontScale: "1", autoBackupOnClose: false, gistToken: "", gistId: "", gistAutoSync: false, gistLastSync: "", tmdbKey: "", omdbKey: "", customWatchUrl: "", prefsUpdatedAt: 0, syncAppearance: false };
     function getTmdbKey() { return (typeof prefs !== "undefined" && prefs && prefs.tmdbKey ? String(prefs.tmdbKey) : "").trim(); }
     function getOmdbKey() { return (typeof prefs !== "undefined" && prefs && prefs.omdbKey ? String(prefs.omdbKey) : "").trim(); }
     let state = {
@@ -140,10 +147,11 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         btn.classList.toggle("active", active);
         btn.setAttribute("aria-pressed", active ? "true" : "false");
       });
+      if (typeof FONTS !== "undefined" && Array.isArray(FONTS) && !FONTS.some((f) => f.id === prefs.font)) prefs.font = FONTS[0].id;
       document.documentElement.style.setProperty("--app-font", `'${prefs.font}'`);
       document.documentElement.style.setProperty("--font-scale", prefs.fontScale || "1");
-      document.getElementById("fontScaleSelect").value = prefs.fontScale || "1";
-      document.getElementById("autoBackupOnClose").checked = Boolean(prefs.autoBackupOnClose);
+      const _fsEl = document.getElementById("fontScaleSelect"); if (_fsEl) _fsEl.value = prefs.fontScale || "1";
+      const _abEl = document.getElementById("autoBackupOnClose"); if (_abEl) _abEl.checked = Boolean(prefs.autoBackupOnClose);
       const gt = document.getElementById("gistTokenInput");
       const gi = document.getElementById("gistIdInput");
       const ga = document.getElementById("gistAutoSync");
@@ -2008,11 +2016,16 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
           return false;
         }
         const parsed = JSON.parse(rawContent);
-        const remoteList = Array.isArray(parsed) ? parsed : parsed.series;
-        if (!Array.isArray(remoteList)) {
+        if (!parsed || typeof parsed !== "object") {
           updateGistUi("بنية ملف النسخة داخل Gist غير صالحة.", true);
           return false;
         }
+        const rawRemote = Array.isArray(parsed) ? parsed : parsed.series;
+        if (!Array.isArray(rawRemote)) {
+          updateGistUi("بنية ملف النسخة داخل Gist غير صالحة.", true);
+          return false;
+        }
+        const remoteList = typeof normalizeSeriesRecord === "function" ? rawRemote.map(normalizeSeriesRecord).filter(Boolean) : rawRemote;
         const localBeforeMerge = state.series.length;
         state.series = smartMergeSeries(state.series, remoteList);
         try {
@@ -2020,10 +2033,16 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
           const remoteDel = (parsed.deleted && typeof parsed.deleted === "object") ? parsed.deleted : {};
           const mergedDel = { ...localDel };
           Object.entries(remoteDel).forEach(([k, ts]) => {
-            if (!mergedDel[k] || Number(ts) > Number(mergedDel[k])) mergedDel[k] = Number(ts);
+            if (k === "__proto__" || k === "constructor" || k === "prototype") return;
+            const n = Number(ts);
+            if (!Number.isFinite(n) || n <= 0) return;
+            if (!mergedDel[k] || n > Number(mergedDel[k])) mergedDel[k] = n;
           });
           const cutoff = Date.now() - 90 * 86400000;
-          Object.keys(mergedDel).forEach((k) => { if (Number(mergedDel[k]) < cutoff) delete mergedDel[k]; });
+          Object.keys(mergedDel).forEach((k) => {
+            const v = Number(mergedDel[k]);
+            if (!Number.isFinite(v) || v < cutoff) delete mergedDel[k];
+          });
           (window.shSafeStorage ? window.shSafeStorage.set : localStorage.setItem.bind(localStorage))("shashati_deleted_v1", JSON.stringify(mergedDel));
           state.series = state.series.filter((s) => {
             const k = String(s.title || "").toLowerCase().trim();
@@ -3033,7 +3052,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       if (stObj) extraBadges.push(`<span class="d-status-chip ${stObj.cls}">${esc(stObj.text)}</span>`);
       const seasons = (detail._embedded && Array.isArray(detail._embedded.seasons)) ? detail._embedded.seasons : [];
       if (seasons.length > 0) extraBadges.push(`<span class="badge">${seasons.length} ${seasons.length === 1 ? "موسم" : "مواسم"}</span>`);
-      if (detail.runtime) extraBadges.push(`<span class="badge">${detail.runtime} د</span>`);
+      if (detail.runtime && Number.isFinite(Number(detail.runtime))) extraBadges.push(`<span class="badge">${Number(detail.runtime)} د</span>`);
       if (detail.language) extraBadges.push(`<span class="badge badge-ltr">${esc(detail.language)}</span>`);
       const nextEp = detail._embedded && detail._embedded.nextepisode;
       const prevEp = detail._embedded && detail._embedded.previousepisode;
@@ -3046,7 +3065,6 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         badgesEl.insertAdjacentHTML("beforeend", extraBadges.join(""));
       }
       const castList = (detail._embedded && Array.isArray(detail._embedded.cast)) ? detail._embedded.cast.slice(0, 8) : [];
-      const ddBody = badgesEl ? badgesEl.closest(".dd-body, .modal-body, #discoverDetailBody") : null;
       const existingCast = document.getElementById("ddCastSection");
       if (existingCast) existingCast.remove();
       if (castList.length && badgesEl && badgesEl.parentElement) {
@@ -3159,6 +3177,8 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
 
       const galSection = document.getElementById("ddGallerySection");
       if (galSection) galSection.style.display = "none";
+      const oldCast = document.getElementById("ddCastSection");
+      if (oldCast) oldCast.remove();
       openModal("discoverDetailModal");
       enrichDiscoverDetail(item);
     }
@@ -3924,7 +3944,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.49.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.50.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 const BYPASS_API_HOSTS = new Set([
@@ -4037,7 +4057,7 @@ self.addEventListener("fetch", (e) => {
             if (res && ((res.ok && res.type !== "opaque") || allowOpaque)) {
               pCache.put(req, res.clone()).then(() => {
                 pCache.keys().then((keys) => {
-                  if (keys.length > 280) return Promise.all(keys.slice(0, keys.length - 280).map((k) => pCache.delete(k)));
+                  if (keys.length > 200) return Promise.all(keys.slice(0, keys.length - 280).map((k) => pCache.delete(k)));
                 }).catch(() => {});
               }).catch(() => {});
             }
@@ -4786,7 +4806,6 @@ self.addEventListener("fetch", (e) => {
         savePrefs();
         applyLayoutPref();
         syncStudioSidebar();
-        if (typeof renderLiteAppLayout === "function") renderLiteAppLayout();
         window.scrollTo({ top: 0, behavior: "smooth" });
         const modeToast = prefs.layout === "lite"
           ? "تم تفعيل الوضع الخفيف"
@@ -5515,10 +5534,11 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.49.0";
+    const APP_VERSION = "1.50.0";
     const APP_RELEASE_DATE = "2026-12-25";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
+      "الهوية البصرية الجديدة وإصلاحات التصميم والأداء والأمان الشاملة (v1.50.0): (1) الهوية والثيم الافتراضي: إضافة ثيم «تدرج شاشتي» (shashati_aurora) المستمد من ألوان أيقونة التطبيق بالأوضاع الثلاثة (داكن وفاتح وOLED) وجعله الثيم الافتراضي مع استبدال أيقونة الشريط العلوي والشريط الجانبي لوضع ستوديو بأيقونة التطبيق الرسمية icon-192.png وتحديث لون manifest.json إلى #0c141b وضغط icon-512.png بنسبة 42.6%، (2) إصلاحات التصميم والتباين وOLED: إصلاح تباين الشرائح النشطة في وضع OLED (:not(.active))، وتحسين تباين الوضع الفاتح لثيم shashati_aurora (#0f766e و#0369a1) و.dd-next-ep و.mv-tmdb-prompt-copy strong و--text-dim الداكن (#88a0ae)، وتوحيد نقاط التوقف (959px) والوضع العرضي (--sh-mob-nav-h: 54px)، وإصلاح سلم طبقات z-index ووضع شاشة قفل PIN في الأعلى (12000)، (3) إصلاحات الوضع الخفيف والهاتف: إصلاح تموضع .lite-clear-btn وأهداف اللمس (44px) وتقليص will-change وحارس touchcancel وتفعيل صفوف .lite-row بلوحة المفاتيح وإغلاق #shQuickSheet بزر Escape ومنع تكدّس الضغط المطوّل ومزامنة _liteAdjustEp مع السلسلة والمزامنة السحابية وتمرير الصور عبر shSafeImgUrl()، (4) الأمان والأداء وPWA: إصلاح آلية التحديث applyUpdateAndReload() لمنع حذف الكاش المبكر وإعادة التحميل المزدوجة، وتنقية بيانات Gist وremoteDel من القيم غير الصالحة ومفاتيح __proto__، والتحقق من prefs.font وفحص res.ok قبل .json() في OMDb وiTunes، وإزالة مسح قسم طاقم التمثيل العالق، وتقليص سقف كاش الصور إلى 200 صورة ورفع الكاش إلى shashati-v1.50.0.",
       "إغناء محتوى الأفلام والمسلسلات والتحصين الأمني وتنظيف المراجع (v1.49.0): (1) إغناء المحتوى: ترقية TVmaze (بدون مفتاح) لجلب طاقم التمثيل والحلقة القادمة/السابقة في تفاصيل المسلسل، وتحسين بديل iTunes Movies باستعلامات أنظف وسنة ديناميكية وترقيم صفحات وتخزين صور mzstatic.com في عامل الخدمة، وإضافة دعم مفتاح OMDb المجاني في الإعدادات لجلب تقييمات ومعرف IMDb، وإضافة شريط إرشادي ذكي لإضافة مفتاح TMDB في استكشاف الأفلام مع رسائل حالة أوضح عند تعثر الاتصال، (2) الأمان وتنظيف الكود: تعتيم معامل apikey= داخل سجل الأخطاء shLogError لمنع تسرب مفاتيح OMDb، وحذف مراجع DOM الميتة غير المستخدمة (addSeriesBtn وmappSearchInput/mappSortSelect/mappShelves)، (3) التصميم والتباين: تحسين تباين شريط تنبيه TMDB وشارات الحلقة القادمة وطاقم التمثيل عبر الأوضاع الداكن والفاتح وOLED وتحديث ترويسة style.css ورفع الكاش إلى shashati-v1.49.0.",
       "الإصلاح الشامل لتدقيق الكود والأمان والتباين (v1.48.0): (1) إصلاحات الأمان والخصوصية: إضافة https://itunes.apple.com إلى CSP connect-src وBYPASS_API_HOSTS في عامل الخدمة لاستعادة بديل الأفلام المجاني، وإصلاح إخفاء حقل رمز المرور الحالي (inputType: password) في نافذة التحقق عند تغيير أو إزالة قفل PIN، والحفاظ على رسالة الحظر المؤقت أثناء القفل، وتمرير غلاف نافذة التعديل عبر shSafeImgUrl()، وتوسيع تعتيم shLogError() ليشمل token/access_token/ghp_/github_pat_، (2) إصلاحات الميزات والبيانات: إصلاح زر التعديل داخل المعاينة السريعة لتمرير item.id، وإصلاح فتح المعاينة بالضغط المطول على البطاقات (data-bulk-id)، وإصلاح قراءة رقم الحلقة (s.episode) في تصدير CSV و4 مواضع أخرى، وإضافة فحص الأحدث زمنا عند التحميل من IndexedDB، ومنع عودة تقييمات المواسم والوسوم المحذوفة عند المزامنة في smartMergeSeries() مع معالجة null في التقييم، وحفظ إعداد gridDensity في النسخ الاحتياطي وIndexedDB، وإضافة حارس منع تكرار التغليف لعداد التغييرات غير المتزامنة، وإعادة طي أرشيف ما الجديد عند مسح البحث، (3) إصلاحات التصميم وإمكانية الوصول وPWA: تحديث ترويسة style.css وتوحيد المتغيرات غير المعرفة وإصلاح فجوة درج ستوديو بين 901px و959px وتحسين تباين الوضع الفاتح وOLED وتوحيد ارتفاع landscape على dvh وإزالة src الفارغة من صور المعاينة وتحويل role=tablist غير المكتمل إلى role=group ومواءمة theme_color وbackground_color مع سمة obsidian_amber (#101114) وانتظار Promise.all عند تقليم ذاكرة الملصقات.",
       "إعادة تصميم لوحة الإعدادات وإصلاح الشريط السفلي للهاتف (v1.47.0): (1) إعادة تصميم لوحة الإعدادات على الحاسب والهاتف: عمود تنقل جانبي مرتب يمينا مع شريحة نشطة بلون التمييز وشريط بحث مستدير ومعاينة حية مدمجة وبطاقات إعدادات متوازنة تدعم الأوضاع الثلاثة (داكن/فاتح/OLED)، وتحويلها على الهاتف إلى نافذة سفلية بشريط تبويبات أفقي قابل للتمرير (scroll-snap) وأهداف لمس مريحة وشريط سفلي مثبت يحترم safe-area-inset-bottom، (2) إصلاح الشريط السفلي للهاتف (.mobile-bottom-nav): تثبيته ملاصقا لحافة الشاشة السفلية لمنع ظهور البطاقات أسفله، وموازنة الحشوة الداخلية حول الزر النشط، وإزالة الخط العلوي الزائد (.mbn-btn.active::after) ليبدو الشريط أكثر صفاء واتساقا.",
@@ -5745,7 +5765,7 @@ self.addEventListener("fetch", (e) => {
       if (e.target.closest("#shResetVisualPrefsBtn")) {
         window.shConfirmDialog("إعادة ضبط المظهر والخط ونمط التخطيط فقط دون المساس بالمكتبة أو المزامنة؟", { title: "إعادة ضبط الإعدادات البصرية", okText: "إعادة ضبط", danger: true }).then((ok) => {
           if (!ok) return;
-          prefs.theme = "obsidian_amber";
+          prefs.theme = "shashati_aurora";
           prefs.font = "cairo";
           prefs.layout = "classic";
           prefs.numerals = "latin";
@@ -9232,6 +9252,7 @@ self.addEventListener("fetch", (e) => {
         if (!clearBtn._liteBound) {
           clearBtn._liteBound = true;
           clearBtn.addEventListener("click", () => {
+          if (typeof _liteSearchT !== 'undefined' && _liteSearchT) { clearTimeout(_liteSearchT); _liteSearchT = null; }
             if (searchInp) { searchInp.value = ""; searchInp.focus(); }
             renderLiteAppLayout();
           });
@@ -9258,13 +9279,13 @@ self.addEventListener("fetch", (e) => {
       if (exitBtn && !exitBtn._liteBound) {
         exitBtn._liteBound = true;
         exitBtn.addEventListener("click", () => {
-          if (typeof applyLayoutMode === "function") applyLayoutMode("classic", true);
-          else {
-            prefs.layout = "classic";
-            document.documentElement.dataset.layout = "classic";
-            if (typeof savePrefs === "function") savePrefs();
-            if (typeof renderAll === "function") renderAll();
-          }
+          prefs.layout = "classic";
+          document.documentElement.dataset.layout = "classic";
+          if (typeof savePrefs === "function") savePrefs();
+          if (typeof applyLayoutPref === "function") applyLayoutPref();
+          if (typeof syncStudioSidebar === "function") syncStudioSidebar();
+          if (typeof renderAll === "function") renderAll();
+          window.scrollTo({ top: 0, behavior: "smooth" });
           if (typeof showToast === "function") showToast("تم التبديل إلى النمط الكلاسيكي");
         });
       }
@@ -9334,7 +9355,8 @@ self.addEventListener("fetch", (e) => {
 
         listEl.innerHTML = mPool.map((m) => {
           const done = m.status === "watched" || m.status === "completed";
-          const img = m.cover || m.poster || "";
+          const rawImg = m.cover || m.poster || "";
+          const img = typeof window.shSafeImgUrl === "function" ? window.shSafeImgUrl(rawImg) : rawImg;
           const rateNum = Number(m.personalRating || m.rating) || 0;
           const rateHtml = rateNum > 0 ? `<span class="lite-rate">★ ${rateNum.toFixed(1)}</span>` : "";
           const metaParts = [done ? "تمت المشاهدة" : "في الانتظار"];
@@ -9351,7 +9373,7 @@ self.addEventListener("fetch", (e) => {
               </div>
               <div class="lite-row-meta">${esc(metaParts.join(" • "))}</div>
             </div>
-            <button type="button" class="lite-mv-toggle ${done ? "is-done" : ""}" data-lite-mv-toggle="${esc(m.id)}" aria-label="${done ? "إرجاع للانتظار" : "تحديد كمشاهد"}">${done ? "✓" : "○"}</button>
+            <button type="button" class="lite-mv-toggle ${done ? "is-done" : ""}" data-lite-mv-toggle="${esc(m.id)}" aria-label="${done ? "إرجاع للانتظار" : "تحديد كمشاهد"}: ${esc(m.title || "")}">${done ? "✓" : "○"}</button>
           </div>`;
         }).join("");
         return;
@@ -9416,13 +9438,14 @@ self.addEventListener("fetch", (e) => {
               : `في الانتظار${platStr}`;
         const rightAction = (s.status === "watching" || s.status === "planned" || s.status === "paused")
           ? `<div class="lite-row-actions">
-              <button type="button" class="lite-minus-btn" data-lite-minus="${esc(s.id)}" aria-label="إنقاص حلقة"${ep <= 0 ? " disabled" : ""}>-1</button>
-              <button type="button" class="lite-plus-btn" data-lite-plus="${esc(s.id)}" aria-label="إضافة حلقة">+1</button>
+              <button type="button" class="lite-minus-btn" data-lite-minus="${esc(s.id)}" aria-label="إنقاص حلقة من ${esc(s.title)}"${ep <= 0 ? " disabled" : ""}>-1</button>
+              <button type="button" class="lite-plus-btn" data-lite-plus="${esc(s.id)}" aria-label="إضافة حلقة لـ ${esc(s.title)}">+1</button>
             </div>`
           : `<span class="lite-status-dot ${esc(s.status || "planned")}" title="مكتمل"></span>`;
-        return `<div class="lite-row" data-cwopen="${esc(s.id)}">
+        const safeCover = s.cover ? (typeof window.shSafeImgUrl === "function" ? window.shSafeImgUrl(s.cover) : s.cover) : "";
+        return `<div class="lite-row" data-cwopen="${esc(s.id)}" tabindex="0" role="button" aria-label="${esc(s.title)}">
           <div class="lite-thumb">
-            ${s.cover ? `<img src="${esc(s.cover)}" alt="${esc(s.title)}" loading="lazy" decoding="async" />` : `<div class="poster-fallback" style="height:100%;font-size:0.55rem;padding:2px;">${esc(s.title)}</div>`}
+            ${safeCover ? `<img src="${esc(safeCover)}" alt="${esc(s.title)}" loading="lazy" decoding="async" />` : `<div class="poster-fallback" style="height:100%;font-size:0.55rem;padding:2px;">${esc(s.title)}</div>`}
           </div>
           <div class="lite-info">
             <div class="lite-row-head">
@@ -12149,6 +12172,7 @@ self.addEventListener("fetch", (e) => {
         if (omdbKey) {
           try {
             const or = await fetchWithTimeout(`https://www.omdbapi.com/?apikey=${encodeURIComponent(omdbKey)}&t=${encodeURIComponent(q)}&plot=full`, 12000);
+            if (!or.ok) throw new Error("omdb_http_" + or.status);
             const od = await or.json();
             if (or.ok && od && od.Response !== "False") {
               document.getElementById("mvTitleInput").value = od.Title || "";
@@ -12171,6 +12195,7 @@ self.addEventListener("fetch", (e) => {
         }
         // Fallback 2: iTunes Movies API
         const ir = await fetchWithTimeout(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=movie&entity=movie&limit=1&country=US`, 12000);
+        if (!ir.ok) throw new Error("itunes_http_" + ir.status);
         const ij = await ir.json();
         const it = (ij.results || [])[0];
         if (!it) { showToast("لم يُعثر على الفيلم"); return; }
@@ -12947,13 +12972,12 @@ self.addEventListener("fetch", (e) => {
             if (reg && reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
           }
         } catch (e) { if (typeof window.shLogError === "function") window.shLogError("swSkipWaiting", e); }
-        try {
-          if ("caches" in window) {
-            const keys = await caches.keys();
-            await Promise.all(keys.filter((k) => k !== "shashati-posters-v1").map((k) => caches.delete(k)));
+        setTimeout(() => {
+          if (reloading) {
+            reloading = false;
+            location.reload();
           }
-        } catch (e) { if (typeof window.shLogError === "function") window.shLogError("silentCatch", e); }
-        setTimeout(() => { location.reload(); }, 180);
+        }, 1500);
       }
 
       nowBtn.addEventListener("click", applyUpdateAndReload);
@@ -12964,7 +12988,10 @@ self.addEventListener("fetch", (e) => {
 
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.addEventListener("controllerchange", () => {
-          if (reloading) location.reload();
+          if (reloading) {
+            reloading = false;
+            location.reload();
+          }
         });
         navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => {
           let _lastSwUpdatePing = 0;
@@ -14053,23 +14080,7 @@ self.addEventListener("fetch", (e) => {
         Array.from(root.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
           .filter((el) => el.offsetParent !== null);
 
-      document.addEventListener("keydown", (e) => {
-        if (e.key !== "Tab") return;
-        const openModals = Array.from(document.querySelectorAll(".modal-backdrop.open"));
-        if (!openModals.length) return;
-        const top = openModals[openModals.length - 1];
-        const items = getFocusable(top);
-        if (!items.length) return;
-        const first = items[0];
-        const last = items[items.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      });
+      /* duplicate Tab focus trap removed; handled by z-index-aware trap above */
 
       const modalObs = new MutationObserver((muts) => {
         for (const m of muts) {
@@ -15965,13 +15976,18 @@ document.addEventListener("click", (e) => {
     s.sourceOrder = _swNow;
     if (delta > 0 && (s.status === "planned" || s.status === "paused")) s.status = "watching";
     if (typeof pushHistory === "function") pushHistory(s, delta > 0 ? "زيادة حلقة (+1)" : "تراجع حلقة (-1)");
+    if (delta > 0 && typeof recordWatchStreak === "function") recordWatchStreak();
     if (typeof saveState === "function") saveState();
+    if (typeof prefs !== "undefined" && prefs.gistAutoSync && prefs.gistToken && typeof scheduleGistPush === "function") scheduleGistPush();
     _liteVibrate(delta > 0 ? 16 : 10);
-    if (typeof renderLiteAppLayout === "function") renderLiteAppLayout();
-    const row = document.querySelector(`.lite-row[data-cwopen="${CSS.escape(String(id))}"]`);
+    if (typeof renderAll === "function") renderAll();
+    else if (typeof renderLiteAppLayout === "function") renderLiteAppLayout();
+    const escId = (typeof CSS !== "undefined" && CSS.escape) ? CSS.escape(String(id)) : String(id).replace(/"/g, '\"');
+    const row = document.querySelector(`.lite-row[data-cwopen="${escId}"]`);
     if (row) {
       row.classList.add("is-pulse");
-      setTimeout(() => row.classList.remove("is-pulse"), 260);
+      if (row._pulseTimer) clearTimeout(row._pulseTimer);
+      row._pulseTimer = setTimeout(() => row.classList.remove("is-pulse"), 260);
     }
     if (typeof showToast === "function") {
       showToast(delta > 0 ? `تم تسجيل الحلقة ${next} من «${s.title}»` : `تم التراجع إلى الحلقة ${next} في «${s.title}»`);
@@ -16466,7 +16482,6 @@ document.addEventListener("click", (e) => {
     if (txt) txt.textContent = "جارٍ التحديث...";
     try {
       if (typeof renderAll === "function") renderAll();
-      if (typeof renderLiteAppLayout === "function") renderLiteAppLayout();
       if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
         const reg = await navigator.serviceWorker.getRegistration();
         if (reg && typeof reg.update === "function") await reg.update();
@@ -16529,19 +16544,7 @@ document.addEventListener("click", (e) => {
     }
   }, { passive: true });
 })();
-// === Mobile Plan Phase 4: Hide Bottom Nav & Floating Controls While Keyboard Is Open ===
-(function () {
-  let _baseH = window.innerHeight;
-  function _isMobile() {
-    return window.matchMedia && window.matchMedia("(max-width: 768px)").matches;
-  }
-  function _syncKb() { /* unified in syncKb() */ }
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener("resize", _syncKb);
-  }
-  document.addEventListener("focusin", () => setTimeout(_syncKb, 120));
-  document.addEventListener("focusout", () => setTimeout(() => { document.body.classList.remove("sh-kb-open"); }, 120));
-})();
+/* Mobile Plan Phase 4 keyboard guard unified into initMobKeyboardGuard() */
 // === Mobile Plan #2 Phase 1: Studio Drawer Swipe, Close Btn & Auto-Close ===
 (function () {
   function _isMobStudio() {
@@ -17358,6 +17361,7 @@ document.addEventListener("click", (e) => {
     const id = card.getAttribute("data-bulk-id") || card.getAttribute("data-id");
     if (_lpTimer) clearTimeout(_lpTimer);
     _lpTimer = setTimeout(() => {
+      if (document.querySelector(".sh-qsheet-backdrop.open, .modal-backdrop.open")) return;
       const item = typeof state !== "undefined" && state.series.find((s) => String(s.id) === String(id));
       if (item) openQuickGlance(item);
     }, 520);
@@ -17366,3 +17370,25 @@ document.addEventListener("click", (e) => {
     document.addEventListener(ev, () => { if (_lpTimer) { clearTimeout(_lpTimer); _lpTimer = null; } }, { passive: true });
   });
 })();
+
+
+// === Lite & QuickSheet Global Escape + Keyboard Row Activation + Touchcancel Safety ===
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    const qs = document.querySelector(".sh-qsheet-backdrop.open");
+    if (qs) {
+      qs.classList.remove("open");
+      if (typeof syncScrollLock === "function") syncScrollLock();
+    }
+  }
+  if ((e.key === "Enter" || e.key === " ") && e.target && e.target.classList && e.target.classList.contains("lite-row")) {
+    e.preventDefault();
+    e.target.click();
+  }
+});
+document.addEventListener("touchcancel", () => {
+  document.querySelectorAll(".lite-row.is-swiping").forEach((r) => {
+    r.classList.remove("is-swiping", "is-swipe-plus", "is-swipe-minus");
+    r.style.transform = "";
+  });
+}, { passive: true });

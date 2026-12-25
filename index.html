@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="obsidian_amber" data-layout="classic">
+<html lang="ar" dir="rtl" data-theme="shashati_aurora" data-layout="classic">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -7,9 +7,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link id="shBaseFonts" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.49.0" />
-  <meta name="theme-color" content="#101114" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://api.tvmaze.com https://api.themoviedb.org https://api.github.com https://gist.githubusercontent.com https://itunes.apple.com https://www.omdbapi.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com;" />
+  <link rel="stylesheet" href="style.css?v=1.50.0" />
+  <meta name="theme-color" content="#0c141b" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://api.tvmaze.com https://api.themoviedb.org https://api.github.com https://gist.githubusercontent.com https://itunes.apple.com https://www.omdbapi.com; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com;" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
 
   <link rel="manifest" href="manifest.json" />
@@ -33,7 +33,7 @@
   <div class="custom-app-bg" id="customAppBg" aria-hidden="true"></div>
   <aside class="studio-sidebar" id="studioSidebar" aria-label="قائمة استوديو شاشتي الجانبية">
     <div class="studio-brand">
-      <div class="studio-brand-mark">ش</div>
+      <div class="brand-icon brand-icon-img studio-brand-mark" aria-hidden="true"><img src="./icon-192.png" alt="" class="brand-app-icon" decoding="async" /></div>
       <div>
         <strong>شاشتي</strong>
         <span id="studioTotalSub">متتبع المسلسلات</span>
@@ -84,11 +84,8 @@
       <div class="topbar-right-group">
         <button type="button" class="btn btn-sm studio-menu-toggle" id="studioMenuToggle" aria-label="فتح القائمة الجانبية" title="القائمة الجانبية">☰</button>
         <div class="brand" id="brandHome" title="العودة للأعلى">
-          <div class="brand-icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect>
-              <polyline points="17 2 12 7 7 2"></polyline>
-            </svg>
+          <div class="brand-icon brand-icon-img" aria-hidden="true">
+            <img src="./icon-192.png" alt="" class="brand-app-icon" decoding="async" />
           </div>
           <div class="brand-text">
             <div class="brand-title">شاشتي</div>
@@ -2289,7 +2286,7 @@
       </div>
     </div>
   </div>
-  <script defer src="app.js?v=1.49.0"></script>
+  <script defer src="app.js?v=1.50.0"></script>
   <div class="sh-update-banner" id="shUpdateBanner" role="status" aria-live="polite">
     <span class="sh-update-dot" aria-hidden="true"></span>
     <span class="sh-update-text" id="shUpdateText">يتوفر تحديث جديد لشاشتي</span>
