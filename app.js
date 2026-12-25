@@ -132,7 +132,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     function getOmdbKey() { return (typeof prefs !== "undefined" && prefs && prefs.omdbKey ? String(prefs.omdbKey) : "").trim(); }
     let state = {
       series: [], statusFilter: "all", platformFilter: "ALL", search: "",
-      sort: "recent", viewMode: "grid", heroId: null, visibleCount: 24,
+      sort: "recent", viewMode: "rows", heroId: null, visibleCount: 24,
       importMode: "replace", syncRunning: false, syncStop: false, dirtySinceExport: false,
       fileHandle: null, lastLinkedSave: ""
     };
@@ -5476,17 +5476,30 @@ self.addEventListener("fetch", (e) => {
     const syncAdvSheetUI = () => {
       if (!advStack || !advBtn) return;
       const collapsed = advStack.classList.contains("collapsed");
-      const isMob = window.innerWidth <= 768;
-      advBtn.textContent = collapsed ? "تصفية متقدمة ▾" : "إخفاء التصفية ▴";
-      if (advBackdrop) advBackdrop.classList.toggle("open", !collapsed && isMob);
-      document.body.classList.toggle("sh-scroll-lock", !collapsed && isMob);
+      // Preserve live filter count badge inside #discoverAdvToggleBtn
+      let labelSpan = advBtn.querySelector(".sh-adv-label");
+      let badgeSpan = document.getElementById("shDiscoverFilterBadge");
+      if (!labelSpan) {
+        advBtn.innerHTML = `<span class="sh-adv-label">${collapsed ? "فلاتر متقدمة" : "إغلاق الفلاتر"}</span>` +
+          (badgeSpan ? badgeSpan.outerHTML : `<span id="shDiscoverFilterBadge" class="sh-filter-badge" style="display:none;" aria-label="عدد الفلاتر النشطة">0</span>`);
+      } else {
+        labelSpan.textContent = collapsed ? "فلاتر متقدمة" : "إغلاق الفلاتر";
+      }
+      advBtn.setAttribute("aria-expanded", String(!collapsed));
+      // Design 3: unified slide-over drawer on desktop AND bottom sheet on mobile
+      if (advBackdrop) advBackdrop.classList.toggle("open", !collapsed);
+      document.body.classList.toggle("sh-scroll-lock", !collapsed);
+      if (typeof window.__shSyncDiscoverFilterBadge === "function") {
+        window.__shSyncDiscoverFilterBadge();
+      }
     };
     const closeAdvSheet = () => {
       if (!advStack || advStack.classList.contains("collapsed")) return;
       advStack.classList.add("collapsed");
       syncAdvSheetUI();
     };
-    if (advStack && window.innerWidth <= 768) advStack.classList.add("collapsed");
+    // Start collapsed on ALL viewports (slide-over drawer on desktop, bottom sheet on mobile)
+    if (advStack) advStack.classList.add("collapsed");
     syncAdvSheetUI();
     advBtn?.addEventListener("click", () => {
       if (!advStack) return;
@@ -17505,6 +17518,14 @@ document.addEventListener("touchcancel", () => {
       });
     }
 
+    // Sync discover view toggle button to default "rows" (Smart Shelves)
+    const dvt = document.getElementById("discoverViewToggle");
+    if (dvt && typeof discoverState !== "undefined") {
+      dvt.querySelectorAll("button").forEach(b => {
+        const isActive = (b.dataset.dview || b.dataset.view) === discoverState.viewMode;
+        b.classList.toggle("active", isActive);
+      });
+    }
     // Keep discover filter badge in sync
     const dModal = document.getElementById("discoverModal");
     if (dModal) {

@@ -15760,3 +15760,137 @@ a,
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   v1.51.0 Real Design 3 Upgrade: Desktop Slide-Over Filter Drawer
+   & Curated Cinema Shelves Polish
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Ensure backdrop works on desktop too */
+#discoverFiltersBackdrop.open {
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 10040 !important;
+  background: rgba(4, 9, 14, 0.56) !important;
+  backdrop-filter: blur(4px) !important;
+  -webkit-backdrop-filter: blur(4px) !important;
+}
+[data-mode="light"] #discoverFiltersBackdrop.open {
+  background: rgba(15, 23, 42, 0.34) !important;
+}
+
+/* Desktop RTL Glass Slide-Over Drawer (>= 769px) */
+@media (min-width: 769px) {
+  #discoverFiltersStack.collapsed {
+    display: none !important;
+  }
+  #discoverFiltersStack:not(.collapsed) {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    inset-inline-start: 0 !important;
+    inset-inline-end: auto !important;
+    width: min(410px, 92vw) !important;
+    max-height: 100dvh !important;
+    height: 100dvh !important;
+    margin: 0 !important;
+    padding: 18px 20px 24px !important;
+    overflow-y: auto !important;
+    z-index: 10045 !important;
+    border-radius: 0 22px 22px 0 !important;
+    background: color-mix(in srgb, var(--bg-card, #131f2a) 94%, transparent) !important;
+    border: 1px solid color-mix(in srgb, var(--accent, #2eceb0) 26%, var(--border, rgba(255, 255, 255, 0.14))) !important;
+    box-shadow: 0 24px 72px rgba(0, 0, 0, 0.62) !important;
+    backdrop-filter: blur(18px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+    animation: shDrawerSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  [data-mode="light"] #discoverFiltersStack:not(.collapsed) {
+    background: rgba(255, 255, 255, 0.96) !important;
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.18) !important;
+  }
+  [data-mode="oled"] #discoverFiltersStack:not(.collapsed) {
+    background: rgba(6, 10, 14, 0.97) !important;
+  }
+  #discoverFiltersStack:not(.collapsed) .dfs-sheet-head {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    position: sticky !important;
+    top: -18px !important;
+    z-index: 3 !important;
+    margin: -18px -20px 4px !important;
+    padding: 16px 20px 12px !important;
+    background: color-mix(in srgb, var(--bg-card, #131f2a) 96%, transparent) !important;
+    border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.1)) !important;
+  }
+  [data-mode="light"] #discoverFiltersStack:not(.collapsed) .dfs-sheet-head {
+    background: rgba(255, 255, 255, 0.98) !important;
+  }
+  #discoverFiltersStack:not(.collapsed) .dfs-sheet-handle {
+    display: none !important;
+  }
+  #discoverFiltersStack:not(.collapsed) .discover-filter-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+  #discoverFiltersStack:not(.collapsed) .d-genre-row,
+  #discoverFiltersStack:not(.collapsed) .d-plat-row {
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+}
+
+@keyframes shDrawerSlideIn {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Curated Cinema Shelves (#discoverRowsWrap) — Design 3 flagship look */
+#discoverRowsWrap .d-cinema-row {
+  gap: 12px;
+}
+#discoverRowsWrap .d-cinema-row-head h3,
+#discoverRowsWrap .d-cinema-row-title {
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+#discoverRowsWrap .d-cinema-row-track,
+#discoverRowsWrap .d-cinema-scroll {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding-bottom: 8px;
+}
+#discoverRowsWrap .d-cinema-row-track::-webkit-scrollbar,
+#discoverRowsWrap .d-cinema-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Reduce vertical clutter on discoverModal */
+#discoverModal .discover-main {
+  gap: 14px;
+}
+#discoverModal .discover-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+}
+
+[data-layout="lite"] #discoverFiltersStack:not(.collapsed),
+[data-layout="lite"] #discoverFiltersBackdrop.open {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation: none !important;
+}
