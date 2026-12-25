@@ -13561,15 +13561,7 @@ html[data-mode="light"] [data-layout="studio"] .d-card:hover {
   .mobile-bottom-nav .mbn-btn.active {
     position: relative;
   }
-  .mobile-bottom-nav .mbn-btn.active::after {
-    content: "";
-    position: absolute;
-    top: 2px;
-    inset-inline: 28%;
-    height: 2.5px;
-    border-radius: 999px;
-    background: var(--accent, #22d3ee);
-  }
+  .mobile-bottom-nav .mbn-btn.active::after { content: none !important; display: none !important; }
   /* Phase 5: Keep Toast & Undo above bottom navigation bar */
   #toastWrap,
   .toast-wrap,
@@ -13883,5 +13875,776 @@ html[data-mode="oled"] .modal-settings {
   .discover-filters-stack {
     backdrop-filter: blur(8px) !important;
     -webkit-backdrop-filter: blur(8px) !important;
+  }
+}
+
+/* === What's New Modal — Design #1 (Hero Card + Collapsible Archive Accordions) === */
+.changelog-scroll-body {
+  padding: 6px 2px 14px;
+  max-height: min(68vh, 540px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.changelog-list {
+  padding-right: 0;
+  gap: 14px;
+}
+.cl-hero-card {
+  background: var(--bg-elevated, rgba(255,255,255,0.04));
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  padding: 14px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cl-hero-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cl-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cl-hero-title {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.4;
+}
+.cl-hero-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.cl-hero-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.83rem;
+  line-height: 1.6;
+  color: var(--text-main);
+}
+.cl-hero-text {
+  min-width: 0;
+  flex: 1;
+}
+.cl-cat-tag {
+  flex-shrink: 0;
+  margin-top: 2px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 0.71rem;
+  font-weight: 700;
+  background: var(--surface-2, rgba(255,255,255,0.08));
+  color: var(--text-main);
+  white-space: nowrap;
+}
+.cl-cat-tag.sec {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+}
+.cl-cat-tag.ui {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.cl-cat-tag.sync {
+  background: rgba(56, 189, 248, 0.16);
+  color: #38bdf8;
+}
+.cl-cat-tag.perf {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+}
+.cl-archive-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cl-archive-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding-inline: 2px;
+}
+.cl-archive-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.cl-acc-item {
+  border-radius: 12px;
+  background: var(--bg-elevated, rgba(255,255,255,0.03));
+  border: 1px solid var(--border, rgba(255,255,255,0.09));
+  overflow: hidden;
+  transition: border-color 0.16s ease;
+}
+.cl-acc-item.is-open {
+  border-color: var(--accent);
+}
+.cl-acc-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text-main);
+  cursor: pointer;
+  text-align: right;
+  font-family: inherit;
+  min-height: 44px;
+}
+.cl-acc-head:hover {
+  background: rgba(255,255,255,0.04);
+}
+.cl-acc-head:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.cl-acc-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.cl-ver-muted {
+  background: var(--surface-2, rgba(255,255,255,0.08));
+  color: var(--text-muted);
+  border-color: transparent;
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  flex-shrink: 0;
+}
+.cl-acc-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cl-acc-chevron {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.cl-acc-panel {
+  padding: 0 14px 12px;
+  border-top: 1px solid var(--border, rgba(255,255,255,0.07));
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+.cl-arch-bullets {
+  margin: 10px 0 0;
+  padding-inline-start: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cl-arch-text {
+  margin: 10px 0 0;
+}
+html[data-mode="light"] .cl-hero-card {
+  background: #f8fafc;
+}
+html[data-mode="light"] .cl-acc-item {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+html[data-mode="light"] .cl-acc-head:hover {
+  background: rgba(15, 23, 42, 0.04);
+}
+html[data-mode="light"] .cl-cat-tag.sec { color: #047857; }
+html[data-mode="light"] .cl-cat-tag.sync { color: #0369a1; }
+html[data-mode="light"] .cl-cat-tag.perf { color: #b45309; }
+html[data-mode="oled"] .cl-hero-card,
+html[data-mode="oled"] .cl-acc-item {
+  background: #0a0a0a;
+}
+@media (max-width: 480px) {
+  .cl-hero-item {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .cl-acc-title {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+}
+
+/* === v1.46.0 Design System Polish & New Features === */
+
+/* 1) Mid-width topbar balance (960px - 1280px) */
+@media (min-width: 960px) and (max-width: 1280px) {
+  header.topbar .topbar-inner {
+    gap: 8px;
+  }
+  header.topbar .topbar-actions {
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+  header.topbar .topbar-gist-label {
+    display: none;
+  }
+}
+
+/* 2) Unified card border-radius & cleaner badge restraint */
+.series-card,
+.discover-card,
+.mv-card,
+.continue-card {
+  border-radius: var(--sh-card-radius, 14px);
+}
+.series-card .card-badges > :nth-child(n+3),
+.discover-card .d-badges > :nth-child(n+3) {
+  display: none;
+}
+
+/* 3) Pending unsynced changes badge on topbar Gist button */
+#topbarGistSyncBtn {
+  position: relative;
+}
+.gist-pending-badge {
+  position: absolute;
+  top: -4px;
+  inset-inline-start: -4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #111827;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 17px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--bg-main, #0b141a);
+  font-variant-numeric: tabular-nums;
+}
+.gist-pending-badge[hidden] { display: none; }
+
+/* 4) Direct Grid Density Toggle & HTML data-grid-density overrides */
+.density-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border, rgba(255,255,255,0.12));
+  background: var(--bg-elevated, rgba(255,255,255,0.04));
+  color: var(--text-main);
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.density-toggle-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+html[data-grid-density="compact"] .series-grid {
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)) !important;
+  gap: 10px !important;
+}
+html[data-grid-density="spacious"] .series-grid {
+  grid-template-columns: repeat(auto-fill, minmax(238px, 1fr)) !important;
+  gap: 20px !important;
+}
+html[data-mode="light"] .density-toggle-btn {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+html[data-mode="oled"] .density-toggle-btn {
+  background: #0a0a0a;
+}
+
+/* 5) Tonight Watch Session Shelf */
+.tonight-shelf {
+  margin: 14px 0 18px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--bg-elevated, rgba(255,255,255,0.035));
+  border: 1px solid var(--border, rgba(255,255,255,0.09));
+}
+.tonight-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.tonight-title {
+  margin: 0;
+  font-size: 0.98rem;
+}
+.tonight-sub {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.tonight-pills {
+  display: inline-flex;
+  gap: 6px;
+  background: var(--surface-2, rgba(255,255,255,0.05));
+  padding: 3px;
+  border-radius: 999px;
+}
+.tonight-pill {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tonight-pill.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.tonight-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+.tonight-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--bg-card, rgba(255,255,255,0.04));
+  border: 1px solid var(--border, rgba(255,255,255,0.08));
+}
+.tonight-thumb {
+  width: 44px;
+  height: 64px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--surface-2, rgba(255,255,255,0.07));
+  flex-shrink: 0;
+}
+.tonight-meta {
+  min-width: 0;
+  flex: 1;
+}
+.tonight-name {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tonight-ep {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.tonight-empty {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  padding: 8px 2px;
+}
+html[data-mode="light"] .tonight-shelf {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.1);
+}
+html[data-mode="light"] .tonight-card {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.1);
+}
+html[data-mode="oled"] .tonight-shelf,
+html[data-mode="oled"] .tonight-card {
+  background: #080808;
+}
+
+/* 6) Unified Skeleton Loading Cards */
+@keyframes shSkeletonPulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.sh-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 14px;
+}
+.sh-skel-card {
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--bg-elevated, rgba(255,255,255,0.04));
+  border: 1px solid var(--border, rgba(255,255,255,0.06));
+}
+.sh-skel-poster,
+.sh-skel-line {
+  background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.05) 75%);
+  background-size: 200% 100%;
+  animation: shSkeletonPulse 1.4s ease-in-out infinite;
+}
+.sh-skel-poster { aspect-ratio: 2 / 3; width: 100%; }
+.sh-skel-body { padding: 10px; display: flex; flex-direction: column; gap: 7px; }
+.sh-skel-line { height: 11px; border-radius: 6px; }
+.sh-skel-line.short { width: 58%; }
+html[data-mode="light"] .sh-skel-poster,
+html[data-mode="light"] .sh-skel-line {
+  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+  background-size: 200% 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sh-skel-poster, .sh-skel-line { animation: none; }
+}
+
+/* 7) Quick Glance Modal */
+.qg-modal { max-width: 460px; padding: 16px; }
+.qg-hero { display: flex; gap: 14px; align-items: flex-start; }
+.qg-poster {
+  width: 92px;
+  aspect-ratio: 2 / 3;
+  border-radius: 12px;
+  object-fit: cover;
+  background: var(--surface-2, rgba(255,255,255,0.08));
+  flex-shrink: 0;
+}
+.qg-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.qg-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.qg-title { margin: 0; font-size: 1rem; font-weight: 800; color: var(--text-main); line-height: 1.35; }
+.qg-meta { font-size: 0.78rem; color: var(--text-muted); }
+.qg-summary {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--text-main);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.qg-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; justify-content: flex-end; }
+
+/* 8) Changelog Archive Search Input */
+.cl-search-wrap { margin: 2px 0 4px; }
+.cl-search-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border, rgba(255,255,255,0.12));
+  background: var(--bg-elevated, rgba(255,255,255,0.04));
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.82rem;
+}
+.cl-search-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+html[data-mode="light"] .cl-search-input {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+/* 9) Collapsible secondary sections inside #editModal */
+.edit-sec-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  margin-top: 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border, rgba(255,255,255,0.1));
+  background: var(--bg-elevated, rgba(255,255,255,0.035));
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.edit-sec-toggle:hover { border-color: var(--accent); }
+.edit-sec-toggle .chev { font-size: 0.74rem; color: var(--accent); }
+.edit-sec-collapsed { display: none !important; }
+
+/* === Fix: Dock #mobileBottomNav flush to bottom edge (eliminate peeking gap & cramped active pill) === */
+@media (max-width: 768px) {
+  .mobile-bottom-nav,
+  [data-layout="lite"] .mobile-bottom-nav {
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    border-radius: 18px 18px 0 0 !important;
+    border-inline: 0 !important;
+    border-bottom: 0 !important;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    background: color-mix(in srgb, var(--bg-card) 94%, transparent) !important;
+  }
+  .mobile-bottom-nav .mbn-btn {
+    border-radius: 12px !important;
+    min-height: 46px !important;
+    margin: 0 !important;
+  }
+  html[data-mode="oled"] .mobile-bottom-nav,
+  html[data-mode="oled"][data-layout="lite"] .mobile-bottom-nav {
+    background: #000000 !important;
+  }
+  html[data-mode="light"] .mobile-bottom-nav,
+  html[data-mode="light"][data-layout="lite"] .mobile-bottom-nav {
+    background: rgba(255, 255, 255, 0.96) !important;
+  }
+}
+@media (max-width: 420px) {
+  .mobile-bottom-nav,
+  [data-layout="lite"] .mobile-bottom-nav {
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+  }
+}
+
+/* === v1.47.0 Settings Panel Redesign (Desktop Rail + Mobile Bottom Sheet) === */
+#settingsModal > .modal {
+  border-radius: 22px !important;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: min(88vh, 780px);
+  border: 1px solid var(--border, rgba(255,255,255,0.08));
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+}
+#settingsModal .modal-head {
+  padding: 16px 20px !important;
+  border-bottom: 1px solid var(--border, rgba(255,255,255,0.07));
+  gap: 12px;
+  align-items: center;
+}
+#settingsQuickSearch {
+  height: 38px !important;
+  border-radius: 999px !important;
+  padding-inline: 14px !important;
+  background: var(--bg-elevated, rgba(255,255,255,0.05)) !important;
+  border: 1px solid var(--border, rgba(255,255,255,0.1)) !important;
+  font-size: 0.84rem !important;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+#settingsQuickSearch:focus {
+  outline: none;
+  border-color: var(--accent) !important;
+}
+#settingsModal .settings-split {
+  display: grid;
+  grid-template-columns: 228px minmax(0, 1fr);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+#settingsModal .settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 12px !important;
+  background: var(--bg-elevated, rgba(255,255,255,0.025));
+  border-inline-end: 1px solid var(--border, rgba(255,255,255,0.07));
+  overflow-y: auto;
+}
+#settingsModal .settings-nav .s-tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 13px !important;
+  border-radius: 12px !important;
+  border: 0 !important;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.85rem !important;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  text-align: right;
+}
+#settingsModal .settings-nav .s-tab:hover {
+  background: rgba(255,255,255,0.05);
+  color: var(--text-main);
+}
+#settingsModal .settings-nav .s-tab.active {
+  background: var(--accent-soft, rgba(245, 158, 11, 0.16)) !important;
+  color: var(--accent) !important;
+}
+#settingsModal .settings-nav .s-tab svg {
+  flex-shrink: 0;
+  opacity: 0.88;
+}
+#settingsModal .settings-version {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-card, rgba(255,255,255,0.035));
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+#settingsModal .settings-content {
+  padding: 18px 22px !important;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+#settingsModal .sh-set-live-preview {
+  border-radius: 16px !important;
+  padding: 14px !important;
+  background: var(--bg-elevated, rgba(255,255,255,0.04)) !important;
+  border: 1px solid var(--border, rgba(255,255,255,0.08)) !important;
+}
+#settingsModal .settings-card,
+#settingsModal .setting-group,
+#settingsModal .s-section {
+  border-radius: 16px !important;
+  padding: 15px 16px !important;
+  background: var(--bg-elevated, rgba(255,255,255,0.035));
+  border: 1px solid var(--border, rgba(255,255,255,0.07));
+}
+#settingsModal .settings-footer {
+  padding: 11px 20px !important;
+  border-top: 1px solid var(--border, rgba(255,255,255,0.07));
+  background: color-mix(in srgb, var(--bg-card) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#settingsModal .settings-footer-note {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* Light & OLED refinements */
+html[data-mode="light"] #settingsModal > .modal {
+  background: #f8fafc !important;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+html[data-mode="light"] #settingsModal .settings-nav {
+  background: #ffffff;
+  border-inline-end-color: rgba(15, 23, 42, 0.08);
+}
+html[data-mode="light"] #settingsModal .settings-nav .s-tab:hover {
+  background: rgba(15, 23, 42, 0.05);
+}
+html[data-mode="light"] #settingsModal .settings-card,
+html[data-mode="light"] #settingsModal .setting-group,
+html[data-mode="light"] #settingsModal .s-section,
+html[data-mode="light"] #settingsModal .sh-set-live-preview,
+html[data-mode="light"] #settingsModal .settings-version {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.09) !important;
+}
+html[data-mode="light"] #settingsQuickSearch {
+  background: #f1f5f9 !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+html[data-mode="oled"] #settingsModal > .modal {
+  background: #000000 !important;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+html[data-mode="oled"] #settingsModal .settings-nav,
+html[data-mode="oled"] #settingsModal .settings-card,
+html[data-mode="oled"] #settingsModal .setting-group,
+html[data-mode="oled"] #settingsModal .s-section,
+html[data-mode="oled"] #settingsModal .sh-set-live-preview {
+  background: #0a0a0a !important;
+}
+
+/* Mobile Settings Bottom Sheet (<= 768px) */
+@media (max-width: 768px) {
+  #settingsModal {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+  #settingsModal > .modal {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 92dvh !important;
+    border-radius: 22px 22px 0 0 !important;
+    border-inline: 0 !important;
+    border-bottom: 0 !important;
+  }
+  #settingsModal .modal-head {
+    padding: 12px 14px !important;
+  }
+  #settingsModal .settings-split {
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden;
+  }
+  #settingsModal .settings-nav {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 8px 12px !important;
+    border-inline-end: 0 !important;
+    border-bottom: 1px solid var(--border, rgba(255,255,255,0.08)) !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    flex-shrink: 0;
+  }
+  #settingsModal .settings-nav::-webkit-scrollbar {
+    display: none;
+  }
+  #settingsModal .settings-nav .s-tab {
+    width: auto !important;
+    flex: 0 0 auto !important;
+    min-height: 40px !important;
+    padding: 7px 13px !important;
+    border-radius: 999px !important;
+    font-size: 0.78rem !important;
+    white-space: nowrap !important;
+    scroll-snap-align: start;
+  }
+  #settingsModal .settings-nav-spacer,
+  #settingsModal .settings-version {
+    display: none !important;
+  }
+  #settingsModal .settings-content {
+    padding: 14px !important;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  #settingsModal .settings-footer {
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }

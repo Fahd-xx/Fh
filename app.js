@@ -3891,7 +3891,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.45.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.47.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 const BYPASS_API_HOSTS = new Set([
@@ -5429,10 +5429,12 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.45.0";
+    const APP_VERSION = "1.47.0";
     const APP_RELEASE_DATE = "2026-12-25";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
+      "إعادة تصميم لوحة الإعدادات وإصلاح الشريط السفلي للهاتف (v1.47.0): (1) إعادة تصميم لوحة الإعدادات على الحاسب والهاتف: عمود تنقل جانبي مرتب يمينا مع شريحة نشطة بلون التمييز وشريط بحث مستدير ومعاينة حية مدمجة وبطاقات إعدادات متوازنة تدعم الأوضاع الثلاثة (داكن/فاتح/OLED)، وتحويلها على الهاتف إلى نافذة سفلية بشريط تبويبات أفقي قابل للتمرير (scroll-snap) وأهداف لمس مريحة وشريط سفلي مثبت يحترم safe-area-inset-bottom، (2) إصلاح الشريط السفلي للهاتف (.mobile-bottom-nav): تثبيته ملاصقا لحافة الشاشة السفلية لمنع ظهور البطاقات أسفله، وموازنة الحشوة الداخلية حول الزر النشط، وإزالة الخط العلوي الزائد (.mbn-btn.active::after) ليبدو الشريط أكثر صفاء واتساقا.",
+      "تحسين التصميم وتجربة الاستخدام الشاملة (v1.46.0): (1) إعادة تصميم قائمة ما الجديد (تصميم 1): بطاقة بارزة للإصدار الحالي بوسوم ملونة (أمان/واجهة/مزامنة/أداء) وأرشيف أكورديون مطوي للإصدارات السابقة مع حقل بحث وتصفية فوري يفتح الإصدار المطابق تلقائيا، (2) تبسيط نافذة التعديل وتقليص ارتفاعها: طي قسم أدوات وملاحظات الموسم داخل أكورديون أنيق قابل للفتح عند الحاجة للحفاظ على سرعة تعديل الحلقة والحالة، (3) تحسينات واجهة البطاقات والشريط العلوي: توحيد نصف قطر البطاقات عبر جميع الأوضاع وتقليل الشارات فوق الغلاف لشارتين كحد أقصى وتوازن الشريط العلوي للشاشات المتوسطة (960px-1280px) وإضافة أداة التحميل الهيكلي الموحدة (Skeleton)، (4) مميزات استخدام يومية جديدة: إضافة زر تبديل كثافة الشبكة مباشرة (مضغوط/متوازن/واسع) مع الحفظ التلقائي، ورف «جلسة مشاهدة الليلة» (20/45/90 دقيقة) لاقتراح أعمال نشطة مع زر +1 حلقة فوري، ومعاينة سريعة (Quick Glance) بالضغط المطول على البطاقة، وشارة عدد التعديلات غير المتزامنة بجانب زر GitHub Gist.",
       "التحصين الأمني وإصلاحات سطح المكتب والهاتف الشاملة (v1.45.0): (1) التحصين الأمني: تشديد سياسة أمان المحتوى (CSP) في index.html بإزالة unsafe-inline من السكربتات وإضافة object-src none وbase-uri self وform-action self وقصر frame-src على YouTube وإضافة referrer-policy، وترقية قفل رمز المرور (PIN) إلى PBKDF2-SHA256 (120,000 دورة مع ملح عشوائي مستقل لكل جهاز) وحظر المحاولات المتكررة مؤقتا وطلب الرمز الحالي قبل التغيير أو الإزالة، ورفع الحد الأدنى لكلمة مرور النسخة الاحتياطية المشفرة إلى 8 أحرف مع فحص أبعاد salt وiv وبنية السجلات، وتنقية تفضيلات التصدير السريع والمشفر والنسخة الاحتياطية وIndexedDB من أي مفاتيح أو توكنات حساسة (gistToken/tmdbKey/gistId)، وفصل فحص الروابط إلى shSafeNavUrl وshSafeImgUrl وsafeCssUrl لمنع روابط غير آمنة أو حقن SVG/CSS، وتنقية استيراد JSON من مفاتيح تلوث النماذج الأولية (__proto__/constructor/prototype) مع فحص نطاقات الأرقام، وحماية تصدير CSV من حقن الصيغ، وتعتيم المفاتيح والتوكنات في سجل الأخطاء، وتشديد عامل الخدمة (sw.js) بفحص المصدر وتجاوز تخزين واجهات API/Gist والطلبات الموثقة، وتوحيد rel=noopener noreferrer واستخدام CSS.escape وترقية تضمين الإعلانات إلى youtube-nocookie.com، (2) إصلاحات سطح المكتب في جميع الأوضاع: إصلاح خطأ dd غير المعرف في مسح البحث وإضافة defer لتحميل app.js وإصلاح حركة شريط التمرير وإتاحة تمرير قائمة المزيد وحصر تركيز لوحة المفاتيح (Focus Trap) داخل النوافذ وحماية اختصارات المفاتيح المفردة وتوجيه Enter في لوحة الأوامر إلى أول نتيجة وتحسين إتاحة البحث السريع وتخفيف ضبابية الأشرطة العلوية وتوسيع الوضع الخفيف على الشاشات الكبيرة مع تباين كامل للوضع الفاتح وOLED وتقنين ذاكرة الملصقات بـ 280 صورة، (3) إصلاحات الهاتف والأوضاع والتدقيقين 5 و6: تحديث طوابع updatedAt/sourceOrder ودمج seasonNotes وseasonRatings بدقة في smartMergeSeries() وتفعيل تأكيد الحذف بخطوتين وإصلاح تجاوز عرض قسم أدوات الموسم (#hybridSeasonTools) في نافذة التعديل وموازنة أهداف اللمس والهوامش السفلية وتنظيف المعرفات الميتة.",
       "الخطة الضخمة للهاتف وأيقونة اليشم القطبي وإصلاح المزامنة (v1.44.0): (1) إصلاح مزامنة المسلسلات مع GitHub Gist: تحويل smartMergeSeries إلى قاعدة الأحدث زمنا يفوز (Last-Write-Wins عبر Math.max(updatedAt, sourceOrder)) لمنع رجوع عدد الحلقات للأعلى أو عودة المسلسل من قائمة الانتظار إلى أتابعه، ومنع دمج watchedEpisodes فوق نسخة أحدث، وحفظ إزالة المفضلة، وتحديث updatedAt وsourceOrder في 13 موضعا لتعديل الحلقات والحالة والتراجع، (2) المرحلة 1 (التنقل السفلي والإيماءات): إصلاح إيماءة السحب للأسفل لإغلاق نافذة المسلسل بالمكتبة (#editModal) والمستكشف (#discoverDetailModal) على الهاتف أسوة بالأفلام، وإضافة مقبض سحب بصري (Grabber) أعلى النوافذ السفلية، وربط زر الرجوع في الهاتف (history.pushState / popstate) لإغلاق النافذة المفتوحة بدلا من الخروج من التطبيق، (3) المرحلتان 2 و3 (ستوديو والكلاسيكي والخفيف): تفعيل scroll-snap وإخفاء أشرطة التمرير في شرائط الحالة والمنصات، وموازنة شبكة العمودين (10px) بنسب صور ثابتة 2/3، وصقل إيماءات السحب وحركة الشريط العلوي عند التمرير، (4) المراحل 4 و5 و6 (الأوضاع الثلاثة والمتعة والأداء): تحسين تباين الوضع الفاتح وسواد OLED الخالص (#000000) في الشريط السفلي والعلوي وقائمة الإجراءات السريعة، ورفع رسائل Toast/Undo فوق شريط التنقل السفلي بمسافة safe-area-inset، وإضافة منحنيات حركة ناعمة مع احترام prefers-reduced-motion، وتحسين التمرير عبر content-visibility وcontain-intrinsic-size، (5) المرحلة 7 (الأيقونة الجديدة): اعتماد أيقونة «اليشم القطبي» الحديثة وتحديث icon-192.png وicon-512.png ومزامنة theme_color في manifest.json.",
       "إصلاحات الجولات التدقيقية المتعمقة 2 و3 و4 (v1.43.0): (1) التفاعلات والتوجيه وإدارة Escape: توحيد initEscapeStack() (LIFO) في طور الفقاعة مع stopImmediatePropagation() واستثناء #shActionDialogModal، وتصحيح معرف درج الفلاتر (#discoverFiltersStack) وحالة درج ستوديو (studio-drawer-open)، وتفريغ trailerFrameContainer عند إغلاق trailerModal مع حارس سباق _trailerReqId، ومنع تداخل حوارات _runDialog() المتزامنة، وحذف 5 مستمعات Escape مكررة، وتصحيح محدد تبويب التقويم ([data-caltab=week]) عند توجيه #openCalendarBtn إلى #releaseCalModal، وإعادة توجيه shRenderPhase4Analytics إلى #unifiedStatsModal .modal-body وتوجيه #openStatsBtn إليها، (2) الشبكة والأمان والتنظيف: تمرير جميع طلبات fetch() الـ 29 المتبقية عبر fetchWithTimeout()، وتوسيع fetchWithTimeout لقبول opts الكاملة، وتغليف كتابات localStorage المتبقية، وحماية روابط storeUrl بـ shSafeUrl() وترميز imdbId وتحويل detail.runtime عبر Number()، وتهريب قيم shRenderEmptyState، وحذف أجسام الدوال الميتة (renderCinemaLayout وrenderMobileAppLayout ومستمع #mbnCmdBtn)، وإصلاح خطأ null في loadMoviesExplore، (3) التنسيقات والأوضاع الثلاثة والتجاوب: إصلاح .d-rating-pill و.d-quick-add-btn، وإصلاح تراجع تباين شارات الجوال في الوضع الفاتح (--badge-bg-solid مع استثناء .d-match-pill والحالات الدلالية)، وإخراج @media (max-width: 420px) المتداخل، وتوحيد تسلسل @media تنازليا (780px حتى 420px)، واستبدال جميع إزاحات الشريط الجانبي 244px بـ var(--studio-sidebar-w, 228px)، وتوحيد var(--muted) إلى var(--text-muted)، وتحسين تباين الوضع الفاتح وOLED للشريط العلوي وشريط تمرير الإعدادات والظلال والألوان المضمنة، (4) إمكانية الوصول والأداء وPWA: إضافة aria-label وinputmode وautocomplete لعشرات الحقول والأزرار الديناميكية، وتوسيع أهداف اللمس (.step-btn إلى 36px و::after تحت pointer: coarse)، وإضافة حلقات :focus-visible لـ 5 مجموعات حقول، وتطبيق debounce على #cmdKInput و#historySearchInput و_sqInp، وفصل أيقونات manifest.json بين any وmaskable ومزامنة theme_color، وتوحيد مصطلح «إحصائيات».",
@@ -6406,6 +6408,40 @@ self.addEventListener("fetch", (e) => {
     document.getElementById("openSettingsBtn")?.addEventListener("click", () => setTimeout(_shSyncLpVisibility, 20));
 
 
+    function _parseChangelogEntry(rawText, fallbackVer) {
+      const str = String(rawText ?? "").trim();
+      const verMatch = str.match(/\((v\d+\.\d+\.\d+)\)/);
+      const ver = verMatch ? verMatch[1] : (fallbackVer || "");
+      const colonIdx = str.indexOf(":");
+      let title = str;
+      let body = "";
+      if (colonIdx > -1) {
+        title = str.slice(0, colonIdx).replace(/\s*\(v\d+\.\d+\.\d+\)\s*/g, " ").trim();
+        body = str.slice(colonIdx + 1).trim();
+      } else {
+        title = str.replace(/\s*\(v\d+\.\d+\.\d+\)\s*/g, " ").trim();
+      }
+      const parts = [];
+      if (body) {
+        const re = /\((\d+)\)\s*([\s\S]*?)(?=(?:[,،]\s*\(\d+\)\s*)|$)/g;
+        let m;
+        while ((m = re.exec(body)) !== null) {
+          const seg = m[2].replace(/[,،.\s]+$/, "").trim();
+          if (seg) parts.push(seg);
+        }
+      }
+      return { ver, title: title || ("الإصدار " + ver), body, parts };
+    }
+
+    function _inferChangelogTag(text) {
+      const t = String(text || "");
+      if (/أمان|الأمني|تشفير|CSP|PIN|PBKDF2|تنظيف/.test(t)) return { label: "أمان", cls: "sec" };
+      if (/مزامنة|Gist|smartMerge|دمج|نسخة/.test(t)) return { label: "مزامنة", cls: "sync" };
+      if (/أداء|ذاكرة|تخزين|debounce|blur|ضبابية/.test(t)) return { label: "أداء", cls: "perf" };
+      if (/واجهة|تصميم|سطح المكتب|هاتف|وضع|أيقونة|ألوان|تباين|إتاحة/.test(t)) return { label: "واجهة", cls: "ui" };
+      return { label: "تحديث", cls: "" };
+    }
+
     function populateChangelogModal() {
       const vp = document.getElementById("changelogVerPill");
       const dt = document.getElementById("changelogDateText");
@@ -6414,8 +6450,103 @@ self.addEventListener("fetch", (e) => {
       if (vp) vp.textContent = "v" + APP_VERSION;
       if (sv) sv.textContent = "v" + APP_VERSION;
       if (dt) dt.textContent = APP_RELEASE_DATE;
-      if (list) {
-        list.innerHTML = APP_CHANGELOG.map((item) => `<li>${esc(item)}</li>`).join("");
+      if (!list) return;
+
+      const entries = Array.isArray(APP_CHANGELOG) ? APP_CHANGELOG : [];
+      if (!entries.length) {
+        list.innerHTML = `<div class="changelog-empty">لا توجد تغييرات مسجلة بعد.</div>`;
+        return;
+      }
+
+      const latest = _parseChangelogEntry(entries[0], "v" + APP_VERSION);
+      const latestItemsHtml = latest.parts.length
+        ? latest.parts.map((seg) => {
+            const cIdx = seg.indexOf(":");
+            const lead = cIdx > 0 && cIdx < 36 ? seg.slice(0, cIdx).trim() : "";
+            const rest = lead ? seg.slice(cIdx + 1).trim() : seg;
+            const tag = _inferChangelogTag(lead || seg);
+            return `<li class="cl-hero-item"><span class="cl-cat-tag ${tag.cls}">${esc(tag.label)}</span><span class="cl-hero-text">${lead ? `<strong>${esc(lead)}:</strong> ` : ""}${esc(rest)}</span></li>`;
+          }).join("")
+        : `<li class="cl-hero-item"><span class="cl-hero-text">${esc(latest.body || latest.title)}</span></li>`;
+
+      const heroHtml = `
+        <section class="cl-hero-card" aria-label="أحدث التغييرات">
+          <div class="cl-hero-head">
+            <span class="cl-hero-badge">الأحدث</span>
+            <h3 class="cl-hero-title">${esc(latest.title)}</h3>
+          </div>
+          <ul class="cl-hero-list">${latestItemsHtml}</ul>
+        </section>
+      `;
+
+      const archive = entries.slice(1).map((raw, i) => _parseChangelogEntry(raw, "")).filter((e) => e.title || e.body);
+      const archiveHtml = archive.length ? `
+        <div class="cl-archive-section">
+          <div class="cl-archive-label">الإصدارات السابقة (${archive.length}) — اضغط لفتح التفاصيل</div>
+          <div class="cl-search-wrap"><input type="search" id="clArchiveSearchInput" class="cl-search-input" placeholder="ابحث داخل الإصدارات السابقة (مثال: Gist أو أمان أو ستوديو)..." aria-label="بحث في أرشيف الإصدارات" /></div>
+          <div class="cl-archive-list">
+            ${archive.map((item, idx) => {
+              const panelId = `clArchPanel_${idx}`;
+              const bodyContent = item.parts.length
+                ? `<ul class="cl-arch-bullets">${item.parts.map((seg) => `<li>${esc(seg)}</li>`).join("")}</ul>`
+                : `<p class="cl-arch-text">${esc(item.body || item.title)}</p>`;
+              return `
+                <div class="cl-acc-item" data-cl-acc="${idx}">
+                  <button type="button" class="cl-acc-head" aria-expanded="false" aria-controls="${panelId}">
+                    <span class="cl-acc-meta">
+                      ${item.ver ? `<span class="changelog-ver-pill cl-ver-muted" dir="ltr">${esc(item.ver)}</span>` : ""}
+                      <span class="cl-acc-title">${esc(item.title)}</span>
+                    </span>
+                    <span class="cl-acc-chevron" aria-hidden="true">عرض</span>
+                  </button>
+                  <div class="cl-acc-panel" id="${panelId}" hidden>${bodyContent}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      ` : "";
+
+      list.innerHTML = heroHtml + archiveHtml;
+      list.querySelectorAll(".cl-acc-head").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = btn.closest(".cl-acc-item");
+          const panel = item?.querySelector(".cl-acc-panel");
+          const chev = btn.querySelector(".cl-acc-chevron");
+          if (!panel) return;
+          const willOpen = panel.hasAttribute("hidden");
+          if (willOpen) {
+            panel.removeAttribute("hidden");
+            btn.setAttribute("aria-expanded", "true");
+            item.classList.add("is-open");
+            if (chev) chev.textContent = "إخفاء";
+          } else {
+            panel.setAttribute("hidden", "");
+            btn.setAttribute("aria-expanded", "false");
+            item.classList.remove("is-open");
+            if (chev) chev.textContent = "عرض";
+          }
+        });
+      });
+      const sInp = document.getElementById("clArchiveSearchInput");
+      if (sInp) {
+        sInp.addEventListener("input", () => {
+          const q = sInp.value.trim().toLowerCase();
+          list.querySelectorAll(".cl-acc-item").forEach((item) => {
+            const txt = (item.textContent || "").toLowerCase();
+            const match = !q || txt.includes(q);
+            item.style.display = match ? "" : "none";
+            if (q && match) {
+              const p = item.querySelector(".cl-acc-panel");
+              const b = item.querySelector(".cl-acc-head");
+              const c = item.querySelector(".cl-acc-chevron");
+              if (p) p.removeAttribute("hidden");
+              if (b) b.setAttribute("aria-expanded", "true");
+              item.classList.add("is-open");
+              if (c) c.textContent = "إخفاء";
+            }
+          });
+        });
       }
     }
 
@@ -16905,3 +17036,208 @@ document.addEventListener("click", (e) => {
         }
       });
     })();
+
+
+/* === v1.46.0 UX & Design Feature Suite === */
+(function initShashatiV146() {
+  // 1) Unified Skeleton Loading Helper
+  window.shRenderSkeletonGrid = function (count) {
+    const n = Math.max(2, Math.min(18, Number(count) || 8));
+    let out = '<div class="sh-skeleton-grid" aria-busy="true" aria-label="جار التحميل">';
+    for (let i = 0; i < n; i++) {
+      out += '<div class="sh-skel-card"><div class="sh-skel-poster"></div><div class="sh-skel-body"><div class="sh-skel-line"></div><div class="sh-skel-line short"></div></div></div>';
+    }
+    return out + "</div>";
+  };
+
+  // 2) Direct Grid Density Toggle (compact / balanced / spacious)
+  const DENSITIES = [
+    { key: "balanced", label: "متوازن" },
+    { key: "compact", label: "مضغوط" },
+    { key: "spacious", label: "واسع" }
+  ];
+  function applyDensity(key) {
+    const found = DENSITIES.find((d) => d.key === key) || DENSITIES[0];
+    document.documentElement.setAttribute("data-grid-density", found.key);
+    const lbl = document.getElementById("gridDensityLabel");
+    const btn = document.getElementById("gridDensityBtn");
+    if (lbl) lbl.textContent = found.label;
+    if (btn) btn.title = "كثافة الشبكة: " + found.label;
+  }
+  const savedDensity = (typeof prefs !== "undefined" && prefs.gridDensity) || "balanced";
+  applyDensity(savedDensity);
+  document.getElementById("gridDensityBtn")?.addEventListener("click", () => {
+    const cur = document.documentElement.getAttribute("data-grid-density") || "balanced";
+    const idx = DENSITIES.findIndex((d) => d.key === cur);
+    const next = DENSITIES[(idx + 1) % DENSITIES.length];
+    applyDensity(next.key);
+    if (typeof prefs !== "undefined") {
+      prefs.gridDensity = next.key;
+      if (typeof savePrefs === "function") savePrefs();
+    }
+  });
+
+  // 3) Pending Unsynced Changes Counter on Topbar Gist Button
+  let pendingSyncCount = 0;
+  function updatePendingBadge() {
+    const b = document.getElementById("topbarGistPendingBadge");
+    if (!b) return;
+    if (pendingSyncCount > 0 && typeof prefs !== "undefined" && prefs.gistToken && prefs.gistId) {
+      b.textContent = pendingSyncCount > 99 ? "99+" : String(pendingSyncCount);
+      b.removeAttribute("hidden");
+    } else {
+      b.setAttribute("hidden", "");
+    }
+  }
+  window.shMarkSyncPending = function (delta) {
+    if (delta === 0) pendingSyncCount = 0;
+    else pendingSyncCount = Math.max(0, pendingSyncCount + (Number(delta) || 1));
+    updatePendingBadge();
+  };
+  if (typeof saveState === "function") {
+    const origSave = saveState;
+    saveState = function (markDirty = true) {
+      if (markDirty) window.shMarkSyncPending(1);
+      return origSave.apply(this, arguments);
+    };
+  }
+  if (typeof setTopbarGistState === "function") {
+    const origGistUi = setTopbarGistState;
+    setTopbarGistState = function (stateName, labelText) {
+      if (stateName === "ok") window.shMarkSyncPending(0);
+      return origGistUi.apply(this, arguments);
+    };
+  }
+
+  // 4) Tonight Watch Session Shelf (20 / 45 / 90 min)
+  let tonightMinutes = 45;
+  function renderTonightShelf() {
+    const wrap = document.getElementById("tonightCards");
+    const sub = document.getElementById("tonightSub");
+    if (!wrap || typeof state === "undefined" || !Array.isArray(state.series)) return;
+    const watching = state.series.filter((s) => s && s.status === "watching");
+    if (!watching.length) {
+      wrap.innerHTML = '<div class="tonight-empty">أضف أعمالا إلى قائمة «أتابعه» لتظهر هنا اقتراحات سريعة لليلة.</div>';
+      return;
+    }
+    const maxEps = tonightMinutes <= 25 ? 1 : (tonightMinutes <= 50 ? 2 : 3);
+    const ranked = watching.slice().sort((a, b) => {
+      const fa = a.favorite ? 1 : 0;
+      const fb = b.favorite ? 1 : 0;
+      if (fb !== fa) return fb - fa;
+      return (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0);
+    }).slice(0, 3);
+    if (sub) sub.textContent = `مناسب لـ ${tonightMinutes} دقيقة (حتى ${maxEps} ${maxEps === 1 ? "حلقة" : "حلقات"})`;
+    wrap.innerHTML = ranked.map((item) => {
+      const poster = (window.shSafeImgUrl ? window.shSafeImgUrl(item.cover || item.poster) : "");
+      const imgHtml = poster
+        ? `<img class="tonight-thumb" src="${esc(poster)}" alt="" loading="lazy" decoding="async" />`
+        : `<div class="tonight-thumb"></div>`;
+      const epTxt = `S${String(item.season || 1).padStart(2, "0")} • E${String(item.episode || 0).padStart(2, "0")}`;
+      return `<div class="tonight-card" data-tn-id="${esc(item.id)}">
+        ${imgHtml}
+        <div class="tonight-meta">
+          <div class="tonight-name">${esc(item.title)}</div>
+          <div class="tonight-ep">${esc(epTxt)}${item.platform ? " • " + esc(item.platform) : ""}</div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" data-tn-plus="${esc(item.id)}">+1</button>
+      </div>`;
+    }).join("");
+    wrap.querySelectorAll("[data-tn-plus]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-tn-plus");
+        const target = state.series.find((s) => String(s.id) === String(id));
+        if (!target) return;
+        target.episode = (Number(target.episode) || 0) + 1;
+        target.updatedAt = Date.now();
+        if (typeof saveState === "function") saveState(true);
+        if (typeof renderAll === "function") renderAll();
+        renderTonightShelf();
+        if (typeof showToast === "function") showToast(`تم التحديث إلى الحلقة ${target.episode} من ${target.title}`);
+      });
+    });
+  }
+  document.querySelectorAll("[data-tonight-min]").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      tonightMinutes = Number(pill.getAttribute("data-tonight-min")) || 45;
+      document.querySelectorAll("[data-tonight-min]").forEach((p) => p.classList.toggle("active", p === pill));
+      renderTonightShelf();
+    });
+  });
+  window.shRenderTonightShelf = renderTonightShelf;
+  setTimeout(renderTonightShelf, 120);
+
+  // 5) Collapsible Accordion Wrapper for #hybridSeasonTools inside #editModal
+  const hst = document.getElementById("hybridSeasonTools");
+  if (hst && !document.getElementById("editSeasonAccToggle")) {
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.id = "editSeasonAccToggle";
+    toggle.className = "edit-sec-toggle";
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.innerHTML = '<span>أدوات وملاحظات الموسم التفصيلية</span><span class="chev">عرض</span>';
+    hst.parentNode.insertBefore(toggle, hst);
+    hst.classList.add("edit-sec-collapsed");
+    toggle.addEventListener("click", () => {
+      const collapsed = hst.classList.toggle("edit-sec-collapsed");
+      toggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      const ch = toggle.querySelector(".chev");
+      if (ch) ch.textContent = collapsed ? "عرض" : "إخفاء";
+    });
+  }
+
+  // 6) Quick Glance Mini Preview (long-press on touch cards)
+  let _qgItemId = null;
+  let _lpTimer = null;
+  function openQuickGlance(item) {
+    if (!item || typeof openModal !== "function") return;
+    _qgItemId = item.id;
+    const pEl = document.getElementById("qgPoster");
+    const poster = window.shSafeImgUrl ? window.shSafeImgUrl(item.cover || item.poster) : "";
+    if (pEl) { pEl.src = poster || ""; pEl.style.display = poster ? "" : "none"; }
+    const tEl = document.getElementById("qgTitle");
+    if (tEl) tEl.textContent = item.title || "";
+    const mEl = document.getElementById("qgMeta");
+    const ep = `S${String(item.season || 1).padStart(2, "0")} • E${String(item.episode || 0).padStart(2, "0")}`;
+    if (mEl) mEl.textContent = [ep, item.platform || "", item.rating ? `تقييم ${item.rating}` : ""].filter(Boolean).join(" • ");
+    const sEl = document.getElementById("qgSummary");
+    if (sEl) sEl.textContent = item.notes || item.summary || "لا توجد ملاحظات أو ملخص محفوظ لهذا العمل.";
+    const favBtn = document.getElementById("qgFavBtn");
+    if (favBtn) favBtn.textContent = item.favorite ? "إزالة من المفضلة" : "إضافة للمفضلة";
+    openModal("quickGlanceModal");
+  }
+  window.shOpenQuickGlance = openQuickGlance;
+  document.getElementById("qgNextEpBtn")?.addEventListener("click", () => {
+    const item = state.series.find((s) => String(s.id) === String(_qgItemId));
+    if (!item) return;
+    item.episode = (Number(item.episode) || 0) + 1;
+    item.updatedAt = Date.now();
+    saveState(true); renderAll(); renderTonightShelf();
+    openQuickGlance(item);
+  });
+  document.getElementById("qgFavBtn")?.addEventListener("click", () => {
+    const item = state.series.find((s) => String(s.id) === String(_qgItemId));
+    if (!item) return;
+    item.favorite = !item.favorite;
+    item.updatedAt = Date.now();
+    saveState(true); renderAll();
+    openQuickGlance(item);
+  });
+  document.getElementById("qgOpenEditBtn")?.addEventListener("click", () => {
+    if (typeof closeModal === "function") closeModal("quickGlanceModal");
+    const item = state.series.find((s) => String(s.id) === String(_qgItemId));
+    if (item && typeof openEditModal === "function") openEditModal(item);
+  });
+  document.addEventListener("touchstart", (e) => {
+    const card = e.target.closest(".series-card[data-id]");
+    if (!card || e.target.closest("button, a, input")) return;
+    const id = card.getAttribute("data-id");
+    _lpTimer = setTimeout(() => {
+      const item = typeof state !== "undefined" && state.series.find((s) => String(s.id) === String(id));
+      if (item) openQuickGlance(item);
+    }, 520);
+  }, { passive: true });
+  ["touchend", "touchmove", "touchcancel"].forEach((ev) => {
+    document.addEventListener(ev, () => { if (_lpTimer) { clearTimeout(_lpTimer); _lpTimer = null; } }, { passive: true });
+  });
+})();

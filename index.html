@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link id="shBaseFonts" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.45.0" />
+  <link rel="stylesheet" href="style.css?v=1.47.0" />
   <meta name="theme-color" content="#0b141a" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://api.tvmaze.com https://api.themoviedb.org https://api.github.com https://gist.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com;" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -227,6 +227,7 @@
         <button id="topbarGistSyncBtn" class="topbar-gist-btn topbar-dot-btn" type="button" title="حالة المزامنة السحابية (اضغط للمزامنة الآن)" aria-label="حالة المزامنة السحابية">
           <span class="gist-status-dot" id="topbarGistDot" aria-hidden="true"></span>
           <span class="topbar-gist-label sr-only-label" id="topbarGistLabel">سحابة</span>
+          <span class="gist-pending-badge" id="topbarGistPendingBadge" hidden aria-label="تعديلات غير متزامنة"></span>
         </button>
       </div>
     </div>
@@ -356,6 +357,21 @@
       <div class="continue-strip" id="continueStrip"></div>
     </section>
 
+    <section class="tonight-shelf" id="tonightShelf" aria-label="جلسة مشاهدة الليلة">
+      <div class="tonight-head">
+        <div class="tonight-title-wrap">
+          <h2 class="section-title tonight-title">جلسة مشاهدة الليلة</h2>
+          <span class="tonight-sub" id="tonightSub">اقتراحات سريعة من قائمة أتابعه حسب وقتك المتاح</span>
+        </div>
+        <div class="tonight-pills" role="group" aria-label="المدة المتاحة للمشاهدة">
+          <button type="button" class="tonight-pill" data-tonight-min="20">20 دقيقة</button>
+          <button type="button" class="tonight-pill active" data-tonight-min="45">45 دقيقة</button>
+          <button type="button" class="tonight-pill" data-tonight-min="90">90 دقيقة</button>
+        </div>
+      </div>
+      <div class="tonight-cards" id="tonightCards"></div>
+    </section>
+
     <section class="favorites-shelf" id="favoritesShelf">
       <div class="section-head">
         <div>
@@ -384,6 +400,9 @@
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
             </button>
           </div>
+          <button type="button" class="density-toggle-btn" id="gridDensityBtn" aria-label="تغيير كثافة الشبكة" title="كثافة الشبكة: متوازن">
+            <span class="density-lbl" id="gridDensityLabel">متوازن</span>
+          </button>
           <select id="sortSelect" class="sort-select" aria-label="ترتيب المسلسلات">
             <option value="recent">الأحدث في السجل</option>
             <option value="alpha">الترتيب الأبجدي (A–Z)</option>
@@ -754,7 +773,7 @@
           </button>
           <div class="settings-nav-spacer"></div>
           <div class="settings-version">
-            <strong style="color:var(--text-main); display:block;">شاشتي <span id="settingsAppVer" dir="ltr" style="color:var(--accent);">v1.45.0</span></strong>
+            <strong style="color:var(--text-main); display:block;">شاشتي <span id="settingsAppVer" dir="ltr" style="color:var(--accent);">v1.47.0</span></strong>
             حفظ محلي ومزامنة GitHub Gist خاصة
             <button type="button" class="settings-ver-btn" id="openChangelogBtn">سجل التحديثات</button>
           </div>
@@ -767,7 +786,7 @@
             <div class="sh-set-lp-body">
               <div class="sh-set-lp-kicker">
                 <span>معاينة حية للمظهر</span>
-                <span class="sh-set-lp-pill" id="shLpVerPill" dir="ltr">v1.45.0</span>
+                <span class="sh-set-lp-pill" id="shLpVerPill" dir="ltr">v1.47.0</span>
               </div>
               <div class="sh-set-lp-title" id="shLpThemeName">الكهرمان الليلي</div>
               <div class="sh-set-lp-meta" id="shLpMeta">النمط الكلاسيكي • Cairo • الحلقة 5 من 8</div>
@@ -1149,7 +1168,7 @@
         </div>
       </div>
       <div class="settings-footer">
-        <span class="settings-footer-note">تُحفظ جميع التغييرات تلقائيا • الإصدار <strong id="settingsFooterVer">v1.45.0</strong></span>
+        <span class="settings-footer-note">تُحفظ جميع التغييرات تلقائيا • الإصدار <strong id="settingsFooterVer">v1.47.0</strong></span>
         <button type="button" class="btn btn-primary btn-sm" data-close="settingsModal" style="min-width:110px;">تم</button>
       </div>
     </div>
@@ -1924,19 +1943,19 @@
 
   <!-- What's New Modal -->
   <div class="modal-backdrop" id="changelogModal" role="dialog" aria-modal="true" aria-labelledby="changelogModalTitle">
-    <div class="modal" style="max-width:520px;">
+    <div class="modal" style="max-width:560px;">
       <div class="modal-head">
         <div>
           <div class="modal-title" id="changelogModalTitle">ما الجديد في شاشتي</div>
           <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
-            <span class="changelog-ver-pill" id="changelogVerPill">v1.45.0</span>
+            <span class="changelog-ver-pill" id="changelogVerPill">v1.47.0</span>
             <span style="font-size:0.75rem; color:var(--text-muted);" id="changelogDateText"></span>
           </div>
         </div>
         <button class="modal-close" type="button" data-close="changelogModal" aria-label="إغلاق">&times;</button>
       </div>
-      <div style="padding: 6px 2px 14px;">
-        <ul class="changelog-list" id="changelogList"></ul>
+      <div class="changelog-scroll-body">
+        <div class="changelog-list" id="changelogList"></div>
       </div>
       <div style="display:flex; justify-content:flex-end;">
         <button type="button" class="btn btn-primary btn-sm" id="changelogGotItBtn">مفهوم</button>
@@ -2228,7 +2247,28 @@
     </div>
   </div>
 
-  <script defer src="app.js?v=1.45.0"></script>
+  <!-- Quick Glance Mini Preview Modal -->
+  <div class="modal-backdrop" id="quickGlanceModal" role="dialog" aria-modal="true" aria-labelledby="qgTitle">
+    <div class="modal qg-modal">
+      <div class="qg-hero">
+        <img id="qgPoster" class="qg-poster" alt="" loading="lazy" decoding="async" />
+        <div class="qg-info">
+          <div class="qg-title-row">
+            <h3 class="qg-title" id="qgTitle"></h3>
+            <button class="modal-close" type="button" data-close="quickGlanceModal" aria-label="إغلاق">&times;</button>
+          </div>
+          <div class="qg-meta" id="qgMeta"></div>
+          <p class="qg-summary" id="qgSummary"></p>
+        </div>
+      </div>
+      <div class="qg-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="qgNextEpBtn">+1 حلقة</button>
+        <button type="button" class="btn btn-sm" id="qgFavBtn">المفضلة</button>
+        <button type="button" class="btn btn-sm" id="qgOpenEditBtn">التفاصيل الكاملة</button>
+      </div>
+    </div>
+  </div>
+  <script defer src="app.js?v=1.47.0"></script>
   <div class="sh-update-banner" id="shUpdateBanner" role="status" aria-live="polite">
     <span class="sh-update-dot" aria-hidden="true"></span>
     <span class="sh-update-text" id="shUpdateText">يتوفر تحديث جديد لشاشتي</span>
