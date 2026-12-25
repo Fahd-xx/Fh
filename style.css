@@ -1,4 +1,4 @@
-/* Shashati v1.50.0 — Consolidated Stylesheet */
+/* Shashati v1.51.0 — Consolidated Stylesheet */
 :root, [data-theme="cocoa"] {
 --bg-main: #181513;
 --bg-deep: #12100e;
@@ -15106,4 +15106,657 @@ html[data-mode="oled"] .search-box input::placeholder {
 }
 [data-mode="light"] .brand-app-icon {
   opacity: 0.96;
+}
+
+/* === Continue Watching: Hybrid Adaptive Design (Desktop Grid + Mobile Clean Snap Carousel) === */
+.continue-strip {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  overflow-x: visible !important;
+  padding-bottom: 4px !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+.continue-strip::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+.continue-strip .cw-card {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  flex: initial !important;
+}
+.continue-strip:not(.is-expanded) .cw-card.cw-extra {
+  display: none !important;
+}
+@media (max-width: 1080px) and (min-width: 769px) {
+  .continue-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+.cw-toggle-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+.cw-expand-btn {
+  appearance: none;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
+  background: var(--bg-card, #131f2a);
+  color: var(--text-main, #eef7f9);
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+.cw-expand-btn:hover {
+  border-color: var(--accent, #2eceb0);
+  color: var(--accent, #2eceb0);
+}
+.cw-dots {
+  display: none;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+}
+.cw-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  background: var(--text-dim, #7f98a6);
+  opacity: 0.4;
+  cursor: pointer;
+  transition: width 0.22s ease, opacity 0.22s ease, background 0.22s ease;
+}
+.cw-dot.is-active {
+  width: 22px;
+  opacity: 1;
+  background: var(--accent, #2eceb0);
+}
+@media (max-width: 768px) {
+  .continue-strip {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    gap: 12px !important;
+    padding-bottom: 4px !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+  .continue-strip::-webkit-scrollbar {
+    display: none !important;
+  }
+  .continue-strip .cw-card,
+  .continue-strip:not(.is-expanded) .cw-card.cw-extra {
+    display: flex !important;
+    flex: 0 0 86% !important;
+    min-width: 86% !important;
+    max-width: 86% !important;
+    scroll-snap-align: start !important;
+  }
+  .cw-toggle-wrap {
+    display: none !important;
+  }
+  .cw-dots {
+    display: flex !important;
+  }
+}
+
+/* =====================================================================
+   Shashati v1.50.0 — 5-Point Visual Polish Suite
+   1) Custom theme scrollbars  2) Soft edge fade masks
+   3) Poster-first cards       4) Unified Stats & Tonight glass cards
+   5) Lightweight micro-interactions (disabled in Lite & reduced-motion)
+   ===================================================================== */
+
+/* 1. Theme-matched slim scrollbars globally (Windows / Chrome / Firefox) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text-dim, #7f98a6) 42%, transparent) transparent;
+}
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text-dim, #7f98a6) 38%, transparent);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--accent, #2eceb0) 68%, transparent);
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Completely hide scrollbars on horizontal pill/card strips */
+.platforms-strip,
+.mv-status-chips,
+.d-genre-row,
+.d-plat-row,
+.tonight-cards,
+.sh-unified-mv-strip .sh-mv-strip-row,
+.discover-tabs,
+.status-tabs {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+.platforms-strip::-webkit-scrollbar,
+.mv-status-chips::-webkit-scrollbar,
+.d-genre-row::-webkit-scrollbar,
+.d-plat-row::-webkit-scrollbar,
+.tonight-cards::-webkit-scrollbar,
+.sh-unified-mv-strip .sh-mv-strip-row::-webkit-scrollbar,
+.discover-tabs::-webkit-scrollbar,
+.status-tabs::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* 2. Soft horizontal fade masks on scrollable strips */
+.platforms-strip,
+.mv-status-chips,
+.d-genre-row,
+.d-plat-row {
+  -webkit-mask-image: linear-gradient(to left, transparent 0%, #000 18px, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(to left, transparent 0%, #000 18px, #000 calc(100% - 18px), transparent 100%);
+  padding-inline: 10px;
+}
+
+/* 3. Poster-first clean library cards */
+.series-card .poster-wrap,
+.series-card .card-poster,
+.card .poster-wrap {
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: calc(var(--sh-card-radius, 14px) - 2px);
+}
+.series-card .poster-wrap img,
+.series-card .card-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.28s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  html:not([data-layout="lite"]) .series-card:hover .poster-wrap img,
+  html:not([data-layout="lite"]) .series-card:hover .card-poster img {
+    transform: scale(1.035);
+  }
+  html:not([data-layout="lite"]) .series-card .card-actions-secondary {
+    opacity: 0.72;
+    transition: opacity 0.2s ease;
+  }
+  html:not([data-layout="lite"]) .series-card:hover .card-actions-secondary {
+    opacity: 1;
+  }
+}
+
+/* 4. Unified glass card styling for Tonight Shelf & Stats */
+.sh-tonight-card,
+.mv-stats-strip,
+.wrapped-stats-grid > *,
+.sh-unified-mv-strip {
+  border-radius: var(--sh-card-radius, 16px);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+  background: color-mix(in srgb, var(--bg-card, #131f2a) 90%, transparent);
+  box-shadow: var(--inner-highlight, inset 0 1px 0 rgba(255, 255, 255, 0.06));
+}
+[data-mode="light"] .sh-tonight-card,
+[data-mode="light"] .mv-stats-strip,
+[data-mode="light"] .wrapped-stats-grid > *,
+[data-mode="light"] .sh-unified-mv-strip {
+  background: var(--bg-card, #ffffff);
+  border-color: var(--border, rgba(15, 23, 42, 0.12));
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+}
+[data-mode="oled"] .sh-tonight-card,
+[data-mode="oled"] .mv-stats-strip,
+[data-mode="oled"] .wrapped-stats-grid > *,
+[data-mode="oled"] .sh-unified-mv-strip {
+  background: #070a0d;
+  border-color: color-mix(in srgb, var(--accent, #2eceb0) 16%, rgba(255, 255, 255, 0.1));
+}
+.sh-tonight-card {
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.sh-tonight-card:hover {
+  border-color: color-mix(in srgb, var(--accent, #2eceb0) 42%, transparent);
+}
+
+/* 5. Lightweight micro-interactions (skipped in Lite Mode & reduced-motion) */
+@keyframes shFadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-layout="lite"]) .mv-pane,
+  html:not([data-layout="lite"]) .discover-pane,
+  html:not([data-layout="lite"]) .cw-card {
+    animation: shFadeSlideUp 0.2s ease both;
+  }
+}
+[data-layout="lite"] .series-card .poster-wrap img,
+[data-layout="lite"] .sh-tonight-card,
+[data-layout="lite"] .mv-pane,
+[data-layout="lite"] .discover-pane,
+[data-layout="lite"] .cw-card {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Visual Polish Suite II (Micro-Branding, Typography, Tactile,
+   Modals, Empty States & Glass Depth Hierarchy)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* 1. Micro-branding: selection highlight, caret color & range sliders */
+::selection {
+  background: color-mix(in srgb, var(--accent, #2eceb0) 32%, transparent);
+  color: var(--text, #eef6fa);
+}
+[data-mode="light"] ::selection {
+  background: color-mix(in srgb, var(--accent, #0f766e) 22%, transparent);
+  color: var(--text, #0f172a);
+}
+input,
+textarea,
+[contenteditable="true"] {
+  caret-color: var(--accent, #2eceb0);
+}
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--border-strong, var(--border)) 85%, transparent);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--accent, #2eceb0);
+  border: 2px solid var(--bg-card, #131f2a);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent, #2eceb0) 22%, transparent);
+}
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--border-strong, var(--border)) 85%, transparent);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent, #2eceb0);
+  border: 2px solid var(--bg-card, #131f2a);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* 2. Arabic typography balance, tabular numbers & underline clearance */
+h1, h2, h3,
+.modal-title,
+.empty-state h3,
+.mv-empty h3,
+.sh-tonight-title {
+  text-wrap: balance;
+}
+.empty-state p,
+.mv-empty p,
+.modal-subtitle,
+.dd-overview {
+  text-wrap: pretty;
+}
+.badge,
+.nav-count,
+.stat-value,
+.stat-num,
+.cw-ep,
+.cw-meta,
+.progress-pct,
+.rating-val,
+.sh-mv-stat-val,
+.wrapped-stat-val,
+.release-date,
+.series-rating,
+.mv-card-year,
+.mv-card-rating {
+  font-variant-numeric: tabular-nums;
+}
+a,
+.text-link,
+.inline-link {
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+
+/* 3. Unified tactile press feedback for interactive controls */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-layout="lite"]) .btn:not(:disabled),
+  html:not([data-layout="lite"]) .btn-primary:not(:disabled),
+  html:not([data-layout="lite"]) .btn-secondary:not(:disabled),
+  html:not([data-layout="lite"]) .btn-icon:not(:disabled),
+  html:not([data-layout="lite"]) .d-genre-chip,
+  html:not([data-layout="lite"]) .d-plat-chip,
+  html:not([data-layout="lite"]) .mv-status-chip,
+  html:not([data-layout="lite"]) .status-tab,
+  html:not([data-layout="lite"]) .discover-tab,
+  html:not([data-layout="lite"]) .cw-expand-btn,
+  html:not([data-layout="lite"]) #mobileBottomNav button {
+    transition: transform 0.14s ease, background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+  }
+  html:not([data-layout="lite"]) .btn:not(:disabled):active,
+  html:not([data-layout="lite"]) .btn-primary:not(:disabled):active,
+  html:not([data-layout="lite"]) .btn-secondary:not(:disabled):active,
+  html:not([data-layout="lite"]) .btn-icon:not(:disabled):active,
+  html:not([data-layout="lite"]) .d-genre-chip:active,
+  html:not([data-layout="lite"]) .d-plat-chip:active,
+  html:not([data-layout="lite"]) .mv-status-chip:active,
+  html:not([data-layout="lite"]) .status-tab:active,
+  html:not([data-layout="lite"]) .discover-tab:active,
+  html:not([data-layout="lite"]) .cw-expand-btn:active,
+  html:not([data-layout="lite"]) #mobileBottomNav button:active {
+    transform: scale(0.96);
+  }
+}
+
+/* 4. Unified modal & backdrop rhythm across Dark, Light & OLED */
+.modal-backdrop {
+  background: rgba(5, 10, 15, 0.68);
+  transition: opacity 0.2s ease, backdrop-filter 0.2s ease;
+}
+[data-mode="light"] .modal-backdrop {
+  background: rgba(15, 23, 42, 0.42);
+}
+[data-mode="oled"] .modal-backdrop {
+  background: rgba(0, 0, 0, 0.84);
+}
+.modal {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+  transform: translateY(10px) scale(0.98);
+}
+.modal-backdrop.open .modal {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+[data-mode="oled"] .modal {
+  border-color: color-mix(in srgb, var(--border-strong, var(--border)) 95%, transparent);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.9);
+}
+
+/* 5. Refined empty states */
+.empty-state,
+.mv-empty {
+  text-align: center;
+  padding: clamp(28px, 5vw, 48px) 20px;
+  border-radius: var(--radius-xl, 18px);
+  border: 1px dashed color-mix(in srgb, var(--accent, #2eceb0) 28%, var(--border, rgba(255, 255, 255, 0.12)));
+  background: color-mix(in srgb, var(--bg-card, #131f2a) 60%, transparent);
+}
+[data-mode="light"] .empty-state,
+[data-mode="light"] .mv-empty {
+  background: color-mix(in srgb, var(--bg-card, #ffffff) 82%, transparent);
+  border-color: color-mix(in srgb, var(--accent, #0f766e) 26%, var(--border, rgba(15, 23, 42, 0.14)));
+}
+[data-mode="oled"] .empty-state,
+[data-mode="oled"] .mv-empty {
+  background: rgba(8, 12, 16, 0.92);
+}
+.empty-state .btn,
+.mv-empty .btn {
+  margin-top: 12px;
+}
+
+/* 6. Two-tier glass depth hierarchy & mobile GPU relief */
+:root {
+  --sh-glass-card: blur(8px) saturate(125%);
+  --sh-glass-overlay: blur(14px) saturate(140%);
+}
+.modal-backdrop.open {
+  backdrop-filter: var(--sh-glass-overlay);
+  -webkit-backdrop-filter: var(--sh-glass-overlay);
+}
+.sh-tonight-card,
+.mv-stats-strip,
+.sh-unified-mv-strip {
+  backdrop-filter: var(--sh-glass-card);
+  -webkit-backdrop-filter: var(--sh-glass-card);
+}
+@media (max-width: 768px) {
+  :root {
+    --sh-glass-card: none;
+    --sh-glass-overlay: blur(8px);
+  }
+}
+[data-layout="lite"] .modal-backdrop,
+[data-layout="lite"] .modal-backdrop.open,
+[data-layout="lite"] .sh-tonight-card,
+[data-layout="lite"] .mv-stats-strip,
+[data-layout="lite"] .sh-unified-mv-strip {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+[data-layout="lite"] .modal,
+[data-layout="lite"] .modal-backdrop {
+  transition: none !important;
+  transform: none !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   v1.51.0: Series Smart Hub (Design 3) + Active Filter Badge +
+   Movies Redesign Teaser Banner
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Compact spotlight hero inside Series Hub */
+#discoverModal .discover-hero {
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--accent, #2eceb0) 20%, var(--border, rgba(255, 255, 255, 0.1)));
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.34);
+}
+#discoverModal .discover-hero-inner {
+  padding-top: clamp(16px, 2.6vw, 28px);
+  padding-bottom: clamp(16px, 2.6vw, 28px);
+}
+
+/* Single unified floating glass toolbar */
+#discoverModal .discover-toolbar {
+  background: color-mix(in srgb, var(--bg-card, #131f2a) 84%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent, #2eceb0) 22%, var(--border, rgba(255, 255, 255, 0.1)));
+  border-radius: 18px;
+  padding: 10px 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+  backdrop-filter: var(--sh-glass-card, blur(8px));
+  -webkit-backdrop-filter: var(--sh-glass-card, blur(8px));
+  gap: 10px;
+}
+[data-mode="light"] #discoverModal .discover-toolbar {
+  background: color-mix(in srgb, var(--bg-card, #ffffff) 90%, transparent);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+}
+[data-mode="oled"] #discoverModal .discover-toolbar {
+  background: rgba(8, 12, 16, 0.94);
+  border-color: color-mix(in srgb, var(--accent, #2eceb0) 28%, var(--border, rgba(255, 255, 255, 0.14)));
+}
+
+/* Presets bar slimmed & cleanly aligned */
+#discoverModal .discover-presets-bar {
+  margin-bottom: 10px;
+  gap: 8px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(to left, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+}
+#discoverModal .discover-presets-bar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Active filter button & count badge */
+.sh-adv-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: color-mix(in srgb, var(--accent, #2eceb0) 14%, var(--bg-elevated, var(--bg-card)));
+  border-color: color-mix(in srgb, var(--accent, #2eceb0) 42%, transparent);
+  color: var(--text, #eef6fa);
+  font-weight: 700;
+}
+.sh-adv-filter-btn:hover {
+  background: color-mix(in srgb, var(--accent, #2eceb0) 22%, var(--bg-elevated, var(--bg-card)));
+}
+.sh-filter-badge {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent, #2eceb0);
+  color: var(--accent-text, #071915);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Elevated slide-over drawer (desktop) / thumb-friendly bottom sheet (mobile) */
+#discoverFiltersStack {
+  border-color: color-mix(in srgb, var(--accent, #2eceb0) 24%, var(--border, rgba(255, 255, 255, 0.14)));
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+}
+@media (max-width: 768px) {
+  #discoverModal .discover-toolbar {
+    padding: 8px 10px;
+    border-radius: 16px;
+  }
+  #discoverFiltersStack {
+    border-radius: 22px 22px 0 0;
+  }
+}
+
+/* Poster-clean Series Hub cards */
+#discoverGrid .discover-card .discover-poster,
+#discoverRowsWrap .discover-card .discover-poster,
+#discoverGrid .d-card-poster {
+  aspect-ratio: 2 / 3;
+}
+
+/* Movies Redesign Teaser Banner */
+.sh-coming-soon-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--accent, #2eceb0) 34%, transparent);
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--accent, #2eceb0) 14%, var(--bg-card, #131f2a)) 0%,
+    color-mix(in srgb, var(--bg-card, #131f2a) 92%, transparent) 100%);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+[data-mode="light"] .sh-coming-soon-banner {
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--accent, #0f766e) 10%, #ffffff) 0%,
+    #ffffff 100%);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+[data-mode="oled"] .sh-coming-soon-banner {
+  background: rgba(8, 16, 22, 0.94);
+  border-color: color-mix(in srgb, var(--accent, #2eceb0) 40%, transparent);
+}
+.sh-cs-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.sh-cs-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent, #2eceb0);
+  color: var(--accent-text, #071915);
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.sh-cs-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.sh-cs-text strong {
+  font-size: 0.9rem;
+  color: var(--text, #eef6fa);
+}
+.sh-cs-text span {
+  font-size: 0.78rem;
+  color: var(--text-dim, #88a0ae);
+  line-height: 1.45;
+}
+.sh-cs-close {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
+  background: transparent;
+  color: var(--text-dim, #88a0ae);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.sh-cs-close:hover {
+  color: var(--text, #eef6fa);
+  border-color: color-mix(in srgb, var(--accent, #2eceb0) 40%, transparent);
+}
+[data-layout="lite"] .sh-coming-soon-banner,
+[data-layout="lite"] #discoverModal .discover-toolbar {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }

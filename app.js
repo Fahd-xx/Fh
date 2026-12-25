@@ -3944,7 +3944,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.50.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.51.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 const BYPASS_API_HOSTS = new Set([
@@ -5534,11 +5534,12 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.50.0";
+    const APP_VERSION = "1.51.0";
     const APP_RELEASE_DATE = "2026-12-25";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
-      "الهوية البصرية الجديدة وإصلاحات التصميم والأداء والأمان الشاملة (v1.50.0): (1) الهوية والثيم الافتراضي: إضافة ثيم «تدرج شاشتي» (shashati_aurora) المستمد من ألوان أيقونة التطبيق بالأوضاع الثلاثة (داكن وفاتح وOLED) وجعله الثيم الافتراضي مع استبدال أيقونة الشريط العلوي والشريط الجانبي لوضع ستوديو بأيقونة التطبيق الرسمية icon-192.png وتحديث لون manifest.json إلى #0c141b وضغط icon-512.png بنسبة 42.6%، (2) إصلاحات التصميم والتباين وOLED: إصلاح تباين الشرائح النشطة في وضع OLED (:not(.active))، وتحسين تباين الوضع الفاتح لثيم shashati_aurora (#0f766e و#0369a1) و.dd-next-ep و.mv-tmdb-prompt-copy strong و--text-dim الداكن (#88a0ae)، وتوحيد نقاط التوقف (959px) والوضع العرضي (--sh-mob-nav-h: 54px)، وإصلاح سلم طبقات z-index ووضع شاشة قفل PIN في الأعلى (12000)، (3) إصلاحات الوضع الخفيف والهاتف: إصلاح تموضع .lite-clear-btn وأهداف اللمس (44px) وتقليص will-change وحارس touchcancel وتفعيل صفوف .lite-row بلوحة المفاتيح وإغلاق #shQuickSheet بزر Escape ومنع تكدّس الضغط المطوّل ومزامنة _liteAdjustEp مع السلسلة والمزامنة السحابية وتمرير الصور عبر shSafeImgUrl()، (4) الأمان والأداء وPWA: إصلاح آلية التحديث applyUpdateAndReload() لمنع حذف الكاش المبكر وإعادة التحميل المزدوجة، وتنقية بيانات Gist وremoteDel من القيم غير الصالحة ومفاتيح __proto__، والتحقق من prefs.font وفحص res.ok قبل .json() في OMDb وiTunes، وإزالة مسح قسم طاقم التمثيل العالق، وتقليص سقف كاش الصور إلى 200 صورة ورفع الكاش إلى shashati-v1.50.0.",
+      "ترقية قسم المسلسلات الذكية والصقل البصري الشامل (v1.51.0): (1) قسم المسلسلات بحلة موحدة (التصميم الثالث): شريط تحكم زجاجي عائم يجمع البحث والأوضاع وزر «فلاتر متقدمة» مع عداد حي للفلاتر النشطة، وعرض مميز مدمج، ودرج فلاتر جانبي زجاجي على الحاسوب يتحول تلقائيا إلى لوحة سفلية مريحة للإبهام على الهاتف، (2) تابع المشاهدة الهجين المتكيف: شبكة من 3 أعمدة مع زر «عرض الكل / عرض أقل» على الحاسوب، وتمرير أفقي ناعم مع نقاط تنقل متزامنة على الهاتف دون أشرطة تمرير مرئية، (3) دفعتا الصقل البصري (I & II): أشرطة تمرير نحيفة مطابقة للثيم مع تلاشي جانبي، وبطاقات تركز على الملصق بنسبة 2/3 مع تكبير هادئ على الحاسوب، وتوحيد الطابع الزجاجي، وتلوين التحديد ومؤشر الكتابة وشرائط السحب بلون الثيم، وتوازن العناوين والأرقام المتوازنة (tabular-nums)، واستجابة لمسية موحدة، وصقل النوافذ والحالات الفارغة مع تعطيل الحركات في الوضع الخفيف وتقليل الحركة، (4) قريبا: إشعار للمتصفحين بأن قسم الأفلام قادم بحلة جديدة بالكامل في التحديث التالي.",
+      "الهوية البصرية الجديدة وإصلاحات التصميم والأداء والأمان الشاملة (v1.50.0): (1) الهوية والثيم الافتراضي: إضافة ثيم «تدرج شاشتي» (shashati_aurora) المستمد من ألوان أيقونة التطبيق بالأوضاع الثلاثة (داكن وفاتح وOLED) وجعله الثيم الافتراضي مع استبدال أيقونة الشريط العلوي والشريط الجانبي لوضع ستوديو بأيقونة التطبيق الرسمية icon-192.png وتحديث لون manifest.json إلى #0c141b وضغط icon-512.png بنسبة 42.6%، (2) إصلاحات التصميم والتباين وOLED: إصلاح تباين الشرائح النشطة في وضع OLED (:not(.active))، وتحسين تباين الوضع الفاتح لثيم shashati_aurora (#0f766e و#0369a1) و.dd-next-ep و.mv-tmdb-prompt-copy strong و--text-dim الداكن (#88a0ae)، وتوحيد نقاط التوقف (959px) والوضع العرضي (--sh-mob-nav-h: 54px)، وإصلاح سلم طبقات z-index ووضع شاشة قفل PIN في الأعلى (12000)، (3) إصلاحات الوضع الخفيف والهاتف: إصلاح تموضع .lite-clear-btn وأهداف اللمس (44px) وتقليص will-change وحارس touchcancel وتفعيل صفوف .lite-row بلوحة المفاتيح وإغلاق #shQuickSheet بزر Escape ومنع تكدّس الضغط المطوّل ومزامنة _liteAdjustEp مع السلسلة والمزامنة السحابية وتمرير الصور عبر shSafeImgUrl()، (4) الأمان والأداء وPWA: إصلاح آلية التحديث applyUpdateAndReload() لمنع حذف الكاش المبكر وإعادة التحميل المزدوجة، وتنقية بيانات Gist وremoteDel من القيم غير الصالحة ومفاتيح __proto__، والتحقق من prefs.font وفحص res.ok قبل .json() في OMDb وiTunes، وإزالة مسح قسم طاقم التمثيل العالق، وتقليص سقف كاش الصور إلى 200 صورة ورفع الكاش إلى shashati-v1.51.0.",
       "إغناء محتوى الأفلام والمسلسلات والتحصين الأمني وتنظيف المراجع (v1.49.0): (1) إغناء المحتوى: ترقية TVmaze (بدون مفتاح) لجلب طاقم التمثيل والحلقة القادمة/السابقة في تفاصيل المسلسل، وتحسين بديل iTunes Movies باستعلامات أنظف وسنة ديناميكية وترقيم صفحات وتخزين صور mzstatic.com في عامل الخدمة، وإضافة دعم مفتاح OMDb المجاني في الإعدادات لجلب تقييمات ومعرف IMDb، وإضافة شريط إرشادي ذكي لإضافة مفتاح TMDB في استكشاف الأفلام مع رسائل حالة أوضح عند تعثر الاتصال، (2) الأمان وتنظيف الكود: تعتيم معامل apikey= داخل سجل الأخطاء shLogError لمنع تسرب مفاتيح OMDb، وحذف مراجع DOM الميتة غير المستخدمة (addSeriesBtn وmappSearchInput/mappSortSelect/mappShelves)، (3) التصميم والتباين: تحسين تباين شريط تنبيه TMDB وشارات الحلقة القادمة وطاقم التمثيل عبر الأوضاع الداكن والفاتح وOLED وتحديث ترويسة style.css ورفع الكاش إلى shashati-v1.49.0.",
       "الإصلاح الشامل لتدقيق الكود والأمان والتباين (v1.48.0): (1) إصلاحات الأمان والخصوصية: إضافة https://itunes.apple.com إلى CSP connect-src وBYPASS_API_HOSTS في عامل الخدمة لاستعادة بديل الأفلام المجاني، وإصلاح إخفاء حقل رمز المرور الحالي (inputType: password) في نافذة التحقق عند تغيير أو إزالة قفل PIN، والحفاظ على رسالة الحظر المؤقت أثناء القفل، وتمرير غلاف نافذة التعديل عبر shSafeImgUrl()، وتوسيع تعتيم shLogError() ليشمل token/access_token/ghp_/github_pat_، (2) إصلاحات الميزات والبيانات: إصلاح زر التعديل داخل المعاينة السريعة لتمرير item.id، وإصلاح فتح المعاينة بالضغط المطول على البطاقات (data-bulk-id)، وإصلاح قراءة رقم الحلقة (s.episode) في تصدير CSV و4 مواضع أخرى، وإضافة فحص الأحدث زمنا عند التحميل من IndexedDB، ومنع عودة تقييمات المواسم والوسوم المحذوفة عند المزامنة في smartMergeSeries() مع معالجة null في التقييم، وحفظ إعداد gridDensity في النسخ الاحتياطي وIndexedDB، وإضافة حارس منع تكرار التغليف لعداد التغييرات غير المتزامنة، وإعادة طي أرشيف ما الجديد عند مسح البحث، (3) إصلاحات التصميم وإمكانية الوصول وPWA: تحديث ترويسة style.css وتوحيد المتغيرات غير المعرفة وإصلاح فجوة درج ستوديو بين 901px و959px وتحسين تباين الوضع الفاتح وOLED وتوحيد ارتفاع landscape على dvh وإزالة src الفارغة من صور المعاينة وتحويل role=tablist غير المكتمل إلى role=group ومواءمة theme_color وbackground_color مع سمة obsidian_amber (#101114) وانتظار Promise.all عند تقليم ذاكرة الملصقات.",
       "إعادة تصميم لوحة الإعدادات وإصلاح الشريط السفلي للهاتف (v1.47.0): (1) إعادة تصميم لوحة الإعدادات على الحاسب والهاتف: عمود تنقل جانبي مرتب يمينا مع شريحة نشطة بلون التمييز وشريط بحث مستدير ومعاينة حية مدمجة وبطاقات إعدادات متوازنة تدعم الأوضاع الثلاثة (داكن/فاتح/OLED)، وتحويلها على الهاتف إلى نافذة سفلية بشريط تبويبات أفقي قابل للتمرير (scroll-snap) وأهداف لمس مريحة وشريط سفلي مثبت يحترم safe-area-inset-bottom، (2) إصلاح الشريط السفلي للهاتف (.mobile-bottom-nav): تثبيته ملاصقا لحافة الشاشة السفلية لمنع ظهور البطاقات أسفله، وموازنة الحشوة الداخلية حول الزر النشط، وإزالة الخط العلوي الزائد (.mbn-btn.active::after) ليبدو الشريط أكثر صفاء واتساقا.",
@@ -7744,8 +7745,9 @@ self.addEventListener("fetch", (e) => {
       if (!prefs.activeCollectionId) prefs.activeCollectionId = "ALL";
     }
 
-    // 1. Continue Watching Strip with +1 Episode & Undo
+    // 1. Continue Watching Hybrid Adaptive Design (Desktop Grid + Mobile Clean Snap Carousel)
     let _lastCwUndo = null;
+    let _cwExpanded = false;
     function renderContinueWatchingStrip() {
       ensureV150Prefs();
       const shelf = document.getElementById("continueShelf");
@@ -7753,20 +7755,28 @@ self.addEventListener("fetch", (e) => {
       const sub = document.getElementById("continueSub");
       if (!shelf || !strip) return;
       const watching = state.series.filter((s) => s.status === "watching");
+      let toggleWrap = document.getElementById("cwToggleWrap");
+      let dotsWrap = document.getElementById("cwDots");
       if (!watching.length) {
         shelf.classList.remove("has-items");
         strip.innerHTML = "";
+        if (toggleWrap) toggleWrap.style.display = "none";
+        if (dotsWrap) dotsWrap.innerHTML = "";
         return;
       }
       shelf.classList.add("has-items");
       if (sub) sub.textContent = `${watching.length} مسلسلات تتابعها حاليا — تقدم بنقرة واحدة`;
-      strip.innerHTML = watching.slice(0, 18).map((s) => {
+      const visibleList = watching.slice(0, 18);
+      strip.classList.toggle("is-expanded", _cwExpanded);
+      strip.innerHTML = visibleList.map((s, idx) => {
         const curS = Number(s.season) || 1;
         const curE = Number(s.episode) || 0;
         const estTotal = Math.max(curE + 2, 10);
         const pct = Math.min(100, Math.round((curE / estTotal) * 100));
-        const cov = s.cover ? `<img decoding="async" src="${esc(s.cover)}" alt="${esc(s.title)}" loading="lazy" />` : `<div class="poster-fallback" style="height:100%;font-size:0.62rem;">${esc(s.title)}</div>`;
-        return `<div class="cw-card">
+        const safeCov = s.cover ? (typeof window.shSafeImgUrl === "function" ? window.shSafeImgUrl(s.cover) : s.cover) : "";
+        const cov = safeCov ? `<img decoding="async" src="${esc(safeCov)}" alt="${esc(s.title)}" loading="lazy" />` : `<div class="poster-fallback" style="height:100%;font-size:0.62rem;">${esc(s.title)}</div>`;
+        const extraCls = idx >= 6 ? " cw-extra" : "";
+        return `<div class="cw-card${extraCls}">
           <div class="cw-thumb" data-cwopen="${esc(s.id)}">${cov}</div>
           <div class="cw-info">
             <div class="cw-title" data-cwopen="${esc(s.id)}" title="${esc(s.title)}">${esc(s.title)}</div>
@@ -7776,6 +7786,62 @@ self.addEventListener("fetch", (e) => {
           </div>
         </div>`;
       }).join("");
+
+      // Desktop "Show All / Collapse" button
+      if (!toggleWrap) {
+        toggleWrap = document.createElement("div");
+        toggleWrap.id = "cwToggleWrap";
+        toggleWrap.className = "cw-toggle-wrap";
+        strip.insertAdjacentElement("afterend", toggleWrap);
+      }
+      if (visibleList.length > 6) {
+        toggleWrap.style.display = "flex";
+        toggleWrap.innerHTML = `<button type="button" class="cw-expand-btn" id="cwExpandBtn">${_cwExpanded ? "عرض أقل ▴" : `عرض الكل (${watching.length}) ▾`}</button>`;
+        const eb = document.getElementById("cwExpandBtn");
+        if (eb) eb.onclick = () => {
+          _cwExpanded = !_cwExpanded;
+          strip.classList.toggle("is-expanded", _cwExpanded);
+          eb.textContent = _cwExpanded ? "عرض أقل ▴" : `عرض الكل (${watching.length}) ▾`;
+        };
+      } else {
+        toggleWrap.style.display = "none";
+        toggleWrap.innerHTML = "";
+      }
+
+      // Mobile pagination dots (hidden scrollbar snap carousel)
+      if (!dotsWrap) {
+        dotsWrap = document.createElement("div");
+        dotsWrap.id = "cwDots";
+        dotsWrap.className = "cw-dots";
+        toggleWrap.insertAdjacentElement("afterend", dotsWrap);
+      }
+      const dotCount = Math.min(8, visibleList.length);
+      dotsWrap.innerHTML = dotCount > 1
+        ? Array.from({ length: dotCount }, (_, i) => `<button type="button" class="cw-dot${i === 0 ? " is-active" : ""}" data-cw-dot="${i}" aria-label="عرض مسلسل ${i + 1}"></button>`).join("")
+        : "";
+      if (!strip._cwDotBound) {
+        strip._cwDotBound = true;
+        let _cwRaf = 0;
+        strip.addEventListener("scroll", () => {
+          if (_cwRaf) return;
+          _cwRaf = requestAnimationFrame(() => {
+            _cwRaf = 0;
+            const dots = document.querySelectorAll("#cwDots .cw-dot");
+            if (!dots.length || !strip.scrollWidth) return;
+            const maxScroll = Math.max(1, strip.scrollWidth - strip.clientWidth);
+            const ratio = Math.min(1, Math.max(0, Math.abs(strip.scrollLeft) / maxScroll));
+            const activeIdx = Math.round(ratio * (dots.length - 1));
+            dots.forEach((d, idx) => d.classList.toggle("is-active", idx === activeIdx));
+          });
+        }, { passive: true });
+        dotsWrap.addEventListener("click", (ev) => {
+          const btn = ev.target.closest("[data-cw-dot]");
+          if (!btn) return;
+          const idx = Number(btn.getAttribute("data-cw-dot")) || 0;
+          const cards = strip.querySelectorAll(".cw-card");
+          if (cards[idx]) cards[idx].scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+        });
+      }
     }
 
     function showUndoToast(msg, onUndo) { showToast(msg, "تراجع", onUndo); }
@@ -17392,3 +17458,69 @@ document.addEventListener("touchcancel", () => {
     r.style.transform = "";
   });
 }, { passive: true });
+
+/* v1.51.0: Series Smart Filter Badge & Movies Redesign Teaser */
+(function () {
+  function syncDiscoverFilterBadge() {
+    const badge = document.getElementById("shDiscoverFilterBadge");
+    if (!badge) return;
+    let count = 0;
+    try {
+      const sortSel = document.getElementById("discoverSortSelect");
+      if (sortSel && sortSel.value && sortSel.selectedIndex > 0) count++;
+      ["discoverMinRatingSelect", "discoverYearSelect", "discoverStatusSelect", "discoverLangSelect"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.value && el.value !== "all" && el.value !== "0" && el.value !== "") count++;
+      });
+      const hideLib = document.getElementById("discoverHideInLib");
+      if (hideLib && hideLib.checked) count++;
+      const activeChips = document.querySelectorAll("#discoverGenres .active, #discoverPlatforms .active");
+      activeChips.forEach(ch => {
+        const v = (ch.dataset.genre || ch.dataset.platform || ch.dataset.plat || "").toLowerCase();
+        if (v && v !== "all" && v !== "الكل") count++;
+      });
+    } catch (_) {}
+    if (count > 0) {
+      badge.textContent = String(count);
+      badge.style.display = "inline-flex";
+    } else {
+      badge.style.display = "none";
+    }
+  }
+
+  function initV151Enhancements() {
+    // Movies redesign teaser dismiss persistence
+    const teaser = document.getElementById("mvRedesignTeaserBanner");
+    const closeBtn = document.getElementById("mvRedesignTeaserClose");
+    const key = "shashati_mv_teaser_dismissed_v151";
+    try {
+      if (teaser && localStorage.getItem(key) === "1") {
+        teaser.style.display = "none";
+      }
+    } catch (_) {}
+    if (closeBtn && teaser) {
+      closeBtn.addEventListener("click", () => {
+        teaser.style.display = "none";
+        try { localStorage.setItem(key, "1"); } catch (_) {}
+      });
+    }
+
+    // Keep discover filter badge in sync
+    const dModal = document.getElementById("discoverModal");
+    if (dModal) {
+      dModal.addEventListener("change", () => setTimeout(syncDiscoverFilterBadge, 40));
+      dModal.addEventListener("click", (e) => {
+        if (e.target && e.target.closest("#discoverGenres, #discoverPlatforms, #shResetDiscoverFiltersBtn, #discoverResetFiltersBtn, #discoverPresetsBar")) {
+          setTimeout(syncDiscoverFilterBadge, 80);
+        }
+      });
+      setTimeout(syncDiscoverFilterBadge, 400);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initV151Enhancements, { once: true });
+  } else {
+    initV151Enhancements();
+  }
+})();
