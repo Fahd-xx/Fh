@@ -15047,3 +15047,63 @@ html[data-mode="oled"] .search-box input::placeholder {
     height: auto;
   }
 }
+
+/* === Dynamic Theme-Matched App Icon (smooth hue adaptation) === */
+.brand-app-icon {
+  transition: filter 0.35s ease;
+}
+/* Base hue of icon-192.png is ~175deg (teal/cyan) */
+[data-theme="shashati_aurora"] .brand-app-icon,
+[data-theme="oled_pure_teal"] .brand-app-icon,
+[data-theme="oled_cyan"] .brand-app-icon,
+[data-theme="graphite_mint"] .brand-app-icon {
+  filter: none;
+}
+[data-theme="jade_coastal"] .brand-app-icon,
+[data-theme="emerald"] .brand-app-icon,
+[data-theme="sage"] .brand-app-icon {
+  filter: hue-rotate(-22deg) saturate(1.08);
+}
+[data-theme="arctic_steel"] .brand-app-icon,
+[data-theme="slate"] .brand-app-icon,
+[data-theme="nordic_ice"] .brand-app-icon,
+[data-theme="nordic_snow"] .brand-app-icon,
+[data-theme="alabaster_slate"] .brand-app-icon {
+  filter: hue-rotate(38deg) saturate(1.06);
+}
+[data-theme="royal_plum"] .brand-app-icon,
+[data-theme="plum"] .brand-app-icon,
+[data-theme="lavender_mist"] .brand-app-icon,
+[data-theme="midnight_indigo"] .brand-app-icon,
+[data-theme="velvet_indigo"] .brand-app-icon {
+  filter: hue-rotate(92deg) saturate(1.14);
+}
+[data-theme="velvet_rose"] .brand-app-icon,
+[data-theme="midnight_rose"] .brand-app-icon,
+[data-theme="blush_petal"] .brand-app-icon {
+  filter: hue-rotate(155deg) saturate(1.16);
+}
+[data-theme="crimson_noir"] .brand-app-icon {
+  filter: hue-rotate(178deg) saturate(1.25);
+}
+[data-theme="obsidian_amber"] .brand-app-icon,
+[data-theme="oled_gold"] .brand-app-icon,
+[data-theme="amber_coffee"] .brand-app-icon,
+[data-theme="desert_sand"] .brand-app-icon,
+[data-theme="linen"] .brand-app-icon,
+[data-theme="paper_cream"] .brand-app-icon {
+  filter: hue-rotate(-140deg) saturate(1.18) brightness(1.06);
+}
+[data-theme="terracotta_copper"] .brand-app-icon,
+[data-theme="cocoa"] .brand-app-icon,
+[data-theme="peach_silk"] .brand-app-icon {
+  filter: hue-rotate(-155deg) saturate(1.22) brightness(1.02);
+}
+/* Ground dark background slightly less harshly inside Light mode header */
+[data-mode="light"] .brand-icon.brand-icon-img {
+  background: var(--bg-elevated, #ffffff);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+[data-mode="light"] .brand-app-icon {
+  opacity: 0.96;
+}
