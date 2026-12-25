@@ -206,7 +206,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     function savePrefs(stamp = true) {
       if (stamp) prefs.prefsUpdatedAt = Date.now();
       try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) { if (typeof window.shLogError === "function") window.shLogError("storageWrite", e); }
-      idbSet("prefs", prefs);
+      idbSet("prefs", { theme: prefs.theme, font: prefs.font, fontScale: prefs.fontScale, autoBackupOnClose: prefs.autoBackupOnClose, layout: prefs.layout || "classic", prefsUpdatedAt: Number(prefs.prefsUpdatedAt) || 0 });
     }
 
     function loadState() {
@@ -241,7 +241,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       } else {
         // Migrate existing localStorage snapshot into IndexedDB once
         idbSet("series", state.series);
-        idbSet("prefs", prefs);
+        idbSet("prefs", { theme: prefs.theme, font: prefs.font, fontScale: prefs.fontScale, autoBackupOnClose: prefs.autoBackupOnClose, layout: prefs.layout || "classic", prefsUpdatedAt: Number(prefs.prefsUpdatedAt) || 0 });
       }
     }
 
@@ -334,13 +334,94 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       setTimeout(() => { t.style.opacity = "0"; t.style.transition = "opacity 0.25s"; setTimeout(() => t.remove(), 260); }, dur);
     }
 
-    function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
-    window.shSafeUrl = function(raw) {
-      const u = String(raw || "").trim();
+    function esc(s) { return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+    function shSafeNavUrl(raw) {
+      const u = String(raw ?? "").trim();
       if (!u) return "";
-      if (/^(https?:\/\/|data:image\/|\.\/)/i.test(u)) return u;
+      try {
+        const parsed = new URL(u);
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") return parsed.href;
+      } catch (e) {}
       return "";
+    }
+    function shSafeImgUrl(raw) {
+      const u = String(raw ?? "").trim();
+      if (!u) return "";
+      if (/^data:image\/(png|jpeg|jpg|webp|gif|avif);base64,[A-Za-z0-9+/=\s]+$/i.test(u)) return u;
+      if (/^\.\/(?!\.\.)[A-Za-z0-9_\-./?=&]+$/.test(u)) return u;
+      return shSafeNavUrl(u);
+    }
+    function safeCssUrl(raw) {
+      const u = shSafeImgUrl(raw);
+      if (!u) return "";
+      return u.replace(/[\\'"()\r\n]/g, (ch) => "%" + ch.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0"));
+    }
+    window.shSafeNavUrl = shSafeNavUrl;
+    window.shSafeImgUrl = shSafeImgUrl;
+    window.safeCssUrl = safeCssUrl;
+    window.shSafeUrl = function(raw) {
+      const u = String(raw ?? "").trim();
+      if (!u) return "";
+      if (/^data:image\/svg/i.test(u)) return "";
+      return shSafeImgUrl(u);
     };
+    function sanitizePlainObject(obj) {
+      if (!obj || typeof obj !== "object" || Array.isArray(obj)) return {};
+      const out = Object.create(null);
+      for (const k of Object.keys(obj)) {
+        if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
+        const v = obj[k];
+        if (v && typeof v === "object" && !Array.isArray(v)) out[k] = sanitizePlainObject(v);
+        else out[k] = v;
+      }
+      return out;
+    }
+    function sanitizeImportedPrefs(rawPrefs) {
+      const src = sanitizePlainObject(rawPrefs);
+      const allowed = ["theme", "font", "fontScale", "layout", "autoBackupOnClose", "prefsUpdatedAt"];
+      const out = {};
+      for (const k of allowed) {
+        if (k in src && src[k] !== undefined) out[k] = src[k];
+      }
+      return out;
+    }
+    function getSafeExportPrefs() {
+      return {
+        theme: prefs.theme,
+        font: prefs.font,
+        fontScale: prefs.fontScale,
+        autoBackupOnClose: prefs.autoBackupOnClose,
+        layout: prefs.layout || "classic",
+        prefsUpdatedAt: Number(prefs.prefsUpdatedAt) || 0
+      };
+    }
+    function normalizeSeriesRecord(raw) {
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+      const it = sanitizePlainObject(raw);
+      const title = String(it.title ?? "").trim().slice(0, 200);
+      if (!title) return null;
+      const clampNum = (v, min, max, fallback) => {
+        const n = Number(v);
+        return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+      };
+      const cleanObj = Object.assign({}, it);
+      cleanObj.title = title;
+      cleanObj.season = Math.round(clampNum(it.season, 1, 100, 1));
+      cleanObj.episode = Math.round(clampNum(it.episode, 0, 9999, 0));
+      if (it.rating !== undefined && it.rating !== "" && it.rating !== null) {
+        cleanObj.rating = clampNum(it.rating, 0, 10, 0);
+      }
+      if (it.personalRating !== undefined && it.personalRating !== "" && it.personalRating !== null) {
+        cleanObj.personalRating = clampNum(it.personalRating, 0, 10, 0);
+      }
+      if (cleanObj.cover) cleanObj.cover = shSafeImgUrl(cleanObj.cover);
+      if (cleanObj.coverFull) cleanObj.coverFull = shSafeImgUrl(cleanObj.coverFull);
+      if (cleanObj.backdrop) cleanObj.backdrop = shSafeImgUrl(cleanObj.backdrop);
+      if (cleanObj.poster) cleanObj.poster = shSafeImgUrl(cleanObj.poster);
+      if (cleanObj.watchUrl) cleanObj.watchUrl = shSafeNavUrl(cleanObj.watchUrl);
+      if (cleanObj.imdbId && !/^tt\d+$/i.test(String(cleanObj.imdbId).trim())) cleanObj.imdbId = "";
+      return cleanObj;
+    }
     function getImdbUrl(item) { return (item.imdbId && /^tt\d+$/i.test(item.imdbId.trim())) ? `https://www.imdb.com/title/${item.imdbId.trim()}/` : `https://www.imdb.com/find/?q=${encodeURIComponent(item.title)}&s=tt&ttype=tv`; }
     function formatSE(item) { return `S${String(item.season||1).padStart(2,"0")} • E${String(item.episode||0).padStart(2,"0")}`; }
     function getInitials(title) {
@@ -830,7 +911,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       const main = watching.find((w) => w.id === state.heroId) || watching[0];
       state.heroId = main.id;
       const pct = Math.min(100, Math.max(12, ((main.episode||1) / Math.max(main.episode||1, 10)) * 100));
-      const bgStyle = main.cover ? `background-image:url('${esc(main.cover)}');` : "";
+      const bgStyle = main.cover && safeCssUrl(main.cover) ? `background-image:url('${safeCssUrl(main.cover)}');` : "";
 
       document.getElementById("heroGrid").innerHTML = `
         <div class="hero-main">
@@ -988,12 +1069,12 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         });
         if (state.heroId === item.id) {
           const bg = document.querySelector(".hero-backdrop");
-          if (bg) bg.style.backgroundImage = `url('${item.cover}')`;
+          if (bg) bg.style.backgroundImage = safeCssUrl(item.cover) ? `url('${safeCssUrl(item.cover)}')` : "";
         }
       }
       if (item.imdbId) {
         const url = getImdbUrl(item);
-        document.querySelectorAll(`[data-imdb-slot="${item.id}"]`).forEach((a) => { a.href = url; });
+        document.querySelectorAll(`[data-imdb-slot="${CSS.escape(String(item.id))}"]`).forEach((a) => { a.href = url; });
       }
     }
 
@@ -1082,8 +1163,13 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     }
 
     window.__shPopClosing = false;
+    window.__shIgnoreNextPop = 0;
     window.__shModalHistDepth = 0;
     window.addEventListener("popstate", () => {
+      if (window.__shIgnoreNextPop > 0) {
+        window.__shIgnoreNextPop--;
+        return;
+      }
       if (document.documentElement.classList.contains("studio-drawer-open") || document.body.classList.contains("studio-drawer-open")) {
         document.getElementById("studioDrawerCloseBtn")?.click();
         return;
@@ -1093,7 +1179,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         qsheet.classList.remove("open");
         return;
       }
-      const openModals = [...document.querySelectorAll(".modal-backdrop.open, .discover-backdrop.open")].filter((el) => el.id && el.id !== "pinLockOverlay");
+      const openModals = [...document.querySelectorAll(".modal-backdrop.open, .discover-backdrop.open")].filter((el) => el.id && el.id !== "pinLockOverlay" && el.id !== "shActionDialogModal");
       if (openModals.length) {
         openModals.sort((a, b) => (parseInt(getComputedStyle(a).zIndex) || 0) - (parseInt(getComputedStyle(b).zIndex) || 0));
         const top = openModals[openModals.length - 1];
@@ -1102,11 +1188,22 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         try { closeModal(top.id); } finally { window.__shPopClosing = false; }
       }
     });
+    window.__shModalReturnFocus = window.__shModalReturnFocus || new Map();
     function openModal(id) {
       const el = document.getElementById(id);
       if (!el) return;
       const wasOpen = el.classList.contains("open");
+      if (!wasOpen && document.activeElement && document.activeElement !== document.body && !el.contains(document.activeElement)) {
+        window.__shModalReturnFocus.set(id, document.activeElement);
+      }
       el.classList.add("open");
+      if (!wasOpen && id !== "pinLockOverlay") {
+        setTimeout(() => {
+          if (!el.classList.contains("open")) return;
+          const focusable = el.querySelector('input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]):not(.modal-close), [href]');
+          if (focusable && !el.contains(document.activeElement)) focusable.focus({ preventScroll: true });
+        }, 30);
+      }
       if (!wasOpen && id !== "pinLockOverlay" && id !== "shActionDialogModal" && typeof history !== "undefined" && history.pushState) {
         try {
           history.pushState({ shModal: id }, "");
@@ -1115,17 +1212,13 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       }
       if (id === "discoverModal") {
         document.body.classList.add("view-discover");
-        document.getElementById("mbnDiscoverBtn")?.classList.add("active");
-        document.getElementById("mbnLibBtn")?.classList.remove("active");
-        document.getElementById("openDiscoverBtn")?.classList.add("active");
-        document.getElementById("navLibBtn")?.classList.remove("active");
-        document.getElementById("navUpcomingBtn")?.classList.remove("active");
-        document.body.classList.remove("view-upcoming");
+        if (typeof syncTopbarSegmented === "function") syncTopbarSegmented("discover");
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     }
     function closeModal(id) {
       const el = document.getElementById(id);
+      const wasOpen = Boolean(el && el.classList.contains("open"));
       if (el) el.classList.remove("open");
       if (id === "movieDetailModal") {
         const ts = document.getElementById("mvTrailerSlot");
@@ -1133,12 +1226,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       }
       if (id === "discoverModal") {
         document.body.classList.remove("view-discover");
-        document.getElementById("mbnDiscoverBtn")?.classList.remove("active");
-        document.getElementById("mbnLibBtn")?.classList.add("active");
-        document.getElementById("openDiscoverBtn")?.classList.remove("active");
-        document.getElementById("navLibBtn")?.classList.add("active");
-        document.getElementById("navUpcomingBtn")?.classList.remove("active");
-        document.body.classList.remove("view-upcoming");
+        if (typeof syncTopbarSegmented === "function") syncTopbarSegmented("library");
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
       if (id === "trailerModal") {
@@ -1146,6 +1234,21 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         if (fc) fc.innerHTML = "";
       }
       if (id === "discoverDetailModal" && typeof clearTmdbTrailerBox === "function") clearTmdbTrailerBox();
+      if (wasOpen && window.__shModalReturnFocus && window.__shModalReturnFocus.has(id)) {
+        const ret = window.__shModalReturnFocus.get(id);
+        window.__shModalReturnFocus.delete(id);
+        if (ret && ret.isConnected && typeof ret.focus === "function") {
+          setTimeout(() => { try { ret.focus({ preventScroll: true }); } catch (_) {} }, 10);
+        }
+      }
+      if (wasOpen && !window.__shPopClosing && el && id !== "pinLockOverlay" && id !== "shActionDialogModal" && (window.__shModalHistDepth || 0) > 0 && typeof history !== "undefined" && history.back) {
+        const stillOpen = [...document.querySelectorAll(".modal-backdrop.open, .discover-backdrop.open")].filter((m) => m.id !== "pinLockOverlay" && m.id !== "shActionDialogModal").length;
+        if (stillOpen < window.__shModalHistDepth) {
+          window.__shModalHistDepth--;
+          window.__shIgnoreNextPop = (window.__shIgnoreNextPop || 0) + 1;
+          try { history.back(); } catch (e) { window.__shIgnoreNextPop = Math.max(0, (window.__shIgnoreNextPop || 1) - 1); }
+        }
+      }
     }
 
     function syncHybridMeter() {
@@ -1210,7 +1313,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         document.getElementById("fCover").value = item.cover || "";
         document.getElementById("fNotes").value = item.notes || "";
 
-        bg.style.backgroundImage = item.cover ? `url('${item.cover}')` : "";
+        bg.style.backgroundImage = item.cover && safeCssUrl(item.cover) ? `url('${safeCssUrl(item.cover)}')` : "";
         if (item.cover) {
           pImg.src = item.cover;
           pImg.style.display = "block";
@@ -1310,7 +1413,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       const bg = document.getElementById("hybridBg");
       const pImg = document.getElementById("previewImg");
       const pFb = document.getElementById("previewFallback");
-      bg.style.backgroundImage = cover ? `url('${cover}')` : "";
+      bg.style.backgroundImage = cover && safeCssUrl(cover) ? `url('${safeCssUrl(cover)}')` : "";
       if (cover) { pImg.src = cover; pImg.style.display = "block"; pFb.style.display = "none"; }
       else { pImg.style.display = "none"; pFb.style.display = "flex"; document.getElementById("previewFbTitle").textContent = show.name || ""; }
 
@@ -1406,7 +1509,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         const y = window.scrollY || document.documentElement.scrollTop;
         const docH = document.documentElement.scrollHeight - window.innerHeight;
         const sp = document.getElementById("scrollProgress");
-        if (sp) sp.style.transform = `scaleX(${docH > 0 ? Math.min(1, y / docH) : 0}, { passive: true })`;
+        if (sp) sp.style.transform = `scaleX(${docH > 0 ? Math.min(1, y / docH) : 0})`;
         document.getElementById("topbar")?.classList.toggle("scrolled", y > 24);
       });
     }, { passive: true });
@@ -1532,22 +1635,43 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     document.getElementById("seriesForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const id = document.getElementById("fId").value;
+      const _nowSave = Date.now();
+      const _prRaw = document.getElementById("fPersonalRating")?.value;
+      const _prVal = _prRaw !== "" && _prRaw !== undefined ? Math.min(10, Math.max(0, Number(_prRaw) || 0)) : 0;
+      const _pauseReasonVal = document.getElementById("fPauseReason")?.value || "";
+      const _srObj = {
+        story: Math.min(10, Math.max(0, Number(document.getElementById("fSrStory")?.value) || 0)),
+        acting: Math.min(10, Math.max(0, Number(document.getElementById("fSrActing")?.value) || 0)),
+        directing: Math.min(10, Math.max(0, Number(document.getElementById("fSrDir")?.value) || 0)),
+        ending: Math.min(10, Math.max(0, Number(document.getElementById("fSrEnd")?.value) || 0))
+      };
+      const _hasSr = Boolean(_srObj.story || _srObj.acting || _srObj.directing || _srObj.ending);
       const payload = {
         title: document.getElementById("fTitle").value.trim(), query: document.getElementById("fTitle").value.trim(),
         season: Number(document.getElementById("fSeason").value)||1,         episode: Number(document.getElementById("fEpisode").value)||0,
         status: document.getElementById("fStatus").value, platform: document.getElementById("fPlatform").value,
-        rating: Number(document.getElementById("fRating").value)||0, year: document.getElementById("fYear").value.trim(),
+        rating: Number(document.getElementById("fRating").value)||0, personalRating: _prVal, year: document.getElementById("fYear").value.trim(),
         quality: document.getElementById("fQuality").value, imdbId: document.getElementById("fImdb").value.trim(),
-        cover: document.getElementById("fCover").value.trim(), notes: document.getElementById("fNotes").value.trim(), tags: parseTagsInput(document.getElementById("fTags")?.value || ""), sourceOrder: Date.now(), updatedAt: Date.now()
+        cover: document.getElementById("fCover").value.trim(), notes: document.getElementById("fNotes").value.trim(), tags: parseTagsInput(document.getElementById("fTags")?.value || ""), sourceOrder: _nowSave, updatedAt: _nowSave
       };
       if (!payload.title) return;
       if (id) {
-        const item = state.series.find((s) => s.id === id); if (item) Object.assign(item, payload);
+        const item = state.series.find((s) => s.id === id);
+        if (item) {
+          Object.assign(item, payload);
+          if (item.status === "paused") item.pauseReason = _pauseReasonVal;
+          if (_hasSr) item.subRatings = _srObj;
+          if (typeof pushHistory === "function") pushHistory(item, "حفظ تعديلات المسلسل");
+        }
         saveState(); closeModal("editModal"); renderAll(); showToast("تم حفظ التعديلات");
       } else {
         const meta = window.__pickedMeta || { genres: [], summary: "" };
-        const n = { id: "s" + Date.now(), genres: meta.genres || [], summary: meta.summary || "", ...payload };
-        state.series.unshift(n); saveState(); closeModal("editModal"); renderAll(); showToast("تمت إضافة المسلسل");
+        const n = { id: "s" + _nowSave, genres: meta.genres || [], summary: meta.summary || "", ...payload };
+        if (n.status === "paused") n.pauseReason = _pauseReasonVal;
+        if (_hasSr) n.subRatings = _srObj;
+        state.series.unshift(n);
+        if (typeof pushHistory === "function") pushHistory(n, "إضافة مسلسل جديد");
+        saveState(); closeModal("editModal"); renderAll(); showToast("تمت إضافة المسلسل");
         if (!n.cover || !n.imdbId) { await fetchMetadataForSeries(n, false); saveState(false); renderCountsAndStats(); }
       }
     });
@@ -1560,10 +1684,24 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       if (ok) { saveState(false); openEditModal(id); showToast("تم تحديث الغلاف"); } else showToast("تعذر العثور على غلاف تلقائي");
     });
 
-    document.getElementById("deleteSeriesBtn").addEventListener("click", () => {
+    document.getElementById("deleteSeriesBtn").addEventListener("click", function() {
       const id = document.getElementById("fId").value;
       const idx = state.series.findIndex((s) => s.id === id);
       if (idx === -1) return;
+      if (this.dataset.confirmDelete !== id) {
+        this.dataset.confirmDelete = id;
+        const _origTxt = this.textContent;
+        this.textContent = "تأكيد حذف المسلسل؟ (اضغط مرة أخرى)";
+        clearTimeout(this._confirmTimer);
+        this._confirmTimer = setTimeout(() => {
+          delete this.dataset.confirmDelete;
+          this.textContent = _origTxt || "حذف المسلسل";
+        }, 3500);
+        return;
+      }
+      clearTimeout(this._confirmTimer);
+      delete this.dataset.confirmDelete;
+      this.textContent = "حذف المسلسل";
       const removed = state.series[idx];
       state.series = state.series.filter((s) => s.id !== id);
       pushToTrash(removed); recordDeletionTombstone(removed.title);
@@ -1585,9 +1723,9 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       reader.onload = async () => {
         try {
           const parsed = JSON.parse(reader.result);
-          const list = Array.isArray(parsed) ? parsed : parsed.series;
-          if (!Array.isArray(list)) throw new Error();
-          if (parsed.prefs) { Object.assign(prefs, parsed.prefs); savePrefs(); applyPrefs(); }
+          const rawList = Array.isArray(parsed) ? parsed : (parsed && parsed.series);
+          if (!Array.isArray(rawList)) throw new Error();
+          const list = rawList.map(normalizeSeriesRecord).filter(Boolean);
           const _curByTitle = new Map(state.series.map((s) => [String(s.title||"").toLowerCase(), s]));
           let _willAdd = 0, _willUpd = 0;
           for (const it of list) {
@@ -1598,11 +1736,15 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
             ? `معاينة الاستبدال:\nسيتم استبدال مكتبتك الحالية (${state.series.length} مسلسل) بالملف (${list.length} مسلسل).\nهل تريد المتابعة؟`
             : `معاينة الدمج:\nسيُضاف: ${_willAdd} مسلسل جديد\nسيتحدث: ${_willUpd} مسلسل موجود\nهل تريد المتابعة؟`;
           if (!(await window.shConfirmDialog(_diffMsg, { title: "معاينة الاستيراد", okText: "متابعة" }))) { e.target.value = ""; return; }
+          if (parsed && parsed.prefs && typeof parsed.prefs === "object") {
+            const safeInPrefs = sanitizeImportedPrefs(parsed.prefs);
+            if (Object.keys(safeInPrefs).length) { Object.assign(prefs, safeInPrefs); savePrefs(); applyPrefs(); }
+          }
           if (state.importMode === "replace") { state.series = list; showToast(`تم استرجاع ${list.length} مسلسلا`); }
           else {
-            const byTitle = new Map(state.series.map((s) => [s.title.toLowerCase(), s])); let added = 0;
+            const byTitle = new Map(state.series.map((s) => [String(s.title||"").toLowerCase(), s])); let added = 0;
             for (const it of list) {
-              const k = (it.title||"").toLowerCase(); if (!k) continue;
+              const k = String(it.title||"").toLowerCase(); if (!k) continue;
               if (byTitle.has(k)) Object.assign(byTitle.get(k), it); else { state.series.push(it); added++; }
             }
             showToast(`تم دمج القائمة وإضافة ${added} مسلسلا`);
@@ -1724,14 +1866,17 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
           notes: winner.notes || other.notes || "",
           year: winner.year || other.year || "",
           quality: winner.quality || other.quality || "",
-          rating: Number(winner.rating) || Number(other.rating) || 0,
-          personalRating: Number(winner.personalRating) || Number(other.personalRating) || 0,
+          rating: (!sameTs && winner.rating !== undefined && winner.rating !== "") ? (Number(winner.rating) || 0) : (Number(winner.rating) || Number(other.rating) || 0),
+          personalRating: (!sameTs && winner.personalRating !== undefined && winner.personalRating !== "") ? (Number(winner.personalRating) || 0) : (Number(winner.personalRating) || Number(other.personalRating) || 0),
           favorite: winner.favorite !== undefined ? Boolean(winner.favorite) : Boolean(other.favorite),
           tags: Array.from(new Set([...(Array.isArray(other.tags) ? other.tags : []), ...(Array.isArray(winner.tags) ? winner.tags : [])])),
           watchedEpisodes: sameTs
             ? { ...(other.watchedEpisodes || {}), ...(winner.watchedEpisodes || {}) }
             : (winner.watchedEpisodes ? { ...winner.watchedEpisodes } : { ...(other.watchedEpisodes || {}) }),
-          seasonNotes: { ...(other.seasonNotes || {}), ...(winner.seasonNotes || {}) },
+          seasonNotes: sameTs
+            ? { ...(other.seasonNotes || {}), ...(winner.seasonNotes || {}) }
+            : (winner.seasonNotes ? { ...winner.seasonNotes } : { ...(other.seasonNotes || {}) }),
+          seasonRatings: { ...(other.seasonRatings || {}), ...(winner.seasonRatings || {}) },
           platform: (winner.platform && winner.platform !== "Other") ? winner.platform : (other.platform || "Other"),
           genres: (Array.isArray(winner.genres) && winner.genres.length) ? winner.genres : (other.genres || [])
         });
@@ -1837,8 +1982,15 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
         }
         let rawContent = fileObj.content || "";
         if ((fileObj.truncated || !rawContent) && fileObj.raw_url) {
-          const rawRes = await fetchWithTimeout(fileObj.raw_url, 12000, null, { cache: "no-store" });
-          if (rawRes.ok) rawContent = await rawRes.text();
+          let validRaw = false;
+          try {
+            const parsedRaw = new URL(fileObj.raw_url);
+            validRaw = parsedRaw.protocol === "https:" && parsedRaw.hostname === "gist.githubusercontent.com";
+          } catch (e) {}
+          if (validRaw) {
+            const rawRes = await fetchWithTimeout(fileObj.raw_url, 12000, null, { cache: "no-store" });
+            if (rawRes.ok) rawContent = await rawRes.text();
+          }
         }
         if (!rawContent) {
           updateGistUi("ملف Gist فارغ أو لا يحتوي بيانات صالحة.", true);
@@ -2435,7 +2587,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       if (!item) { hero.style.display = "none"; return; }
       hero.style.display = "flex";
       const bg = document.getElementById("discoverHeroBg");
-      if (bg) bg.style.backgroundImage = item.coverFull ? `url("${item.coverFull}")` : "none";
+      if (bg) bg.style.backgroundImage = item.coverFull && safeCssUrl(item.coverFull) ? `url("${safeCssUrl(item.coverFull)}")` : "none";
       const posterEl = document.getElementById("discoverHeroPoster");
       if (posterEl) {
         posterEl.innerHTML = item.coverFull
@@ -2630,7 +2782,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       const cur = lightboxState.items[idx];
 
       const amb = document.getElementById("lbAmbientBg");
-      if (amb) amb.style.backgroundImage = `url("${cur.url}")`;
+      if (amb) amb.style.backgroundImage = safeCssUrl(cur.url) ? `url("${safeCssUrl(cur.url)}")` : "none";
       const imgEl = document.getElementById("lbImg");
       imgEl.classList.add("lb-swapping");
       imgEl.onload = () => imgEl.classList.remove("lb-swapping");
@@ -2733,7 +2885,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       const el = document.getElementById("customAppBg");
       if (!el) return;
       if (url) {
-        el.style.backgroundImage = `url("${url}")`;
+        el.style.backgroundImage = safeCssUrl(url) ? `url("${safeCssUrl(url)}")` : "none";
         el.classList.add("active");
       } else {
         el.style.backgroundImage = "none";
@@ -2921,7 +3073,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       discoverState.currentDetailId = tvmazeId;
 
       const img = item.coverFull || item.cover || "";
-      document.getElementById("ddBg").style.backgroundImage = img ? `url("${img}")` : "none";
+      document.getElementById("ddBg").style.backgroundImage = img && safeCssUrl(img) ? `url("${safeCssUrl(img)}")` : "none";
       lightboxState.items = img ? [{ url: img, title: item.title, type: "غلاف رئيسي", res: "Original" }] : [];
       document.getElementById("ddPoster").innerHTML = img
         ? `<img loading="lazy" src="${esc(img)}" alt="${esc(item.title)}" decoding="async" data-lb-idx="0" title="اضغط لاستعراض الغلاف بالحجم الكامل" />`
@@ -3385,13 +3537,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       }, 60);
     });
 
-    // Save tags explicitly when clicking save in seriesForm (even for edits)
-    document.getElementById("seriesForm")?.addEventListener("submit", () => {
-      const id = document.getElementById("fId").value;
-      const item = state.series.find((s) => s.id === id);
-      const tagEl = document.getElementById("fTags");
-      if (item && tagEl) item.tags = parseTagsInput(tagEl.value);
-    });
+    // tags now saved atomically inside the primary #seriesForm submit handler
 
     // === Feature 3: Library Statistics Modal ===
     function renderStatsModal() {
@@ -3664,11 +3810,14 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
 
     // === Feature 8: Desktop Keyboard Shortcuts ===
     document.addEventListener("keydown", (e) => {
-      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
-      if (tag === "input" || tag === "textarea" || tag === "select" || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target;
+      const tag = (t && t.tagName) ? t.tagName.toLowerCase() : "";
+      if (tag === "input" || tag === "textarea" || tag === "select" || (t && t.isContentEditable) || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (document.querySelector(".modal-backdrop.open, .discover-backdrop.open")) return;
       if (e.key === "/") {
-        e.preventDefault();
-        document.getElementById("searchInput")?.focus();
+        const lite = document.documentElement.getAttribute("data-layout") === "lite" || document.body.dataset.layout === "lite" || document.body.classList.contains("layout-lite");
+        const sInp = lite ? document.getElementById("liteSearchInput") : document.getElementById("searchInput");
+        if (sInp) { e.preventDefault(); sInp.focus(); }
       } else if (e.key.toLowerCase() === "n") {
         document.getElementById("openAddBtn")?.click();
       } else if (e.key.toLowerCase() === "d") {
@@ -3678,7 +3827,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
       } else if (e.key.toLowerCase() === "a") {
         document.getElementById("openStatsBtn")?.click();
       } else if (e.key.toLowerCase() === "c") {
-        document.getElementById("openCalendarBtn")?.click();
+        document.getElementById("openReleaseCalBtn")?.click();
       }
     });
 
@@ -3742,9 +3891,19 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.44.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.45.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+const BYPASS_API_HOSTS = new Set([
+  "api.github.com",
+  "gist.githubusercontent.com",
+  "api.themoviedb.org",
+  "api.tvmaze.com"
+]);
+const ALLOWED_OPAQUE_IMG_HOSTS = new Set([
+  "image.tmdb.org",
+  "static.tvmaze.com"
+]);
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
@@ -3754,6 +3913,7 @@ self.addEventListener("install", (e) => {
 });
 
 self.addEventListener("message", (e) => {
+  if (e.origin && e.origin !== self.location.origin) return;
   if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
@@ -3769,15 +3929,21 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   const req = e.request;
   const url = new URL(req.url);
+  if (url.protocol !== "http:" && url.protocol !== "https:") return;
+
+  // Never cache authenticated requests or external API/Gist responses
+  if (req.headers.has("Authorization") || BYPASS_API_HOSTS.has(url.hostname)) return;
+
   const isSameOrigin = url.origin === self.location.origin;
   const isHtml = req.mode === "navigate" || (req.headers.get("accept") || "").includes("text/html");
   const isCodeAsset = isSameOrigin && /\\.(css|js|json)$/i.test(url.pathname);
 
   // Network-First for HTML navigations so users get latest release immediately
   if (isHtml) {
+    if (!isSameOrigin) return;
     e.respondWith(
       fetch(req, { cache: "no-cache" }).then((res) => {
-        if (res && res.ok) {
+        if (res && res.ok && res.type !== "opaque") {
           const cloneIdx = res.clone();
           const cloneRoot = res.clone();
           caches.open(CACHE_NAME).then((c) => {
@@ -3802,7 +3968,7 @@ self.addEventListener("fetch", (e) => {
       caches.match(req).then((exactCached) => {
         const fetchOpts = url.search ? { cache: "no-cache" } : undefined;
         const net = fetch(req, fetchOpts).then((res) => {
-          if (res && res.ok) {
+          if (res && res.ok && res.type !== "opaque") {
             const cloneReq = res.clone();
             const cloneBase = res.clone();
             const baseKey = url.pathname.replace(/^\\/+/, "./");
@@ -3827,8 +3993,13 @@ self.addEventListener("fetch", (e) => {
         pCache.match(req).then((cached) => {
           if (cached) return cached;
           return fetch(req).then((res) => {
-            if (res && (res.ok || res.type === "opaque")) {
-              pCache.put(req, res.clone());
+            const allowOpaque = res && res.type === "opaque" && ALLOWED_OPAQUE_IMG_HOSTS.has(url.hostname);
+            if (res && ((res.ok && res.type !== "opaque") || allowOpaque)) {
+              pCache.put(req, res.clone()).then(() => {
+                pCache.keys().then((keys) => {
+                  if (keys.length > 280) keys.slice(0, keys.length - 280).forEach((k) => pCache.delete(k));
+                }).catch(() => {});
+              }).catch(() => {});
             }
             return res;
           }).catch(() => cached || caches.match(req));
@@ -3838,10 +4009,12 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
+  // Only cache non-API, non-image resources if same-origin
+  if (!isSameOrigin) return;
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
       const net = fetch(req).then((res) => {
-        if (res && res.ok) {
+        if (res && res.ok && res.type !== "opaque") {
           const clone = res.clone();
           caches.open(CACHE_NAME).then((c) => c.put(req, clone));
         }
@@ -4011,17 +4184,74 @@ self.addEventListener("fetch", (e) => {
       document.getElementById(id)?.addEventListener("change", renderCompareGrid);
     });
 
-    // 5) Optional PIN Lock (SHA-256 hash)
+    // 5) Optional PIN Lock (PBKDF2-SHA256 with random salt + lockout)
     const PIN_KEY = "shashati_pin_hash_v1";
+    const PIN_SALT_KEY = "shashati_pin_salt_v1";
+    const PIN_FAIL_KEY = "shashati_pin_fails_v1";
+    const PIN_LOCK_UNTIL_KEY = "shashati_pin_lock_until_v1";
     let pinBuffer = "";
-    async function hashPin(pin) {
-      try {
-        const data = new TextEncoder().encode("shashati::" + pin);
-        const buf = await crypto.subtle.digest("SHA-256", data);
-        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-      } catch (e) {
-        return btoa("shashati_fb::" + pin);
+    function _getPinSaltBytes() {
+      let s = "";
+      try { s = localStorage.getItem(PIN_SALT_KEY) || ""; } catch (e) {}
+      if (!s) return null;
+      try { return b64ToBuf(s); } catch (e) { return null; }
+    }
+    async function _pbkdf2Pin(pin, saltBytes) {
+      if (!window.crypto || !crypto.subtle) throw new Error("Web Crypto API unavailable");
+      const baseKey = await crypto.subtle.importKey(
+        "raw",
+        new TextEncoder().encode("shashati::" + pin),
+        "PBKDF2",
+        false,
+        ["deriveBits"]
+      );
+      const bits = await crypto.subtle.deriveBits(
+        { name: "PBKDF2", salt: saltBytes, iterations: 120000, hash: "SHA-256" },
+        baseKey,
+        256
+      );
+      return Array.from(new Uint8Array(bits)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+    async function hashPin(pin, newSalt) {
+      if (!window.crypto || !crypto.subtle) throw new Error("Web Crypto API unavailable");
+      if (newSalt) {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const h = await _pbkdf2Pin(pin, salt);
+        return { hash: "pbkdf2$" + h, saltB64: bufToB64(salt) };
       }
+      const stored = getStoredPinHash();
+      if (stored.startsWith("pbkdf2$")) {
+        const salt = _getPinSaltBytes();
+        if (!salt) return "";
+        return "pbkdf2$" + await _pbkdf2Pin(pin, salt);
+      }
+      // Legacy SHA-256 fallback verification only (upgraded on next save)
+      const data = new TextEncoder().encode("shashati::" + pin);
+      const buf = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+    function _getPinLockRemainingSec() {
+      try {
+        const until = Number(localStorage.getItem(PIN_LOCK_UNTIL_KEY) || 0);
+        const rem = Math.ceil((until - Date.now()) / 1000);
+        return rem > 0 ? rem : 0;
+      } catch (e) { return 0; }
+    }
+    function _recordPinFailure() {
+      try {
+        const fails = Number(localStorage.getItem(PIN_FAIL_KEY) || 0) + 1;
+        localStorage.setItem(PIN_FAIL_KEY, String(fails));
+        if (fails >= 5) {
+          const waitSec = Math.min(300, 30 * Math.pow(2, Math.floor((fails - 5) / 2)));
+          localStorage.setItem(PIN_LOCK_UNTIL_KEY, String(Date.now() + waitSec * 1000));
+        }
+      } catch (e) {}
+    }
+    function _resetPinFailures() {
+      try {
+        localStorage.removeItem(PIN_FAIL_KEY);
+        localStorage.removeItem(PIN_LOCK_UNTIL_KEY);
+      } catch (e) {}
     }
     function getStoredPinHash() {
       try { return localStorage.getItem(PIN_KEY) || ""; } catch (e) { return ""; }
@@ -4044,38 +4274,99 @@ self.addEventListener("fetch", (e) => {
     function lockAppWithPin() {
       if (!getStoredPinHash()) return;
       pinBuffer = "";
-      document.getElementById("pinErr").textContent = "";
+      const errEl = document.getElementById("pinErr");
+      const rem = _getPinLockRemainingSec();
+      if (errEl) errEl.textContent = rem > 0 ? `تم قفل المحاولات مؤقتا (${rem} ثانية)` : "";
       renderPinDots();
       document.getElementById("pinLockOverlay")?.classList.add("open");
+    }
+    async function _verifyEnteredPin(pinVal) {
+      const stored = getStoredPinHash();
+      if (!stored) return true;
+      if (!window.crypto || !crypto.subtle) return false;
+      const h = await hashPin(pinVal, false);
+      if (h && h === stored) {
+        if (!stored.startsWith("pbkdf2$")) {
+          // Transparently upgrade legacy SHA-256 PIN to PBKDF2-SHA256
+          try {
+            const upg = await hashPin(pinVal, true);
+            localStorage.setItem(PIN_KEY, upg.hash);
+            localStorage.setItem(PIN_SALT_KEY, upg.saltB64);
+          } catch (e) {}
+        }
+        return true;
+      }
+      return false;
     }
     async function checkPinBuffer() {
       const stored = getStoredPinHash();
       if (!stored) return;
-      const h = await hashPin(pinBuffer);
-      if (h === stored) {
-        document.getElementById("pinLockOverlay")?.classList.remove("open");
+      const rem = _getPinLockRemainingSec();
+      const errEl = document.getElementById("pinErr");
+      if (rem > 0) {
+        if (errEl) errEl.textContent = `تم قفل المحاولات مؤقتا (${rem} ثانية)`;
         pinBuffer = "";
+        renderPinDots();
+        return;
+      }
+      try {
+        if (await _verifyEnteredPin(pinBuffer)) {
+          _resetPinFailures();
+          document.getElementById("pinLockOverlay")?.classList.remove("open");
+          pinBuffer = "";
+          return;
+        }
+      } catch (e) {
+        if (errEl) errEl.textContent = "المتصفح لا يدعم التشفير المطلوب";
+        pinBuffer = "";
+        renderPinDots();
         return;
       }
       if (pinBuffer.length >= 6) {
-        document.getElementById("pinErr").textContent = "رمز المرور غير صحيح";
+        _recordPinFailure();
+        const lockSec = _getPinLockRemainingSec();
+        if (errEl) errEl.textContent = lockSec > 0 ? `تم قفل المحاولات مؤقتا (${lockSec} ثانية)` : "رمز المرور غير صحيح";
         const box = document.getElementById("pinBox");
-        box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake");
+        if (box) { box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake"); }
         pinBuffer = "";
         renderPinDots();
       }
     }
+    async function _promptCurrentPinIfSet(actionLabel) {
+      if (!getStoredPinHash()) return true;
+      const rem = _getPinLockRemainingSec();
+      if (rem > 0) { showToast(`انتظر ${rem} ثانية قبل المحاولة مجددا`); return false; }
+      const cur = await window.shPromptDialog(`أدخل رمز المرور الحالي ${actionLabel}:`, "", { title: "تحقق من رمز المرور", okText: "تحقق", inputType: "password" });
+      if (cur === null) return false;
+      try {
+        if (await _verifyEnteredPin(String(cur).trim())) { _resetPinFailures(); return true; }
+      } catch (e) {}
+      _recordPinFailure();
+      showToast("رمز المرور الحالي غير صحيح");
+      return false;
+    }
     document.getElementById("pinSaveBtn")?.addEventListener("click", async () => {
+      if (!window.crypto || !crypto.subtle) { showToast("متصفحك لا يدعم التشفير الآمن (Web Crypto API)"); return; }
       const val = (document.getElementById("pinSetupInput")?.value || "").trim();
       if (!/^\d{4,6}$/.test(val)) { showToast("أدخل رمزا مكونا من 4 إلى 6 أرقام فقط"); return; }
-      const h = await hashPin(val);
-      try { localStorage.setItem(PIN_KEY, h); } catch (e) { window.shLogError?.("pinSave", e); }
+      if (!(await _promptCurrentPinIfSet("لتغيير الرمز"))) return;
+      try {
+        const res = await hashPin(val, true);
+        localStorage.setItem(PIN_KEY, res.hash);
+        localStorage.setItem(PIN_SALT_KEY, res.saltB64);
+        _resetPinFailures();
+      } catch (e) { window.shLogError?.("pinSave", e); showToast("تعذر حفظ رمز المرور بأمان"); return; }
       document.getElementById("pinSetupInput").value = "";
       updatePinSettingsUi();
       showToast("تم تفعيل قفل رمز المرور بنجاح");
     });
-    document.getElementById("pinRemoveBtn")?.addEventListener("click", () => {
-      try { localStorage.removeItem(PIN_KEY); } catch (e) { window.shLogError?.("pinRemove", e); }
+    document.getElementById("pinRemoveBtn")?.addEventListener("click", async () => {
+      if (!(await _promptCurrentPinIfSet("لإزالة القفل"))) return;
+      try {
+        localStorage.removeItem(PIN_KEY);
+        localStorage.removeItem(PIN_SALT_KEY);
+        _resetPinFailures();
+      } catch (e) { window.shLogError?.("pinRemove", e); }
       updatePinSettingsUi();
       showToast("تمت إزالة قفل رمز المرور");
     });
@@ -4329,13 +4620,13 @@ self.addEventListener("fetch", (e) => {
 
     document.getElementById("exportEncBtn")?.addEventListener("click", async () => {
       const pass = (document.getElementById("encBackupPassword")?.value || "").trim();
-      if (pass.length < 4) { showToast("أدخل كلمة مرور من 4 أحرف على الأقل"); return; }
+      if (pass.length < 8) { showToast("أدخل كلمة مرور من 8 أحرف على الأقل"); return; }
       if (!window.crypto || !crypto.subtle) { showToast("متصفحك لا يدعم التشفير عبر Web Crypto API في هذا السياق"); return; }
       try {
         const salt = crypto.getRandomValues(new Uint8Array(16));
         const iv = crypto.getRandomValues(new Uint8Array(12));
         const key = await deriveEncKey(pass, salt);
-        const safePrefs = { ...prefs }; delete safePrefs.gistToken;
+        const safePrefs = getSafeExportPrefs();
         const payload = JSON.stringify({ app: "shashati", exportedAt: new Date().toISOString(), prefs: safePrefs, series: state.series, movies: (typeof _mvState !== "undefined" && Array.isArray(_mvState.movies)) ? _mvState.movies : [] });
         const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(payload));
         const outObj = {
@@ -4354,7 +4645,7 @@ self.addEventListener("fetch", (e) => {
 
     document.getElementById("importEncBtn")?.addEventListener("click", () => {
       const pass = (document.getElementById("encBackupPassword")?.value || "").trim();
-      if (pass.length < 4) { showToast("اكتب كلمة مرور التشفير أولا ثم اضغط استيراد مشفر"); return; }
+      if (pass.length < 8) { showToast("اكتب كلمة مرور التشفير (8 أحرف على الأقل) أولا ثم اضغط استيراد مشفر"); return; }
       document.getElementById("importEncInput")?.click();
     });
 
@@ -4366,12 +4657,16 @@ self.addEventListener("fetch", (e) => {
       try {
         const raw = JSON.parse(await file.text());
         if (!raw.encrypted || !raw.salt || !raw.iv || !raw.data) { showToast("هذا الملف ليس نسخة مشفرة صالحة"); return; }
-        const key = await deriveEncKey(pass, b64ToBuf(raw.salt));
-        const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64ToBuf(raw.iv) }, key, b64ToBuf(raw.data));
+        const saltBuf = b64ToBuf(raw.salt);
+        const ivBuf = b64ToBuf(raw.iv);
+        if (saltBuf.length !== 16 || ivBuf.length !== 12) { showToast("معاملات التشفير في الملف غير صالحة"); return; }
+        const key = await deriveEncKey(pass, saltBuf);
+        const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: ivBuf }, key, b64ToBuf(raw.data));
         const decoded = JSON.parse(new TextDecoder().decode(plainBuf));
         if (!Array.isArray(decoded.series)) throw new Error("bad");
+        const safeSeries = decoded.series.map(normalizeSeriesRecord).filter(Boolean);
         const prev = JSON.parse(JSON.stringify(state.series));
-        state.series = decoded.series;
+        state.series = safeSeries;
         saveState(); renderAll();
         showToast(`تم فك التشفير واستعادة ${decoded.series.length} مسلسلا`, "تراجع", () => {
           state.series = prev; saveState(); renderAll(); showToast("تم التراجع");
@@ -4637,20 +4932,24 @@ self.addEventListener("fetch", (e) => {
       if (!bulkSelected.size) return;
       const st = document.getElementById("bulkStatusSelect").value;
       const label = (STATUS_LABELS[st] || {}).label || st;
+      const _bsNow = Date.now();
       let n = 0;
       state.series.forEach((s) => {
-        if (bulkSelected.has(s.id)) { s.status = st; pushHistory(s, `تغيير جماعي إلى: ${label}`); n++; }
+        if (bulkSelected.has(s.id)) { s.status = st; s.updatedAt = _bsNow; s.sourceOrder = _bsNow; pushHistory(s, `تغيير جماعي إلى: ${label}`); n++; }
       });
       saveState(); renderAll(); showToast(`تم تحديث حالة ${n} مسلسلا`);
     });
     document.getElementById("bulkApplyTagBtn")?.addEventListener("click", () => {
       const tag = (document.getElementById("bulkTagInput").value || "").trim();
       if (!tag || !bulkSelected.size) return;
+      const _btNow = Date.now();
       let n = 0;
       state.series.forEach((s) => {
         if (bulkSelected.has(s.id)) {
           s.tags = Array.isArray(s.tags) ? s.tags : [];
           if (!s.tags.includes(tag)) s.tags.push(tag);
+          s.updatedAt = _btNow;
+          s.sourceOrder = _btNow;
           n++;
         }
       });
@@ -4659,9 +4958,10 @@ self.addEventListener("fetch", (e) => {
     });
     document.getElementById("bulkFavBtn")?.addEventListener("click", () => {
       if (!bulkSelected.size) return;
+      const _bfNow = Date.now();
       let n = 0;
       state.series.forEach((s) => {
-        if (bulkSelected.has(s.id)) { s.favorite = true; n++; }
+        if (bulkSelected.has(s.id)) { s.favorite = true; s.updatedAt = _bfNow; s.sourceOrder = _bfNow; n++; }
       });
       saveState(); renderAll(); showToast(`أُضيف ${n} مسلسلا إلى المفضلة`);
     });
@@ -4669,12 +4969,12 @@ self.addEventListener("fetch", (e) => {
       if (!bulkSelected.size) return;
       const removed = state.series.filter((s) => bulkSelected.has(s.id));
       state.series = state.series.filter((s) => !bulkSelected.has(s.id));
-      removed.forEach((r) => pushToTrash(r));
+      removed.forEach((r) => { pushToTrash(r); if (typeof recordDeletionTombstone === "function") recordDeletionTombstone(r.title); });
       const prevIds = new Set(bulkSelected);
       setBulkMode(false);
       saveState(); renderAll();
       showToast(`نُقل ${removed.length} مسلسلا إلى سلة المحذوفات`, "تراجع", () => {
-        removed.forEach((r) => { removeFromTrash(r.id); state.series.unshift(r); });
+        removed.forEach((r) => { removeFromTrash(r.id); if (typeof clearDeletionTombstone === "function") clearDeletionTombstone(r.title); state.series.unshift(r); });
         saveState(); renderAll(); showToast("تمت استعادة المسلسلات المحذوفة");
       });
     });
@@ -4697,7 +4997,10 @@ self.addEventListener("fetch", (e) => {
         e.stopPropagation(); e.preventDefault();
         const item = state.series.find((s) => s.id === favBtn.dataset.id);
         if (!item) return;
+        const _fvNow = Date.now();
         item.favorite = !item.favorite;
+        item.updatedAt = _fvNow;
+        item.sourceOrder = _fvNow;
         pushHistory(item, item.favorite ? "إضافة إلى المفضلة" : "إزالة من المفضلة");
         saveState(); renderAll();
         showToast(item.favorite ? `أُضيف "${item.title}" إلى المفضلة ★` : `أُزيل "${item.title}" من المفضلة`);
@@ -4779,7 +5082,10 @@ self.addEventListener("fetch", (e) => {
       const id = document.getElementById("fId").value;
       const item = state.series.find((s) => s.id === id);
       if (!item) return;
+      const _hfNow = Date.now();
       item.favorite = !item.favorite;
+      item.updatedAt = _hfNow;
+      item.sourceOrder = _hfNow;
       const btn = document.getElementById("hybridFavBtn");
       btn.classList.toggle("active", item.favorite);
       btn.textContent = item.favorite ? "★" : "☆";
@@ -4832,7 +5138,10 @@ self.addEventListener("fetch", (e) => {
         }
         if (typeof syncHybridMeter === "function") syncHybridMeter();
       } else {
+        const _uwNow = Date.now();
         delete item.watchedEpisodes[key];
+        item.updatedAt = _uwNow;
+        item.sourceOrder = _uwNow;
       }
       saveState(false);
       renderSeasonChecklist(item);
@@ -4878,25 +5187,14 @@ self.addEventListener("fetch", (e) => {
       if (!item) return;
       const sNum = String(Math.max(1, Number(document.getElementById("hSeasonToolSelect")?.value) || 1));
       item.seasonNotes = item.seasonNotes && typeof item.seasonNotes === "object" ? item.seasonNotes : {};
+      const _snNow = Date.now();
       item.seasonNotes[sNum] = e.target.value;
+      item.updatedAt = _snNow;
+      item.sourceOrder = _snNow;
       saveState(false);
     });
 
-    // Save personalRating on form submit
-    document.getElementById("seriesForm")?.addEventListener("submit", () => {
-      const id = document.getElementById("fId").value;
-      const prRaw = document.getElementById("fPersonalRating")?.value;
-      const pr = prRaw !== "" && prRaw !== undefined ? Math.min(10, Math.max(0, Number(prRaw) || 0)) : 0;
-      setTimeout(() => {
-        const target = id ? state.series.find((s) => s.id === id) : state.series[0];
-        if (target) {
-          target.personalRating = pr;
-          pushHistory(target, id ? "حفظ تعديلات المسلسل" : "إضافة مسلسل جديد");
-          saveState(false);
-          renderAll();
-        }
-      }, 20);
-    });
+    // personalRating & history now saved atomically inside the primary #seriesForm submit handler
 
     // TMDB Integration (optional Arabic synopses & fallback)
     async function fetchFromTMDB(query) {
@@ -5093,11 +5391,14 @@ self.addEventListener("fetch", (e) => {
     advBackdrop?.addEventListener("click", closeAdvSheet);
     advCloseBtn?.addEventListener("click", closeAdvSheet);
 
+    let _advRzRaf = 0;
     window.addEventListener("resize", () => {
-      if (window.innerWidth > 768 && advBackdrop) {
-        advBackdrop.classList.remove("open");
-      }
-    });
+      if (_advRzRaf) return;
+      _advRzRaf = requestAnimationFrame(() => {
+        _advRzRaf = 0;
+        if (window.innerWidth > 768 && advBackdrop) advBackdrop.classList.remove("open");
+      });
+    }, { passive: true });
 
     // Trigger Crunchyroll load when clicking Crunchyroll tab or platform chip
     document.addEventListener("click", (e) => {
@@ -5128,10 +5429,11 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.44.0";
+    const APP_VERSION = "1.45.0";
     const APP_RELEASE_DATE = "2026-12-25";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
+      "التحصين الأمني وإصلاحات سطح المكتب والهاتف الشاملة (v1.45.0): (1) التحصين الأمني: تشديد سياسة أمان المحتوى (CSP) في index.html بإزالة unsafe-inline من السكربتات وإضافة object-src none وbase-uri self وform-action self وقصر frame-src على YouTube وإضافة referrer-policy، وترقية قفل رمز المرور (PIN) إلى PBKDF2-SHA256 (120,000 دورة مع ملح عشوائي مستقل لكل جهاز) وحظر المحاولات المتكررة مؤقتا وطلب الرمز الحالي قبل التغيير أو الإزالة، ورفع الحد الأدنى لكلمة مرور النسخة الاحتياطية المشفرة إلى 8 أحرف مع فحص أبعاد salt وiv وبنية السجلات، وتنقية تفضيلات التصدير السريع والمشفر والنسخة الاحتياطية وIndexedDB من أي مفاتيح أو توكنات حساسة (gistToken/tmdbKey/gistId)، وفصل فحص الروابط إلى shSafeNavUrl وshSafeImgUrl وsafeCssUrl لمنع روابط غير آمنة أو حقن SVG/CSS، وتنقية استيراد JSON من مفاتيح تلوث النماذج الأولية (__proto__/constructor/prototype) مع فحص نطاقات الأرقام، وحماية تصدير CSV من حقن الصيغ، وتعتيم المفاتيح والتوكنات في سجل الأخطاء، وتشديد عامل الخدمة (sw.js) بفحص المصدر وتجاوز تخزين واجهات API/Gist والطلبات الموثقة، وتوحيد rel=noopener noreferrer واستخدام CSS.escape وترقية تضمين الإعلانات إلى youtube-nocookie.com، (2) إصلاحات سطح المكتب في جميع الأوضاع: إصلاح خطأ dd غير المعرف في مسح البحث وإضافة defer لتحميل app.js وإصلاح حركة شريط التمرير وإتاحة تمرير قائمة المزيد وحصر تركيز لوحة المفاتيح (Focus Trap) داخل النوافذ وحماية اختصارات المفاتيح المفردة وتوجيه Enter في لوحة الأوامر إلى أول نتيجة وتحسين إتاحة البحث السريع وتخفيف ضبابية الأشرطة العلوية وتوسيع الوضع الخفيف على الشاشات الكبيرة مع تباين كامل للوضع الفاتح وOLED وتقنين ذاكرة الملصقات بـ 280 صورة، (3) إصلاحات الهاتف والأوضاع والتدقيقين 5 و6: تحديث طوابع updatedAt/sourceOrder ودمج seasonNotes وseasonRatings بدقة في smartMergeSeries() وتفعيل تأكيد الحذف بخطوتين وإصلاح تجاوز عرض قسم أدوات الموسم (#hybridSeasonTools) في نافذة التعديل وموازنة أهداف اللمس والهوامش السفلية وتنظيف المعرفات الميتة.",
       "الخطة الضخمة للهاتف وأيقونة اليشم القطبي وإصلاح المزامنة (v1.44.0): (1) إصلاح مزامنة المسلسلات مع GitHub Gist: تحويل smartMergeSeries إلى قاعدة الأحدث زمنا يفوز (Last-Write-Wins عبر Math.max(updatedAt, sourceOrder)) لمنع رجوع عدد الحلقات للأعلى أو عودة المسلسل من قائمة الانتظار إلى أتابعه، ومنع دمج watchedEpisodes فوق نسخة أحدث، وحفظ إزالة المفضلة، وتحديث updatedAt وsourceOrder في 13 موضعا لتعديل الحلقات والحالة والتراجع، (2) المرحلة 1 (التنقل السفلي والإيماءات): إصلاح إيماءة السحب للأسفل لإغلاق نافذة المسلسل بالمكتبة (#editModal) والمستكشف (#discoverDetailModal) على الهاتف أسوة بالأفلام، وإضافة مقبض سحب بصري (Grabber) أعلى النوافذ السفلية، وربط زر الرجوع في الهاتف (history.pushState / popstate) لإغلاق النافذة المفتوحة بدلا من الخروج من التطبيق، (3) المرحلتان 2 و3 (ستوديو والكلاسيكي والخفيف): تفعيل scroll-snap وإخفاء أشرطة التمرير في شرائط الحالة والمنصات، وموازنة شبكة العمودين (10px) بنسب صور ثابتة 2/3، وصقل إيماءات السحب وحركة الشريط العلوي عند التمرير، (4) المراحل 4 و5 و6 (الأوضاع الثلاثة والمتعة والأداء): تحسين تباين الوضع الفاتح وسواد OLED الخالص (#000000) في الشريط السفلي والعلوي وقائمة الإجراءات السريعة، ورفع رسائل Toast/Undo فوق شريط التنقل السفلي بمسافة safe-area-inset، وإضافة منحنيات حركة ناعمة مع احترام prefers-reduced-motion، وتحسين التمرير عبر content-visibility وcontain-intrinsic-size، (5) المرحلة 7 (الأيقونة الجديدة): اعتماد أيقونة «اليشم القطبي» الحديثة وتحديث icon-192.png وicon-512.png ومزامنة theme_color في manifest.json.",
       "إصلاحات الجولات التدقيقية المتعمقة 2 و3 و4 (v1.43.0): (1) التفاعلات والتوجيه وإدارة Escape: توحيد initEscapeStack() (LIFO) في طور الفقاعة مع stopImmediatePropagation() واستثناء #shActionDialogModal، وتصحيح معرف درج الفلاتر (#discoverFiltersStack) وحالة درج ستوديو (studio-drawer-open)، وتفريغ trailerFrameContainer عند إغلاق trailerModal مع حارس سباق _trailerReqId، ومنع تداخل حوارات _runDialog() المتزامنة، وحذف 5 مستمعات Escape مكررة، وتصحيح محدد تبويب التقويم ([data-caltab=week]) عند توجيه #openCalendarBtn إلى #releaseCalModal، وإعادة توجيه shRenderPhase4Analytics إلى #unifiedStatsModal .modal-body وتوجيه #openStatsBtn إليها، (2) الشبكة والأمان والتنظيف: تمرير جميع طلبات fetch() الـ 29 المتبقية عبر fetchWithTimeout()، وتوسيع fetchWithTimeout لقبول opts الكاملة، وتغليف كتابات localStorage المتبقية، وحماية روابط storeUrl بـ shSafeUrl() وترميز imdbId وتحويل detail.runtime عبر Number()، وتهريب قيم shRenderEmptyState، وحذف أجسام الدوال الميتة (renderCinemaLayout وrenderMobileAppLayout ومستمع #mbnCmdBtn)، وإصلاح خطأ null في loadMoviesExplore، (3) التنسيقات والأوضاع الثلاثة والتجاوب: إصلاح .d-rating-pill و.d-quick-add-btn، وإصلاح تراجع تباين شارات الجوال في الوضع الفاتح (--badge-bg-solid مع استثناء .d-match-pill والحالات الدلالية)، وإخراج @media (max-width: 420px) المتداخل، وتوحيد تسلسل @media تنازليا (780px حتى 420px)، واستبدال جميع إزاحات الشريط الجانبي 244px بـ var(--studio-sidebar-w, 228px)، وتوحيد var(--muted) إلى var(--text-muted)، وتحسين تباين الوضع الفاتح وOLED للشريط العلوي وشريط تمرير الإعدادات والظلال والألوان المضمنة، (4) إمكانية الوصول والأداء وPWA: إضافة aria-label وinputmode وautocomplete لعشرات الحقول والأزرار الديناميكية، وتوسيع أهداف اللمس (.step-btn إلى 36px و::after تحت pointer: coarse)، وإضافة حلقات :focus-visible لـ 5 مجموعات حقول، وتطبيق debounce على #cmdKInput و#historySearchInput و_sqInp، وفصل أيقونات manifest.json بين any وmaskable ومزامنة theme_color، وتوحيد مصطلح «إحصائيات».",
       "إصلاحات الفحص الشامل الثلاثي (v1.42.0): (1) المرحلة 1: تفعيل مفاتيح إخفاء أقسام الرئيسية الأربعة (.sh-hide-hero، .sh-hide-continue، .sh-hide-umv، .sh-hide-svbar)، وتوحيد عرض العمود الجانبي لوضع ستوديو (--studio-sidebar-w: 228px) لإلغاء فجوة الـ 16px، وإصلاح أمر تصدير النسخة الاحتياطية في Ctrl+K (#exportJsonBtn)، وتنظيف مراجع #topMovieSearchDrop و#shSearchOpsBar الميتة، وإضافة الفئات المفقودة (.btn-secondary، .btn-xs، .modal-actions، .mv-pane، .mv-insights-host، .is-pending، .is-error)، (2) المرحلة 2: تمرير fetchFromTMDB وطلبات المسلسلات والأفلام عبر fetchWithTimeout وتغليف 3 مواضع innerHTML متبقية بـ esc() وتحديث قيم الإصدار الثابتة في index.html، (3) المرحلة 3: إصلاح خطر التمرير الأفقي في .mv-cards-list على شاشات 360px وتحسين تباين الوضع النهاري في #settingsModal والشريط العلوي وشرائح المنصات وقائمة الفلاتر، (4) المرحلة 4: إضافة aria-label وinputmode لعشرات حقول الإدخال والأزرار الأيقونية ورفع أهداف اللمس على الهاتف إلى 36px+ ومنع تكبير iOS التلقائي على حقول password، وإضافة role=dialog لخلفيتي الدرج والفلاتر، (5) المرحلة 5: إزالة backdrop-filter الثقيل عن شارات البطاقات وتبسيط الظلال على الهاتف، وإضافة decoding=async/loading=lazy لصور الاقتراحات والبحث، (6) المرحلة 6: الفحص النهائي الشامل ورفع الإصدار إلى 1.42.0.",
@@ -5238,7 +5540,9 @@ self.addEventListener("fetch", (e) => {
         const action = sp.get("action");
         if (tab === "watching") {
           state.statusFilter = "watching";
+          document.querySelectorAll("#statusTabs .tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.status === "watching"));
           renderAll();
+          if (typeof positionTabSlider === "function") positionTabSlider();
         } else if (tab === "upcoming") {
           document.getElementById("navUpcomingBtn")?.click();
         }
@@ -5635,7 +5939,7 @@ self.addEventListener("fetch", (e) => {
     document.getElementById("fFranchise")?.addEventListener("input", (e) => {
       const id = document.getElementById("fId")?.value;
       const item = id ? state.series.find((x) => x.id === id) : null;
-      if (item) { item.franchise = e.target.value.trim(); saveState(false); }
+      if (item) { const _frNow = Date.now(); item.franchise = e.target.value.trim(); item.updatedAt = _frNow; item.sourceOrder = _frNow; saveState(false); }
     });
 
     document.addEventListener("click", (e) => {
@@ -6015,7 +6319,9 @@ self.addEventListener("fetch", (e) => {
           item.rewatchDates.push(new Date().toISOString().slice(0, 10));
           if (typeof pushHistory === "function") pushHistory(item, `إعادة مشاهدة #${item.rewatchCount}`);
         }
-        item.updatedAt = Date.now();
+        const _rwNow = Date.now();
+        item.updatedAt = _rwNow;
+        item.sourceOrder = _rwNow;
         saveState(false);
         shSyncPhase1Modal();
         showToast(isInc ? `سُجّلت إعادة المشاهدة رقم ${item.rewatchCount}` : `تم تحديث عداد الإعادة إلى ${item.rewatchCount}`);
@@ -6026,7 +6332,7 @@ self.addEventListener("fetch", (e) => {
     document.getElementById("fPauseReason")?.addEventListener("change", (e) => {
       const id = document.getElementById("fId")?.value;
       const item = id ? state.series.find((x) => x.id === id) : null;
-      if (item) { item.pauseReason = e.target.value; item.updatedAt = Date.now(); saveState(false); }
+      if (item) { const _prNow = Date.now(); item.pauseReason = e.target.value; item.updatedAt = _prNow; item.sourceOrder = _prNow; saveState(false); }
     });
     document.getElementById("fCurrentEpNote")?.addEventListener("input", (e) => {
       const id = document.getElementById("fId")?.value;
@@ -6035,30 +6341,16 @@ self.addEventListener("fetch", (e) => {
       const key = _shEpKeyFromModal();
       item.episodeNotes = (item.episodeNotes && typeof item.episodeNotes === "object") ? item.episodeNotes : {};
       const val = e.target.value.trim();
+      const _enNow = Date.now();
       if (val) item.episodeNotes[key] = val; else delete item.episodeNotes[key];
+      item.updatedAt = _enNow;
+      item.sourceOrder = _enNow;
       saveState(false);
     });
     ["fSrStory","fSrActing","fSrDir","fSrEnd"].forEach((elId) => {
       document.getElementById(elId)?.addEventListener("input", _shSyncSubRateAvg);
     });
-    // Persist subRatings & pauseReason on seriesForm submit
-    document.getElementById("seriesForm")?.addEventListener("submit", () => {
-      const id = document.getElementById("fId")?.value;
-      setTimeout(() => {
-        const target = id ? state.series.find((s) => s.id === id) : state.series[0];
-        if (!target) return;
-        const pr = document.getElementById("fPauseReason")?.value || "";
-        if (target.status === "paused") target.pauseReason = pr;
-        const sr = {
-          story: Math.min(10, Math.max(0, Number(document.getElementById("fSrStory")?.value) || 0)),
-          acting: Math.min(10, Math.max(0, Number(document.getElementById("fSrActing")?.value) || 0)),
-          directing: Math.min(10, Math.max(0, Number(document.getElementById("fSrDir")?.value) || 0)),
-          ending: Math.min(10, Math.max(0, Number(document.getElementById("fSrEnd")?.value) || 0))
-        };
-        if (sr.story || sr.acting || sr.directing || sr.ending) target.subRatings = sr;
-        saveState(false);
-      }, 60);
-    });
+    // subRatings & pauseReason now persisted atomically inside the primary #seriesForm submit handler
 
     // Hook Phase 1 sync into syncHybridMeter and openEditModal
     const _origSyncHybridP1 = typeof syncHybridMeter === "function" ? syncHybridMeter : null;
@@ -6266,8 +6558,11 @@ self.addEventListener("fetch", (e) => {
       }
       if (cwb) {
         if (item && prefs.customWatchUrl && prefs.customWatchUrl.includes("{title}")) {
-          cwb.href = prefs.customWatchUrl.replace("{title}", encodeURIComponent(item.title));
-          cwb.style.display = "inline-flex";
+          const safeWatch = shSafeNavUrl(prefs.customWatchUrl.replace("{title}", encodeURIComponent(item.title)));
+          if (safeWatch) {
+            cwb.href = safeWatch;
+            cwb.style.display = "inline-flex";
+          } else cwb.style.display = "none";
         } else cwb.style.display = "none";
       }
     };
@@ -6431,7 +6726,12 @@ self.addEventListener("fetch", (e) => {
 
     // Custom Watch URL Settings
     document.getElementById("customWatchSaveBtn")?.addEventListener("click", () => {
-      prefs.customWatchUrl = (document.getElementById("customWatchUrlInput")?.value || "").trim();
+      const rawUrl = (document.getElementById("customWatchUrlInput")?.value || "").trim();
+      if (rawUrl && !shSafeNavUrl(rawUrl.replace("{title}", "test"))) {
+        showToast("أدخل رابطا يبدأ بـ https:// أو http:// فقط");
+        return;
+      }
+      prefs.customWatchUrl = rawUrl;
       savePrefs();
       showToast(prefs.customWatchUrl ? "تم حفظ رابط البحث المخصص" : "تم مسح الرابط");
     });
@@ -7266,10 +7566,11 @@ self.addEventListener("fetch", (e) => {
         renderAll();
         if (typeof scheduleGistPush === "function") scheduleGistPush();
         showUndoToast(movedCw ? `نُقل «${s.title}» إلى أتابعه حاليا — الحلقة ${s.episode}` : `تم تسجيل الحلقة ${s.episode} من ${s.title}`, () => {
+          const _uNow = Date.now();
           s.episode = prevEp;
           s.status = prevStatus;
-          s.sourceOrder = prevOrd;
-          if (prevUp !== undefined) s.updatedAt = prevUp; else delete s.updatedAt;
+          s.updatedAt = _uNow;
+          s.sourceOrder = _uNow;
           saveState();
           renderAll();
           if (typeof scheduleGistPush === "function") scheduleGistPush();
@@ -8212,9 +8513,11 @@ self.addEventListener("fetch", (e) => {
         e.preventDefault();
         _cmdKActiveIdx = (_cmdKActiveIdx - 1 + items.length) % items.length;
         syncCmdKActive();
-      } else if (e.key === "Enter" && _cmdKActiveIdx >= 0 && window._cmdKItems?.[_cmdKActiveIdx]) {
+      } else if (e.key === "Enter" && window._cmdKItems?.length) {
+        const pickIdx = _cmdKActiveIdx >= 0 ? _cmdKActiveIdx : 0;
+        const chosen = window._cmdKItems[pickIdx];
+        if (!chosen) return;
         e.preventDefault();
-        const chosen = window._cmdKItems[_cmdKActiveIdx];
         closeModal("cmdKModal");
         _cmdKActiveIdx = -1;
         chosen.run();
@@ -8273,25 +8576,20 @@ self.addEventListener("fetch", (e) => {
       _libSi.value = "";
       state.search = "";
       syncLibClear();
-      if (dd) { dd.classList.remove("open"); dd.innerHTML = ""; }
+      const _sd = document.getElementById("shMainSearchDrop");
+      if (_sd) { _sd.classList.remove("is-open"); _sd.innerHTML = ""; }
+      _libSi.setAttribute("aria-expanded", "false");
       _libSi.focus();
       renderAll();
     });
     _libSi?.addEventListener("keydown", (e) => {
+      const _sd = document.getElementById("shMainSearchDrop");
       if (e.key === "Enter" && _libSi.value.trim().length >= 2) {
         window.shAddRecentSearch(_libSi.value.trim());
-        if (dd) dd.classList.remove("open");
+        if (_sd) _sd.classList.remove("is-open");
+        _libSi.setAttribute("aria-expanded", "false");
       } else if (e.key === "Escape") {
-        if (dd && dd.classList.contains("open")) { dd.classList.remove("open"); e.stopPropagation(); }
-      }
-    });
-
-    document.addEventListener("keydown", (e) => {
-      const tag = (e.target && e.target.tagName) || "";
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      if (e.key === "/" && !e.ctrlKey && !e.metaKey) {
-        e.preventDefault();
-        document.getElementById("searchInput")?.focus();
+        if (_sd && _sd.classList.contains("is-open")) { _sd.classList.remove("is-open"); _libSi.setAttribute("aria-expanded", "false"); e.stopPropagation(); }
       }
     });
 
@@ -8306,7 +8604,7 @@ self.addEventListener("fetch", (e) => {
         setTimeout(() => URL.revokeObjectURL(a.href), 1500);
         showToast("تم تحميل النسخة الاحتياطية بنجاح");
       } else {
-        const blob = new Blob([JSON.stringify({ app: "Shashati", version: APP_VERSION, exportedAt: new Date().toISOString(), prefs, series: state.series, movies: (typeof _mvState !== "undefined" && Array.isArray(_mvState.movies)) ? _mvState.movies : [] }, null, 2)], { type: "application/json" });
+        const blob = new Blob([JSON.stringify({ app: "Shashati", version: APP_VERSION, exportedAt: new Date().toISOString(), prefs: getSafeExportPrefs(), series: state.series, movies: (typeof _mvState !== "undefined" && Array.isArray(_mvState.movies)) ? _mvState.movies : [] }, null, 2)], { type: "application/json" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = `shashati-backup-${new Date().toISOString().slice(0, 10)}.json`;
@@ -8419,15 +8717,13 @@ self.addEventListener("fetch", (e) => {
     document.getElementById("mbnLibBtn")?.addEventListener("click", () => {
       if (document.body.classList.contains("view-discover")) closeModal("discoverModal");
       if (typeof syncTopbarSegmented === "function") syncTopbarSegmented("library");
-      document.querySelectorAll(".modal-backdrop.open, .discover-backdrop.open").forEach((el) => el.classList.remove("open"));
+      document.querySelectorAll(".modal-backdrop.open, .discover-backdrop.open").forEach((el) => {
+        if (el.id) closeModal(el.id);
+        else el.classList.remove("open");
+      });
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
     document.getElementById("mbnDiscoverBtn")?.addEventListener("click", () => document.getElementById("openDiscoverBtn")?.click());
-    document.getElementById("mbnCmdBtn")?.addEventListener("click", () => {
-      if (typeof renderCmdK === "function") renderCmdK("");
-      openModal("cmdKModal");
-      setTimeout(() => document.getElementById("cmdKInput")?.focus(), 80);
-    });
 
     // Upgrade spinWatchlistPicker to prioritize modern recent shows (2023+ / 2020+) & Discover archive
     const _origSpinV170 = typeof spinWatchlistPicker === "function" ? spinWatchlistPicker : null;
@@ -8602,10 +8898,11 @@ self.addEventListener("fetch", (e) => {
       if (typeof scheduleGistPush === "function") scheduleGistPush();
       renderAll();
       showToast(movedLite ? `نُقل «${s.title}» إلى أتابعه حاليا — الحلقة ${s.episode}` : `تم تسجيل الحلقة ${s.episode} من ${s.title}`, "تراجع", () => {
+        const _uNow = Date.now();
         s.episode = prevEp;
         s.status = prevStatus;
-        s.sourceOrder = prevOrd;
-        if (prevUpdatedAt !== undefined) s.updatedAt = prevUpdatedAt; else delete s.updatedAt;
+        s.updatedAt = _uNow;
+        s.sourceOrder = _uNow;
         saveState();
         if (typeof scheduleGistPush === "function") scheduleGistPush();
         renderAll();
@@ -9205,7 +9502,7 @@ self.addEventListener("fetch", (e) => {
       const rating = Number(it.vote_average || 0);
 
       const ddBg = document.getElementById("ddBg");
-      if (ddBg) ddBg.style.backgroundImage = bg ? `url("${bg}")` : "none";
+      if (ddBg) ddBg.style.backgroundImage = bg && safeCssUrl(bg) ? `url("${safeCssUrl(bg)}")` : "none";
       const ddPoster = document.getElementById("ddPoster");
       if (ddPoster) ddPoster.innerHTML = poster ? `<img decoding="async" loading="lazy" src="${esc(poster)}" alt="${esc(primary)}" />` : `<div class="poster-fallback">${esc(primary)}</div>`;
       const ddTitle = document.getElementById("ddTitle");
@@ -9254,11 +9551,11 @@ self.addEventListener("fetch", (e) => {
             : `<button type="button" class="btn btn-primary" id="tmdbDetailAddPlan">+ قائمة الانتظار</button>
                <button type="button" class="btn" id="tmdbDetailAddWatch">أتابعه الآن</button>`}
           <div class="tmdb-ext-links" style="width:100%;">
-            <a class="tmdb-ext-btn imdb" href="${esc(imdbUrl)}" target="_blank" rel="noopener">${extra.imdbId ? "IMDb الرسمي ↗" : "بحث IMDb ↗"}</a>
-            <a class="tmdb-ext-btn" href="${esc(googleUrl)}" target="_blank" rel="noopener">بحث غوغل ↗</a>
+            <a class="tmdb-ext-btn imdb" href="${esc(imdbUrl)}" target="_blank" rel="noopener noreferrer">${extra.imdbId ? "IMDb الرسمي ↗" : "بحث IMDb ↗"}</a>
+            <a class="tmdb-ext-btn" href="${esc(googleUrl)}" target="_blank" rel="noopener noreferrer">بحث غوغل ↗</a>
             ${extra.trailerKey
               ? `<button type="button" class="tmdb-ext-btn trailer" id="tmdbPlayTrailerBtn">▶ تشغيل الإعلان الرسمي</button>`
-              : `<a class="tmdb-ext-btn trailer" href="${esc(ytSearchUrl)}" target="_blank" rel="noopener">إعلان YouTube ↗</a>`}
+              : `<a class="tmdb-ext-btn trailer" href="${esc(ytSearchUrl)}" target="_blank" rel="noopener noreferrer">إعلان YouTube ↗</a>`}
             <button type="button" class="tmdb-ext-btn" id="tmdbCopyInfoBtn">نسخ الاسم والرابط</button>
           </div>`;
         document.getElementById("tmdbDetailAddPlan")?.addEventListener("click", () => {
@@ -9297,7 +9594,7 @@ self.addEventListener("fetch", (e) => {
       if (dlBtn) {
         dlBtn.onclick = () => {
           const full = it.poster_path ? `https://image.tmdb.org/t/p/original${it.poster_path}` : poster;
-          if (full) window.open(full, "_blank", "noopener");
+          const safeFull = shSafeNavUrl(full); if (safeFull) window.open(safeFull, "_blank", "noopener,noreferrer");
         };
       }
       openModal("discoverDetailModal");
@@ -9497,7 +9794,7 @@ self.addEventListener("fetch", (e) => {
         } else if (typeof openLightbox === "function") {
           openLightbox(srcUrl, lb.dataset.lightboxCap || "");
         } else {
-          window.open(srcUrl, "_blank", "noopener");
+          const safeSrc = shSafeNavUrl(srcUrl); if (safeSrc) window.open(safeSrc, "_blank", "noopener,noreferrer");
         }
         return;
       }
@@ -9711,7 +10008,7 @@ self.addEventListener("fetch", (e) => {
       return `
         <div class="up-spot-wrap">
           <div class="up-spot-hero" data-up-open="${esc(spot.uid)}">
-            ${spot.poster ? `<div class="up-spot-bg" style="background-image:url('${esc(spot.backdrop || spot.poster)}');"></div>` : ""}
+            ${spot.poster ? `<div class="up-spot-bg" style="background-image:url('${safeCssUrl(spot.backdrop || spot.poster)}');"></div>` : ""}
             <div class="up-spot-vignette"></div>
             <div class="up-spot-inner">
               <div class="up-spot-content">
@@ -9794,7 +10091,7 @@ self.addEventListener("fetch", (e) => {
         const isToday = key === todayStr;
         const isSel = key === _upViewExtra.calSelectedDate;
         const hasLib = list.some((x) => isUpItemInLibrary(x));
-        const dots = list.slice(0, 3).map((x) => `<span class="up-cal-thumb" style="${x.poster ? `background-image:url('${esc(x.poster)}');` : ""}"></span>`).join("");
+        const dots = list.slice(0, 3).map((x) => `<span class="up-cal-thumb" style="${x.poster ? `background-image:url('${safeCssUrl(x.poster)}');` : ""}"></span>`).join("");
         cells += `
           <button type="button" class="up-cal-cell ${isToday ? "today" : ""} ${isSel ? "selected" : ""} ${list.length ? "has-items" : ""} ${hasLib ? "has-lib" : ""}" data-up-cal-day="${key}">
             ${hasLib ? `<span class="up-cal-lib-dot" title="يضم عملا من مكتبتك"></span>` : ""}
@@ -10540,12 +10837,8 @@ self.addEventListener("fetch", (e) => {
       const item = getCurrentEditingItem();
       const sNum = Number(document.getElementById("hSeasonToolSelect")?.value) || 1;
       const rInp = document.getElementById("hSeasonRatingInput");
-      const nInp = document.getElementById("hSeasonNoteInput");
-      const rwLbl = document.getElementById("rwCountLabel");
-      if (rwLbl) rwLbl.textContent = String((item && Number(item.rewatchCount)) || 0);
       const sm = (item && item.seasonRatings && item.seasonRatings[sNum]) || {};
       if (rInp) rInp.value = sm.rating ? sm.rating : "";
-      if (nInp) nInp.value = sm.note || "";
     }
     function saveSeasonMetaFields() {
       const item = getCurrentEditingItem();
@@ -10553,28 +10846,14 @@ self.addEventListener("fetch", (e) => {
       const sNum = Number(document.getElementById("hSeasonToolSelect")?.value) || 1;
       if (!item.seasonRatings) item.seasonRatings = {};
       const rv = Number(document.getElementById("hSeasonRatingInput")?.value) || 0;
-      const nv = (document.getElementById("hSeasonNoteInput")?.value || "").trim();
-      item.seasonRatings[sNum] = { rating: rv, note: nv };
+      const _smNow = Date.now();
+      item.seasonRatings[sNum] = { rating: rv };
+      item.updatedAt = _smNow;
+      item.sourceOrder = _smNow;
       saveState();
     }
     document.getElementById("hSeasonToolSelect")?.addEventListener("change", syncSeasonMetaFields);
     document.getElementById("hSeasonRatingInput")?.addEventListener("change", saveSeasonMetaFields);
-    document.getElementById("hSeasonNoteInput")?.addEventListener("change", saveSeasonMetaFields);
-    document.getElementById("rwIncBtn")?.addEventListener("click", () => {
-      const item = getCurrentEditingItem();
-      if (!item) return;
-      item.rewatchCount = (Number(item.rewatchCount) || 0) + 1;
-      const _rwl = document.getElementById("rwCountLabel"); if (_rwl) _rwl.textContent = String(item.rewatchCount);
-      saveState();
-      showToast(`إعادة المشاهدة: ${item.rewatchCount}`);
-    });
-    document.getElementById("rwDecBtn")?.addEventListener("click", () => {
-      const item = getCurrentEditingItem();
-      if (!item) return;
-      item.rewatchCount = Math.max(0, (Number(item.rewatchCount) || 0) - 1);
-      const _rwl = document.getElementById("rwCountLabel"); if (_rwl) _rwl.textContent = String(item.rewatchCount);
-      saveState();
-    });
     if (typeof openEditModal === "function") {
       const _origOpenEditV115 = openEditModal;
       openEditModal = function(id) {
@@ -10618,6 +10897,9 @@ self.addEventListener("fetch", (e) => {
             item.notes = arTr ? arTr.data.overview.trim() : d.overview.trim();
             const nEl = document.getElementById("fNotes"); if (nEl) nEl.value = item.notes;
           }
+          const _tmNow = Date.now();
+          item.updatedAt = _tmNow;
+          item.sourceOrder = _tmNow;
           saveState();
           renderAll();
         }
@@ -11318,7 +11600,7 @@ self.addEventListener("fetch", (e) => {
       const inLib = savedSet.has(String(spot.keyId));
       box.innerHTML = `
         <div class="mv-spot-hero" data-mv-ex-open="${esc(spot.uid)}">
-          ${spot.poster ? `<div class="mv-spot-bg" style="background-image:url('${esc(spot.backdrop || spot.poster)}');"></div>` : ""}
+          ${spot.poster ? `<div class="mv-spot-bg" style="background-image:url('${safeCssUrl(spot.backdrop || spot.poster)}');"></div>` : ""}
           <div class="mv-spot-vignette"></div>
           <div class="mv-spot-inner">
             <div class="mv-spot-content">
@@ -11673,7 +11955,7 @@ self.addEventListener("fetch", (e) => {
         const fallbackPosterItem = info.poster ? [{ kind: "poster", thumb: info.poster, full: String(info.poster).replace("/w500/", "/original/").replace("/w342/", "/original/"), w500: info.poster }] : [];
         const lbPool = galAll.length ? galAll : fallbackPosterItem;
         const heroHtml = info.backdrop
-          ? `<div class="mv-hero-banner" style="background-image:url('${esc(info.backdrop)}');"><div class="mv-hero-banner-vignette"></div>${info.logoUrl ? `<img loading="lazy" decoding="async" class="mv-hero-logo" src="${esc(info.logoUrl)}" alt="" referrerpolicy="no-referrer" />` : ""}</div>`
+          ? `<div class="mv-hero-banner" style="background-image:url('${safeCssUrl(info.backdrop)}');"><div class="mv-hero-banner-vignette"></div>${info.logoUrl ? `<img loading="lazy" decoding="async" class="mv-hero-logo" src="${esc(info.logoUrl)}" alt="" referrerpolicy="no-referrer" />` : ""}</div>`
           : "";
         const castHtml = (Array.isArray(info.cast) && info.cast.length)
           ? `<div class="mv-detail-section"><h4>طاقم التمثيل (اضغط لعرض أعمالهم)</h4><div class="mv-cast-strip">${info.cast.slice(0, 12).map((c) => `<div class="mv-cast-item ${c.id ? "is-clickable" : ""}" ${c.id ? `data-mv-person-id="${c.id}" data-mv-person-name="${esc(c.name)}"` : ""}><div class="mv-cast-name" dir="auto">${esc(c.name)}</div><div class="mv-cast-role" dir="auto">${esc(c.character || "")}</div></div>`).join("")}</div></div>`
@@ -11723,10 +12005,10 @@ self.addEventListener("fetch", (e) => {
                 <button type="button" class="btn btn-primary btn-sm" id="mvDetailAddBtn">${already ? "تعديل في قائمتي" : "+ إضافة لقائمة أفلامي"}</button>
                 ${vids.length ? `<button type="button" class="btn btn-sm" id="mvPlayTrailerBtn">▶ شاهد الإعلان</button>` : ""}
                 <button type="button" class="btn btn-sm" id="mvShareCardBtn">بطاقة مشاركة</button>
-                ${info.imdb ? `<a class="btn btn-sm" href="https://www.imdb.com/title/${encodeURIComponent(info.imdb)}/" target="_blank" rel="noopener">IMDb ↗</a>` : ""}
-                <a class="btn btn-sm" href="${gUrl}" target="_blank" rel="noopener">بحث غوغل ↗</a>
+                ${info.imdb ? `<a class="btn btn-sm" href="https://www.imdb.com/title/${encodeURIComponent(info.imdb)}/" target="_blank" rel="noopener noreferrer">IMDb ↗</a>` : ""}
+                <a class="btn btn-sm" href="${gUrl}" target="_blank" rel="noopener noreferrer">بحث غوغل ↗</a>
                 <button type="button" class="btn btn-sm" id="mvCopyLinkBtn">نسخ الرابط</button>
-                ${info.storeUrl ? `<a class="btn btn-sm" href="${esc(window.shSafeUrl ? window.shSafeUrl(info.storeUrl) : info.storeUrl)}" target="_blank" rel="noopener">صفحة الفيلم ↗</a>` : ""}
+                ${info.storeUrl ? `<a class="btn btn-sm" href="${esc(window.shSafeUrl ? window.shSafeUrl(info.storeUrl) : info.storeUrl)}" target="_blank" rel="noopener noreferrer">صفحة الفيلم ↗</a>` : ""}
               </div>
               ${vidChipsHtml}
               <div id="mvTrailerSlot"></div>
@@ -11736,7 +12018,7 @@ self.addEventListener("fetch", (e) => {
         const playYtKey = (ytKey) => {
           const slot = document.getElementById("mvTrailerSlot");
           if (!slot || !ytKey) return;
-          slot.innerHTML = `<div style="display:flex;justify-content:flex-end;margin:6px 0 4px;"><button type="button" class="btn btn-sm" id="mvHideTrailerBtn">إخفاء الفيديو ×</button></div><div class="mv-trailer-box"><iframe src="https://www.youtube.com/embed/${encodeURIComponent(ytKey)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>`;
+          slot.innerHTML = `<div style="display:flex;justify-content:flex-end;margin:6px 0 4px;"><button type="button" class="btn btn-sm" id="mvHideTrailerBtn">إخفاء الفيديو ×</button></div><div class="mv-trailer-box"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytKey)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>`;
           document.getElementById("mvHideTrailerBtn")?.addEventListener("click", () => { slot.innerHTML = ""; });
         };
 
@@ -13148,7 +13430,9 @@ self.addEventListener("fetch", (e) => {
         document.body.classList.toggle("sh-scroll-lock", hasOpen);
       }
       const mo = new MutationObserver(syncScrollLock);
-      mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"] });
+      document.querySelectorAll(".modal-backdrop, .discover-backdrop, #imageLightbox, #mvImgLightbox").forEach((el) => {
+        mo.observe(el, { attributes: true, attributeFilter: ["class"] });
+      });
       syncScrollLock();
 
       // 3. Smart Scroll-to-Top floating button (passive scroll + rAF)
@@ -13161,7 +13445,7 @@ self.addEventListener("fetch", (e) => {
           requestAnimationFrame(() => {
             fab.classList.toggle("show", window.scrollY > 520);
             ticking = false;
-          }, { passive: true });
+          });
         }, { passive: true });
         fab.addEventListener("click", () => {
           window.scrollTo({ top: 0, behavior: "smooth" });
@@ -13243,9 +13527,33 @@ self.addEventListener("fetch", (e) => {
       if (window.visualViewport) {
         window.visualViewport.addEventListener("resize", syncKb);
       }
-      window.addEventListener("resize", syncKb);
+      let _kbRzRaf = 0;
+      window.addEventListener("resize", () => {
+        if (_kbRzRaf) return;
+        _kbRzRaf = requestAnimationFrame(() => { _kbRzRaf = 0; syncKb(); });
+      }, { passive: true });
     })();
 
+
+    // Desktop Tab focus trap for topmost open modal
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab") return;
+      const openModals = [...document.querySelectorAll(".modal-backdrop.open, .discover-backdrop.open")].filter((m) => m.id !== "pinLockOverlay");
+      if (!openModals.length) return;
+      openModals.sort((a, b) => (parseInt(getComputedStyle(a).zIndex) || 0) - (parseInt(getComputedStyle(b).zIndex) || 0));
+      const top = openModals[openModals.length - 1];
+      const fList = [...top.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((el) => el.offsetParent !== null);
+      if (!fList.length) return;
+      const first = fList[0];
+      const last = fList[fList.length - 1];
+      if (!top.contains(document.activeElement)) {
+        e.preventDefault(); first.focus();
+      } else if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault(); first.focus();
+      }
+    });
 
     /* === Batch 1 Stability & Performance Helpers === */
     (function initBatch1Helpers() {
@@ -13343,7 +13651,10 @@ self.addEventListener("fetch", (e) => {
       const MAX_ERR_LOG = 30;
       const errLog = [];
       window.shLogError = function shLogError(scope, err) {
-        const msg = (err && (err.message || String(err))) || "Unknown error";
+        const rawMsg = (err && (err.message || String(err))) || "Unknown error";
+        const msg = String(rawMsg)
+          .replace(/(api_key=)[^&\s]+/gi, "$1[REDACTED]")
+          .replace(/(Bearer\s+)[^\s]+/gi, "$1[REDACTED]");
         errLog.push({
           t: new Date().toISOString(),
           scope: String(scope || "app"),
@@ -13600,6 +13911,13 @@ self.addEventListener("fetch", (e) => {
           if (typeof closeLightbox === "function") closeLightbox();
           else if (typeof closeModal === "function") closeModal("imageLightbox");
           else imgLb.classList.remove("open");
+          e.stopImmediatePropagation();
+          return;
+        }
+        const moreWrap = document.getElementById("topbarMoreWrap");
+        if (moreWrap && moreWrap.classList.contains("open")) {
+          moreWrap.classList.remove("open");
+          document.getElementById("topbarMoreBtn")?.setAttribute("aria-expanded", "false");
           e.stopImmediatePropagation();
           return;
         }
@@ -14373,7 +14691,7 @@ self.addEventListener("fetch", (e) => {
     } catch (_e) { return []; }
   }
   function _escHtml(s) {
-    return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
   // 1) Native Web Share API with Clipboard Fallback
@@ -14698,10 +15016,11 @@ self.addEventListener("fetch", (e) => {
 // === Mega Phase 1: Manual Drag-and-Drop Reorder & Full UTF-8 BOM CSV Export ===
 (function () {
   function _esc(s) {
-    return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
   function _csvCell(v) {
-    const s = String(v == null ? "" : v);
+    let s = String(v == null ? "" : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
     if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
     return s;
   }
@@ -15611,6 +15930,7 @@ document.addEventListener("click", (e) => {
       setTimeout(() => {
         m.style.transform = "";
         bd.style.opacity = "";
+        if (!bd.classList.contains("open")) return;
         if (bd.id && typeof closeModal === "function") {
           closeModal(bd.id);
         } else {
@@ -15623,6 +15943,17 @@ document.addEventListener("click", (e) => {
       m.style.transform = "";
       bd.style.opacity = "";
     }
+  }, { passive: true });
+
+  document.addEventListener("touchcancel", () => {
+    if (!modal || !backdrop) return;
+    modal.classList.remove("is-sheet-dragging");
+    modal.style.transform = "";
+    backdrop.style.opacity = "";
+    backdrop = null;
+    modal = null;
+    dragging = false;
+    dy = 0;
   }, { passive: true });
 })();
 // === Mobile Plan Phase 2: Long-Press Quick Action Sheet ===
@@ -15902,7 +16233,7 @@ document.addEventListener("click", (e) => {
   document.addEventListener("touchstart", (e) => {
     if (_loading) return;
     if ((window.scrollY || document.documentElement.scrollTop || 0) > 2) return;
-    if (document.querySelector(".modal-backdrop.open, .sh-qsheet-backdrop.open")) return;
+    if (document.body.classList.contains("studio-drawer-open") || document.documentElement.classList.contains("studio-drawer-open") || document.querySelector(".modal-backdrop.open, .discover-backdrop.open, .sh-qsheet-backdrop.open")) return;
     const t = e.touches && e.touches[0];
     if (!t) return;
     _startY = t.clientY;
@@ -15951,15 +16282,7 @@ document.addEventListener("click", (e) => {
   function _isMobile() {
     return window.matchMedia && window.matchMedia("(max-width: 768px)").matches;
   }
-  function _syncKb() { return; /* unified in syncKb() */
-    if (!_isMobile()) { document.body.classList.remove("sh-kb-open"); return; }
-    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-    if (vh > _baseH) _baseH = vh;
-    const active = document.activeElement;
-    const isInput = Boolean(active && /^(INPUT|TEXTAREA|SELECT)$/i.test(active.tagName));
-    const kbOpen = isInput && (_baseH - vh > 130);
-    document.body.classList.toggle("sh-kb-open", kbOpen);
-  }
+  function _syncKb() { /* unified in syncKb() */ }
   if (window.visualViewport) {
     window.visualViewport.addEventListener("resize", _syncKb);
   }
@@ -16070,7 +16393,8 @@ document.addEventListener("click", (e) => {
     if (cnt > 0) btn.textContent = `مسح الفلاتر (${cnt})`;
   }
   document.addEventListener("click", () => setTimeout(_sync, 60));
-  document.addEventListener("input", () => setTimeout(_sync, 120));
+  let _syncInpTimer = 0;
+  document.addEventListener("input", () => { clearTimeout(_syncInpTimer); _syncInpTimer = setTimeout(_sync, 120); });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(_sync, 150));
   else setTimeout(_sync, 150);
 })();
@@ -16118,7 +16442,7 @@ document.addEventListener("click", (e) => {
         const t = e.target;
         const tag = (t && t.tagName) ? t.tagName.toLowerCase() : "";
         if (tag === "input" || tag === "textarea" || tag === "select" || (t && t.isContentEditable)) return;
-        const liteMode = document.body.dataset.layout === "lite" || document.body.classList.contains("layout-lite");
+        const liteMode = document.documentElement.getAttribute("data-layout") === "lite" || document.body.dataset.layout === "lite" || document.body.classList.contains("layout-lite");
         const target = liteMode ? document.getElementById("liteSearchInput") : document.getElementById("searchInput");
         if (target && target.offsetParent !== null) {
           e.preventDefault();
@@ -16460,8 +16784,9 @@ document.addEventListener("click", (e) => {
         activeIdx = -1;
       }
 
-      inp.addEventListener("focus", renderDrop);
-      inp.addEventListener("input", renderDrop);
+      let _sdInpTimer = 0;
+      inp.addEventListener("focus", () => { renderDrop(); inp.setAttribute("aria-expanded", drop.classList.contains("is-open") ? "true" : "false"); });
+      inp.addEventListener("input", () => { clearTimeout(_sdInpTimer); _sdInpTimer = setTimeout(() => { renderDrop(); inp.setAttribute("aria-expanded", drop.classList.contains("is-open") ? "true" : "false"); }, 90); });
       inp.addEventListener("blur", () => setTimeout(() => drop.classList.remove("is-open"), 190));
       inp.addEventListener("keydown", (e) => {
         if (!drop.classList.contains("is-open")) {
@@ -16489,6 +16814,8 @@ document.addEventListener("click", (e) => {
           }
         } else if (e.key === "Escape") {
           drop.classList.remove("is-open");
+          inp.setAttribute("aria-expanded", "false");
+          e.stopPropagation();
         }
       });
 

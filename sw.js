@@ -1,6 +1,16 @@
-const CACHE_NAME = "shashati-v1.44.0";
+const CACHE_NAME = "shashati-v1.45.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+const BYPASS_API_HOSTS = new Set([
+  "api.github.com",
+  "gist.githubusercontent.com",
+  "api.themoviedb.org",
+  "api.tvmaze.com"
+]);
+const ALLOWED_OPAQUE_IMG_HOSTS = new Set([
+  "image.tmdb.org",
+  "static.tvmaze.com"
+]);
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
@@ -10,6 +20,7 @@ self.addEventListener("install", (e) => {
 });
 
 self.addEventListener("message", (e) => {
+  if (e.origin && e.origin !== self.location.origin) return;
   if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
@@ -25,15 +36,21 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   const req = e.request;
   const url = new URL(req.url);
+  if (url.protocol !== "http:" && url.protocol !== "https:") return;
+
+  // Never cache authenticated requests or external API/Gist responses
+  if (req.headers.has("Authorization") || BYPASS_API_HOSTS.has(url.hostname)) return;
+
   const isSameOrigin = url.origin === self.location.origin;
   const isHtml = req.mode === "navigate" || (req.headers.get("accept") || "").includes("text/html");
   const isCodeAsset = isSameOrigin && /\.(css|js|json)$/i.test(url.pathname);
 
   // Network-First for HTML navigations so users get latest release immediately
   if (isHtml) {
+    if (!isSameOrigin) return;
     e.respondWith(
       fetch(req, { cache: "no-cache" }).then((res) => {
-        if (res && res.ok) {
+        if (res && res.ok && res.type !== "opaque") {
           const cloneIdx = res.clone();
           const cloneRoot = res.clone();
           caches.open(CACHE_NAME).then((c) => {
@@ -58,7 +75,7 @@ self.addEventListener("fetch", (e) => {
       caches.match(req).then((exactCached) => {
         const fetchOpts = url.search ? { cache: "no-cache" } : undefined;
         const net = fetch(req, fetchOpts).then((res) => {
-          if (res && res.ok) {
+          if (res && res.ok && res.type !== "opaque") {
             const cloneReq = res.clone();
             const cloneBase = res.clone();
             const baseKey = url.pathname.replace(/^\/+/, "./");
@@ -83,8 +100,13 @@ self.addEventListener("fetch", (e) => {
         pCache.match(req).then((cached) => {
           if (cached) return cached;
           return fetch(req).then((res) => {
-            if (res && (res.ok || res.type === "opaque")) {
-              pCache.put(req, res.clone());
+            const allowOpaque = res && res.type === "opaque" && ALLOWED_OPAQUE_IMG_HOSTS.has(url.hostname);
+            if (res && ((res.ok && res.type !== "opaque") || allowOpaque)) {
+              pCache.put(req, res.clone()).then(() => {
+                pCache.keys().then((keys) => {
+                  if (keys.length > 280) keys.slice(0, keys.length - 280).forEach((k) => pCache.delete(k));
+                }).catch(() => {});
+              }).catch(() => {});
             }
             return res;
           }).catch(() => cached || caches.match(req));
@@ -94,10 +116,12 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
+  // Only cache non-API, non-image resources if same-origin
+  if (!isSameOrigin) return;
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
       const net = fetch(req).then((res) => {
-        if (res && res.ok) {
+        if (res && res.ok && res.type !== "opaque") {
           const clone = res.clone();
           caches.open(CACHE_NAME).then((c) => c.put(req, clone));
         }

@@ -7,15 +7,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link id="shBaseFonts" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.44.0" />
-  <meta name="theme-color" content="#101114" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline'; img-src 'self' https: http: data: blob:; font-src 'self' https://fonts.gstatic.com data:; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; connect-src 'self' https://api.tvmaze.com https://api.themoviedb.org https://api.github.com https://gist.githubusercontent.com;" />
+  <link rel="stylesheet" href="style.css?v=1.45.0" />
+  <meta name="theme-color" content="#0b141a" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://api.tvmaze.com https://api.themoviedb.org https://api.github.com https://gist.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com;" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
 
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="شاشتي" />
@@ -107,7 +109,7 @@
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input aria-label="البحث عن مسلسل أو فيلم أو منصة" inputmode="search" id="searchInput" type="search" placeholder="ابحث عن مسلسل، فيلم، منصة، سنة، أو وسم..." autocomplete="off" />
+        <input aria-label="البحث عن مسلسل أو فيلم أو منصة" inputmode="search" id="searchInput" type="search" role="combobox" aria-autocomplete="list" aria-controls="shMainSearchDrop" aria-expanded="false" placeholder="ابحث عن مسلسل، فيلم، منصة، سنة، أو وسم..." autocomplete="off" />
         <button type="button" class="lib-search-clear" id="libSearchClearBtn" title="مسح البحث" aria-label="مسح البحث">&times;</button>
         <div class="sh-main-search-drop" id="shMainSearchDrop" role="listbox" aria-label="اقتراحات البحث السريعة"></div>
       </div>
@@ -698,7 +700,7 @@
         <span class="mv-img-lb-counter" id="mvLbCounter">1 / 1</span>
         <div class="mv-img-lb-actions">
           <button type="button" class="btn btn-sm" id="mvLbSetPosterBtn" style="display:none;">اعتماد كبوستر</button>
-          <a class="btn btn-sm" id="mvLbOrigLink" href="#" target="_blank" rel="noopener">الدقة الأصلية ↗</a>
+          <a class="btn btn-sm" id="mvLbOrigLink" href="#" target="_blank" rel="noopener noreferrer">الدقة الأصلية ↗</a>
           <button type="button" class="btn btn-sm mv-lb-close" id="mvLbCloseBtn" aria-label="إغلاق العارض">&times;</button>
         </div>
       </div>
@@ -752,7 +754,7 @@
           </button>
           <div class="settings-nav-spacer"></div>
           <div class="settings-version">
-            <strong style="color:var(--text-main); display:block;">شاشتي <span id="settingsAppVer" dir="ltr" style="color:var(--accent);">v1.44.0</span></strong>
+            <strong style="color:var(--text-main); display:block;">شاشتي <span id="settingsAppVer" dir="ltr" style="color:var(--accent);">v1.45.0</span></strong>
             حفظ محلي ومزامنة GitHub Gist خاصة
             <button type="button" class="settings-ver-btn" id="openChangelogBtn">سجل التحديثات</button>
           </div>
@@ -765,7 +767,7 @@
             <div class="sh-set-lp-body">
               <div class="sh-set-lp-kicker">
                 <span>معاينة حية للمظهر</span>
-                <span class="sh-set-lp-pill" id="shLpVerPill" dir="ltr">v1.44.0</span>
+                <span class="sh-set-lp-pill" id="shLpVerPill" dir="ltr">v1.45.0</span>
               </div>
               <div class="sh-set-lp-title" id="shLpThemeName">الكهرمان الليلي</div>
               <div class="sh-set-lp-meta" id="shLpMeta">النمط الكلاسيكي • Cairo • الحلقة 5 من 8</div>
@@ -1147,7 +1149,7 @@
         </div>
       </div>
       <div class="settings-footer">
-        <span class="settings-footer-note">تُحفظ جميع التغييرات تلقائيا • الإصدار <strong id="settingsFooterVer">v1.44.0</strong></span>
+        <span class="settings-footer-note">تُحفظ جميع التغييرات تلقائيا • الإصدار <strong id="settingsFooterVer">v1.45.0</strong></span>
         <button type="button" class="btn btn-primary btn-sm" data-close="settingsModal" style="min-width:110px;">تم</button>
       </div>
     </div>
@@ -1761,7 +1763,7 @@
               </div>
             </div>
 
-            <div>
+            <div class="hybrid-status-block">
               <div class="hybrid-stepper-label" style="margin-bottom:6px;">حالة المشاهدة</div>
               <div class="hybrid-status-pills" id="hybridStatusPills">
                 <button type="button" class="h-status-pill" data-hstatus="watching">أتابعه حاليا</button>
@@ -1780,21 +1782,29 @@
             </div>
 
             <div class="hybrid-season-tools" id="hybridSeasonTools">
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-                <strong style="font-size:0.8rem;">قائمة الحلقات وملاحظات الموسم</strong>
-                <div style="display:flex; align-items:center; gap:6px;">
-                  <label for="hSeasonToolSelect" style="font-size:0.72rem; color:var(--text-muted);">الموسم:</label>
-                  <input inputmode="numeric" autocomplete="off" aria-label="رقم الموسم للتعديل" id="hSeasonToolSelect" type="number" min="1" max="99" value="1" class="ltr" style="width:52px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:8px; padding:3px 6px; font-size:0.76rem; text-align:center;" />
-                  <span style="margin-inline-start:6px; font-size:0.74rem; color:var(--text-muted);">تقييم الموسم:</span>
-                  <input aria-label="تقييم الموسم" inputmode="decimal" autocomplete="off" id="hSeasonRatingInput" type="number" min="0" max="10" step="0.5" placeholder="—" class="ltr" style="width:54px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:8px; padding:3px 6px; font-size:0.76rem; text-align:center;" />
-                  <label for="hSeasonEpCount" style="font-size:0.72rem; color:var(--text-muted);">عددها:</label>
-                  <input inputmode="numeric" autocomplete="off" aria-label="عدد حلقات الموسم" id="hSeasonEpCount" type="number" min="1" max="40" value="10" class="ltr" style="width:52px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:8px; padding:3px 6px; font-size:0.76rem; text-align:center;" />
-                  <button type="button" class="btn btn-sm" id="hFetchSeasonEpsBtn" style="padding:3px 8px; font-size:0.7rem;">جلب من TVmaze</button>
-                  <button type="button" class="btn btn-sm" id="hMarkSeasonAllBtn" style="padding:3px 8px; font-size:0.7rem;">تحديد الكل</button>
+              <div class="hst-head">
+                <strong class="hst-title">قائمة الحلقات وملاحظات الموسم</strong>
+                <div class="hst-actions">
+                  <button type="button" class="btn btn-sm" id="hFetchSeasonEpsBtn">جلب من TVmaze</button>
+                  <button type="button" class="btn btn-sm" id="hMarkSeasonAllBtn">تحديد الكل</button>
+                </div>
+              </div>
+              <div class="hst-controls">
+                <div class="hst-ctrl">
+                  <label for="hSeasonToolSelect">الموسم</label>
+                  <input inputmode="numeric" autocomplete="off" aria-label="رقم الموسم للتعديل" id="hSeasonToolSelect" type="number" min="1" max="99" value="1" class="ltr" />
+                </div>
+                <div class="hst-ctrl">
+                  <label for="hSeasonEpCount">عدد الحلقات</label>
+                  <input inputmode="numeric" autocomplete="off" aria-label="عدد حلقات الموسم" id="hSeasonEpCount" type="number" min="1" max="40" value="10" class="ltr" />
+                </div>
+                <div class="hst-ctrl">
+                  <label for="hSeasonRatingInput">تقييم الموسم</label>
+                  <input aria-label="تقييم الموسم" inputmode="decimal" autocomplete="off" id="hSeasonRatingInput" type="number" min="0" max="10" step="0.5" placeholder="—" class="ltr" />
                 </div>
               </div>
               <div class="ep-checklist-grid" id="epChecklistGrid"></div>
-              <textarea aria-label="ملاحظة الموسم" id="fSeasonNote" rows="2" placeholder="ملاحظة خاصة بهذا الموسم فقط..." style="width:100%; margin-top:8px; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:9px; padding:7px 10px; font-family:inherit; font-size:0.78rem;"></textarea>
+              <textarea aria-label="ملاحظة الموسم" id="fSeasonNote" rows="2" placeholder="ملاحظة خاصة بهذا الموسم فقط..." style="width:100%; background:var(--bg-deep); border:1px solid var(--border); color:var(--text-main); border-radius:9px; padding:7px 10px; font-family:inherit; font-size:0.78rem;"></textarea>
             </div>
 
             <div class="field">
@@ -1804,15 +1814,6 @@
 
             <div class="edit-extra-tools-row" id="editExtraToolsRow">
               <button type="button" class="btn btn-sm tmdb-autofill-btn" id="tmdbAutoFillBtn" title="جلب الغلاف وعدد المواسم وIMDb والحالة تلقائيا من TMDB">إكمال تلقائي من TMDB</button>
-              <div class="rewatch-pill">
-                <span>إعادة مشاهدة:</span>
-                <button type="button" class="rw-step" id="rwDecBtn" aria-label="إنقاص">−</button>
-                <strong id="rwCountLabel">0</strong>
-                <button type="button" class="rw-step" id="rwIncBtn" aria-label="زيادة">+</button>
-              </div>
-            </div>
-            <div class="season-note-row">
-              <input type="text" aria-label="ملاحظة سريعة للموسم" id="hSeasonNoteInput" placeholder="ملاحظة خاصة بالموسم المحدد حاليا..." autocomplete="off" />
             </div>
 
             <div class="hybrid-accordion" id="hybridAccordion">
@@ -1825,7 +1826,7 @@
                   <div class="field full">
                     <label for="fTitle">اسم المسلسل (بالإنكليزية) — يجلب البيانات تلقائيا بعد الكتابة</label>
                     <div style="display:flex; gap:7px; align-items:center;">
-                      <input id="fTitle" class="ltr" type="text" required placeholder="e.g. The Bridge, Shameless, Severance" style="flex:1;" autocomplete="off" />
+                      <input id="fTitle" class="ltr" type="text" required placeholder="e.g. The Bridge, Shameless, Severance" style="flex:1; min-width:0;" autocomplete="off" />
                       <button type="button" class="btn btn-sm" id="manualLookupBtn">بحث</button>
                     </div>
                     <div class="search-picker-wrap" id="searchPickerWrap">
@@ -1851,11 +1852,14 @@
                 </div>
               </div>
             </div>
+
+            <div class="hybrid-danger-row">
+              <button type="button" class="btn btn-sm" id="deleteSeriesBtn" style="width:100%; color:var(--rose); border-color:color-mix(in srgb, var(--rose, #cf8980) 34%, transparent); display:none;">حذف المسلسل</button>
+            </div>
           </div>
         </div>
 
         <div class="hybrid-footer">
-          <button type="button" class="btn btn-sm" id="deleteSeriesBtn" style="color:var(--rose); border-color:color-mix(in srgb, var(--rose, #cf8980) 34%, transparent); display:none;">حذف المسلسل</button>
           <div style="display:flex; gap:8px; margin-right:auto;">
             <button type="button" class="btn" data-close="editModal">إلغاء</button>
             <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
@@ -1925,7 +1929,7 @@
         <div>
           <div class="modal-title" id="changelogModalTitle">ما الجديد في شاشتي</div>
           <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
-            <span class="changelog-ver-pill" id="changelogVerPill">v1.44.0</span>
+            <span class="changelog-ver-pill" id="changelogVerPill">v1.45.0</span>
             <span style="font-size:0.75rem; color:var(--text-muted);" id="changelogDateText"></span>
           </div>
         </div>
@@ -2224,7 +2228,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=1.44.0"></script>
+  <script defer src="app.js?v=1.45.0"></script>
   <div class="sh-update-banner" id="shUpdateBanner" role="status" aria-live="polite">
     <span class="sh-update-dot" aria-hidden="true"></span>
     <span class="sh-update-text" id="shUpdateText">يتوفر تحديث جديد لشاشتي</span>

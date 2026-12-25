@@ -910,6 +910,7 @@ grid-template-columns: 265px 1fr;
 gap: 26px;
 padding: 24px 26px 18px;
 overflow-y: auto;
+overflow-x: hidden;
 flex: 1;
 min-height: 0;
 }
@@ -954,8 +955,8 @@ font-size: 1.65rem;
 font-weight: 800;
 color: var(--text-main);
 line-height: 1.18;
-direction: ltr;
-text-align: right;
+unicode-bidi: plaintext;
+text-align: start;
 }
 .hybrid-badges {
 display: flex;
@@ -1872,7 +1873,7 @@ padding-bottom: 2px;
 .platform-chip { flex: 0 0 auto; scroll-snap-align: start; padding: 6px 12px; font-size: 0.76rem; }
 .step-btn { min-width: 34px; height: 34px; font-size: 0.92rem; }
 .step-btn.plus { padding: 0 11px; font-size: 0.8rem; }
-.h-step-btn { width: 36px; height: 36px; font-size: 1.08rem; }
+.h-step-btn { width: 42px; height: 42px; font-size: 1.12rem; }
 .hybrid-footer {
 flex-direction: column-reverse;
 align-items: stretch;
@@ -1880,7 +1881,7 @@ gap: 8px;
 }
 .hybrid-footer > div { width: 100%; margin-right: 0 !important; }
 .hybrid-footer > div .btn { flex: 1; }
-.hybrid-footer #deleteSeriesBtn { width: 100%; }
+/* #deleteSeriesBtn moved to .hybrid-danger-row */
 .card-body { padding: 10px 10px 11px; }
 .card-footer { gap: 4px; }
 .card-footer .badge { font-size: 0.64rem; padding: 2px 6px; }
@@ -3717,8 +3718,11 @@ font-weight: 800 !important;
 .topbar-more-menu {
 position: absolute;
 top: calc(100% + 8px);
-left: 0;
+inset-inline-end: 0;
 min-width: 210px;
+max-height: min(calc(100vh - 86px), 78dvh);
+overflow-y: auto;
+overscroll-behavior: contain;
 background: var(--bg-card);
 border: 1px solid var(--border);
 border-radius: 14px;
@@ -3882,6 +3886,8 @@ position: fixed;
 bottom: 18px;
 left: 50%;
 transform: translateX(-50%) translateY(130%);
+visibility: hidden;
+pointer-events: none;
 z-index: 1200;
 width: min(920px, 95vw);
 background: var(--bg-card);
@@ -3893,9 +3899,9 @@ display: flex;
 flex-wrap: wrap;
 align-items: center;
 gap: 8px;
-transition: transform 0.22s ease;
+transition: transform 0.22s ease, visibility 0.22s ease;
 }
-.bulk-action-bar.show { transform: translateX(-50%) translateY(0); }
+.bulk-action-bar.show { transform: translateX(-50%) translateY(0); visibility: visible; pointer-events: auto; }
 .bulk-count-pill {
 font-size: 0.8rem; font-weight: 800;
 color: var(--accent-text); background: var(--accent);
@@ -3928,15 +3934,88 @@ color: var(--text-main);
 }
 .hybrid-season-tools {
 border: 1px solid var(--border);
-border-radius: 12px;
-background: rgba(255,255,255,0.02);
-padding: 10px 12px;
+border-radius: 14px;
+background: rgba(255,255,255,0.025);
+padding: 12px 14px;
+min-width: 0;
+overflow: hidden;
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+html[data-mode="light"] .hybrid-season-tools {
+background: rgba(15,23,42,0.025);
+}
+.hst-head {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+flex-wrap: wrap;
+}
+.hst-title {
+font-size: 0.84rem;
+font-weight: 800;
+color: var(--text-main);
+}
+.hst-actions {
+display: flex;
+align-items: center;
+gap: 6px;
+flex-wrap: wrap;
+}
+.hst-actions .btn-sm {
+padding: 5px 11px;
+font-size: 0.72rem;
+white-space: nowrap;
+}
+.hst-controls {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+gap: 8px;
+}
+.hst-ctrl {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+padding: 6px 10px;
+border-radius: 10px;
+border: 1px solid var(--border);
+background: var(--bg-deep);
+min-width: 0;
+}
+.hst-ctrl label {
+font-size: 0.72rem;
+font-weight: 700;
+color: var(--text-muted);
+white-space: nowrap;
+}
+.hst-ctrl input {
+width: 48px;
+background: transparent;
+border: 0;
+color: var(--text-main);
+font-size: 0.82rem;
+font-weight: 700;
+text-align: center;
+outline: none;
+padding: 2px 0;
+}
+.hst-ctrl .sh-num-stepper,
+.hst-ctrl > div {
+max-width: 100%;
+flex-shrink: 0;
+}
+#movieDetailModal .modal-body {
+overflow-x: hidden;
+min-width: 0;
 }
 .ep-checklist-grid {
 display: grid;
-grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
 gap: 6px;
-margin-top: 8px;
+margin-top: 2px;
 max-height: 150px;
 overflow-y: auto;
 }
@@ -5551,7 +5630,7 @@ font-size: 0.84rem;
 display: none;
 }
 @media (max-width: 768px) {
-body { padding-bottom: 86px !important; }
+body { padding-bottom: calc(var(--sh-mob-nav-h, 64px) + env(safe-area-inset-bottom, 0px) + 20px) !important; }
 .mobile-bottom-nav {
 position: fixed;
 bottom: max(12px, env(safe-area-inset-bottom));
@@ -9097,10 +9176,10 @@ border-radius: 12px !important;
 font-size: 0.72rem !important;
 font-weight: 700 !important;
 gap: 3px !important;
-transition: background-color 0.16s ease, color 0.16s ease !important;
+transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
 }
 .mobile-bottom-nav .mbn-btn.active {
-background: rgba(145, 168, 255, 0.15) !important;
+background: var(--accent-soft, rgba(145, 168, 255, 0.15)) !important;
 color: var(--accent, #91a8ff) !important;
 }
 [data-layout="classic"] .continue-shelf,
@@ -9137,7 +9216,7 @@ animation: none !important;
 border-top: 2px solid var(--border, rgba(255,255,255,0.22)) !important;
 }
 [data-layout="lite"] .mobile-bottom-nav .mbn-btn.active {
-background: rgba(255, 255, 255, 0.1) !important;
+background: var(--accent-soft, rgba(145, 168, 255, 0.15)) !important;
 }
 }
 @media (max-width: 420px) {
@@ -9145,8 +9224,8 @@ header.topbar .brand-title {
 font-size: 0.98rem !important;
 }
 header.topbar .topbar-icon-btn {
-width: 34px !important;
-height: 34px !important;
+width: 40px !important;
+height: 40px !important;
 }
 .mobile-bottom-nav .mbn-btn {
 font-size: 0.68rem !important;
@@ -9310,7 +9389,7 @@ margin-top: 8px;
 }
 @media (min-width: 960px) {
 [data-layout="studio"] .studio-sidebar {
-width: 228px !important;
+width: var(--studio-sidebar-w, 228px) !important;
 padding: 20px 14px 18px !important;
 gap: 10px !important;
 background: var(--bg-deep, #141414) !important;
@@ -9320,7 +9399,7 @@ box-shadow: none !important;
 [data-layout="studio"] header.topbar,
 [data-layout="studio"] .sync-banner,
 [data-layout="studio"] main.container {
-margin-right: 228px !important;
+margin-right: var(--studio-sidebar-w, 228px) !important;
 }
 [data-layout="studio"] .studio-sidebar .brand-icon,
 [data-layout="studio"] .studio-brand-mark {
@@ -11134,13 +11213,17 @@ body.sh-night-dim .hero-card:hover .hero-bg {
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-soft, var(--border));
 }
-[data-mode="oled"] .lite-sticky-bar {
+html[data-mode="oled"] .lite-sticky-bar {
   background: rgba(0, 0, 0, 0.92);
+}
+html[data-mode="light"] .lite-sticky-bar {
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom-color: rgba(15, 23, 42, 0.1);
 }
 .lite-scroll-top {
   position: fixed;
   inset-inline-end: 16px;
-  bottom: calc(20px + env(safe-area-inset-bottom));
+  bottom: calc(var(--sh-mob-nav-h, 64px) + env(safe-area-inset-bottom, 0px) + 14px);
   z-index: 940;
   width: 44px;
   height: 44px;
@@ -11523,7 +11606,7 @@ html, body {
 @media (max-width: 768px) {
   .modal-backdrop > .modal {
     will-change: transform;
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease !important;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
   }
   .modal-backdrop > .modal.is-sheet-dragging {
     transition: none !important;
@@ -11776,7 +11859,7 @@ body.sh-kb-open .sh-mobile-undo-bar {
     width: 42px;
     height: 42px;
     inset-inline-end: 12px;
-    bottom: calc(18px + env(safe-area-inset-bottom));
+    bottom: calc(var(--sh-mob-nav-h, 64px) + env(safe-area-inset-bottom, 0px) + 14px);
   }
 }
 /* === Fix: Studio Sidebar Layout & Drawer on Mobile (<= 900px) + 3-Mode Polish === */
@@ -11791,8 +11874,8 @@ body.sh-kb-open .sh-mobile-undo-bar {
   color: var(--text-main) !important;
   border-right: 2px solid var(--accent) !important;
 }
-[data-mode="oled"][data-layout="studio"] .studio-sidebar {
-  background: #050608 !important;
+html[data-mode="oled"][data-layout="studio"] .studio-sidebar {
+  background: #000000 !important;
   border-left-color: rgba(255, 255, 255, 0.12) !important;
 }
 
@@ -11848,14 +11931,19 @@ body.sh-kb-open .sh-mobile-undo-bar {
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch;
     transform: translateX(108%) !important;
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
-    box-shadow: -14px 0 36px rgba(0, 0, 0, 0.38) !important;
+    transition: transform 0.26s var(--sh-ease-sheet, cubic-bezier(0.22, 1, 0.36, 1));
+    box-shadow: -10px 0 32px rgba(0, 0, 0, 0.38) !important;
   }
 
   html[data-layout="studio"].studio-drawer-open .studio-sidebar,
   body[data-layout="studio"].studio-drawer-open .studio-sidebar,
   [data-layout="studio"].studio-drawer-open .studio-sidebar {
     transform: translateX(0) !important;
+    transition: transform 0.28s var(--sh-ease-sheet, cubic-bezier(0.22, 1, 0.36, 1));
+    box-shadow: -10px 0 32px rgba(0, 0, 0, 0.38) !important;
+  }
+  [data-mode="light"][data-layout="studio"].studio-drawer-open .studio-sidebar {
+    box-shadow: -10px 0 28px rgba(15, 23, 42, 0.16) !important;
   }
 
   [data-layout="studio"].studio-drawer-open .studio-drawer-backdrop {
@@ -12756,7 +12844,7 @@ mark.sh-hl {
 @media (max-width: 900px) {
   #shGlobalScrollTop,
   #liteScrollTopBtn {
-    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--sh-mob-nav-h, 64px) + env(safe-area-inset-bottom, 0px) + 14px);
   }
 }
 .toast-container,
@@ -12766,8 +12854,9 @@ mark.sh-hl {
 }
 @media (max-width: 900px) {
   .toast-container,
+  .toast-wrap,
   #toastWrap {
-    bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--sh-mob-nav-h, 64px) + env(safe-area-inset-bottom, 0px) + 12px);
   }
 }
 #shNetBanner {
@@ -13103,12 +13192,15 @@ html[data-mode="light"] #discoverFiltersStack:not(.collapsed) {
   .mv-quick-btn,
   .up-bell-btn,
   .sh-reorder-btns button,
-  header.topbar .topbar-icon-btn,
   .dfs-sheet-close,
   #shRewatchDecBtn,
   .modal-close {
     min-width: 36px !important;
     min-height: 36px !important;
+  }
+  header.topbar .topbar-icon-btn {
+    min-width: 40px !important;
+    min-height: 40px !important;
   }
   .sh-op-chip {
     min-height: 36px !important;
@@ -13176,7 +13268,6 @@ html[data-mode="oled"] #settingsModal .settings-card,
 html[data-mode="oled"] #settingsModal .font-card,
 html[data-mode="oled"] #settingsModal .backup-option,
 html[data-mode="oled"] .discover-filters-stack,
-html[data-mode="oled"] .mobile-bottom-nav,
 html[data-mode="oled"] .series-card,
 html[data-mode="oled"] .d-card {
   background: #050507 !important;
@@ -13192,8 +13283,9 @@ html[data-mode="oled"] .d-toggle-pill {
 /* Unified Landscape Phone Rule (500px + 520px merged) */
 @media (max-height: 520px) and (orientation: landscape) {
   #mobileBottomNav {
-    height: 46px !important;
-    padding-bottom: 2px !important;
+    min-height: 46px !important;
+    height: auto !important;
+    padding-bottom: max(2px, env(safe-area-inset-bottom, 0px)) !important;
   }
 }
 
@@ -13441,36 +13533,35 @@ html[data-mode="light"] [data-layout="studio"] .d-card:hover {
     transition: none !important;
   }
   #editModal.open > .modal::before,
-  #discoverDetailModal.open > .modal::before,
-  #movieDetailModal.open > .modal::before,
-  #settingsModal.open > .modal::before,
-  #unifiedStatsModal.open > .modal::before,
-  #releaseCalModal.open > .modal::before {
+  #discoverDetailModal.open > .modal::before {
     content: "";
     display: block;
+    position: relative;
+    z-index: 2;
+    pointer-events: none;
     width: 42px;
     height: 4px;
     border-radius: 999px;
     margin: 8px auto 2px;
-    background: rgba(255, 255, 255, 0.26);
+    background: rgba(255, 255, 255, 0.28);
     flex-shrink: 0;
   }
   html[data-mode="light"] #editModal.open > .modal::before,
-  html[data-mode="light"] #discoverDetailModal.open > .modal::before,
-  html[data-mode="light"] #movieDetailModal.open > .modal::before,
-  html[data-mode="light"] #settingsModal.open > .modal::before,
-  html[data-mode="light"] #unifiedStatsModal.open > .modal::before,
-  html[data-mode="light"] #releaseCalModal.open > .modal::before {
+  html[data-mode="light"] #discoverDetailModal.open > .modal::before {
     background: rgba(15, 23, 42, 0.24);
+  }
+  html[data-mode="oled"] #editModal.open > .modal::before,
+  html[data-mode="oled"] #discoverDetailModal.open > .modal::before {
+    background: rgba(255, 255, 255, 0.34);
   }
   .mobile-bottom-nav {
     padding-bottom: max(6px, env(safe-area-inset-bottom, 0px)) !important;
     min-height: var(--sh-mob-nav-h);
   }
-  .mobile-bottom-nav .mbn-item.active {
+  .mobile-bottom-nav .mbn-btn.active {
     position: relative;
   }
-  .mobile-bottom-nav .mbn-item.active::after {
+  .mobile-bottom-nav .mbn-btn.active::after {
     content: "";
     position: absolute;
     top: 2px;
@@ -13480,9 +13571,10 @@ html[data-mode="light"] [data-layout="studio"] .d-card:hover {
     background: var(--accent, #22d3ee);
   }
   /* Phase 5: Keep Toast & Undo above bottom navigation bar */
-  .toast,
-  #toast {
-    bottom: calc(var(--sh-mob-nav-h) + env(safe-area-inset-bottom, 0px) + 12px) !important;
+  #toastWrap,
+  .toast-wrap,
+  .toast-container {
+    bottom: calc(var(--sh-mob-nav-h, 64px) + env(safe-area-inset-bottom, 0px) + 12px) !important;
   }
 }
 
@@ -13519,17 +13611,7 @@ html[data-mode="light"] [data-layout="studio"] .d-card:hover {
   }
 }
 
-/* Phase 3: Lite row crisp swipe feedback */
-.lite-row.is-swiping {
-  transition: none !important;
-  will-change: transform;
-}
-.lite-row.is-swipe-plus {
-  box-shadow: inset -4px 0 0 #10b981;
-}
-.lite-row.is-swipe-minus {
-  box-shadow: inset 4px 0 0 #f59e0b;
-}
+
 
 /* Phase 4: True OLED black mobile chrome & Light Mode contrast polish */
 @media (max-width: 768px) {
@@ -13553,9 +13635,12 @@ html[data-mode="light"] [data-layout="studio"] .d-card:hover {
     max-height: 92vh !important;
     overflow-y: auto !important;
   }
+  #mobileBottomNav,
   .mobile-bottom-nav {
     --sh-mob-nav-h: 50px;
-    min-height: 50px;
+    min-height: 50px !important;
+    padding-top: 3px !important;
+    padding-bottom: max(4px, env(safe-area-inset-bottom, 0px)) !important;
   }
 }
 
@@ -13564,7 +13649,7 @@ html[data-mode="light"] [data-layout="studio"] .d-card:hover {
   .card,
   .mapp-card,
   .lite-row {
-    contain-intrinsic-size: 0 280px;
+    contain-intrinsic-size: auto 280px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -13572,8 +13657,231 @@ html[data-mode="light"] [data-layout="studio"] .d-card:hover {
   .lite-row,
   .series-card,
   .d-card,
-  .mobile-bottom-nav .mbn-item {
+  .mobile-bottom-nav .mbn-btn {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+/* === Mobile Enjoyment & Native Usability Pack (Unreleased on v1.44.0) === */
+@media (max-width: 768px) {
+  /* Native tap feel: remove gray highlight flash & eliminate double-tap delay */
+  button,
+  a,
+  .chip,
+  .mbn-btn,
+  .series-card,
+  .d-card,
+  .mv-card,
+  .lite-row,
+  .status-pill,
+  .plat-pill {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* Tactile spring press feedback */
+  .mbn-btn:active,
+  .step-btn:active,
+  .btn:active,
+  .d-quick-add-btn:active,
+  .fav-star-btn:active,
+  .fav-star-inline:active,
+  .h-step-btn:active {
+    transform: scale(0.94);
+    transition: transform 0.08s ease;
+  }
+  .series-card:active,
+  .d-card:active,
+  .mv-card:active {
+    transform: scale(0.98);
+    transition: transform 0.1s ease;
+  }
+
+  /* Prevent scroll-chaining / rubber-band bleed from modals & drawers to background page */
+  .modal-body,
+  .modal-hybrid,
+  .dd-modal,
+  .sh-qsheet,
+  [data-layout="studio"] .studio-sidebar {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Clean frosted Save/Cancel bar in #editModal without edge clipping */
+  #editModal .hybrid-footer {
+    flex-direction: row !important;
+    align-items: center !important;
+    z-index: 6 !important;
+    padding: 10px 14px max(10px, env(safe-area-inset-bottom, 0px)) !important;
+    background: color-mix(in srgb, var(--bg-card, #14161b) 94%, transparent) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-top: 1px solid var(--border, rgba(255, 255, 255, 0.1)) !important;
+  }
+  #editModal .hybrid-footer > div {
+    width: 100%;
+    margin-right: 0 !important;
+  }
+  html[data-mode="light"] #editModal .hybrid-footer {
+    background: rgba(255, 255, 255, 0.94) !important;
+    border-top-color: rgba(15, 23, 42, 0.12) !important;
+  }
+  html[data-mode="oled"] #editModal .hybrid-footer {
+    background: rgba(0, 0, 0, 0.95) !important;
+    border-top-color: rgba(255, 255, 255, 0.14) !important;
+  }
+
+  /* Smooth bottom-nav icon & label alignment + subtle active pop */
+  .mobile-bottom-nav .mbn-btn {
+    transition: color 0.18s ease, transform 0.12s ease;
+  }
+  .mobile-bottom-nav .mbn-btn.active svg {
+    transform: translateY(-1px) scale(1.06);
+  }
+}
+
+/* Compact #editModal above-the-fold layout on narrow phones (<= 480px) */
+@media (max-width: 480px) {
+  #editModal .hybrid-grid {
+    padding: 12px 14px !important;
+    gap: 12px !important;
+  }
+  #editModal .hybrid-poster-col {
+    display: grid !important;
+    grid-template-columns: 72px 1fr !important;
+    grid-auto-rows: min-content !important;
+    align-items: center !important;
+    align-content: center !important;
+    gap: 8px 12px !important;
+  }
+  #editModal .hybrid-genres {
+    text-align: start !important;
+    font-size: 0.74rem !important;
+  }
+  #editModal .hybrid-genres:empty {
+    display: none !important;
+  }
+  #editModal .hybrid-poster-frame {
+    max-width: 72px !important;
+    width: 72px !important;
+    margin: 0 !important;
+    border-radius: 10px !important;
+    grid-row: 1 / span 2;
+  }
+  #editModal .hybrid-info-col {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  #editModal .hybrid-top-row { order: 1; }
+  #editModal .hybrid-progress-row { order: 2; }
+  #editModal .hybrid-status-block { order: 3; }
+  #editModal .hybrid-personal-row { order: 4; }
+  #editModal .hybrid-ep-progress { order: 5; }
+  #editModal .hybrid-season-tools { order: 6; }
+  #editModal .hybrid-extra-bar { order: 7; }
+  #editModal .hybrid-synopsis { order: 8; }
+  #editModal .hybrid-tags-box { order: 9; }
+  #editModal .edit-extra-tools-row { order: 10; }
+  #editModal .field { order: 11; }
+  #editModal .hybrid-accordion { order: 12; }
+  #editModal .hybrid-danger-row { order: 13; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-soft, var(--border)); }
+  #editModal .hybrid-title {
+    font-size: 1.08rem !important;
+    line-height: 1.28 !important;
+  }
+}
+
+/* === Desktop Audit Polish (Unreleased on v1.44.0) === */
+
+/* 1. Widen Lite Mode on desktop viewports so it uses screen space comfortably */
+@media (min-width: 960px) {
+  [data-layout="lite"] .lite-app-view {
+    max-width: 960px;
+    padding-inline: 20px;
+  }
+}
+@media (min-width: 1120px) {
+  [data-layout="lite"] .lite-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+/* 2. Opaque Lite sticky bar so scrolled text never ghosts through without blur */
+[data-layout="lite"] .lite-sticky-bar {
+  background: var(--bg-main, #0e1015) !important;
+}
+html[data-mode="light"][data-layout="lite"] .lite-sticky-bar {
+  background: #ffffff !important;
+}
+html[data-mode="oled"][data-layout="lite"] .lite-sticky-bar {
+  background: #000000 !important;
+}
+
+/* 3. Studio desktop topbar breathing room at 960px-1180px */
+@media (min-width: 960px) and (max-width: 1180px) {
+  [data-layout="studio"] header.topbar .topbar-inner {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+}
+
+/* 4. Light Mode overrides for hardcoded white-alpha desktop surfaces */
+html[data-mode="light"] .lite-bar {
+  background: rgba(15, 23, 42, 0.10) !important;
+}
+html[data-mode="light"] .topbar-segmented {
+  background: rgba(15, 23, 42, 0.05) !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+html[data-mode="light"] .topbar-segmented .seg-btn:hover,
+html[data-mode="light"] header.topbar .topbar-dot-btn:hover,
+html[data-mode="light"] #settingsModal .settings-nav .s-tab:hover,
+html[data-mode="light"] #settingsModal .theme-card:hover,
+html[data-mode="light"] #settingsModal .font-card:hover,
+html[data-mode="light"] .studio-nav-btn:hover {
+  background: rgba(15, 23, 42, 0.06) !important;
+}
+html[data-mode="light"] #settingsModal .modal-close {
+  background: rgba(15, 23, 42, 0.05) !important;
+}
+html[data-mode="light"] #settingsModal .modal-close:hover {
+  background: rgba(15, 23, 42, 0.10) !important;
+}
+html[data-mode="light"] .modal-settings {
+  background: var(--bg-card, #ffffff) !important;
+}
+html[data-mode="light"] .studio-nav-count,
+html[data-mode="light"] .cmdk-badge,
+html[data-mode="light"] .cal-thumb {
+  background: rgba(15, 23, 42, 0.07) !important;
+}
+html[data-mode="light"] .cal-row,
+html[data-mode="light"] #settingsModal .sh-bak-stat {
+  background: rgba(15, 23, 42, 0.03) !important;
+}
+html[data-mode="light"] [data-layout="studio"] .studio-sidebar {
+  border-left-color: rgba(15, 23, 42, 0.10) !important;
+}
+html[data-mode="light"] [data-layout="studio"] .studio-sidebar .active {
+  background: var(--accent-soft, rgba(15, 23, 42, 0.08)) !important;
+}
+
+/* 5. OLED Mode clean surfaces for settings & secondary modals */
+html[data-mode="oled"] .modal-settings {
+  background: #000000 !important;
+}
+
+/* 6. Trim excessive desktop GPU backdrop-blur radius on persistent topbar/filters */
+@media (min-width: 960px) {
+  header.topbar {
+    backdrop-filter: blur(10px) saturate(135%) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(135%) !important;
+  }
+  .discover-filters-stack {
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
   }
 }
