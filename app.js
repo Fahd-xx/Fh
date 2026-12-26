@@ -3944,7 +3944,7 @@ const STORAGE_KEY = "cocoa_series_tracker_v1";
     });
 
     document.getElementById("downloadSwBtn")?.addEventListener("click", () => {
-      const swCode = `const CACHE_NAME = "shashati-v1.51.0";
+      const swCode = `const CACHE_NAME = "shashati-v1.52.0";
 const POSTER_CACHE = "shashati-posters-v1";
 const CORE_ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 const BYPASS_API_HOSTS = new Set([
@@ -5379,13 +5379,33 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Discover Redesign & Crunchyroll Live Feed ===
+    const CRUNCHYROLL_ORIGINALS_SET = new Set([
+      "tower of god", "the god of high school", "noblesse", "tonikawa",
+      "so i'm a spider, so what?", "in/spectre", "shenmue the animation",
+      "fena: pirate princess", "blade runner: black lotus", "high guardian spice",
+      "onyx equinox", "freakangles", "meiji tokyo renka", "the ancient magus' bride"
+    ]);
     const CRUNCHYROLL_SEEDS = [
+      // Crunchyroll Originals / Co-productions
+      "Tower of God", "The God of High School", "Noblesse", "In/Spectre",
+      "So I'm a Spider, So What?", "Tonikawa", "Fena: Pirate Princess",
+      "Blade Runner: Black Lotus", "Shenmue the Animation", "The Ancient Magus' Bride",
+      // Licensed & Simulcast Hits Streaming on Crunchyroll
       "Solo Leveling", "Frieren Beyond Journey's End", "Jujutsu Kaisen",
       "Demon Slayer", "Chainsaw Man", "Dandadan", "Kaiju No 8",
       "Attack on Titan", "Spy x Family", "Vinland Saga", "Blue Lock",
       "Mob Psycho 100", "One Piece", "Mushoku Tensei", "My Hero Academia",
-      "Dr Stone", "Black Clover", "Hell's Paradise"
+      "Dr Stone", "Black Clover", "Hell's Paradise", "Haikyu!!",
+      "Hunter x Hunter", "Fullmetal Alchemist: Brotherhood", "Death Note",
+      "Code Geass", "Steins;Gate", "Re:Zero", "Kaguya-sama: Love Is War",
+      "Bocchi the Rock!", "Horimiya", "Mashle", "Wind Breaker",
+      "Shangri-La Frontier", "The Apothecary Diaries", "Bungo Stray Dogs",
+      "Overlord", "That Time I Got Reincarnated as a Slime", "Konosuba",
+      "Fire Force", "JoJo's Bizarre Adventure", "Made in Abyss", "Dororo",
+      "Parasyte", "Tokyo Ghoul", "Naruto Shippuden", "Dragon Ball Super",
+      "Gintama", "Fruits Basket", "86 Eighty-Six", "Erased"
     ];
+    let crOriginFilter = "all";
     let crunchyrollLoaded = false;
     let crunchyrollLoading = false;
 
@@ -5408,15 +5428,19 @@ self.addEventListener("fetch", (e) => {
           const show = res.value;
           const norm = normalizeDiscoverShow(show, show.premiered || "", false);
           if (!norm) return;
+          const crKey = String(show.name || norm.title || "").trim().toLowerCase();
+          const isOrig = CRUNCHYROLL_ORIGINALS_SET.has(crKey) || Array.from(CRUNCHYROLL_ORIGINALS_SET).some((k) => crKey.includes(k));
           norm.platform = "Crunchyroll";
           norm.isWeb = true;
           norm.isCrunchyroll = true;
+          norm.crType = isOrig ? "original" : "licensed";
           if (!norm.genres.includes("Animation")) norm.genres.push("Animation");
           if (existingIds.has(norm.tvmazeId)) {
             const idx = discoverState.items.findIndex((x) => x.tvmazeId === norm.tvmazeId);
             if (idx >= 0) {
               discoverState.items[idx].isCrunchyroll = true;
               discoverState.items[idx].platform = "Crunchyroll";
+              discoverState.items[idx].crType = norm.crType;
             }
           } else {
             discoverState.items.push(norm);
@@ -5547,12 +5571,13 @@ self.addEventListener("fetch", (e) => {
 
 
     // === Version Indicator & Gentle What's New Banner ===
-    const APP_VERSION = "1.51.0";
+    const APP_VERSION = "1.52.0";
     const APP_RELEASE_DATE = "2026-12-25";
     const VERSION_KEY = "shashati_last_seen_version";
     const APP_CHANGELOG = [
+      "صالة السينما المتكاملة لقسم الأفلام وتوسيع محتوى الأنمي (v1.52.0): (1) إعادة تصميم قسم الأفلام (التصميم الأول) ليتناسق تماما مع قسم المسلسلات: شريط تحكم زجاجي عائم موحد، وجمع أدوات المكتبة (التحديد المتعدد، إدارة القوائم، التصدير والاستيراد، تحديث البيانات) داخل قائمة «أدوات ⋯» أنيقة، ودرج فلاتر جانبي زجاجي على الحاسوب / لوحة سفلية مريحة للهاتف في تبويبي «أفلامي» و«استكشف الأفلام» مع عدادات حية للفلاتر النشطة، وإزالة إشعار «قريبا»، (2) قسم المسلسلات والأنمي: إزالة Crunchyroll من شريط الاختصارات العلوي وتحويله إلى زر «أنمي» عام، وتوسيع محتوى Crunchyroll داخل الفلاتر المتقدمة إلى 58 عملا مع وسم وفلتر يميز بين «إنتاج أصلي» و«مرخص / يعرض عليه».",
       "ترقية قسم المسلسلات الذكية والصقل البصري الشامل (v1.51.0): (1) قسم المسلسلات بحلة موحدة (التصميم الثالث): شريط تحكم زجاجي عائم يجمع البحث والأوضاع وزر «فلاتر متقدمة» مع عداد حي للفلاتر النشطة، وعرض مميز مدمج، ودرج فلاتر جانبي زجاجي على الحاسوب يتحول تلقائيا إلى لوحة سفلية مريحة للإبهام على الهاتف، (2) تابع المشاهدة الهجين المتكيف: شبكة من 3 أعمدة مع زر «عرض الكل / عرض أقل» على الحاسوب، وتمرير أفقي ناعم مع نقاط تنقل متزامنة على الهاتف دون أشرطة تمرير مرئية، (3) دفعتا الصقل البصري (I & II): أشرطة تمرير نحيفة مطابقة للثيم مع تلاشي جانبي، وبطاقات تركز على الملصق بنسبة 2/3 مع تكبير هادئ على الحاسوب، وتوحيد الطابع الزجاجي، وتلوين التحديد ومؤشر الكتابة وشرائط السحب بلون الثيم، وتوازن العناوين والأرقام المتوازنة (tabular-nums)، واستجابة لمسية موحدة، وصقل النوافذ والحالات الفارغة مع تعطيل الحركات في الوضع الخفيف وتقليل الحركة، (4) قريبا: إشعار للمتصفحين بأن قسم الأفلام قادم بحلة جديدة بالكامل في التحديث التالي.",
-      "الهوية البصرية الجديدة وإصلاحات التصميم والأداء والأمان الشاملة (v1.50.0): (1) الهوية والثيم الافتراضي: إضافة ثيم «تدرج شاشتي» (shashati_aurora) المستمد من ألوان أيقونة التطبيق بالأوضاع الثلاثة (داكن وفاتح وOLED) وجعله الثيم الافتراضي مع استبدال أيقونة الشريط العلوي والشريط الجانبي لوضع ستوديو بأيقونة التطبيق الرسمية icon-192.png وتحديث لون manifest.json إلى #0c141b وضغط icon-512.png بنسبة 42.6%، (2) إصلاحات التصميم والتباين وOLED: إصلاح تباين الشرائح النشطة في وضع OLED (:not(.active))، وتحسين تباين الوضع الفاتح لثيم shashati_aurora (#0f766e و#0369a1) و.dd-next-ep و.mv-tmdb-prompt-copy strong و--text-dim الداكن (#88a0ae)، وتوحيد نقاط التوقف (959px) والوضع العرضي (--sh-mob-nav-h: 54px)، وإصلاح سلم طبقات z-index ووضع شاشة قفل PIN في الأعلى (12000)، (3) إصلاحات الوضع الخفيف والهاتف: إصلاح تموضع .lite-clear-btn وأهداف اللمس (44px) وتقليص will-change وحارس touchcancel وتفعيل صفوف .lite-row بلوحة المفاتيح وإغلاق #shQuickSheet بزر Escape ومنع تكدّس الضغط المطوّل ومزامنة _liteAdjustEp مع السلسلة والمزامنة السحابية وتمرير الصور عبر shSafeImgUrl()، (4) الأمان والأداء وPWA: إصلاح آلية التحديث applyUpdateAndReload() لمنع حذف الكاش المبكر وإعادة التحميل المزدوجة، وتنقية بيانات Gist وremoteDel من القيم غير الصالحة ومفاتيح __proto__، والتحقق من prefs.font وفحص res.ok قبل .json() في OMDb وiTunes، وإزالة مسح قسم طاقم التمثيل العالق، وتقليص سقف كاش الصور إلى 200 صورة ورفع الكاش إلى shashati-v1.51.0.",
+      "الهوية البصرية الجديدة وإصلاحات التصميم والأداء والأمان الشاملة (v1.50.0): (1) الهوية والثيم الافتراضي: إضافة ثيم «تدرج شاشتي» (shashati_aurora) المستمد من ألوان أيقونة التطبيق بالأوضاع الثلاثة (داكن وفاتح وOLED) وجعله الثيم الافتراضي مع استبدال أيقونة الشريط العلوي والشريط الجانبي لوضع ستوديو بأيقونة التطبيق الرسمية icon-192.png وتحديث لون manifest.json إلى #0c141b وضغط icon-512.png بنسبة 42.6%، (2) إصلاحات التصميم والتباين وOLED: إصلاح تباين الشرائح النشطة في وضع OLED (:not(.active))، وتحسين تباين الوضع الفاتح لثيم shashati_aurora (#0f766e و#0369a1) و.dd-next-ep و.mv-tmdb-prompt-copy strong و--text-dim الداكن (#88a0ae)، وتوحيد نقاط التوقف (959px) والوضع العرضي (--sh-mob-nav-h: 54px)، وإصلاح سلم طبقات z-index ووضع شاشة قفل PIN في الأعلى (12000)، (3) إصلاحات الوضع الخفيف والهاتف: إصلاح تموضع .lite-clear-btn وأهداف اللمس (44px) وتقليص will-change وحارس touchcancel وتفعيل صفوف .lite-row بلوحة المفاتيح وإغلاق #shQuickSheet بزر Escape ومنع تكدّس الضغط المطوّل ومزامنة _liteAdjustEp مع السلسلة والمزامنة السحابية وتمرير الصور عبر shSafeImgUrl()، (4) الأمان والأداء وPWA: إصلاح آلية التحديث applyUpdateAndReload() لمنع حذف الكاش المبكر وإعادة التحميل المزدوجة، وتنقية بيانات Gist وremoteDel من القيم غير الصالحة ومفاتيح __proto__، والتحقق من prefs.font وفحص res.ok قبل .json() في OMDb وiTunes، وإزالة مسح قسم طاقم التمثيل العالق، وتقليص سقف كاش الصور إلى 200 صورة ورفع الكاش إلى shashati-v1.52.0.",
       "إغناء محتوى الأفلام والمسلسلات والتحصين الأمني وتنظيف المراجع (v1.49.0): (1) إغناء المحتوى: ترقية TVmaze (بدون مفتاح) لجلب طاقم التمثيل والحلقة القادمة/السابقة في تفاصيل المسلسل، وتحسين بديل iTunes Movies باستعلامات أنظف وسنة ديناميكية وترقيم صفحات وتخزين صور mzstatic.com في عامل الخدمة، وإضافة دعم مفتاح OMDb المجاني في الإعدادات لجلب تقييمات ومعرف IMDb، وإضافة شريط إرشادي ذكي لإضافة مفتاح TMDB في استكشاف الأفلام مع رسائل حالة أوضح عند تعثر الاتصال، (2) الأمان وتنظيف الكود: تعتيم معامل apikey= داخل سجل الأخطاء shLogError لمنع تسرب مفاتيح OMDb، وحذف مراجع DOM الميتة غير المستخدمة (addSeriesBtn وmappSearchInput/mappSortSelect/mappShelves)، (3) التصميم والتباين: تحسين تباين شريط تنبيه TMDB وشارات الحلقة القادمة وطاقم التمثيل عبر الأوضاع الداكن والفاتح وOLED وتحديث ترويسة style.css ورفع الكاش إلى shashati-v1.49.0.",
       "الإصلاح الشامل لتدقيق الكود والأمان والتباين (v1.48.0): (1) إصلاحات الأمان والخصوصية: إضافة https://itunes.apple.com إلى CSP connect-src وBYPASS_API_HOSTS في عامل الخدمة لاستعادة بديل الأفلام المجاني، وإصلاح إخفاء حقل رمز المرور الحالي (inputType: password) في نافذة التحقق عند تغيير أو إزالة قفل PIN، والحفاظ على رسالة الحظر المؤقت أثناء القفل، وتمرير غلاف نافذة التعديل عبر shSafeImgUrl()، وتوسيع تعتيم shLogError() ليشمل token/access_token/ghp_/github_pat_، (2) إصلاحات الميزات والبيانات: إصلاح زر التعديل داخل المعاينة السريعة لتمرير item.id، وإصلاح فتح المعاينة بالضغط المطول على البطاقات (data-bulk-id)، وإصلاح قراءة رقم الحلقة (s.episode) في تصدير CSV و4 مواضع أخرى، وإضافة فحص الأحدث زمنا عند التحميل من IndexedDB، ومنع عودة تقييمات المواسم والوسوم المحذوفة عند المزامنة في smartMergeSeries() مع معالجة null في التقييم، وحفظ إعداد gridDensity في النسخ الاحتياطي وIndexedDB، وإضافة حارس منع تكرار التغليف لعداد التغييرات غير المتزامنة، وإعادة طي أرشيف ما الجديد عند مسح البحث، (3) إصلاحات التصميم وإمكانية الوصول وPWA: تحديث ترويسة style.css وتوحيد المتغيرات غير المعرفة وإصلاح فجوة درج ستوديو بين 901px و959px وتحسين تباين الوضع الفاتح وOLED وتوحيد ارتفاع landscape على dvh وإزالة src الفارغة من صور المعاينة وتحويل role=tablist غير المكتمل إلى role=group ومواءمة theme_color وbackground_color مع سمة obsidian_amber (#101114) وانتظار Promise.all عند تقليم ذاكرة الملصقات.",
       "إعادة تصميم لوحة الإعدادات وإصلاح الشريط السفلي للهاتف (v1.47.0): (1) إعادة تصميم لوحة الإعدادات على الحاسب والهاتف: عمود تنقل جانبي مرتب يمينا مع شريحة نشطة بلون التمييز وشريط بحث مستدير ومعاينة حية مدمجة وبطاقات إعدادات متوازنة تدعم الأوضاع الثلاثة (داكن/فاتح/OLED)، وتحويلها على الهاتف إلى نافذة سفلية بشريط تبويبات أفقي قابل للتمرير (scroll-snap) وأهداف لمس مريحة وشريط سفلي مثبت يحترم safe-area-inset-bottom، (2) إصلاح الشريط السفلي للهاتف (.mobile-bottom-nav): تثبيته ملاصقا لحافة الشاشة السفلية لمنع ظهور البطاقات أسفله، وموازنة الحشوة الداخلية حول الزر النشط، وإزالة الخط العلوي الزائد (.mbn-btn.active::after) ليبدو الشريط أكثر صفاء واتساقا.",
@@ -7414,7 +7439,7 @@ self.addEventListener("fetch", (e) => {
         else if (p === "new") { discoverState.yearFilter = "ALL"; discoverState.sort = "latest"; }
         else if (p === "scifi") { discoverState.genre = "Sci-Fi"; if (typeof loadGenreCatalog === "function") loadGenreCatalog("Sci-Fi"); }
         else if (p === "docs") { discoverState.genre = "Documentary"; if (typeof loadGenreCatalog === "function") loadGenreCatalog("Documentary"); }
-        else if (p === "anime") { discoverState.mode = "all"; discoverState.platform = "Crunchyroll"; if (typeof loadCrunchyrollShows === "function") loadCrunchyrollShows(false); }
+        else if (p === "anime") { discoverState.mode = "all"; discoverState.platform = "ALL"; discoverState.genre = "Animation"; if (typeof loadCrunchyrollShows === "function") loadCrunchyrollShows(false); }
         else if (p === "comedy") { discoverState.genre = "Comedy"; if (typeof loadGenreCatalog === "function") loadGenreCatalog("Comedy"); }
         else if (p === "action") { discoverState.genre = "Action"; if (typeof loadGenreCatalog === "function") loadGenreCatalog("Action"); }
 
@@ -7630,7 +7655,7 @@ self.addEventListener("fetch", (e) => {
         { id: "top", title: "الأعلى تقييما", items: byRating.slice(0, 20) },
         { id: "newest", title: "أحدث الإصدارات", items: byNewest.slice(0, 20) },
         { id: "scifi", title: "خيال علمي وإثارة (Sci-Fi)", items: pool.filter((x) => discoverGenreMatches(x, "Sci-Fi")).slice(0, 20) },
-        { id: "anime", title: "أنمي Crunchyroll", items: allPool.filter((x) => x.platform === "Crunchyroll" || x.isCrunchyroll).sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 20) },
+        { id: "anime", title: "أنمي مختار", items: allPool.filter((x) => x.platform === "Crunchyroll" || x.isCrunchyroll || (Array.isArray(x.genres) && x.genres.some((g) => /anim/i.test(g)))).sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 24) },
         { id: "docs", title: "وثائقيات مميزة", items: pool.filter((x) => discoverGenreMatches(x, "Documentary")).sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 20) },
         { id: "comedy", title: "كوميديا", items: pool.filter((x) => discoverGenreMatches(x, "Comedy")).sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 20) },
         { id: "action", title: "أكشن ومغامرة", items: pool.filter((x) => discoverGenreMatches(x, "Action")).sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 20) }
@@ -17543,5 +17568,201 @@ document.addEventListener("touchcancel", () => {
     document.addEventListener("DOMContentLoaded", initV151Enhancements, { once: true });
   } else {
     initV151Enhancements();
+  }
+})();
+
+/* Crunchyroll Original vs Licensed badge & filter strip */
+(function () {
+  function applyCrFilterAndBadges() {
+    const bar = document.getElementById("shCrOriginBar");
+    const isCr = (typeof discoverState !== "undefined") && (discoverState.platform === "Crunchyroll" || discoverState.mode === "crunchyroll");
+    if (bar) bar.style.display = isCr ? "flex" : "none";
+
+    // Decorate Crunchyroll cards with clear Original vs Licensed pill
+    const cards = document.querySelectorAll("#discoverGrid .d-card, #discoverRowsWrap .d-card");
+    if (typeof discoverState === "undefined" || !Array.isArray(discoverState.items)) return;
+    const byId = new Map();
+    discoverState.items.forEach((it) => { if (it && it.tvmazeId) byId.set(String(it.tvmazeId), it); });
+    cards.forEach((card) => {
+      const id = card.dataset.tvmazeId || card.dataset.id || "";
+      const item = id ? byId.get(String(id)) : null;
+      const oldBadge = card.querySelector(".sh-cr-type-badge");
+      if (oldBadge) oldBadge.remove();
+      if (!isCr && (!item || !item.isCrunchyroll)) {
+        card.style.display = "";
+        return;
+      }
+      const isCrunchy = item ? (item.platform === "Crunchyroll" || item.isCrunchyroll) : card.textContent.includes("Crunchyroll");
+      if (!isCrunchy) { card.style.display = ""; return; }
+      const crType = (item && item.crType) ? item.crType : "licensed";
+      const badgeHost = card.querySelector(".d-card-badges, .d-card-meta, .d-card-body") || card;
+      const b = document.createElement("span");
+      b.className = "sh-cr-type-badge " + (crType === "original" ? "is-orig" : "is-lic");
+      b.textContent = crType === "original" ? "أصلي" : "يعرض عليه";
+      badgeHost.appendChild(b);
+
+      if (isCr && typeof crOriginFilter !== "undefined" && crOriginFilter !== "all") {
+        card.style.display = (crType === crOriginFilter) ? "" : "none";
+      } else {
+        card.style.display = "";
+      }
+    });
+  }
+
+  function initCrOriginFilter() {
+    const bar = document.getElementById("shCrOriginBar");
+    if (bar) {
+      bar.addEventListener("click", (e) => {
+        const chip = e.target.closest(".sh-cr-origin-chip");
+        if (!chip) return;
+        bar.querySelectorAll(".sh-cr-origin-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        if (typeof crOriginFilter !== "undefined") crOriginFilter = chip.dataset.crtype || "all";
+        applyCrFilterAndBadges();
+      });
+    }
+    const dModal = document.getElementById("discoverModal");
+    if (dModal) {
+      const mo = new MutationObserver(() => {
+        clearTimeout(window.__shCrBadgeT);
+        window.__shCrBadgeT = setTimeout(applyCrFilterAndBadges, 60);
+      });
+      const grid = document.getElementById("discoverGrid");
+      const rows = document.getElementById("discoverRowsWrap");
+      if (grid) mo.observe(grid, { childList: true });
+      if (rows) mo.observe(rows, { childList: true });
+      dModal.addEventListener("click", (e) => {
+        if (e.target.closest("#discoverPlatforms, #discoverTabs, #discoverPresetsBar")) {
+          setTimeout(applyCrFilterAndBadges, 120);
+        }
+      });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initCrOriginFilter, { once: true });
+  } else {
+    initCrOriginFilter();
+  }
+})();
+
+/* v1.52.0: Movies Cinema Lounge (Tools Popover + Unified Filter Drawers + Badges) */
+(function () {
+  function syncMvFilterBadges() {
+    // Explore badge
+    const expBadge = document.getElementById("mvExploreFilterBadge");
+    if (expBadge) {
+      let c = 0;
+      const s = document.getElementById("mvExploreSort");
+      if (s && s.selectedIndex > 0) c++;
+      ["mvExploreLang", "mvExploreMinRating", "mvExploreYear"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.value && el.value !== "ALL" && el.value !== "0") c++;
+      });
+      const dl = document.getElementById("mvDataLangSelect");
+      if (dl && dl.selectedIndex > 0) c++;
+      expBadge.textContent = String(c);
+      expBadge.style.display = c > 0 ? "inline-flex" : "none";
+    }
+    // Library badge
+    const libBadge = document.getElementById("mvLibFilterBadge");
+    if (libBadge) {
+      let c = 0;
+      ["mvRuntimeFilter", "mvListFilter"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.value && el.value !== "ALL" && el.value !== "all" && el.value !== "") c++;
+      });
+      const so = document.getElementById("mvSortSelect");
+      if (so && so.selectedIndex > 0) c++;
+      libBadge.textContent = String(c);
+      libBadge.style.display = c > 0 ? "inline-flex" : "none";
+    }
+  }
+
+  function initMoviesCinemaLounge() {
+    const backdrop = document.getElementById("mvFiltersBackdrop");
+    const libDrawer = document.getElementById("mvLibFiltersDrawer");
+    const expDrawer = document.getElementById("mvExploreFiltersDrawer");
+    const libBtn = document.getElementById("mvLibFiltersToggleBtn");
+    const expBtn = document.getElementById("mvExploreFiltersToggleBtn");
+    const toolsBtn = document.getElementById("mvLibToolsToggleBtn");
+    const toolsPop = document.getElementById("mvLibToolsPopover");
+
+    function closeAllDrawers() {
+      [libDrawer, expDrawer].forEach(d => d && d.classList.add("collapsed"));
+      [libBtn, expBtn].forEach(b => b && b.setAttribute("aria-expanded", "false"));
+      if (backdrop) backdrop.classList.remove("open");
+      document.body.classList.remove("sh-scroll-lock");
+    }
+
+    function openDrawer(drawer, btn) {
+      closeAllDrawers();
+      if (toolsPop) { toolsPop.hidden = true; toolsBtn?.setAttribute("aria-expanded", "false"); }
+      if (!drawer) return;
+      drawer.classList.remove("collapsed");
+      btn?.setAttribute("aria-expanded", "true");
+      backdrop?.classList.add("open");
+      document.body.classList.add("sh-scroll-lock");
+    }
+
+    libBtn?.addEventListener("click", () => {
+      if (libDrawer?.classList.contains("collapsed")) openDrawer(libDrawer, libBtn);
+      else closeAllDrawers();
+    });
+    expBtn?.addEventListener("click", () => {
+      if (expDrawer?.classList.contains("collapsed")) openDrawer(expDrawer, expBtn);
+      else closeAllDrawers();
+    });
+    ["mvLibFiltersCloseBtn", "mvLibFiltersApplyBtn", "mvExploreFiltersCloseBtn", "mvExploreFiltersApplyBtn"].forEach(id => {
+      document.getElementById(id)?.addEventListener("click", closeAllDrawers);
+    });
+    backdrop?.addEventListener("click", closeAllDrawers);
+
+    // Tools popover toggle
+    toolsBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!toolsPop) return;
+      const willOpen = toolsPop.hidden;
+      toolsPop.hidden = !willOpen;
+      toolsBtn.setAttribute("aria-expanded", String(willOpen));
+    });
+    toolsPop?.addEventListener("click", (e) => {
+      if (e.target.closest("button")) {
+        setTimeout(() => {
+          toolsPop.hidden = true;
+          toolsBtn?.setAttribute("aria-expanded", "false");
+        }, 60);
+      }
+    });
+    document.addEventListener("click", (e) => {
+      if (toolsPop && !toolsPop.hidden && !e.target.closest(".mv-tools-menu-wrap")) {
+        toolsPop.hidden = true;
+        toolsBtn?.setAttribute("aria-expanded", "false");
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeAllDrawers();
+        if (toolsPop && !toolsPop.hidden) {
+          toolsPop.hidden = true;
+          toolsBtn?.setAttribute("aria-expanded", "false");
+        }
+      }
+    });
+
+    const mvSec = document.getElementById("moviesViewSection");
+    if (mvSec) {
+      mvSec.addEventListener("change", () => setTimeout(syncMvFilterBadges, 40));
+      mvSec.addEventListener("click", (e) => {
+        if (e.target.closest("#shResetMvFiltersBtn")) setTimeout(syncMvFilterBadges, 80);
+      });
+      setTimeout(syncMvFilterBadges, 350);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initMoviesCinemaLounge, { once: true });
+  } else {
+    initMoviesCinemaLounge();
   }
 })();

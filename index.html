@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link id="shBaseFonts" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.51.0" />
+  <link rel="stylesheet" href="style.css?v=1.52.0" />
   <meta name="theme-color" content="#0c141b" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://api.tvmaze.com https://api.themoviedb.org https://api.github.com https://gist.githubusercontent.com https://itunes.apple.com https://www.omdbapi.com; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com;" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -463,17 +463,7 @@
       </div>
 
       <!-- Library Tab -->
-            <div class="sh-coming-soon-banner" id="mvRedesignTeaserBanner" role="status">
-        <div class="sh-cs-content">
-          <span class="sh-cs-pill">قريبا</span>
-          <div class="sh-cs-text">
-            <strong>قسم الأفلام بحلة جديدة بالكامل</strong>
-            <span>نعمل حاليا على إعادة تصميم تجربة تصفح الأفلام لتصبح أبسط وأسرع ومتناسقة مع الترقية الجديدة لقسم المسلسلات.</span>
-          </div>
-        </div>
-        <button type="button" class="sh-cs-close" id="mvRedesignTeaserClose" aria-label="إخفاء الإشعار" title="إخفاء">&times;</button>
-      </div>
-<div class="mv-pane" id="mvLibraryPane" style="display:none;">
+            <div class="mv-pane" id="mvLibraryPane" style="display:none;">
         <div class="mv-stats-strip" id="mvStatsStrip"></div>
         <div class="mv-insights-host" id="mvInsightsHost"></div>
         <div class="mv-batch-bar" id="mvBatchBar" style="display:none;">
@@ -499,8 +489,16 @@
             <button type="button" class="mv-chip" data-mv-status="completed">مكتمل</button>
             <button type="button" class="mv-chip" data-mv-status="dropped">متوقف</button>
           </div>
-          <div class="mv-controls">
-            <button type="button" class="btn btn-sm" id="mvBatchToggleBtn" title="تحديد عدة أفلام للتعديل أو الحذف دفعة واحدة">تحديد متعدد</button>
+          <div class="mv-controls mv-cinema-controls">
+            <input type="search" aria-label="البحث في مكتبة أفلامك" inputmode="search" id="mvSearchInput" class="mv-search" placeholder="ابحث في أفلامك..." autocomplete="off" />
+            <button type="button" class="btn btn-sm sh-adv-filter-btn" id="mvLibFiltersToggleBtn" aria-expanded="false">
+              <span>فلاتر</span>
+              <span id="mvLibFilterBadge" class="sh-filter-badge" style="display:none;">0</span>
+            </button>
+            <div class="mv-tools-menu-wrap">
+              <button type="button" class="btn btn-sm mv-tools-toggle-btn" id="mvLibToolsToggleBtn" aria-expanded="false" aria-label="أدوات المكتبة" title="أدوات المكتبة (تحديد متعدد، قوائم، تصدير واستيراد)">أدوات ⋯</button>
+              <div class="mv-tools-popover" id="mvLibToolsPopover" hidden>
+                <button type="button" class="btn btn-sm" id="mvBatchToggleBtn" title="تحديد عدة أفلام للتعديل أو الحذف دفعة واحدة">تحديد متعدد</button>
             <button type="button" class="btn btn-sm" id="mvManageListsBtn" title="إعادة تسمية أو حذف القوائم المخصصة">إدارة القوائم</button>
             <button type="button" class="btn btn-sm" id="mvExportCsvBtn" title="تصدير قائمة الأفلام فقط كملف CSV">CSV</button>
             <button type="button" class="btn btn-sm" id="mvExportJsonBtn" title="تصدير قائمة الأفلام فقط كملف JSON">JSON</button>
@@ -509,7 +507,19 @@
             <button type="button" class="btn btn-sm" id="mvImportJsonBtn" title="استيراد ملف JSON للأفلام">استيراد JSON</button>
             <input type="file" aria-label="اختيار ملف JSON للأفلام" id="mvImportFileInput" accept=".json,application/json" style="display:none;" />
             <button type="button" class="btn btn-sm" id="mvRefreshMetaBtn" title="استكمال الخلفيات وتواريخ الإصدار والمدة للأفلام القديمة من TMDB">تحديث البيانات الناقصة</button>
-            <input type="search" aria-label="البحث في مكتبة أفلامك" inputmode="search" id="mvSearchInput" class="mv-search" placeholder="ابحث في أفلامك..." autocomplete="off" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="mv-filter-drawer collapsed" id="mvLibFiltersDrawer" aria-label="فلاتر مكتبة الأفلام">
+          <div class="dfs-sheet-head">
+            <div class="dfs-sheet-handle" aria-hidden="true"></div>
+            <div class="dfs-sheet-head-row" style="display:flex;align-items:center;justify-content:space-between;width:100%;">
+              <strong style="font-size:0.98rem;">فلاتر أفلامي</strong>
+              <button type="button" class="btn btn-sm" id="mvLibFiltersCloseBtn" aria-label="إغلاق الفلاتر">&times;</button>
+            </div>
+          </div>
+          <div class="mv-drawer-fields">
             <select aria-label="تصفية حسب مدة الفيلم" id="mvRuntimeFilter" class="sort-select" title="تصفية حسب مدة الفيلم">
               <option value="all">كل المدد</option>
               <option value="short">قصير (&lt; 90 د)</option>
@@ -526,7 +536,8 @@
               <option value="title">الاسم</option>
             </select>
           </div>
-        </div>
+          <button type="button" class="btn btn-primary mv-drawer-apply-btn" id="mvLibFiltersApplyBtn">تطبيق الفلاتر</button>
+        </aside>
         <div class="mv-host" id="mvLibraryGrid"></div>
       </div>
 
@@ -557,7 +568,24 @@
             <button type="button" class="mv-chip" data-mv-cat="documentary">وثائقي</button>
             <button type="button" class="mv-chip" data-mv-cat="animation">رسوم متحركة</button>
           </div>
-          <div class="mv-controls">
+          <div class="mv-controls mv-cinema-controls">
+            <input type="search" aria-label="البحث عن فيلم للاستكشاف" inputmode="search" id="mvExploreSearch" class="mv-search" placeholder="ابحث عن أي فيلم..." autocomplete="off" />
+            <button type="button" class="btn btn-sm" id="mvExploreSearchBtn">بحث</button>
+            <button type="button" class="btn btn-sm sh-adv-filter-btn" id="mvExploreFiltersToggleBtn" aria-expanded="false">
+              <span>فلاتر متقدمة</span>
+              <span id="mvExploreFilterBadge" class="sh-filter-badge" style="display:none;">0</span>
+            </button>
+          </div>
+        </div>
+        <aside class="mv-filter-drawer collapsed" id="mvExploreFiltersDrawer" aria-label="فلاتر استكشاف الأفلام">
+          <div class="dfs-sheet-head">
+            <div class="dfs-sheet-handle" aria-hidden="true"></div>
+            <div class="dfs-sheet-head-row" style="display:flex;align-items:center;justify-content:space-between;width:100%;">
+              <strong style="font-size:0.98rem;">فلاتر الأفلام</strong>
+              <button type="button" class="btn btn-sm" id="mvExploreFiltersCloseBtn" aria-label="إغلاق الفلاتر">&times;</button>
+            </div>
+          </div>
+          <div class="mv-drawer-fields">
             <select aria-label="ترتيب استكشاف الأفلام" id="mvExploreSort" class="sort-select" title="ترتيب أفلام TMDB">
               <option value="primary_release_date.desc">الأحدث إصدارا</option>
               <option value="popularity.desc">الأكثر رواجا</option>
@@ -592,15 +620,15 @@
               <option value="older">قبل 2020</option>
             </select>
             <button type="button" class="btn btn-sm sh-reset-filters-btn" id="shResetMvFiltersBtn" style="display:none;">مسح الفلاتر</button>
-            <input type="search" aria-label="البحث عن فيلم للاستكشاف" inputmode="search" id="mvExploreSearch" class="mv-search" placeholder="ابحث عن أي فيلم..." autocomplete="off" />
-            <button type="button" class="btn btn-sm" id="mvExploreSearchBtn">بحث</button>
           </div>
-        </div>
+          <button type="button" class="btn btn-primary mv-drawer-apply-btn" id="mvExploreFiltersApplyBtn">عرض النتائج</button>
+        </aside>
         <div class="mv-host" id="mvExploreGrid"></div>
         <div class="mv-loadmore-wrap" id="mvLoadMoreWrap" style="display:none;">
           <button type="button" class="btn btn-sm" id="mvLoadMoreBtn">عرض المزيد من الأفلام</button>
         </div>
       </div>
+          <div class="mv-filters-backdrop" id="mvFiltersBackdrop" aria-hidden="true"></div>
     </section>
 
     <!-- Movie Add / Edit Modal -->
@@ -1252,7 +1280,7 @@
         <button type="button" class="d-preset-pill" data-dpreset="new">أحدث الإصدارات (2024–2026)</button>
         <button type="button" class="d-preset-pill" data-dpreset="scifi">خيال علمي وغموض</button>
         <button type="button" class="d-preset-pill" data-dpreset="docs">وثائقيات مختارة</button>
-        <button type="button" class="d-preset-pill" data-dpreset="anime">أنمي Crunchyroll</button>
+        <button type="button" class="d-preset-pill" data-dpreset="anime">أنمي</button>
         <button type="button" class="d-preset-pill" data-dpreset="comedy">كوميديا خفيفة</button>
         <button type="button" class="d-preset-pill" data-dpreset="action">أكشن وإثارة</button>
       </div>
@@ -1355,6 +1383,12 @@
           <button type="button" class="btn btn-sm" id="discoverShuffleBtn" title="اختيار مسلسل عشوائي من النتائج الظاهرة">عشوائي من النتائج</button>
           <button type="button" class="btn btn-sm" id="discoverResetFiltersBtn" style="display:none;">إعادة تعيين الفلاتر</button>
         </div>
+      </div>
+            <div class="sh-cr-origin-bar" id="shCrOriginBar" style="display:none;" role="group" aria-label="تصفية محتوى Crunchyroll">
+        <span class="sh-cr-origin-label">نوع المحتوى على Crunchyroll:</span>
+        <button type="button" class="sh-cr-origin-chip active" data-crtype="all">الكل (أصلي + مرخص)</button>
+        <button type="button" class="sh-cr-origin-chip" data-crtype="original">إنتاج أصلي فقط</button>
+        <button type="button" class="sh-cr-origin-chip" data-crtype="licensed">مرخص / يعرض عليه</button>
       </div>
       <div class="discover-grid" id="discoverGrid"></div>
       <div class="discover-rows-wrap" id="discoverRowsWrap" style="display:none;"></div>
@@ -2296,7 +2330,7 @@
       </div>
     </div>
   </div>
-  <script defer src="app.js?v=1.51.0"></script>
+  <script defer src="app.js?v=1.52.0"></script>
   <div class="sh-update-banner" id="shUpdateBanner" role="status" aria-live="polite">
     <span class="sh-update-dot" aria-hidden="true"></span>
     <span class="sh-update-text" id="shUpdateText">يتوفر تحديث جديد لشاشتي</span>
